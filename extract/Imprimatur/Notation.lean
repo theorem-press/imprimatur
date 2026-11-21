@@ -81,7 +81,7 @@ where
       match p with
       | .var n => #[n]
       | .app _ args => args.foldl (· ++ go fuel ·) #[]
-      | .constrained p _ => go fuel p
+      | .constrained p cs => go fuel p ++ cs.foldl (· ++ go fuel ·.2) #[]
       | .lam x b => #[x] ++ go fuel b
       | .pi x d b => #[x] ++ go fuel d ++ go fuel b
       | .arrow d c => go fuel d ++ go fuel c
@@ -746,17 +746,18 @@ def Pat.matchExprKF {m : Type → Type} [Monad m] {α : Type} (fuel : Nat) (h : 
   | .lit v => do if ← h.lit e v then k acc else return none
   | .constrained q cs =>
     let args := e.consumeMData.getAppArgs
-    -- The constraints, one after another, each a step of the fuel.
-    let rec goCs : Nat → Nat → m (Option α)
-      | 0, _ => pure none
-      | fuel + 1, i =>
+    -- The constraints, one after another, each a step of the fuel. A
+    -- constraint's variables are bound too (`@Nat.cast (ZMod n) a`).
+    let rec goCs : Nat → Nat → Array (Name × Expr) → m (Option α)
+      | 0, _, _ => pure none
+      | fuel + 1, i, acc =>
         if hi : i < cs.size then
           let (j, c) := cs[i]
           match args[j]? with
-          | some a => Pat.matchExprKF fuel h c a #[] fun _ => goCs fuel (i + 1)
+          | some a => Pat.matchExprKF fuel h c a acc fun acc => goCs fuel (i + 1) acc
           | none => pure none
         else Pat.matchExprKF fuel h q e acc k
-    goCs fuel 0
+    goCs fuel 0 acc
   | .app hd ps => do
     let e := e.consumeMData
     -- A constant pattern with no arguments matches the constant, whatever

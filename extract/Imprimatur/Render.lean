@@ -2074,15 +2074,6 @@ mutual
         return ← renderF fuel a
     -- Flatten a chain: `a ∘ (b ∘ c)` becomes one n-ary node.
     let operands ← if r.flatten && r.pat.binder?.isNone then collectF fuel r e else pure #[]
-    let topHoles := Id.run do
-      let mut d := 0
-      let mut out : Array Nat := #[]
-      for p in parts do
-        match p with
-        | .inl t => d := TeX.braceDepth t d
-        | .inr _ => out := out.push d
-      return out
-    let topCount := (topHoles.filter (· == 0)).size
     -- The rule's own text links to the constant's row in the index of
     -- notation (docs/constant-types.md): each literal part that stands
     -- alone (balanced, outside the braces of another part) is wrapped in
@@ -2179,9 +2170,10 @@ mutual
     let mut out : Array Doc := #[]
     let mut depth := 0
     let mut holeIdx := 0
-    let mut topIdx := 0
     let mut textW := r.width
     let mut partIdx := 0
+    let shownCount := (vars.filter (!hidden.contains ·)).size
+    let mut shownIdx := 0
     for p in parts do
       partIdx := partIdx + 1
       match p with
@@ -2198,9 +2190,10 @@ mutual
           holeIdx := holeIdx + 1
           continue
         -- The precedence the hole needs: the policy the validator's grammar
-        -- shares (`Doc.holeNeeds`).
+        -- shares (`Doc.holeNeeds`); first or last among all the shown holes.
         let need := Doc.holeNeeds r.prec r.assoc depth (partIdx == 1 || partIdx == parts.size)
-          (topIdx == 0) (topIdx + 1 == topCount)
+          (shownIdx == 0) (shownIdx + 1 == shownCount)
+        shownIdx := shownIdx + 1
         if r.flatten && !operands.isEmpty && holeIdx == 1 then
           -- The rest of the chain, separated by the text between the holes.
           -- The separator is the text between the two holes.
@@ -2224,7 +2217,6 @@ mutual
           | some a => out := out.push (.child need (← renderF fuel a))
           | none => out := out.push (.tex s!"?{v}")
         holeIdx := holeIdx + 1
-        if depth == 0 then topIdx := topIdx + 1
     return .node r.prec out
 
   /-- The operands of a chain of a flattening rule. -/
