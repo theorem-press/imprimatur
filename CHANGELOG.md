@@ -5,6 +5,11 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- `include=` and `exclude=` on a `clauses` block select a definition's
+  equations by the constants of their left-hand sides, so a display can show
+  some cases of a definition by cases (`[include=randomized,noInterference]`
+  on the meaning of the assumptions), as they select the rules of a `rules`
+  figure.
 - A view that reports no problem is one the record's validator accepts
   (`model/`, `Model.Clean`, `Model.Accepted`): `math_accepts`,
   `prose_accepts` and `rules_accepts` say that when the extractor's `math`,
