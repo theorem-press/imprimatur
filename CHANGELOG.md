@@ -5,6 +5,12 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- Reading a formula back, a coercion rule whose pattern has fixed parts is
+  applied as its pattern: a one-element list written as its element
+  (`latex_notation List.cons (α := Prog) h List.nil => "#h"`) reads back
+  through that rule, the head applied to the element and to the pattern's
+  constants, where a coercion was applied as its head applied to the
+  element alone (`Imprimatur.Denote`).
 - `include=` and `exclude=` on a `clauses` block select a definition's
   equations by the constants of their left-hand sides, so a display can show
   some cases of a definition by cases (`[include=randomized,noInterference]`

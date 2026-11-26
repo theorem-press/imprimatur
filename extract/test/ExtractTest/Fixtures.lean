@@ -293,6 +293,8 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
     let env ← Compat.importPrivate #[m]
     let settings : Settings := { imports := #[m], stripNamespaces := #[`Cats] }
     let reqs := #["Cats.lower_eq", "Cats.symm"].map fun k => { key := k, views := #["math"] }
+    let reqs := reqs.push { key := "Cats.two", views := #["math"] }
+    let reqs := reqs.push { key := "Cats.one", views := #["math"] }
     let (entries, _) ← exportEntries env dir settings reqs
     renderBundle entries none
   let math (b k : String) : String :=
@@ -310,6 +312,18 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
   check "extract/categories/strict-print-alike"
     ((problems strict "Cats.symm").any (·.startsWith "category: variables a and b both print as $P$"))
     (toString (problems strict "Cats.symm"))
+  -- A list the project's cons rules write, `\{prog(1); prog(2)\}`, whose
+  -- tail is a one-element list written as its element (`List.cons h List.nil
+  -- => "#h"`), reads back through that rule, a coercion whose pattern has a
+  -- fixed part.
+  let m := math strict "Cats.two"
+  check "extract/categories/list-rule"
+    ((m.splitOn "{\\{}\\LeanRef{Prog.mk}{\\mathsf{prog}(}1); \\LeanRef{Prog.mk}{\\mathsf{prog}(}2)").length > 1) m
+  checkEq "extract/categories/list-rule-reads" (problems strict "Cats.two") #[]
+  let m := math strict "Cats.one"
+  check "extract/categories/singleton-as-element"
+    (m == "\\LeanMath{\\LeanMathConst{one} \\mathrel{:=} \\LeanRef{Prog.mk}{\\mathsf{prog}(}1)}") m
+  checkEq "extract/categories/singleton-reads" (problems strict "Cats.one") #[]
   let clash ← run `Categories.Clash
   check "extract/categories/unique-letter"
     ((problems clash "Cats.lower_eq").any (·.startsWith "category: the metavariable $P$ stands for Cats.Prog, Cats.Rep"))
