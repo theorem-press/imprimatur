@@ -3,6 +3,7 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import SpliceModel.ReadBack
+import SpliceModel.ReadBackComplete
 
 /-!
 # Chains of coercions: the rule against unbounded chains
@@ -266,6 +267,14 @@ theorem pun_rule {σ : String} : ¬ Exp toy G T "Prop" 0 none G.chain0 0 4 gx σ
   intro h
   obtain ⟨cs', hr⟩ := only_h h
   simp [gx, mkReading, appNames] at hr
+
+/-- What the parser returns for `g ( x )`, with no run of the parser: when it
+does not give up, `h[x]` is among its readings (completeness, from `pun_h`)
+and `g[x]` is not (soundness, from `pun_rule`). -/
+theorem parser_reads_h (hf : (readBackWith toy G T "Prop").2.any = false) :
+    hx ∈ (readBackWith toy G T "Prop").1 ∧ gx ∉ (readBackWith toy G T "Prop").1 :=
+  ⟨(readBack_iff "Prop" hf).2 ⟨_, pun_h⟩,
+   fun h => let ⟨_, h'⟩ := (readBack_iff "Prop" hf).1 h; pun_rule h'⟩
 
 end Pun
 
