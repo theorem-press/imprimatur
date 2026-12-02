@@ -1295,6 +1295,13 @@ theorem readBack_complete (σ : String) (hf : (readBackWith A g ts σ).2.any = f
   rw [← Array.mem_def, Array.mem_map]
   exact ⟨(rd, σ'), hdom rd σ' h, rfl⟩
 
+/-- **Soundness and completeness, together.** When no flag is set, the
+readings the parser returns are exactly the readings in the grammar of the
+whole text as sort `σ`, at some sort. -/
+theorem readBack_iff (σ : String) (hf : (readBackWith A g ts σ).2.any = false) {rd : Reading} :
+    rd ∈ (readBackWith A g ts σ).1 ↔ ∃ σ', Exp A g ts σ 0 none g.chain0 0 ts.size rd σ' :=
+  ⟨readBack_sound σ, fun ⟨_, h⟩ => readBack_complete σ hf h⟩
+
 /-- **Uniqueness.** When the parser returns one reading with no flag set,
 every reading in the grammar is that one. -/
 theorem readBack_unique (σ : String) {rd : Reading} (h : (readBackWith A g ts σ).1 = #[rd])
