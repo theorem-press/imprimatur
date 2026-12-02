@@ -49,8 +49,8 @@ theorem Reads.free {q : Question} {a : Answer} (h : Reads A g ts false q a) : Re
   | more hl hij _ ih => exact .more hl hij ih
 
 /-- A reading in the parser's grammar is a reading in the unrestricted one. -/
-theorem Exp.free {s : String} {prec : Nat} {excl : Option Nat} {ch : Chain} {i j : Nat} {rd : Reading}
-    {σ : String} (h : Exp A g ts s prec excl ch i j rd σ) : ExpFree A g ts s prec excl ch i j rd σ :=
+theorem Exp.free {σ : String} {prec : Nat} {excl : Option Nat} {ch : Chain} {i j : Nat} {rd : Reading}
+    {σ' : String} (h : Exp A g ts σ prec excl ch i j rd σ') : ExpFree A g ts σ prec excl ch i j rd σ' :=
   Reads.free h
 
 end

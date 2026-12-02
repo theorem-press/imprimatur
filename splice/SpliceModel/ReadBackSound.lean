@@ -915,11 +915,11 @@ theorem mem_readings {s : String} {st : CState} {r : Reading}
 
 /-- **Soundness.** Every reading the parser returns is a reading in the
 grammar, as an expression of the sort asked for, over the whole text. -/
-theorem readBack_sound (s : String) {rd : Reading} (h : rd ∈ (readBackWith A g ts s).1) :
-    ∃ σ, Exp A g ts s 0 none g.chain0 0 ts.size rd σ := by
-  obtain ⟨σ, hmem⟩ := mem_readings (st := {}) h
-  have hT := (soundAll (A := A) (g := g) (ts := ts) (fuelFor g ts)).1 s 0 none g.chain0 0 ts.size {} Inv.empty
-  exact ⟨σ, (hT.2 _ hmem).2⟩
+theorem readBack_sound (σ : String) {rd : Reading} (h : rd ∈ (readBackWith A g ts σ).1) :
+    ∃ σ', Exp A g ts σ 0 none g.chain0 0 ts.size rd σ' := by
+  obtain ⟨σ', hmem⟩ := mem_readings (st := {}) h
+  have hT := (soundAll (A := A) (g := g) (ts := ts) (fuelFor g ts)).1 σ 0 none g.chain0 0 ts.size {} Inv.empty
+  exact ⟨σ', (hT.2 _ hmem).2⟩
 
 end
 
