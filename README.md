@@ -263,6 +263,10 @@ Other planned work is in the
 
 ## More
 
+- [Imprimatur (Chalmers, December 2026)](talks/Imprimatur%20%28Chalmers%20December%202026%29.pdf):
+  the slides of the talk at which imprimatur was first presented, at the
+  [CHAIR Theme Workshop on AI for Mathematical Reasoning](https://sites.google.com/view/ai-for-math-chalmers-chair/current-edition),
+  Chalmers University of Technology, Gothenburg, 2 December 2026.
 - [DESIGN.md](DESIGN.md): the architecture (a Lean-side extractor and a
   text-only splicer, connected by a versioned JSON bundle), the notation
   language, the trust checks, prior art, and what correctness means (§18).
