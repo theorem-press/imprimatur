@@ -5,6 +5,7 @@
 import pathlib
 import re
 import sys
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
@@ -26,7 +27,8 @@ def main():
             for target in LINK.findall(line):
                 if re.match(r"^[a-z]+:", target) or target.startswith("#"):
                     continue
-                path = (md.parent / target.split("#")[0]).resolve()
+                # A path may be percent-encoded, as one with spaces must be.
+                path = (md.parent / urllib.parse.unquote(target.split("#")[0])).resolve()
                 if not path.exists():
                     errors.append(f"{md.relative_to(ROOT)}:{lineno}: broken link {target}")
     for e in errors:
