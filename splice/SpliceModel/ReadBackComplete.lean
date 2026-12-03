@@ -1276,31 +1276,38 @@ theorem listsWF_spec (h : listsWF g = true) : ListsWF g := by
   simpa using this
 
 /-- **Completeness.** When no flag is set, every reading in the grammar of
-the whole text as sort `s` is among the readings the parser returns. -/
-theorem readBack_complete (s : String) (hf : (readBackWith A g ts s).2.any = false)
-    {rd : Reading} {σ : String} (h : Exp A g ts s 0 none g.chain0 0 ts.size rd σ) : rd ∈ (readBackWith A g ts s).1 := by
-  have hrun := readings_run (A := A) (g := g) (ts := ts) s {}
-  have hf' : (((readings A g ts s).run {}).2.flags g).any = false := hf
+the whole text as sort `σ` is among the readings the parser returns. -/
+theorem readBack_complete (σ : String) (hf : (readBackWith A g ts σ).2.any = false)
+    {rd : Reading} {σ' : String} (h : Exp A g ts σ 0 none g.chain0 0 ts.size rd σ') : rd ∈ (readBackWith A g ts σ).1 := by
+  have hrun := readings_run (A := A) (g := g) (ts := ts) σ {}
+  have hf' : (((readings A g ts σ).run {}).2.flags g).any = false := hf
   rw [hrun] at hf'
   obtain ⟨hclear, hwf⟩ := clear_of_flags hf'
-  have hT := (completeAll (A := A) (ts := ts) (listsWF_spec hwf) (fuelFor g ts)).1 s 0 none g.chain0 0 ts.size
+  have hT := (completeAll (A := A) (ts := ts) (listsWF_spec hwf) (fuelFor g ts)).1 σ 0 none g.chain0 0 ts.size
     ({} : CState)
   obtain ⟨_, hdom⟩ := hT.2 trivial CInv.empty hclear
-  show rd ∈ ((readings A g ts s).run {}).1
+  show rd ∈ ((readings A g ts σ).run {}).1
   rw [hrun]
   dsimp only
   rw [← Array.foldl_toList]
   apply mem_dedup_of
   right
   rw [← Array.mem_def, Array.mem_map]
-  exact ⟨(rd, σ), hdom rd σ h, rfl⟩
+  exact ⟨(rd, σ'), hdom rd σ' h, rfl⟩
+
+/-- **Soundness and completeness, together.** When no flag is set, the
+readings the parser returns are exactly the readings in the grammar of the
+whole text as sort `σ`, at some sort. -/
+theorem readBack_iff (σ : String) (hf : (readBackWith A g ts σ).2.any = false) {rd : Reading} :
+    rd ∈ (readBackWith A g ts σ).1 ↔ ∃ σ', Exp A g ts σ 0 none g.chain0 0 ts.size rd σ' :=
+  ⟨readBack_sound σ, fun ⟨_, h⟩ => readBack_complete σ hf h⟩
 
 /-- **Uniqueness.** When the parser returns one reading with no flag set,
 every reading in the grammar is that one. -/
-theorem readBack_unique (s : String) {rd : Reading} (h : (readBackWith A g ts s).1 = #[rd])
-    (hf : (readBackWith A g ts s).2.any = false) {rd' : Reading} {σ : String}
-    (h' : Exp A g ts s 0 none g.chain0 0 ts.size rd' σ) : rd' = rd := by
-  have := readBack_complete s hf h'
+theorem readBack_unique (σ : String) {rd : Reading} (h : (readBackWith A g ts σ).1 = #[rd])
+    (hf : (readBackWith A g ts σ).2.any = false) {rd' : Reading} {σ' : String}
+    (h' : Exp A g ts σ 0 none g.chain0 0 ts.size rd' σ') : rd' = rd := by
+  have := readBack_complete σ hf h'
   rw [h] at this
   simpa using this
 
