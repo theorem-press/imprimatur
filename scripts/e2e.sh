@@ -29,14 +29,20 @@ compare() {  # compare GOT EXPECTED-FILE NAME [loose]
   # break lines (poppler 25.x, in the ubuntu-26.04 runner image of November
   # 2026, joins `free` and `name` across a line end as `freename`). The text
   # in content order is what the test is about, so the files are compared
-  # with every space and newline removed; the diff shown is the line one,
-  # which is readable.
+  # with every space and newline removed. The diff shown is then one word per
+  # line, so that it names the words that differ rather than the lines that
+  # merely break or space differently (a line diff of a 19-page note showed
+  # 40 lines of spacing before the first real difference).
   local got=$1 want=$2 name=$3 loose=${4:-}
   if [ "${UPDATE_GOLDEN:-}" = 1 ]; then
     mkdir -p "$(dirname "$want")"
     if ! cmp -s "$got" "$want" 2>/dev/null; then cp "$got" "$want"; echo "  updated $want"; fi
-  elif [ "$loose" = loose ] && cmp -s <(tr -d '[:space:]' < "$want") <(tr -d '[:space:]' < "$got"); then
-    :
+  elif [ "$loose" = loose ]; then
+    if ! cmp -s <(tr -d '[:space:]' < "$want") <(tr -d '[:space:]' < "$got"); then
+      diff -u <(tr -s '[:space:]' '\n' < "$want") <(tr -s '[:space:]' '\n' < "$got") > "$got.diff" 2>&1 || true
+      echo "  FAIL: $name differs from $want (one word per line):"; head -60 "$got.diff" | sed 's/^/    /'
+      status=1
+    fi
   elif ! diff -u "$want" "$got" > "$got.diff" 2>&1; then
     echo "  FAIL: $name differs from $want:"; head -40 "$got.diff" | sed 's/^/    /'
     status=1
