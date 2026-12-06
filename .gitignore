@@ -13,6 +13,8 @@ _site/
 # The riemann note's PDF is committed: the site serves it, and building it
 # needs Mathlib, which the Pages workflow does not fetch.
 !/examples/riemann/paper.pdf
+# The UK tax note's PDF too: its links go to the model's own repository.
+!/examples/uktax/paper.pdf
 /examples/**/*.synctex.gz
 /examples/**/*.out
 /examples/*/host/lake-manifest.json

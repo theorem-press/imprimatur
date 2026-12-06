@@ -56,7 +56,123 @@ instruction: what to do, when, and why. Lessons that changed SKILL.md say so.
    statement of every match a subagent calls exact, stronger or weaker
    before converting it. *Why:* three of run 1's "exact" verdicts were wrong.
 
+8. **In a template, put a space after a control word before a hole:**
+   `\pounds #y`, never `\pounds#y`. The emitter concatenates the hole's text
+   on, so `\pounds#y` becomes `\poundsy`, which TeX and the read-back parser
+   both take as one macro: every formula using it fails to read back
+   (`not validated`) and `check` warns of an undefined macro. *Why:* run 2's
+   first build had 19 unvalidated formulas from this one cause.
+9. **Give a postfix rule a precedence** (`#x^{+}` with `prec := 1000
+   assoc := none`), so that a prefix rule applied to it is parenthesised:
+   `£(x⁺)` and `(£x)⁺` read alike otherwise, and `check` says `ambiguous`.
+10. **Do not override a core operator to add `break`**: a project rule
+    `(a : Int) - b => "#a - #b"` does not displace the pack's rule from the
+    read-back grammar, so every subtraction reads two ways. Write the same
+    symbol as different text, `#a \mathbin{-} #b`, which typesets identically
+    and reads only by the project rule.
+11. **A structure instance needs a rule per shape** (`{ employment := e,
+    interest := i } : Person`): the fields left at their defaults are part of
+    the elaborated pattern, so one rule covers one set of non-default
+    fields. The most specific pattern wins where shapes overlap. A record
+    with no rule falls back to `\LeanMathConst{Person.mk}` with every field.
+12. **A projection of a computation can be written as one function of its
+    argument**: `(personCalc p2025 Reading.hmrc x {}).liability =>
+    "\mathit{IT}(#x)"`, with a general-reading variant `\mathit{IT}^{#r}(#x)`;
+    the nested pattern wins over the bare projection rule, and typed read-back
+    tells `IT(x : Person)` from `IT(h : Household)` written alike.
+13. **Edit slot texts brace-aware.** A gloss may contain `\LeanCodeInline{…}`,
+    so a regex `\{[^}]*\}` cuts it short and leaves a stray brace: the block
+    then counts as hand-edited and `build` refuses it until `--force KEY`,
+    which keeps the other slots. Scan to the matching brace instead.
+14. **Wide displays: the math view breaks only at rules marked `break`** (the
+    pack's relations and connectives, not `+`), and the prose view never
+    breaks inside a formula; TeX's own breaks in inline math need
+    `\emergencystretch` (3em) to be taken. A definition whose sum of three
+    band terms does not fit needs shorter notation (a slice `‖t‖_lo^hi` for
+    `overlap 0 t lo hi`) rather than a font change; a theorem whose single
+    operand is wider than a line is best shown in the `lean` view.
+15. **Lean docstrings reach the index of notation as glosses**, cut at the
+    first sentence, which for legal text ends at "s." of "s. 35"; with
+    Unicode TeX may not know (`⌈ ⌉ −`, now mapped in `tex/imprimatur.sty`).
+    Edit the slots, and check `pdflatex`'s log with `grep -a`: the log is
+    binary to `ugrep` once it holds such characters, and a silent `grep`
+    hides every error.
+16. **Parallel shell calls share one working directory**: a `cd` in one
+    moves the others mid-command. Use absolute paths in every call.
+17. **Publish the PDF with the public profile, and link to where the Lean
+    lives.** A paper whose statements come from Lean should ship with every
+    statement linked to its declaration (`imprimatur build --profile public
+    --commit SHA`, then typeset, then `imprimatur build` again so that the
+    committed source holds no URL). When the host is a copy of another
+    repository's development, point `url_template` at that repository and
+    give `--commit` the commit it was copied at: the links then resolve
+    today, before the copy is pushed anywhere, and land on the declaration
+    as its authors published it. Check a sample: the line each `src=` names
+    must hold the declaration (`git show SHA:path` in the source clone), and
+    a `curl` of two URLs must return 200.
+18. **Two developments in one document need disjoint TeX.** Reading back
+    does not tell constants apart by their types: a formula over a `Person`
+    reads correctly through the model's `T` and a typed layer's `T` alike,
+    and is ambiguous. Worse, reading back keeps two readings at most, so a
+    third rule sharing a text (`+`, `£`, `x⁺`) makes the *model's* formulas
+    fail as "a reading was dropped". Give the second development its own
+    face (`\mathsf{T}`) and spell every shared symbol differently in TeX
+    (`\tpounds`, a macro for `\textup{\pounds}`, for `\pounds`, `\lVert` for `\|`, `\mathsf{+}` for
+    `+`, "otherwise" for "else"): same glyphs, one reading each. Leave the
+    core `+`, `-`, `·`, `≤` to the core rules, which read at any type.
+19. **Heterogeneous instances do not read back under the core rules.** A
+    project's `HDiv Pence Pence Int` or `HMul Int Pounds Pounds` renders
+    through the core `/` and `·`, but the reading is typed homogeneously and
+    reported "not well typed". Give such an operation its own rule
+    (`\frac{a}{b}` for a ratio), or, better, a named definition
+    (`percent a pct`) with a template that says what it does.
+20. **Dot notation on an `abbrev` needs the structure's namespace.** With
+    `abbrev Pence := Amount .pence`, `x.ticks` looks for `Amount.ticks`, not
+    `Pence.ticks`; and `namespace Params` inside `UkTax.Typed` makes
+    `UkTax.Typed.Params.pa`, which `p.pa` does not find. Define accessors in
+    the structure's own namespace, with names that do not clash with its
+    fields (`rateBasic`, not `basicRate`).
+21. **Transporting a theorem to a wrapper type: unwrap by `simp` lemmas, not
+    by definitional unfolding.** `exact Amount.ext (orig …)` works when the
+    wrapper unfolds by projections alone, but hits "maximum recursion depth"
+    or a heartbeat timeout where an `if` or a large computation
+    (`personCalc`) sits inside, since `isDefEq` tries to evaluate it. One
+    `@[simp] val_f : (f x).val = f₀ x.val := rfl` per wrapper and a tactic
+    `transport h := apply Amount.ext; simp only [val_*]; exact h` is uniform
+    and evaluates nothing.
+22. **Docstrings reach the index cut at the first full stop**, so a first
+    sentence that opens "s. 35(1): …" or "ITEPA 2003 s. 681C: …" leaves the
+    gloss "s" or "ITEPA 2003 s". Write the statute at the end of the sentence
+    with "section", or set the slot by hand. A rebuild keeps the kept slot
+    text, so fixing the docstring afterwards does not refresh the gloss
+    without `--force` on the block, which also discards every hand edit.
+
 ## Runs
+
+### Run 2, 2026-11-28: *What the UK income tax model proves* (a new note, not an adoption)
+
+- **Paper:** written from scratch for `examples/uktax` of imprimatur, 15
+  pages, 41 theorems and 11 definitions generated, 8 `\leancheck`
+  sentences; the model is Lexifina's `lean-proofs/official-checks/uk-model`
+  (lexifina/global-law, commit 6e265add), 2,900 lines, core Lean v4.35.0,
+  copied as the example's host (external mode).
+- **Outcome:** every theorem of `Theorems.lean` about the tax stated:
+  35 in the `prose` view, 11 as `math` displays, 2 in the `lean` view (their
+  operands wider than a line); 155 formulas, all validated, `check` clean,
+  `validate = "error"`; PDF with no overfull line.
+- **Cost:** about two hours. The host built in 30 s; each `imprimatur build`
+  took 3 s once the extractor was cached. The time went to notation (five
+  rounds) and to TeX width problems (four rounds), not to Lean.
+- **What was hard:** lessons 8–16. Phases 1–2 did not apply (no paper to
+  match); Phase 3's advice carried over as it stands.
+- **Skill changes:** none to SKILL.md; lessons 8–22 added here. 17 after
+  the user asked for the links the other examples' PDFs carry; 18–22 after
+  they asked for a typed layer (`UkTax/Typed.lean`, 58 theorems transported
+  from the model's, the closed form re-defined in unit-carrying types and
+  proved equal) and for it to be stated in the note. The typed section cost
+  about two hours, most of it on reading back (lessons 18–19): the typed
+  and untyped developments share a subject, so every shared text was two
+  readings.
 
 ### Run 1, 2026-10-21: *The Partition Principle does not imply Choice*
 

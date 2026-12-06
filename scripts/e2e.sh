@@ -58,7 +58,7 @@ keep_timing() {  # keep_timing WORK COMMAND: a build's or a check's timing file,
 
 # One test per example, named so docs/TESTING.md can refer to it. An example
 # without a name here is an error, so none is skipped by accident.
-TESTS=(e2e/external e2e/minimal e2e/riemann e2e/semantics e2e/sidecar)
+TESTS=(e2e/external e2e/minimal e2e/riemann e2e/semantics e2e/sidecar e2e/uktax)
 # And two tests that are not examples: e2e/show and e2e/fixture-views, below.
 
 # External mode needs an extractor built for the examples' toolchain. It goes in

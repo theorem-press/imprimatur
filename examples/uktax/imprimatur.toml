@@ -1,0 +1,31 @@
+schema = 1
+main = "paper.tex"
+lean_project = "host"
+mode = "external"
+imports = ["UkTax.Theorems", "UkTax.Typed"]
+notation = ["notation/UkTaxTeX.lean"]
+# The PDF is published: a rendering that does not read back is an error.
+validate = "error"
+strip_namespaces = ["UkTax", "UkTax.Typed", "UkTax.Typed.Amount", "UkTax.Params", "UkTax.PersonResult", "UkTax.HouseholdResult", "UkTax.Charged"]
+
+# The public version links every statement, definition and row of the index to
+# its Lean in the host on GitHub (DESIGN §11): the host is Lexifina's model,
+# copied from lexifina/global-law at commit 6e265add, with UkTax/Typed.lean
+# added here, so the links go to this repository:
+# imprimatur build --profile public --commit "$(git rev-parse HEAD)"
+[profile.public]
+source_links = "url"
+url_template = "https://github.com/theorem-press/imprimatur/blob/{commit}/examples/uktax/host/{path}#L{line}"
+
+[aliases]
+# A theorem of the model, as a sentence.
+leantheorem = { view = "prose", wrap = "theorem", label = "thm:{key}" }
+# A theorem whose statement is too long for a sentence, as a display.
+leandisplay = { view = "math", wrap = "theorem", label = "thm:{key}", template = "\\label{{label}}\n\\[{content}\\]" }
+# A theorem whose operands are wider than a line, as Lean prints it.
+leancode = { view = "lean", wrap = "theorem", label = "thm:{key}" }
+# The closed form the theorems are about: definitions as their equations.
+leandefinition = { view = "math", wrap = "definition", label = "def:{key}", template = "\\label{{label}}\n\\[{content}\\]" }
+# The index of notation, and where each theorem comes from.
+leannotation = { view = "vocabulary|scope=all", template = "{\\footnotesize\\setlength{\\linewidth}{.7\\linewidth}\n{content}}" }
+leanprovenance = { view = "provenance", template = "{\\footnotesize\n{content}}" }
