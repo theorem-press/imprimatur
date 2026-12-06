@@ -29,24 +29,37 @@ compare() {  # compare GOT EXPECTED-FILE NAME [loose]
   # break lines (poppler 25.x, in the ubuntu-26.04 runner image of November
   # 2026, joins `free` and `name` across a line end as `freename`). The text
   # in content order is what the test is about, so the files are compared
-  # with every space and newline removed. The diff shown is then one word per
-  # line, so that it names the words that differ rather than the lines that
-  # merely break or space differently (a line diff of a 19-page note showed
-  # 40 lines of spacing before the first real difference).
+  # with every space and newline removed. The differences shown are then runs
+  # of the stripped texts, each with some context, so that they are what the
+  # comparison saw and not the lines that merely break or space differently
+  # (a line diff of a 19-page note showed 40 lines of spacing before the
+  # first real difference, and a word diff 60).
   local got=$1 want=$2 name=$3 loose=${4:-}
   if [ "${UPDATE_GOLDEN:-}" = 1 ]; then
     mkdir -p "$(dirname "$want")"
     if ! cmp -s "$got" "$want" 2>/dev/null; then cp "$got" "$want"; echo "  updated $want"; fi
   elif [ "$loose" = loose ]; then
     if ! cmp -s <(tr -d '[:space:]' < "$want") <(tr -d '[:space:]' < "$got"); then
-      diff -u <(tr -s '[:space:]' '\n' < "$want") <(tr -s '[:space:]' '\n' < "$got") > "$got.diff" 2>&1 || true
-      echo "  FAIL: $name differs from $want (one word per line):"; head -60 "$got.diff" | sed 's/^/    /'
+      stripped_diff "$want" "$got" > "$got.diff" 2>&1 || true
+      echo "  FAIL: $name differs from $want (whitespace removed; expected, then got):"; head -60 "$got.diff" | sed 's/^/    /'
       status=1
     fi
   elif ! diff -u "$want" "$got" > "$got.diff" 2>&1; then
     echo "  FAIL: $name differs from $want:"; head -40 "$got.diff" | sed 's/^/    /'
     status=1
   fi
+}
+
+stripped_diff() {  # stripped_diff WANT GOT: the runs that differ once all whitespace is removed
+  python3 - "$1" "$2" <<'PY'
+import sys, difflib
+a, b = ["".join(open(f, encoding="utf-8").read().split()) for f in sys.argv[1:3]]
+sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+for n, (tag, i1, i2, j1, j2) in enumerate(op for op in sm.get_opcodes() if op[0] != "equal"):
+    if n == 20: print("..."); break
+    print(f"at {i1}: ...{a[max(0, i1-40):i1]}[{a[i1:i2]}]{a[i2:i2+40]}...")
+    print(f"{' ' * (len(str(i1)) + 4)}...{b[max(0, j1-40):j1]}[{b[j1:j2]}]{b[j2:j2+40]}...")
+PY
 }
 
 normalise() {  # pdftotext output, independent of small TeX differences
