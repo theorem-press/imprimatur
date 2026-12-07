@@ -68,7 +68,7 @@
       "decl": "MathlibPack.functions",
       "doc": "Functions of the reals and the complex numbers.",
       "kind": "theorem",
-      "macros": ["\\Im", "\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanUsesSorry", "\\Re", "\\cos", "\\exp", "\\in", "\\lVert", "\\leanmetasource", "\\log", "\\lvert", "\\mathbb", "\\mathrm", "\\pi", "\\rVert", "\\rvert", "\\sin", "\\sqrt", "\\wedge"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanUsesSorry", "\\cos", "\\exp", "\\in", "\\lVert", "\\leanmetasource", "\\log", "\\lvert", "\\mathbb", "\\mathrm", "\\operatorname", "\\pi", "\\rVert", "\\rvert", "\\sin", "\\sqrt", "\\wedge"],
       "sigHash": "594655657a4819f139a09e943ee5fdbc795a2b4ec5a7a85d93cafcfe9835ab2c",
       "sorry": true,
       "source": {
@@ -82,9 +82,9 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{functions} (\\LeanBound{x} \\LeanBound{y} : \\LeanConst{Real}) (\\LeanBound{z} \\LeanBound{v} : \\LeanConst{Complex}) :\\LeanNewline\n\\LeanIndent{2}\\LeanBound{x}.log = (\\LeanBound{x} + \\LeanNumber{1}).exp ∧\\LeanNewline\n\\LeanIndent{4}\\LeanBound{x}.sqrt < \\LeanConst{Real.pi} ∧\\LeanNewline\n\\LeanIndent{6}\\LeanBound{x}.sin = \\LeanBound{y}.cos ∧\\LeanNewline\n\\LeanIndent{8}\\LeanConst{Real.logb} \\LeanNumber{2} \\LeanBound{x} = (\\LeanBound{x}.logb \\LeanBound{y}).log ∧\\LeanNewline\n\\LeanIndent{10}\\LeanBound{z}.re + \\LeanBound{z}.im = Complex.I.re ∧ \\LeanConst{abs} \\LeanBound{x} = \\LeanConst{Norm.norm} \\LeanBound{v}}",
-        "math": "\\LeanMath{\\log x = \\exp (x + 1) \\wedge \\sqrt{x} < \\pi \\wedge \\sin x = \\cos y \\wedge \\log_{2} x = \\log \\log_{x} y \\wedge \\Re z + \\Im z = \\Re \\mathrm{i} \\wedge \\lvert x \\rvert = \\lVert v \\rVert}",
+        "math": "\\LeanMath{\\log x = \\exp (x + 1) \\wedge \\sqrt{x} < \\pi \\wedge \\sin x = \\cos y \\wedge \\log_{2} x = \\log \\log_{x} y \\wedge \\operatorname{Re}(z) + \\operatorname{Im}(z) = \\operatorname{Re}(\\mathrm{i}) \\wedge \\lvert x \\rvert = \\lVert v \\rVert}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{sorryAx}{\\LeanUsesSorry}{Functions of the reals and the complex numbers.}",
-        "prose": "\\LeanProse{Let $x, y \\in \\mathbb{R}$ and $z, v \\in \\mathbb{C}$. Then (1)~$\\log x = \\exp (x + 1)$, (2)~$\\sqrt{x} < \\pi$, (3)~$\\sin x = \\cos y$, (4)~$\\log_{2} x = \\log \\log_{x} y$, (5)~$\\Re z + \\Im z = \\Re \\mathrm{i}$ and (6)~$\\lvert x \\rvert = \\lVert v \\rVert$.}"
+        "prose": "\\LeanProse{Let $x, y \\in \\mathbb{R}$ and $z, v \\in \\mathbb{C}$. Then (1)~$\\log x = \\exp (x + 1)$, (2)~$\\sqrt{x} < \\pi$, (3)~$\\sin x = \\cos y$, (4)~$\\log_{2} x = \\log \\log_{x} y$, (5)~$\\operatorname{Re}(z) + \\operatorname{Im}(z) = \\operatorname{Re}(\\mathrm{i})$ and (6)~$\\lvert x \\rvert = \\lVert v \\rVert$.}"
       }
     },
     "MathlibPack.graphs": {

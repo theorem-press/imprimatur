@@ -22,7 +22,7 @@ checked against the statement it describes. Neither tool reads the proof.
 The claims use four of Mathlib’s definitions: the zeta function ζ, the Dirichlet
 characters Char(N), their L-functions L(χ, s), and primitivity. None of them is
 elementary, and Mathlib does not define ζ by its Dirichlet series, which converges
-only to the right of ℜs = 1, but as a meromorphic function on all of C, built
+only to the right of Re(s) = 1, but as a meromorphic function on all of C, built
 from the Mellin transform of a theta function. This section pulls that chain of
 definitions in from Mathlib, from the bottom up, so that the note says what it
 claims without reference to Mathlib’s text: each definition uses only real and
@@ -144,7 +144,7 @@ Z
 exp(−x) · xs−1
 dx
 Fact 5 (The Gamma function, where the integral converges).
-0 < ℜs =⇒ Γ(s) = Γ
+0 < Re(s) =⇒ Γ(s) = Γ
 R
 (s)
 Fact 6 (The Gamma function, elsewhere).
@@ -177,7 +177,7 @@ Definition 15 (The odd part).
 a (s) = Λ−
 a (s)/ΓR(s + 1)
 The Hurwitz zeta function is the sum of the two parts, and the zeta function
-is the even part at the point 0 of the circle. For ℜs > 1 these agree with the
+is the even part at the point 0 of the circle. For Re(s) > 1 these agree with the
 series
 P
 n≥0(n + a)−s
@@ -225,7 +225,7 @@ headline theorem proves that proposition. The claim is stated here with the
 definition unfolded: a zero of ζ that is not one of the trivial zeros, and is not
 the point 1, has real part one half.
 Claim 1 (The Riemann Hypothesis). Let s ∈ C. Assume ζ(s) = 0, s ̸=
-−2(n + 1) for every n ∈ N and s ̸= 1. Then ℜs = 1
+−2(n + 1) for every n ∈ N and s ̸= 1. Then Re(s) = 1
 2 .
 Two clauses deserve a word. The trivial zeros are the negative even integers,
 where ζ vanishes for reasons that have nothing to do with the hypothesis. The
@@ -234,7 +234,7 @@ at the pole s = 1 it takes an arbitrary value, so a statement about its zeros
 must set that point aside. The same claim, written with its hypotheses as an
 implication rather than inside Mathlib’s definition, reads the same:
 Claim 2 (The Riemann Hypothesis, restated). Let s ∈ C. Assume ζ(s) = 0,
-s ̸= −2(n + 1) for every n ∈ N and s ̸= 1. Then ℜs = 1
+s ̸= −2(n + 1) for every n ∈ N and s ̸= 1. Then Re(s) = 1
 2 .
 3 Dirichlet L-functions
 The archive extends the method to the Generalized Riemann Hypothesis. A
@@ -246,13 +246,14 @@ at s = 1, where L(1, s) is ζ(s) and has its pole, which Mathlib again gives an
 arbitrary value.
 Claim 3 (No zeros right of the line). Let N ∈ N, χ ∈ Char(N) and s ∈ C.
 Assume N ̸= 0, 1
-2 < ℜs and χ ̸= 1 ∨ s ̸= 1. Then L(χ, s) ̸= 0.
+2 < Re(s) and χ ̸= 1 ∨ s ̸= 1. Then L(χ, s) ̸= 0.
 The Generalized Riemann Hypothesis itself is the next claim: every zero of
 an L-function in the critical strip lies on the critical line. Mathlib’s characters
 are indexed by a modulus N ∈ N that must not be zero, a hypothesis Lean
 keeps in an instance binder and the claim states in words.
 Claim 4 (The Generalized Riemann Hypothesis). Let N ∈ N, χ ∈ Char(N)
-and s ∈ C. Assume N ̸= 0, 0 < ℜs, ℜs < 1 and L(χ, s) = 0. Then ℜs = 1
+and s ∈ C. Assume N ̸= 0, 0 < Re(s), Re(s) < 1 and L(χ, s) = 0. Then
+Re(s) = 1
 2 .
 A character is primitive when it is not induced from a character of a smaller
 modulus. The last claim is the hypothesis for primitive characters, which implies
@@ -260,8 +261,8 @@ the general one, since the L-function of an imprimitive character differs from
 that of the primitive character inducing it by finitely many Euler factors, none
 of which vanishes in the strip.
 Claim 5 (The hypothesis for primitive characters). Let N ∈ N, χ ∈ Char(N)
-and s ∈ C. Assume N ̸= 0, χ is primitive, 0 < ℜs, ℜs < 1 and L(χ, s) = 0.
-Then ℜs = 1
+and s ∈ C. Assume N ̸= 0, χ is primitive, 0 < Re(s), Re(s) < 1 and L(χ, s) =
+0. Then Re(s) = 1
 2 .
 4 What is checked, and what is not
 The table below lists each claim with its Lean declaration and the axioms it rests
@@ -355,7 +356,6 @@ x ofReal The natural inclusion of the real
 numbers into the complex numbers
 π ofReal The natural inclusion of the real
 numbers into the complex numbers
-ℜs re The real part of a complex number
 Char(N) DirichletCharacter The type of Dirichlet characters of
 level n
 χ factors through d FactorsThrough χ of level n factors through a Dirich-

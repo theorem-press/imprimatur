@@ -193,8 +193,11 @@ def mathlib : Array NotationRule :=
   rule "mathlib" `Real.sin 1 "\\sin #a" 72 (sort := "Real") (holes := "Real"),
   rule "mathlib" `Real.cos 1 "\\cos #a" 72 (sort := "Real") (holes := "Real"),
   rule "mathlib" `Real.logb 2 "\\log_{#a} #b" 72 (sort := "Real") (holes := "Real"),
-  rule "mathlib" `Complex.re 1 "\\Re #a" 72 (sort := "Real") (holes := "Complex"),
-  rule "mathlib" `Complex.im 1 "\\Im #a" 72 (sort := "Real") (holes := "Complex"),
+  -- The real and imaginary parts take their parentheses with them, as they
+  -- are written in analysis: `\operatorname{Re}(s)`, not `\Re s`, which is
+  -- also the Fraktur ℜ in LaTeX.
+  rule "mathlib" `Complex.re 1 "\\operatorname{Re}(#a)" (sort := "Real") (holes := "Complex"),
+  rule "mathlib" `Complex.im 1 "\\operatorname{Im}(#a)" (sort := "Real") (holes := "Complex"),
   rule "mathlib" `Complex.I 0 "\\mathrm{i}" (sort := "Complex"),
   rule "mathlib" `abs 1 "\\lvert #a \\rvert" (sort := "?α") (holes := "?α"),
   rule "mathlib" `Norm.norm 1 "\\lVert #a \\rVert" (sort := "Real"),

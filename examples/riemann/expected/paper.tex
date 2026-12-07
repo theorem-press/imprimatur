@@ -55,7 +55,7 @@ The claims use four of Mathlib's definitions: the zeta function $\zeta$, the
 Dirichlet characters $\mathrm{Char}(N)$, their $L$-functions $L(\chi, s)$,
 and primitivity. None of them is elementary, and Mathlib does not define
 $\zeta$ by its Dirichlet series, which converges only to the right of
-$\Re s = 1$, but as a meromorphic function on all of $\mathbb{C}$, built from
+$\operatorname{Re}(s) = 1$, but as a meromorphic function on all of $\mathbb{C}$, built from
 the Mellin transform of a theta function. This section pulls that chain of
 definitions in from Mathlib, from the bottom up, so that the note says what
 it claims without reference to Mathlib's text: each definition uses only
@@ -179,9 +179,9 @@ factor of the functional equation.
 \[\LeanMath{\begin{aligned}\Gamma^{\!\int}(s) &= \int_{(0, \infty)} \exp(-x) \cdot x^{s - 1} \,\mathrm{d}x\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leanfact}[sum=c9zEDWOvsf]{Complex.Gamma_eq_integral}{The Gamma function, where the integral converges}
+\begin{leanfact}[sum=MPOBgsU-o4]{Complex.Gamma_eq_integral}{The Gamma function, where the integral converges}
 \label{fact:Complex.Gamma_eq_integral}
-\[\LeanMath{0 < \Re s \implies \Gamma(s) = \Gamma^{\!\int}(s)}\]
+\[\LeanMath{0 < \operatorname{Re}(s) \implies \Gamma(s) = \Gamma^{\!\int}(s)}\]
 \end{leanfact}
 
 \begin{leanfact}[sum=pkoPywLsXN]{Complex.Gamma_add_one}{The Gamma function, elsewhere}
@@ -225,7 +225,7 @@ value at $a$ replaced by $b$.
 
 The Hurwitz zeta function is the sum of the two parts, and the zeta
 function is the even part at the point $0$ of the circle. For
-$\Re s > 1$ these agree with the series $\sum_{n \ge 0} (n + a)^{-s}$ and
+$\operatorname{Re}(s) > 1$ these agree with the series $\sum_{n \ge 0} (n + a)^{-s}$ and
 $\sum_{n \ge 1} n^{-s}$, which Mathlib proves and this note does not need.
 
 \begin{leandefinition}[def, sum=Ewg0DTIMEo]{HurwitzZeta.hurwitzZeta}{The Hurwitz zeta function}
@@ -291,9 +291,9 @@ headline theorem proves that proposition. The claim is stated here with the
 definition unfolded: a zero of $\zeta$ that is not one of the trivial zeros,
 and is not the point $1$, has real part one half.
 
-\begin{leanclaim}[claim, unfold, sum=aBK3Bzh1sJ]{Riemann.riemannHypothesis}{The Riemann Hypothesis}
+\begin{leanclaim}[claim, unfold, sum=0lP5gQC5Uu]{Riemann.riemannHypothesis}{The Riemann Hypothesis}
 \label{claim:Riemann.riemannHypothesis}
-\LeanProse{Let $s \in \mathbb{C}$. Assume $\zeta(s) = 0$, $s \ne -2(n + 1) \text{ for every } n \in \mathbb{N}$ and $s \ne 1$. Then $\Re s = \tfrac{1}{2}$.}
+\LeanProse{Let $s \in \mathbb{C}$. Assume $\zeta(s) = 0$, $s \ne -2(n + 1) \text{ for every } n \in \mathbb{N}$ and $s \ne 1$. Then $\operatorname{Re}(s) = \tfrac{1}{2}$.}
 \end{leanclaim}
 
 Two clauses deserve a word. The trivial zeros are the negative even integers,
@@ -305,9 +305,9 @@ point aside \leancheck[claim, stmt=401b40ce3499, sig=e59b7dfe9392]{Riemann.riema
 written with its hypotheses as an implication rather than inside Mathlib's
 definition, reads the same:
 
-\begin{leanclaim}[claim, sum=Rmv4sdef3i]{Riemann.riemannZeta_eq_zero_re}{The Riemann Hypothesis, restated}
+\begin{leanclaim}[claim, sum=1ioyV3iyAK]{Riemann.riemannZeta_eq_zero_re}{The Riemann Hypothesis, restated}
 \label{claim:Riemann.riemannZeta_eq_zero_re}
-\LeanProse{Let $s \in \mathbb{C}$. Assume $\zeta(s) = 0$, $s \ne -2(n + 1) \text{ for every } n \in \mathbb{N}$ and $s \ne 1$. Then $\Re s = \tfrac{1}{2}$.}
+\LeanProse{Let $s \in \mathbb{C}$. Assume $\zeta(s) = 0$, $s \ne -2(n + 1) \text{ for every } n \in \mathbb{N}$ and $s \ne 1$. Then $\operatorname{Re}(s) = \tfrac{1}{2}$.}
 \end{leanclaim}
 
 \section{Dirichlet $L$-functions}
@@ -321,9 +321,9 @@ the right of the critical line. Its one exception is the trivial character at
 $s = 1$, where $L(1, s)$ is $\zeta(s)$ and has its pole, which Mathlib again
 gives an arbitrary value \leancheck[claim, stmt=97439b15f555, sig=b0831cea47a5]{Riemann.LFunction_ne_zero_of_half_lt_re}.
 
-\begin{leanclaim}[claim, sum=NSd92KdVig]{Riemann.LFunction_ne_zero_of_half_lt_re}{No zeros right of the line}
+\begin{leanclaim}[claim, sum=HuZlpxoJSK]{Riemann.LFunction_ne_zero_of_half_lt_re}{No zeros right of the line}
 \label{claim:Riemann.LFunction_ne_zero_of_half_lt_re}
-\LeanProse{Let $N \in \mathbb{N}$, $\chi \in \mathrm{Char}(N)$ and $s \in \mathbb{C}$. Assume $N \ne 0$, $\tfrac{1}{2} < \Re s$ and $\chi \ne 1 \vee s \ne 1$. Then $L(\chi, s) \ne 0$.}
+\LeanProse{Let $N \in \mathbb{N}$, $\chi \in \mathrm{Char}(N)$ and $s \in \mathbb{C}$. Assume $N \ne 0$, $\tfrac{1}{2} < \operatorname{Re}(s)$ and $\chi \ne 1 \vee s \ne 1$. Then $L(\chi, s) \ne 0$.}
 \end{leanclaim}
 
 The Generalized Riemann Hypothesis itself is the next claim: every zero of an
@@ -331,9 +331,9 @@ $L$-function in the critical strip lies on the critical line. Mathlib's
 characters are indexed by a modulus $N \in \mathbb{N}$ that must not be zero,
 a hypothesis Lean keeps in an instance binder and the claim states in words.
 
-\begin{leanclaim}[claim, sum=qs-bCOgVj8]{Riemann.LFunction_eq_zero_re}{The Generalized Riemann Hypothesis}
+\begin{leanclaim}[claim, sum=HZVLQe8acY]{Riemann.LFunction_eq_zero_re}{The Generalized Riemann Hypothesis}
 \label{claim:Riemann.LFunction_eq_zero_re}
-\LeanProse{Let $N \in \mathbb{N}$, $\chi \in \mathrm{Char}(N)$ and $s \in \mathbb{C}$. Assume $N \ne 0$, $0 < \Re s$, $\Re s < 1$ and $L(\chi, s) = 0$. Then $\Re s = \tfrac{1}{2}$.}
+\LeanProse{Let $N \in \mathbb{N}$, $\chi \in \mathrm{Char}(N)$ and $s \in \mathbb{C}$. Assume $N \ne 0$, $0 < \operatorname{Re}(s)$, $\operatorname{Re}(s) < 1$ and $L(\chi, s) = 0$. Then $\operatorname{Re}(s) = \tfrac{1}{2}$.}
 \end{leanclaim}
 
 A character is primitive when it is not induced from a character of a smaller
@@ -343,9 +343,9 @@ differs from that of the primitive character inducing it by finitely many
 Euler factors, none of which vanishes in the strip
 \leancheck[claim, stmt=1f55c6cd1260, sig=144e037ec313]{Riemann.LFunction_eq_zero_re_of_isPrimitive, Riemann.LFunction_eq_zero_re}.
 
-\begin{leanclaim}[claim, sum=oM-6c5yAF7]{Riemann.LFunction_eq_zero_re_of_isPrimitive}{The hypothesis for primitive characters}
+\begin{leanclaim}[claim, sum=n3SYBEomwy]{Riemann.LFunction_eq_zero_re_of_isPrimitive}{The hypothesis for primitive characters}
 \label{claim:Riemann.LFunction_eq_zero_re_of_isPrimitive}
-\LeanProse{Let $N \in \mathbb{N}$, $\chi \in \mathrm{Char}(N)$ and $s \in \mathbb{C}$. Assume $N \ne 0$, $\chi \text{ is primitive}$, $0 < \Re s$, $\Re s < 1$ and $L(\chi, s) = 0$. Then $\Re s = \tfrac{1}{2}$.}
+\LeanProse{Let $N \in \mathbb{N}$, $\chi \in \mathrm{Char}(N)$ and $s \in \mathbb{C}$. Assume $N \ne 0$, $\chi \text{ is primitive}$, $0 < \operatorname{Re}(s)$, $\operatorname{Re}(s) < 1$ and $L(\chi, s) = 0$. Then $\operatorname{Re}(s) = \tfrac{1}{2}$.}
 \end{leanclaim}
 
 \section{What is checked, and what is not}
@@ -382,7 +382,7 @@ Mathlib's definitions; in particular, $\zeta$ is Mathlib's
 \texttt{riemannZeta}, whose value at $1$ is the reason for the clause
 $s \ne 1$ above.
 
-\begin{leannotation}[sum=Gk-g3vHXf1, dflt=w8VEQGt5ot]{Notation}{Index of notation}
+\begin{leannotation}[sum=U_kP6mAgBu, dflt=AEM4HE8S8F]{Notation}{Index of notation}
 \begin{longtable}{@{}l@{\quad}l@{\quad}p{.45\linewidth}@{}}
 \multicolumn{3}{@{}l}{\textit{Lean}}\\
 $\tfrac{1}{2}$ & \texttt{HDiv.hDiv} & \leanslot{HDiv.hDiv/0}{\LeanCodeInline{a / b} computes the result of dividing \LeanCodeInline{a} by \LeanCodeInline{b}}\\
@@ -398,7 +398,6 @@ $\Gamma_{\mathbb{R}}(s)$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/SpecialFunct
 $e^{z}$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/Complex/Exponential.lean}{62}{\texttt{exp}} & \leanslot{Complex.exp/0}{The complex exponential function, defined via its Taylor series}\\
 $x$ & \LeanSourceRef[mathlib]{Mathlib/Basic/Complex/Basic.lean}{83}{\texttt{ofReal}} & \leanslot{Complex.ofReal/0}{The natural inclusion of the real numbers into the complex numbers}\\
 $\pi$ & \LeanSourceRef[mathlib]{Mathlib/Basic/Complex/Basic.lean}{83}{\texttt{ofReal}} & \leanslot{Complex.ofReal/1}{The natural inclusion of the real numbers into the complex numbers}\\
-$\Re s$ & \LeanSourceRef[mathlib]{Mathlib/Basic/Complex/Basic.lean}{37}{\texttt{re}} & \leanslot{Complex.re/0}{The real part of a complex number}\\
 $\mathrm{Char}(N)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{40}{\texttt{DirichletCharacter}} & \leanslot{DirichletCharacter/0}{The type of Dirichlet characters of level \LeanCodeInline{n}}\\
 $\chi \text{ factors through } d$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{115}{\texttt{FactorsThrough}} & \leanslot{DirichletCharacter.FactorsThrough/0}{\LeanCodeInline{χ} of level \LeanCodeInline{n} factors through a Dirichlet character \LeanCodeInline{χ₀} of level \LeanCodeInline{d} if \LeanCodeInline{d ∣ n} and \LeanCodeInline{χ₀ = χ ∘ (ZMod n → ZMod d)}}\\
 $\chi \text{ is primitive}$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{292}{\texttt{IsPrimitive}} & \leanslot{DirichletCharacter.IsPrimitive/0}{A character is primitive if its level is equal to its conductor}\\
