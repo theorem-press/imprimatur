@@ -66,7 +66,8 @@ PAp(a) =
 
 2 · £Ap − (a − £Lp)+
 200
-+
+
++
 The Step 3 income of a non-savings earner is the income less the allowance,
 and the Step 5 tax charges it at the basic, higher and additional rates (ρb
 p, ρh
@@ -97,7 +98,8 @@ S(N) = (N − £(
 
 2514000 − (N − 10000000)+
 200
-+
+
++
 ))+
 Definition 9 (Tax by band, 2025-26).
 B(t) = 2000 · ∥t∥3770000
@@ -235,13 +237,13 @@ Theorem 20 (The steps of the charge).
 ∧(∀j : N<100, HICBC225160(j + 1) − HICBC225160(j) ∈ [22, 23])
 ∧(∀j : N<100, HICBC314860(j + 1) − HICBC314860(j) ∈ [31, 32])
 ∧(∀j : N<100, HICBC404560(j + 1) − HICBC404560(j) ∈ [40, 41])
-∧HICBC135460(100) = 1354
-∧HICBC404560(100) = 4045 ∧ HICBC404560(0) = 0
+∧HICBC135460(100) = 1354 ∧ HICBC404560(100) = 4045 ∧ HICBC404560(0)
+= 0
 Theorem 21 (The larger step occurs).
 (∃j, HICBC135460(j + 1) − HICBC135460(j) = 14) ∧ (∃j,
-HICBC225160(j + 1) − HICBC225160(j) = 23)
-∧(∃j, HICBC314860(j + 1) − HICBC314860(j) = 32)
-∧(∃j, HICBC404560(j + 1) − HICBC404560(j) = 41)
+HICBC225160(j + 1) − HICBC225160(j) = 23) ∧ (∃j, HICBC314860(j + 1)
+−HICBC314860(j) = 32) ∧ (∃j, HICBC404560(j + 1) − HICBC404560(j)
+= 41)
 The steps are notches: the pound that takes one child’s claimant from
 £60,199 to £60,200 of adjusted net income costs £13 of charge, and the pound
 to £80,000 costs a family of four £41.
@@ -393,10 +395,9 @@ dividends are £24,437, the election pays £141.75 under the statute and nothing
 under PolicyEngine’s rule.
 Theorem 38 (F3: the full transfer).
 IT(couple([⟨wages £1603⟩, ⟨wages £6155⟩], dividends £24437))
-= 38806
-∧ITPEMA
-(couple([⟨wages £1603⟩, ⟨wages £6155⟩], dividends £24437))
-= 52981
+= 38806 ∧ ITPEMA
+(couple([⟨wages £1603⟩,
+⟨wages £6155⟩], dividends £24437)) = 52981
 Lastly HMRC’s own rates table leaves the pound from £125,140 to £125,141
 in no band, the higher rate ending at “£125,140” and the additional rate starting
 “over £125,141”. The statute charges it at 45 %.
@@ -414,19 +415,15 @@ and £50,270; the 139 per £2 is 69.5 % in the taper band.
 Theorem 40 (A Scottish taxpayer on £50,000).
 pence(IT(Scot⟨wages £50000⟩)) = 901380
 Theorem 41 (Scotland against the rest of the UK).
-[burdenScot(20000) − burdenScot(19999),
-burdenScot(40001) − burdenScot(40000),
-burdenScot(45001) − burdenScot(45000),
-burdenScot(60001) − burdenScot(60000),
-burdenScot(80001) − burdenScot(80000),
-burdenScot(110002) − burdenScot(110000),
+[burdenScot(20000) − burdenScot(19999), burdenScot(40001)
+−burdenScot(40000), burdenScot(45001) − burdenScot(45000),
+burdenScot(60001) − burdenScot(60000), burdenScot(80001)
+−burdenScot(80000), burdenScot(110002) − burdenScot(110000),
 burdenScot(130001) − burdenScot(130000)] = [28, 29, 50, 44, 47, 139,
-50] ∧ [burdenrUK(20000) − burdenrUK(19999),
-burdenrUK(40001) − burdenrUK(40000),
-burdenrUK(45001) − burdenrUK(45000),
-burdenrUK(60001) − burdenrUK(60000),
-burdenrUK(80001) − burdenrUK(80000),
-burdenrUK(110002) − burdenrUK(110000),
+50] ∧ [burdenrUK(20000) − burdenrUK(19999), burdenrUK(40001)
+−burdenrUK(40000), burdenrUK(45001) − burdenrUK(45000),
+burdenrUK(60001) − burdenrUK(60000), burdenrUK(80001)
+−burdenrUK(80000), burdenrUK(110002) − burdenrUK(110000),
 burdenrUK(130001) − burdenrUK(130000)] = [28, 28, 28, 42, 42, 124,
 47]
 11 The same theorems, with the units in the
@@ -494,10 +491,14 @@ an odd one 80p. The model’s own statement (Theorem 9) is the disjunction;
 this one is proved from the closed form in the same way, with the parity carried
 through:
 Theorem 45 (Pound by pound, in pence).
-100000 ≤ y ∧ y + 1 ≤ 125140
-=⇒ T(£(y + 1)) − T(£y) =
-(
-40p if y mod 2 = 0
+100000 ≤ y ∧ y + 1 ≤ 125140 =⇒ T(£(y + 1)) − T(£y) =
+
+
+
+
+
+40p if y mod 2
+= 0
 80p otherwise
 Theorem 46 (Never more than the wages, in pence). Let y ∈ Pounds and
 cb ∈ Pence. Assume 0 ≤ y, 0 ≤ cb and cb ≤ 2800000. Then pence(T(£y)) +
@@ -553,7 +554,6 @@ Thm. 11, p. 5 above taper 45 UkTax/Theorems.lean:317 standard
 Thm. 12, p. 5 taper band exact UkTax/Theorems.lean:329 standard
 Thm. 13, p. 5 hrl is taper end UkTax/Theorems.lean:347 standard
 Thm. 14, p. 5 class1Of step UkTax/Theorems.lean:387 standard
-Result Lean Source Axioms
 Thm. 15, p. 5 taper 62 with ni UkTax/Theorems.lean:395 standard
 Thm. 16, p. 5 combined 42 47 UkTax/Theorems.lean:404 standard
 Thm. 17, p. 5 hicbc le cb UkTax/Theorems.lean:415 standard
@@ -561,6 +561,7 @@ Thm. 18, p. 5 hicbc mono UkTax/Theorems.lean:430 standard
 Thm. 19, p. 6 child benefit k UkTax/Theorems.lean:450 standard
 Thm. 20, p. 6 hicbc steps UkTax/Theorems.lean:460 standard
 Thm. 21, p. 6 hicbc max steps UkTax/Theorems.lean:469 standard
+Result Lean Source Axioms
 Thm. 22, p. 6 hicbc notches UkTax/Theorems.lean:515 standard
 Thm. 23, p. 6 it ni 200 in hicbc band UkTax/Theorems.lean:477 standard
 Thm. 24, p. 6 highest marginal four children UkTax/Theorems.lean:495 standard
@@ -594,284 +595,567 @@ A Index of notation
 The notation of the note, each entry with the Lean constant it stands for,
 grouped by where the constant is defined: the model’s own (UkTax) and Lean’s.
 Lean
-N<n Fin Natural numbers less than
-some upper bound
-j Fin.val The number that is strictly
-less than n
-a + b HAdd.hAdd a + b computes the sum of a
-and b
-£y HMul.hMul The amount y pounds in
-pence, 100·y, as the theorems
-write it
-a − b HSub.hSub a - b computes the differ-
-ence of a and b
-[a, . . . , a]n List.replicate Creates a list that contains n
-copies of a
-a
+N<n Fin Nat  Type Natural numbers
+less than some
+upper bound
+j Fin.val {n : Nat}  Fin
+n  Nat
+The number that is
+strictly less than n
+a + b HAdd.hAdd {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HAdd α
+β γ]  α  β 
+γ
+a + b computes the
+sum of a and b
+£y HMul.hMul {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HMul α
+β γ]  α  β 
+γ
+The amount y
+pounds in pence,
+100 · y, as the
+theorems write it
+a − b HSub.hSub {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HSub α
+β γ]  α  β 
+γ
+a - b computes the
+difference of a and b
+[a, . . . , a]n List.replicate {α : Type u} 
+Nat  α  List
+α
+Creates a list that
+contains n copies of
+a
+ a
 b
 
-Neg.neg -a computes the negative or
-opposite of a
+Neg.neg {α : Type u} 
+[self : Neg α]
+ α  α
+-a computes the
+negative or oppo-
+site of a
 (
 a c
 b else
-ite if c then t else e is nota-
-tion for ite c t e, ”if-then-
-else”, which decides to return
-t or e depending on whether
-c is true or false
+ite {α : Sort u} 
+(c : Prop)  [h
+: Decidable c]
+ α  α  α
+if c then t else
+e is notation for
+ite c t e, ”if-
+then-else”, which
+decides to return t
+or e depending on
+whether c is true
+or false
 UkTax
-⟨wages £w⟩ Adult.mk An adult of a household, with
+⟨wages £w⟩ Adult.mk Nat  Int  Int
+ Int  Bool 
+Adult
+An adult of a
+household, with
 wages in pounds
-PSA(x) psa The savings allowance ap-
-plied (s. 12B), in pence
-PSAr(x) psa The savings allowance ap-
-plied under a reading
-taxl(c1, c2, t) tax The tax on given slices
-against given limits, Steps 4
-and 5, in ticks
-Elections Elections What a married couple
-chooses together, as it
-touches one of them
-couple(as) Household.mk A married couple
-couple(as, dividends £d) Household.mk A married couple with joint
-dividends in pounds
-IT(h) incomeTax The household’s income tax:
-the s. 23 liabilities less relief
+PSA(x) psa Charged  Int The savings al-
+lowance applied (s.
+12B), in pence
+PSAr(x) psa Charged  Int The savings al-
+lowance applied
+under a reading
+taxl(c1, c2, t) tax Params 
+Charged  Int
+The tax on given
+slices against given
+limits, Steps 4 and
+5, in ticks
+Elections Elections Type What a married
+couple chooses
+together, as it
+touches one of
+them
+couple(as) Household.mk String  Nat 
+List Adult 
+Bool  List Nat
+ Int  Int 
+Int  Int  Int
+ Int  Bool 
+Household
+A married couple
+couple(as, dividends £d) Household.mk String  Nat 
+List Adult 
+Bool  List Nat
+ Int  Int 
+Int  Int  Int
+ Int  Bool 
+Household
+A married couple
+with joint divi-
+dends in pounds
+IT(h) incomeTax HouseholdResult
+ Int
+The household’s in-
+come tax: the s. 23
+liabilities less relief
 at source, in pence
-ITr(h) incomeTax The same under a reading
-⟨b, h⟩ Limits.mk The basic and higher rate lim-
-its, in pence
-NS(x) NsOnly An individual with non-
-savings income only, and no
-gifts, pension contributions
-or blindness
-Params Params The numbers Parliament
-fixed for a tax year
-ρa
-p additionalRate The additional rate, s. 6(2),
-in basis points
-ρb
-p basicRate The basic rate, s. 6(2), in ba-
-sis points
-BRLp basicRateLimit The basic rate limit, s. 10(5),
-in pounds
-BRLp brl The basic rate limit in pounds
-(section 10(5))
-ϑp hicbcL The threshold L of the child
-benefit charge in pounds, “L
-is £60,000” (ITEPA 2003 sec-
-tion 681B(1)(a))
-σp hicbcStep X in ITEPA 2003 s. 681C(2):
-£200
-θp hicbcThreshold L in ITEPA 2003 s.
-681B(1)(a): £60,000
-ςp hicbcX The step X of the charge in
-pounds, “X is £200” (section
-681C(2))
-ρh
-p higherRate The higher rate, s. 6(2), in
-basis points
-HRLp higherRateLimit The higher rate limit, s.
-10(5A): twice the allowance
-plus the income limit, in
-pounds
-HRLp hrl The higher rate limit in
-pounds (section 10(5A))
-p uses the s. 10(5A) formula hrlOverride Before 2023-24 the higher
-rate limit was a figure, not the
-formula
-Ap pa The personal allowance in
-pounds (ITA 2007 section
-35(1))
-Lp paIncomeLimit The income limit of s. 35(2),
-in pounds
-Lp paLimit The income limit for the al-
-lowance in pounds (section
-35(2))
-Ap personalAllowance The personal allowance of s.
-35(1), in pounds
-ϱa
-p rateAdditional The additional rate in basis
-points
-ϱb
-p rateBasic The basic rate in basis points
-(section 6(2))
-ϱh
-p rateHigher The higher rate in basis
-points
-Person Person One individual’s income and
-payments for the tax year, in
-whole pounds
-age(x) Person.age Age on 6 April 2025 (the start
-of the tax year)
-wages(x) Person.employment Employment income (ITEPA
-2003 Part 2); also the earn-
-ings for Class 1 contributions
-⟨gift £g⟩ Person.mk An individual with the named
-incomes and payments in
-pounds; every other field at
-its default
-⟨interest £i, dividends £d⟩ Person.mk The same
-⟨wages £e, dividends £d, pension £c⟩ Person.mk The same
-⟨wages £e, gains £g⟩ Person.mk The same
-⟨wages £e, interest £i⟩ Person.mk The same
-Scot⟨wages £e⟩ Person.mk A Scottish taxpayer with
-wages; every other field at its
-default
-N(x) Person.nonSavings Non-savings income (Step 1),
+ITr(h) incomeTax HouseholdResult
+ Int
+The same under a
+reading
+⟨b, h⟩ Limits.mk Int  Int 
+Limits
+The basic and
+higher rate limits,
 in pence
-CGT(x) cgt Capital gains tax (TCGA
-1992 ss. 1H to 1K), in ticks
-Class1r
-(x) class1 Primary Class 1 contribu-
-tions, in ticks
-IT(x) liability The liability to income tax
-(Step 7), without the child
-benefit charge, in ticks
-ITr(x) liability The same under a reading
-income(x) totalIncome Total income (Step 1), in
+NS(x) NsOnly Person  Prop An individual
+with non-savings
+income only, and
+no gifts, pension
+contributions or
+blindness
+Params Params Type The numbers Par-
+liament fixed for a
+tax year
+ρa
+p additionalRate Params  Int The additional
+rate, s. 6(2), in
+basis points
+ρb
+p basicRate Params  Int The basic rate, s.
+6(2), in basis points
+BRLp basicRateLimit Params  Int The basic rate
+limit, s. 10(5), in
+pounds
+BRLp brl Params  Pounds The basic rate limit
+in pounds (section
+10(5))
+ϑp hicbcL Params  Pounds The threshold L of
+the child benefit
+charge in pounds,
+“L is £60,000”
+(ITEPA 2003
+section 681B(1)(a))
+σp hicbcStep Params  Int X in ITEPA 2003 s.
+681C(2): £200
+θp hicbcThreshold Params  Int L in ITEPA 2003
+s. 681B(1)(a):
+£60,000
+ςp hicbcX Params  Pounds The step X of the
+charge in pounds,
+“X is £200” (sec-
+tion 681C(2))
+ρh
+p higherRate Params  Int The higher rate, s.
+6(2), in basis points
+HRLp higherRateLimit Params  Int The higher rate
+limit, s. 10(5A):
+twice the allowance
+plus the income
+limit, in pounds
+HRLp hrl Params  Pounds The higher rate
+limit in pounds
+(section 10(5A))
+p uses the s. 10(5A) formula hrlOverride Params  Option
+Int
+Before 2023-24 the
+higher rate limit
+was a figure, not
+the formula
+Ap pa Params  Pounds The personal al-
+lowance in pounds
+(ITA 2007 section
+35(1))
+Lp paIncomeLimit Params  Int The income limit of
+s. 35(2), in pounds
+Lp paLimit Params  Pounds The income limit
+for the allowance
+in pounds (section
+35(2))
+Ap personalAllowance Params  Int The personal al-
+lowance of s. 35(1),
+in pounds
+ϱa
+p rateAdditional Params  Bp The additional rate
+in basis points
+ϱb
+p rateBasic Params  Bp The basic rate in
+basis points (sec-
+tion 6(2))
+ϱh
+p rateHigher Params  Bp The higher rate in
+basis points
+Person Person Type One individual’s in-
+come and payments
+for the tax year, in
+whole pounds
+age(x) Person.age Person  Nat Age on 6 April 2025
+(the start of the tax
+year)
+wages(x) Person.employment Person  Int Employment in-
+come (ITEPA 2003
+Part 2); also the
+earnings for Class 1
+contributions
+⟨gift £g⟩ Person.mk Nat  Bool 
+Bool  Int 
+Int  Int  Int
+ Int  Int 
+Int  Int  Int
+ Int  Person
+An individual with
+the named incomes
+and payments in
+pounds; every other
+field at its default
+⟨interest £i, dividends £d⟩ Person.mk Nat  Bool 
+Bool  Int 
+Int  Int  Int
+ Int  Int 
+Int  Int  Int
+ Int  Person
+The same
+⟨wages £e, dividends £d, pension £c⟩ Person.mk Nat  Bool 
+Bool  Int 
+Int  Int  Int
+ Int  Int 
+Int  Int  Int
+ Int  Person
+The same
+⟨wages £e, gains £g⟩ Person.mk Nat  Bool 
+Bool  Int 
+Int  Int  Int
+ Int  Int 
+Int  Int  Int
+ Int  Person
+The same
+⟨wages £e, interest £i⟩ Person.mk Nat  Bool 
+Bool  Int 
+Int  Int  Int
+ Int  Int 
+Int  Int  Int
+ Int  Person
+The same
+Scot⟨wages £e⟩ Person.mk Nat  Bool 
+Bool  Int 
+Int  Int  Int
+ Int  Int 
+Int  Int  Int
+ Int  Person
+A Scottish taxpayer
+with wages; every
+other field at its de-
+fault
+N(x) Person.nonSavings Person  Int Non-savings in-
+come (Step 1), in
 pence
-Reading Reading A reading of the statute,
-where its words and HMRC’s
-practice part company
-PEMA Reading.mk PolicyEngine-UK’s marriage
-allowance rule, for compari-
+CGT(x) cgt PersonResult 
+Int
+Capital gains tax
+(TCGA 1992 ss.
+1H to 1K), in ticks
+Class1r
+(x) class1 PersonResult 
+Int
+Primary Class 1
+contributions, in
+ticks
+IT(x) liability PersonResult 
+Int
+The liability to in-
+come tax (Step 7),
+without the child
+benefit charge, in
+ticks
+ITr(x) liability PersonResult 
+Int
+The same under a
+reading
+income(x) totalIncome PersonResult 
+Int
+Total income (Step
+1), in pence
+Reading Reading Type A reading of the
+statute, where its
+words and HMRC’s
+practice part com-
+pany
+PEMA Reading.mk Bool  RasRule
+ Bool  Bool 
+Bool  Bool 
+Reading
+PolicyEngine-UK’s
+marriage allowance
+rule, for compari-
 son
-lit12B Reading.mk ITA 2007 s. 12B(8) read lit-
-erally
-lit192 Reading.mk FA 2004 s. 192(4) read liter-
-ally: the main rates only
-⟨v⟩ mk The amount whose number
-is v, in the unit the context
+lit12B Reading.mk Bool  RasRule
+ Bool  Bool 
+Bool  Bool 
+Reading
+ITA 2007 s. 12B(8)
+read literally
+lit192 Reading.mk Bool  RasRule
+ Bool  Bool 
+Bool  Bool 
+Reading
+FA 2004 s. 192(4)
+read literally: the
+main rates only
+⟨v⟩ mk {d : Dim}  Int
+ Amount d
+The amount whose
+number is v, in
+the unit the context
 gives it
-pence(t) pence Ticks to whole pence,
-rounded down: ticksToPence
-⌊pct % of a⌋ percent pct per cent of an amount,
-rounded down to the
-unit (ITEPA 2003 section
-681C(2)–(3))
-⌊x⌋£ poundsFloor Pence to whole pounds,
-rounded down (the model’s
+pence(t) pence Ticks  Pence Ticks to
+whole pence,
+rounded down:
+ticksToPence
+⌊pct % of a⌋ percent {d : Dim} 
+Amount d  Int
+ Amount d
+pct per cent of an
+amount, rounded
+down to the unit
+(ITEPA 2003 sec-
+tion 681C(2)–(3))
+⌊x⌋£ poundsFloor Pence  Pounds Pence to whole
+pounds, rounded
+down (the model’s
 cb / 100)
-xp ticks Pence to ticks, exactly
-x val The number inside an
-amount, without its unit
+xp ticks Pence  Ticks Pence to ticks, ex-
+actly
+x val {d : Dim} 
+Amount d  Int
+The number inside
+an amount, without
+its unit
 (
 a c
 b otherwise
-Pence A choice between two
-amounts of pence
+Pence Type A choice between
+two amounts of
+pence
 a
 b
-Pence The ratio of two amounts of
-pence, a number
-Pence Pence An amount in whole pence
-Pounds Pounds An amount in whole pounds
-£x Pounds.pence Pounds to pence, gbp
+Pence Type The ratio of two
+amounts of pence, a
+number
+Pence Pence Type An amount in
+whole pence
+Pounds Pounds Type An amount in
+whole pounds
+£x Pounds.pence Pounds  Pence Pounds to pence,
+gbp
 (
 a if c
 b otherwise
-Ticks A choice between two
-amounts of ticks
+Ticks Type A choice between
+two amounts of
+ticks
 ∥b∥∞
-lo above Length of the part of [a, b]
-that lies above lo
+lo above {d : Dim} 
+Amount d 
+Amount d 
+Amount d 
+Amount d
+Length of the part
+of [a, b] that lies
+above lo
 Class1r
-(x) class1 Primary Class 1 contribu-
-tions (ticks)
-NI(y) class1Of Primary Class 1 (ticks) for
-wages y (pounds) below pen-
-sionable age, 2025-26: 8 %
-from £12,570 to £50,270, 2 %
-above
-HICBC(a, cb) hicbc The high income child benefit
-charge in pence for adjusted
-net income a and child bene-
-fit cb, both in pence (ITEPA
-2003 section 681C)
-HICBCp(a, cb) hicbc The same for any year’s pa-
-rameters
-Sp(N) nsStep3 Step 3 income (pence) of an
-individual whose only income
-is N pence of non-savings in-
-come
-T(N) nsTax The Step 5 tax (ticks) on it:
-pence in each band times the
-band’s rate in basis points
-Tp(N) nsTax The same for any year’s pa-
-rameters
+(x) class1 Reading 
+Person  Ticks
+Primary Class
+1 contributions
+(ticks)
+NI(y) class1Of Pounds  Ticks Primary Class 1
+(ticks) for wages
+y (pounds) below
+pensionable age,
+2025-26: 8 % from
+£12,570 to £50,270,
+2 % above
+HICBC(a, cb) hicbc Params  Pence
+ Pence  Pence
+The high income
+child benefit charge
+in pence for ad-
+justed net income
+a and child benefit
+cb, both in pence
+(ITEPA 2003 sec-
+tion 681C)
+HICBCp(a, cb) hicbc Params  Pence
+ Pence  Pence
+The same for any
+year’s parameters
+Sp(N) nsStep3 Params  Pence
+ Pence
+Step 3 income
+(pence) of an indi-
+vidual whose only
+income is N pence of
+non-savings income
+T(N) nsTax Params  Pence
+ Ticks
+The Step 5 tax
+(ticks) on it: pence
+in each band times
+the band’s rate in
+basis points
+Tp(N) nsTax Params  Pence
+ Ticks
+The same for any
+year’s parameters
 ∥b∥hi
-lo overlap Length of the part of [a, b]
-that lies in [lo, hi]
-PA(a) personalAllowance The personal allowance in
-pounds for adjusted net in-
-come a in pence (section 35)
-PAp(a) personalAllowance The same for any year’s pa-
-rameters
-x+ pos The positive part
-|[a, b] ∩ [lo, ∞)| above Length of the part of [a, b]
-that lies above lo
+lo overlap {d : Dim} 
+Amount d 
+Amount d 
+Amount d 
+Amount d 
+Amount d
+Length of the part
+of [a, b] that lies
+in [lo, hi]
+PA(a) personalAllowance Params  Pence
+ Pounds
+The personal al-
+lowance in pounds
+for adjusted net in-
+come a in pence
+(section 35)
+PAp(a) personalAllowance Params  Pence
+ Pounds
+The same for any
+year’s parameters
+x+ pos {d : Dim} 
+Amount d 
+Amount d
+The positive part
+|[a, b] ∩ [lo, ∞)| above Int  Int  Int
+ Int
+Length of the part
+of [a, b] that lies
+above lo
 ∥b∥∞
-lo above Length of the part of [a, b]
-that lies above lo
-B(t) bandTax Tax on Step 3 income t at 20
-/ 40 / 45 % (limits £37,700
-and £125,140), in ticks
-burdenScot(y) burdenPence An employee’s income tax +
-Class 1 (pence) for wages y,
+lo above Int  Int  Int
+ Int
+Length of the part
+of [a, b] that lies
+above lo
+B(t) bandTax Int  Int Tax on Step 3
+income t at 20 /
+40 / 45 % (lim-
+its £37,700 and
+£125,140), in ticks
+burdenScot(y) burdenPence Bool  Int 
+Int
+An employee’s in-
+come tax + Class 1
+(pence) for wages y,
 Scottish or not
-burdenrUK(y) burdenPence The same for the rest of the
-UK
-a
+burdenrUK(y) burdenPence Bool  Int 
+Int
+The same for the
+rest of the UK
+ a
 b
 
-ceilDiv Ceiling division for a positive
-divisor: Lean’s integer divi-
-sion rounds towards minus in-
-finity
-CB(ks) childBenefit Child benefit for the year, S.I.
-2006/965 reg. 2, in pence
-NI (y) class1Of Primary Class 1 (ticks) for
-wages y pounds below pen-
-sionable age, 2025-26 (8 %
-from £12,570 to £50,270, 2 %
-above)
-£y gbp Pounds to pence: the same
-amount as 100 times the
-number
-HICBC(a, cb) hicbc The high income child benefit
-charge, ITEPA 2003 s. 681C,
-in pence
-HICBCp(a, cb) hicbc The same for any year’s pa-
-rameters
-HICBCcb(j) hicbcAt The charge (pounds) at ad-
-justed net income £60,000 +
-£200 j, for child benefit cb
+ceilDiv Int  Int  Int Ceiling division for
+a positive divisor:
+Lean’s integer divi-
+sion rounds towards
+minus infinity
+CB(ks) childBenefit Params  List
+Nat  Int
+Child benefit for
+the year, S.I.
+2006/965 reg. 2, in
+pence
+NI (y) class1Of Int  Int Primary Class 1
+(ticks) for wages
+y pounds below
+pensionable age,
+2025-26 (8 % from
+£12,570 to £50,270,
+2 % above)
+£y gbp Int  Int Pounds to pence:
+the same amount as
+100 times the num-
+ber
+HICBC(a, cb) hicbc Params  Int 
+Int  Int
+The high in-
+come child benefit
+charge, ITEPA
+2003 s. 681C, in
+pence
+HICBCp(a, cb) hicbc Params  Int 
+Int  Int
+The same for any
+year’s parameters
+HICBCcb(j) hicbcAt Int  Nat  Int The charge
+(pounds) at ad-
+justed net income
+£60,000 + £200 j,
+for child benefit cb
 (pence)
-Sp(N) nsStep3 Step 3 income (pence) of an
-individual whose only income
-is N pence of non-savings in-
-come
-T(N) nsTax The Step 5 tax (ticks) on it
-Tp(N) nsTax The same for any year’s pa-
-rameters
-|[a, b] ∩ [lo, hi]| overlap Length of the part of [a, b]
-that lies in [lo, hi] (0 if they
-do not meet)
+Sp(N) nsStep3 Params  Int 
+Int
+Step 3 income
+(pence) of an indi-
+vidual whose only
+income is N pence of
+non-savings income
+T(N) nsTax Params  Int 
+Int
+The Step 5 tax
+(ticks) on it
+Tp(N) nsTax Params  Int 
+Int
+The same for any
+year’s parameters
+|[a, b] ∩ [lo, hi]| overlap Int  Int  Int
+ Int  Int
+Length of the part
+of [a, b] that lies
+in [lo, hi] (0 if
+they do not meet)
 ∥b∥hi
-lo overlap Length of the part of [a, b]
-that lies in [lo, hi] (0 if they
-do not meet)
-PA(a) personalAllowance The personal allowance of s.
-35 at an adjusted net income,
-in pounds
-PAp(a) personalAllowance The same for any year’s pa-
-rameters
-x+ pos The positive part, max 0 x
-S(N) step3 Step 3 income (pence) for
-N pence of non-savings in-
-come, with the 2025-26 num-
-bers written out
-pence(t) ticksToPence Ticks to whole pence,
-rounded down
+lo overlap Int  Int  Int
+ Int  Int
+Length of the part
+of [a, b] that lies
+in [lo, hi] (0 if
+they do not meet)
+PA(a) personalAllowance Params  Int 
+Int
+The personal al-
+lowance of s. 35 at
+an adjusted net in-
+come, in pounds
+PAp(a) personalAllowance Params  Int 
+Int
+The same for any
+year’s parameters
+x+ pos Int  Int The positive part,
+max 0 x
+S(N) step3 Int  Int Step 3 income
+(pence) for N pence
+of non-savings
+income, with the
+2025-26 numbers
+written out
+pence(t) ticksToPence Int  Int Ticks to whole
+pence, rounded
+down

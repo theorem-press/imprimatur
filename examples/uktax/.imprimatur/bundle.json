@@ -1,0 +1,1906 @@
+{
+  "entries": {
+    "Notation": {
+      "axioms": [],
+      "decl": "Notation",
+      "kind": "group",
+      "macros": ["\\LeanCodeInline", "\\LeanSourceRef", "\\begin", "\\cap", "\\dots", "\\end", "\\frac", "\\infty", "\\lVert", "\\langle", "\\lceil", "\\leanslot", "\\left", "\\lfloor", "\\linewidth", "\\mathbb", "\\mathbin", "\\mathit", "\\mathrm", "\\mathsf", "\\multicolumn", "\\pounds", "\\quad", "\\rVert", "\\rangle", "\\rceil", "\\rfloor", "\\rho", "\\right", "\\sigma", "\\text", "\\textbf", "\\textit", "\\texttt", "\\theta", "\\tpounds", "\\underline", "\\varrho", "\\varsigma", "\\vartheta"],
+      "sorry": false,
+      "validation": {
+        "vocabulary|scope=all": []
+      },
+      "views": {
+        "vocabulary|scope=all": "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}p{.45\\linewidth}@{}}\n\\multicolumn{3}{@{}l}{\\textit{Lean}}\\\\\n$\\mathbb{N}_{<n}$ & \\texttt{Fin} & \\leanslot{Fin/0}{Natural numbers less than some upper bound}\\\\\n$j$ & \\texttt{Fin.val} & \\leanslot{Fin.val/0}{The number that is strictly less than \\LeanCodeInline{n}}\\\\\n$a \\mathbin{+} b$ & \\texttt{HAdd.hAdd} & \\leanslot{HAdd.hAdd/0}{\\LeanCodeInline{a + b} computes the sum of \\LeanCodeInline{a} and \\LeanCodeInline{b}}\\\\\n$\\pounds y$ & \\texttt{HMul.hMul} & \\leanslot{HMul.hMul/0}{\\LeanCodeInline{a * b} computes the product of \\LeanCodeInline{a} and \\LeanCodeInline{b}}\\\\\n$a \\mathbin{-} b$ & \\texttt{HSub.hSub} & \\leanslot{HSub.hSub/0}{\\LeanCodeInline{a - b} computes the difference of \\LeanCodeInline{a} and \\LeanCodeInline{b}}\\\\\n$[a, \\dots, a]_{n}$ & \\texttt{List.replicate} & \\leanslot{List.replicate/0}{Creates a list that contains \\LeanCodeInline{n} copies of \\LeanCodeInline{a}}\\\\\n$\\left\\lceil \\frac{a}{b} \\right\\rceil$ & \\texttt{Neg.neg} & \\leanslot{Neg.neg/0}{\\LeanCodeInline{-a} computes the negative or opposite of \\LeanCodeInline{a}}\\\\\n$\\begin{cases} a & c \\\\ b & \\text{else} \\end{cases}$ & \\texttt{ite} & \\leanslot{ite/0}{\\LeanCodeInline{if c then t else e} is notation for \\LeanCodeInline{ite c t e}, \"if-then-else\", which decides to return \\LeanCodeInline{t} or \\LeanCodeInline{e} depending on whether \\LeanCodeInline{c} is true or false}\\\\\n\\multicolumn{3}{@{}l}{\\textit{UkTax}}\\\\\n$\\langle \\mathrm{wages}\\ \\pounds w \\rangle$ & \\LeanSourceRef{UkTax/Household.lean}{29}{\\texttt{Adult.mk}} & \\leanslot{UkTax.Adult.mk/0}{}\\\\\n$\\mathit{PSA}(x)$ & \\LeanSourceRef{UkTax/Rates.lean}{126}{\\texttt{psa}} & \\leanslot{UkTax.Charged.psa/0}{}\\\\\n$\\mathit{PSA}^{r}(x)$ & \\LeanSourceRef{UkTax/Rates.lean}{126}{\\texttt{psa}} & \\leanslot{UkTax.Charged.psa/1}{}\\\\\n$\\mathit{tax}_{l}(c_{1}, c_{2}, t)$ & \\LeanSourceRef{UkTax/Rates.lean}{156}{\\texttt{tax}} & \\leanslot{UkTax.Charged.tax/0}{\\textbf{Step 4 and Step 5}: tax at each rate, added together (ticks)}\\\\\n$\\mathit{Elections}$ & \\LeanSourceRef{UkTax/Person.lean}{58}{\\texttt{Elections}} & \\leanslot{UkTax.Elections/0}{What a married couple or civil partners choose together, as it touches one of them}\\\\\n$\\mathsf{couple}(\\mathit{as})$ & \\LeanSourceRef{UkTax/Household.lean}{37}{\\texttt{Household.mk}} & \\leanslot{UkTax.Household.mk/0}{}\\\\\n$\\mathsf{couple}(\\mathit{as},\\ \\mathrm{dividends}\\ \\pounds d)$ & \\LeanSourceRef{UkTax/Household.lean}{37}{\\texttt{Household.mk}} & \\leanslot{UkTax.Household.mk/1}{}\\\\\n$\\mathit{IT}(h)$ & \\LeanSourceRef{UkTax/Household.lean}{130}{\\texttt{incomeTax}} & \\leanslot{UkTax.HouseholdResult.incomeTax/0}{}\\\\\n$\\mathit{IT}^{r}(h)$ & \\LeanSourceRef{UkTax/Household.lean}{130}{\\texttt{incomeTax}} & \\leanslot{UkTax.HouseholdResult.incomeTax/1}{}\\\\\n$\\langle b, h \\rangle$ & \\LeanSourceRef{UkTax/Rates.lean}{83}{\\texttt{Limits.mk}} & \\leanslot{UkTax.Limits.mk/0}{}\\\\\n$\\mathit{NS}(x)$ & \\LeanSourceRef{UkTax/Theorems.lean}{108}{\\texttt{NsOnly}} & \\leanslot{UkTax.NsOnly/0}{An individual with non-savings income only, and no gifts, pension contributions or blindness}\\\\\n$\\mathit{Params}$ & \\LeanSourceRef{UkTax/Params.lean}{41}{\\texttt{Params}} & \\leanslot{UkTax.Params/0}{}\\\\\n$\\rho^{\\mathrm{a}}_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{62}{\\texttt{additionalRate}} & \\leanslot{UkTax.Params.additionalRate/0}{}\\\\\n$\\rho^{\\mathrm{b}}_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{60}{\\texttt{basicRate}} & \\leanslot{UkTax.Params.basicRate/0}{s}\\\\\n$\\mathit{BRL}_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{50}{\\texttt{basicRateLimit}} & \\leanslot{UkTax.Params.basicRateLimit/0}{s}\\\\\n$\\mathsf{BRL}_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{153}{\\texttt{brl}} & \\leanslot{UkTax.Params.brl/0}{The basic rate limit in pounds (section 10(5))}\\\\\n$\\vartheta_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{163}{\\texttt{hicbcL}} & \\leanslot{UkTax.Params.hicbcL/0}{The threshold L of the child benefit charge in pounds, \"L is £60,000\" (ITEPA 2003 section 681B(1)(a))}\\\\\n$\\sigma_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{86}{\\texttt{hicbcStep}} & \\leanslot{UkTax.Params.hicbcStep/0}{}\\\\\n$\\theta_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{85}{\\texttt{hicbcThreshold}} & \\leanslot{UkTax.Params.hicbcThreshold/0}{ITEPA 2003 s}\\\\\n$\\varsigma_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{165}{\\texttt{hicbcX}} & \\leanslot{UkTax.Params.hicbcX/0}{The step X of the charge in pounds, \"X is £200\" (section 681C(2))}\\\\\n$\\rho^{\\mathrm{h}}_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{61}{\\texttt{higherRate}} & \\leanslot{UkTax.Params.higherRate/0}{}\\\\\n$\\mathit{HRL}_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{139}{\\texttt{higherRateLimit}} & \\leanslot{UkTax.Params.higherRateLimit/0}{ITA 2007 s}\\\\\n$\\mathsf{HRL}_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{155}{\\texttt{hrl}} & \\leanslot{UkTax.Params.hrl/0}{The higher rate limit in pounds (section 10(5A))}\\\\\n$p \\text{ uses the s.\\,10(5A) formula}$ & \\LeanSourceRef{UkTax/Params.lean}{120}{\\texttt{hrlOverride}} & \\leanslot{UkTax.Params.hrlOverride/0}{Before 2023-24 the higher rate limit was a figure (s}\\\\\n$\\mathsf{A}_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{149}{\\texttt{pa}} & \\leanslot{UkTax.Params.pa/0}{The personal allowance in pounds (ITA 2007 section 35(1))}\\\\\n$L_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{46}{\\texttt{paIncomeLimit}} & \\leanslot{UkTax.Params.paIncomeLimit/0}{s}\\\\\n$\\mathsf{L}_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{151}{\\texttt{paLimit}} & \\leanslot{UkTax.Params.paLimit/0}{The income limit for the allowance in pounds (section 35(2))}\\\\\n$A_{p}$ & \\LeanSourceRef{UkTax/Params.lean}{44}{\\texttt{personalAllowance}} & \\leanslot{UkTax.Params.personalAllowance/0}{ITA 2007 s}\\\\\n$\\varrho^{\\mathrm{a}}_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{161}{\\texttt{rateAdditional}} & \\leanslot{UkTax.Params.rateAdditional/0}{The additional rate in basis points}\\\\\n$\\varrho^{\\mathrm{b}}_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{157}{\\texttt{rateBasic}} & \\leanslot{UkTax.Params.rateBasic/0}{The basic rate in basis points (section 6(2))}\\\\\n$\\varrho^{\\mathrm{h}}_{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{159}{\\texttt{rateHigher}} & \\leanslot{UkTax.Params.rateHigher/0}{The higher rate in basis points}\\\\\n$\\mathit{Person}$ & \\LeanSourceRef{UkTax/Person.lean}{29}{\\texttt{Person}} & \\leanslot{UkTax.Person/0}{One individual's income and payments for the tax year, in whole pounds}\\\\\n$\\mathit{age}(x)$ & \\LeanSourceRef{UkTax/Person.lean}{31}{\\texttt{Person.age}} & \\leanslot{UkTax.Person.age/0}{Age on 6 April 2025 (the start of the tax year)}\\\\\n$\\mathit{wages}(x)$ & \\LeanSourceRef{UkTax/Person.lean}{36}{\\texttt{Person.employment}} & \\leanslot{UkTax.Person.employment/0}{Employment income (ITEPA 2003 Part 2); also the earnings for Class 1 contributions}\\\\\n$\\langle \\mathrm{gift}\\ \\pounds g \\rangle$ & \\LeanSourceRef{UkTax/Person.lean}{29}{\\texttt{Person.mk}} & \\leanslot{UkTax.Person.mk/0}{}\\\\\n$\\langle \\mathrm{interest}\\ \\pounds i,\\ \\mathrm{dividends}\\ \\pounds d \\rangle$ & \\LeanSourceRef{UkTax/Person.lean}{29}{\\texttt{Person.mk}} & \\leanslot{UkTax.Person.mk/1}{}\\\\\n$\\langle \\mathrm{wages}\\ \\pounds e,\\ \\mathrm{dividends}\\ \\pounds d,\\ \\mathrm{pension}\\ \\pounds c \\rangle$ & \\LeanSourceRef{UkTax/Person.lean}{29}{\\texttt{Person.mk}} & \\leanslot{UkTax.Person.mk/2}{}\\\\\n$\\langle \\mathrm{wages}\\ \\pounds e,\\ \\mathrm{gains}\\ \\pounds g \\rangle$ & \\LeanSourceRef{UkTax/Person.lean}{29}{\\texttt{Person.mk}} & \\leanslot{UkTax.Person.mk/3}{}\\\\\n$\\langle \\mathrm{wages}\\ \\pounds e,\\ \\mathrm{interest}\\ \\pounds i \\rangle$ & \\LeanSourceRef{UkTax/Person.lean}{29}{\\texttt{Person.mk}} & \\leanslot{UkTax.Person.mk/4}{}\\\\\n$\\mathsf{Scot}\\langle \\mathrm{wages}\\ \\pounds e \\rangle$ & \\LeanSourceRef{UkTax/Person.lean}{29}{\\texttt{Person.mk}} & \\leanslot{UkTax.Person.mk/5}{}\\\\\n$N(x)$ & \\LeanSourceRef{UkTax/Person.lean}{71}{\\texttt{Person.nonSavings}} & \\leanslot{UkTax.Person.nonSavings/0}{}\\\\\n$\\mathit{CGT}(x)$ & \\LeanSourceRef{UkTax/Person.lean}{241}{\\texttt{cgt}} & \\leanslot{UkTax.PersonResult.cgt/0}{}\\\\\n$\\mathit{Class1}^{r}(x)$ & \\LeanSourceRef{UkTax/Person.lean}{242}{\\texttt{class1}} & \\leanslot{UkTax.PersonResult.class1/0}{}\\\\\n$\\mathit{IT}(x)$ & \\LeanSourceRef{UkTax/Person.lean}{237}{\\texttt{liability}} & \\leanslot{UkTax.PersonResult.liability/0}{The liability to income tax (Step 7), without the high income child benefit charge}\\\\\n$\\mathit{IT}^{r}(x)$ & \\LeanSourceRef{UkTax/Person.lean}{237}{\\texttt{liability}} & \\leanslot{UkTax.PersonResult.liability/1}{The liability to income tax (Step 7), without the high income child benefit charge}\\\\\n$\\mathit{income}(x)$ & \\LeanSourceRef{UkTax/Person.lean}{206}{\\texttt{totalIncome}} & \\leanslot{UkTax.PersonResult.totalIncome/0}{}\\\\\n$\\mathit{Reading}$ & \\LeanSourceRef{UkTax/Rates.lean}{56}{\\texttt{Reading}} & \\leanslot{UkTax.Reading/0}{}\\\\\n$\\mathrm{PE}_{\\mathit{MA}}$ & \\LeanSourceRef{UkTax/Rates.lean}{56}{\\texttt{Reading.mk}} & \\leanslot{UkTax.Reading.mk/0}{}\\\\\n$\\mathrm{lit}_{12B}$ & \\LeanSourceRef{UkTax/Rates.lean}{56}{\\texttt{Reading.mk}} & \\leanslot{UkTax.Reading.mk/1}{}\\\\\n$\\mathrm{lit}_{192}$ & \\LeanSourceRef{UkTax/Rates.lean}{56}{\\texttt{Reading.mk}} & \\leanslot{UkTax.Reading.mk/2}{}\\\\\n$\\langle v \\rangle$ & \\LeanSourceRef{UkTax/Typed.lean}{49}{\\texttt{mk}} & \\leanslot{UkTax.Typed.Amount.mk/0}{}\\\\\n$\\mathsf{pence}(t)$ & \\LeanSourceRef{UkTax/Typed.lean}{105}{\\texttt{pence}} & \\leanslot{UkTax.Typed.Amount.pence/0}{Ticks to whole pence, rounded down: \\LeanCodeInline{ticksToPence}}\\\\\n$\\lfloor \\mathit{pct}\\,\\% \\text{ of } a \\rfloor$ & \\LeanSourceRef{UkTax/Typed.lean}{101}{\\texttt{percent}} & \\leanslot{UkTax.Typed.Amount.percent/0}{\\LeanCodeInline{pct} per cent of an amount, rounded down to the unit: ITEPA 2003 section 681C(2)–(3), \"the appropriate percentage\" of the child benefit, \"rounded down to the nearest whole number\"}\\\\\n$\\lfloor x \\rfloor_{\\tpounds}$ & \\LeanSourceRef{UkTax/Typed.lean}{95}{\\texttt{poundsFloor}} & \\leanslot{UkTax.Typed.Amount.poundsFloor/0}{Pence to whole pounds, rounded down (the model's \\LeanCodeInline{cb / 100})}\\\\\n$x\\mathrm{p}$ & \\LeanSourceRef{UkTax/Typed.lean}{103}{\\texttt{ticks}} & \\leanslot{UkTax.Typed.Amount.ticks/0}{Pence to ticks, exactly}\\\\\n$\\underline{x}$ & \\LeanSourceRef{UkTax/Typed.lean}{51}{\\texttt{val}} & \\leanslot{UkTax.Typed.Amount.val/0}{The number inside an amount, without its unit}\\\\\n$\\begin{cases} a & c \\\\ b & \\text{otherwise} \\end{cases}$ & \\LeanSourceRef{UkTax/Typed.lean}{57}{\\texttt{Pence}} & \\leanslot{UkTax.Typed.Pence/0}{An amount in whole pence}\\\\\n$\\frac{a}{b}$ & \\LeanSourceRef{UkTax/Typed.lean}{57}{\\texttt{Pence}} & \\leanslot{UkTax.Typed.Pence/1}{An amount in whole pence}\\\\\n$\\mathit{Pence}$ & \\LeanSourceRef{UkTax/Typed.lean}{57}{\\texttt{Pence}} & \\leanslot{UkTax.Typed.Pence/2}{An amount in whole pence}\\\\\n$\\mathit{Pounds}$ & \\LeanSourceRef{UkTax/Typed.lean}{55}{\\texttt{Pounds}} & \\leanslot{UkTax.Typed.Pounds/0}{An amount in whole pounds}\\\\\n$\\tpounds x$ & \\LeanSourceRef{UkTax/Typed.lean}{90}{\\texttt{Pounds.pence}} & \\leanslot{UkTax.Typed.Pounds.pence/0}{Pounds to pence, \\LeanCodeInline{gbp}}\\\\\n$\\begin{cases} a & \\text{if } c \\\\ b & \\text{otherwise} \\end{cases}$ & \\LeanSourceRef{UkTax/Typed.lean}{59}{\\texttt{Ticks}} & \\leanslot{UkTax.Typed.Ticks/0}{An amount in ticks, one ten-thousandth of a penny: pence × basis points}\\\\\n$\\lVert b \\rVert_{\\mathit{lo}}^{\\infty}$ & \\LeanSourceRef{UkTax/Typed.lean}{138}{\\texttt{above}} & \\leanslot{UkTax.Typed.above/0}{Length of the part of \\LeanCodeInline{[a, b]} that lies above \\LeanCodeInline{lo}}\\\\\n$\\mathsf{Class1}^{r}(x)$ & \\LeanSourceRef{UkTax/Typed.lean}{250}{\\texttt{class1}} & \\leanslot{UkTax.Typed.class1/0}{Primary Class 1 contributions (ticks)}\\\\\n$\\mathsf{NI}(y)$ & \\LeanSourceRef{UkTax/Typed.lean}{216}{\\texttt{class1Of}} & \\leanslot{UkTax.Typed.class1Of/0}{Primary Class 1 (ticks) for wages \\LeanCodeInline{y} (pounds) below pensionable age, 2025-26: 8 \\% from £12,570 to £50,270, 2 \\% above}\\\\\n$\\mathsf{HICBC}(a, \\mathit{cb})$ & \\LeanSourceRef{UkTax/Typed.lean}{225}{\\texttt{hicbc}} & \\leanslot{UkTax.Typed.hicbc/0}{The high income child benefit charge in pence for adjusted net income \\LeanCodeInline{a} (pence) on child benefit \\LeanCodeInline{cb} (pence), ITEPA 2003 section 681C: the percentage is a number, the ratio of two amounts of pence, taken of the benefit in whole pounds}\\\\\n$\\mathsf{HICBC}_{p}(a, \\mathit{cb})$ & \\LeanSourceRef{UkTax/Typed.lean}{225}{\\texttt{hicbc}} & \\leanslot{UkTax.Typed.hicbc/1}{The high income child benefit charge in pence for adjusted net income \\LeanCodeInline{a} (pence) on child benefit \\LeanCodeInline{cb} (pence), ITEPA 2003 section 681C: the percentage is a number, the ratio of two amounts of pence, taken of the benefit in whole pounds}\\\\\n$\\mathsf{S}_{p}(N)$ & \\LeanSourceRef{UkTax/Typed.lean}{184}{\\texttt{nsStep3}} & \\leanslot{UkTax.Typed.nsStep3/0}{Step 3 income (pence) of an individual whose only income is \\LeanCodeInline{N} pence of non-savings income}\\\\\n$\\mathsf{T}(N)$ & \\LeanSourceRef{UkTax/Typed.lean}{190}{\\texttt{nsTax}} & \\leanslot{UkTax.Typed.nsTax/0}{The Step 5 tax (ticks) on it: pence in each band times the band's rate in basis points}\\\\\n$\\mathsf{T}_{p}(N)$ & \\LeanSourceRef{UkTax/Typed.lean}{190}{\\texttt{nsTax}} & \\leanslot{UkTax.Typed.nsTax/1}{The Step 5 tax (ticks) on it: pence in each band times the band's rate in basis points}\\\\\n$\\lVert b \\rVert_{\\mathit{lo}}^{\\mathit{hi}}$ & \\LeanSourceRef{UkTax/Typed.lean}{135}{\\texttt{overlap}} & \\leanslot{UkTax.Typed.overlap/0}{Length of the part of \\LeanCodeInline{[a, b]} that lies in \\LeanCodeInline{[lo, hi]}}\\\\\n$\\mathsf{PA}(a)$ & \\LeanSourceRef{UkTax/Typed.lean}{176}{\\texttt{personalAllowance}} & \\leanslot{UkTax.Typed.personalAllowance/0}{The personal allowance (pounds) for adjusted net income \\LeanCodeInline{a} (pence), s}\\\\\n$\\mathsf{PA}_{p}(a)$ & \\LeanSourceRef{UkTax/Typed.lean}{176}{\\texttt{personalAllowance}} & \\leanslot{UkTax.Typed.personalAllowance/1}{The personal allowance (pounds) for adjusted net income \\LeanCodeInline{a} (pence), s}\\\\\n$x^{\\mathsf{+}}$ & \\LeanSourceRef{UkTax/Typed.lean}{132}{\\texttt{pos}} & \\leanslot{UkTax.Typed.pos/0}{The positive part}\\\\\n$\\left|[a, b] \\cap [\\mathit{lo}, \\infty)\\right|$ & \\LeanSourceRef{UkTax/Basic.lean}{34}{\\texttt{above}} & \\leanslot{UkTax.above/0}{Length of the part of \\LeanCodeInline{[a, b]} that lies above \\LeanCodeInline{lo}}\\\\\n$\\|b\\|_{\\mathit{lo}}^{\\infty}$ & \\LeanSourceRef{UkTax/Basic.lean}{34}{\\texttt{above}} & \\leanslot{UkTax.above/1}{Length of the part of \\LeanCodeInline{[a, b]} that lies above \\LeanCodeInline{lo}}\\\\\n$B(t)$ & \\LeanSourceRef{UkTax/Theorems.lean}{183}{\\texttt{bandTax}} & \\leanslot{UkTax.bandTax/0}{Tax on Step 3 income \\LeanCodeInline{t} at 20 / 40 / 45 \\% (limits £37,700 and £125,140), in ticks}\\\\\n$\\mathit{burden}_{\\mathrm{Scot}}(y)$ & \\LeanSourceRef{UkTax/Theorems.lean}{669}{\\texttt{burdenPence}} & \\leanslot{UkTax.burdenPence/0}{An employee's income tax + Class 1 (pence) for wages \\LeanCodeInline{y}, Scottish or not}\\\\\n$\\mathit{burden}_{\\mathrm{rUK}}(y)$ & \\LeanSourceRef{UkTax/Theorems.lean}{669}{\\texttt{burdenPence}} & \\leanslot{UkTax.burdenPence/1}{An employee's income tax + Class 1 (pence) for wages \\LeanCodeInline{y}, Scottish or not}\\\\\n$\\left\\lceil \\frac{a}{b} \\right\\rceil$ & \\LeanSourceRef{UkTax/Basic.lean}{37}{\\texttt{ceilDiv}} & \\leanslot{UkTax.ceilDiv/0}{\\LeanCodeInline{⌈a / b⌉} for \\LeanCodeInline{b > 0} (Lean's \\LeanCodeInline{Int} division rounds towards −∞ for a positive divisor)}\\\\\n$\\mathit{CB}(\\mathit{ks})$ & \\LeanSourceRef{UkTax/Household.lean}{87}{\\texttt{childBenefit}} & \\leanslot{UkTax.childBenefit/0}{S.I}\\\\\n$\\mathit{NI}(y)$ & \\LeanSourceRef{UkTax/Theorems.lean}{168}{\\texttt{class1Of}} & \\leanslot{UkTax.class1Of/0}{Primary Class 1 (ticks) for wages \\LeanCodeInline{y} pounds below pensionable age, 2025-26 (8 \\% from £12,570 to £50,270, 2 \\% above)}\\\\\n$\\pounds y$ & \\LeanSourceRef{UkTax/Basic.lean}{43}{\\texttt{gbp}} & \\leanslot{UkTax.gbp/0}{Pounds to pence}\\\\\n$\\mathit{HICBC}(a, \\mathit{cb})$ & \\LeanSourceRef{UkTax/Household.lean}{95}{\\texttt{hicbc}} & \\leanslot{UkTax.hicbc/0}{**ITEPA 2003 s}\\\\\n$\\mathit{HICBC}_{p}(a, \\mathit{cb})$ & \\LeanSourceRef{UkTax/Household.lean}{95}{\\texttt{hicbc}} & \\leanslot{UkTax.hicbc/1}{**ITEPA 2003 s}\\\\\n$\\mathit{HICBC}_{\\mathit{cb}}(j)$ & \\LeanSourceRef{UkTax/Theorems.lean}{455}{\\texttt{hicbcAt}} & \\leanslot{UkTax.hicbcAt/0}{The charge (pounds) at adjusted net income £60,000 + £200 j, for child benefit \\LeanCodeInline{cb} (pence)}\\\\\n$S_{p}(N)$ & \\LeanSourceRef{UkTax/Theorems.lean}{99}{\\texttt{nsStep3}} & \\leanslot{UkTax.nsStep3/0}{Step 3 income (pence) of an individual whose only income is \\LeanCodeInline{N} pence of non-savings income}\\\\\n$T(N)$ & \\LeanSourceRef{UkTax/Theorems.lean}{102}{\\texttt{nsTax}} & \\leanslot{UkTax.nsTax/0}{The Step 5 tax (ticks) on it}\\\\\n$T_{p}(N)$ & \\LeanSourceRef{UkTax/Theorems.lean}{102}{\\texttt{nsTax}} & \\leanslot{UkTax.nsTax/1}{The Step 5 tax (ticks) on it}\\\\\n$\\left|[a, b] \\cap [\\mathit{lo}, \\mathit{hi}]\\right|$ & \\LeanSourceRef{UkTax/Basic.lean}{31}{\\texttt{overlap}} & \\leanslot{UkTax.overlap/0}{Length of the part of \\LeanCodeInline{[a, b]} that lies in \\LeanCodeInline{[lo, hi]} (0 if they do not meet)}\\\\\n$\\|b\\|_{\\mathit{lo}}^{\\mathit{hi}}$ & \\LeanSourceRef{UkTax/Basic.lean}{31}{\\texttt{overlap}} & \\leanslot{UkTax.overlap/1}{Length of the part of \\LeanCodeInline{[a, b]} that lies in \\LeanCodeInline{[lo, hi]} (0 if they do not meet)}\\\\\n$\\mathit{PA}(a)$ & \\LeanSourceRef{UkTax/Person.lean}{92}{\\texttt{personalAllowance}} & \\leanslot{UkTax.personalAllowance/0}{**s}\\\\\n$\\mathit{PA}_{p}(a)$ & \\LeanSourceRef{UkTax/Person.lean}{92}{\\texttt{personalAllowance}} & \\leanslot{UkTax.personalAllowance/1}{**s}\\\\\n$x^{+}$ & \\LeanSourceRef{UkTax/Basic.lean}{28}{\\texttt{pos}} & \\leanslot{UkTax.pos/0}{The positive part, \\LeanCodeInline{max 0 x}}\\\\\n$S(N)$ & \\LeanSourceRef{UkTax/Theorems.lean}{180}{\\texttt{step3}} & \\leanslot{UkTax.step3/0}{Step 3 income (pence) for \\LeanCodeInline{N} pence of non-savings income, the 2025-26 numbers written out: personal allowance £12,570 reduced by half the excess over £100,000, rounded up (s}\\\\\n$\\mathrm{pence}(t)$ & \\LeanSourceRef{UkTax/Basic.lean}{40}{\\texttt{ticksToPence}} & \\leanslot{UkTax.ticksToPence/0}{Ticks to whole pence, rounded down}\\\\\n\\end{longtable}\n"
+      }
+    },
+    "Provenance": {
+      "axioms": [],
+      "decl": "Provenance",
+      "kind": "group",
+      "macros": ["\\LeanSourceRef", "\\allowbreak", "\\arraybackslash", "\\begin", "\\end", "\\endhead", "\\hline", "\\linewidth", "\\pageref", "\\quad", "\\raggedright", "\\ref", "\\textit", "\\texttt"],
+      "sorry": false,
+      "validation": {
+        "provenance": []
+      },
+      "views": {
+        "provenance": "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}>{\\raggedright\\arraybackslash}p{.3\\linewidth}@{\\quad}l@{}}\n\\textit{Result} & \\textit{Lean} & \\textit{Source} & \\textit{Axioms}\\\\\n\\hline\\endhead\nThm.~\\ref{thm:UkTax.nsTax_2025}, p.~\\pageref{thm:UkTax.nsTax_2025} & \\texttt{nsTax\\_2025} & \\LeanSourceRef{UkTax/Theorems.lean}{186}{\\texttt{UkTax/\\allowbreak Theorems.lean:186}} & standard\\\\\nThm.~\\ref{thm:UkTax.liability_nsOnly}, p.~\\pageref{thm:UkTax.liability_nsOnly} & \\texttt{liability\\_nsOnly} & \\LeanSourceRef{UkTax/Theorems.lean}{136}{\\texttt{UkTax/\\allowbreak Theorems.lean:136}} & standard\\\\\nThm.~\\ref{thm:UkTax.class1_eq}, p.~\\pageref{thm:UkTax.class1_eq} & \\texttt{class1\\_eq} & \\LeanSourceRef{UkTax/Theorems.lean}{171}{\\texttt{UkTax/\\allowbreak Theorems.lean:171}} & standard\\\\\nThm.~\\ref{thm:UkTax.nsTax_mono}, p.~\\pageref{thm:UkTax.nsTax_mono} & \\texttt{nsTax\\_mono} & \\LeanSourceRef{UkTax/Theorems.lean}{263}{\\texttt{UkTax/\\allowbreak Theorems.lean:263}} & standard\\\\\nThm.~\\ref{thm:UkTax.liability_mono_nsOnly}, p.~\\pageref{thm:UkTax.liability_mono_nsOnly} & \\texttt{liability\\_mono\\_nsOnly} & \\LeanSourceRef{UkTax/Theorems.lean}{268}{\\texttt{UkTax/\\allowbreak Theorems.lean:268}} & standard\\\\\nThm.~\\ref{thm:UkTax.nsTax_step_le_80p}, p.~\\pageref{thm:UkTax.nsTax_step_le_80p} & \\texttt{nsTax\\_step\\_le\\_80p} & \\LeanSourceRef{UkTax/Theorems.lean}{357}{\\texttt{UkTax/\\allowbreak Theorems.lean:357}} & standard\\\\\nThm.~\\ref{thm:UkTax.nsTax_le_45pct}, p.~\\pageref{thm:UkTax.nsTax_le_45pct} & \\texttt{nsTax\\_le\\_45pct} & \\LeanSourceRef{UkTax/Theorems.lean}{378}{\\texttt{UkTax/\\allowbreak Theorems.lean:378}} & standard\\\\\nThm.~\\ref{thm:UkTax.taper_60}, p.~\\pageref{thm:UkTax.taper_60} & \\texttt{taper\\_60} & \\LeanSourceRef{UkTax/Theorems.lean}{279}{\\texttt{UkTax/\\allowbreak Theorems.lean:279}} & standard\\\\\nThm.~\\ref{thm:UkTax.taper_one_pound}, p.~\\pageref{thm:UkTax.taper_one_pound} & \\texttt{taper\\_one\\_pound} & \\LeanSourceRef{UkTax/Theorems.lean}{292}{\\texttt{UkTax/\\allowbreak Theorems.lean:292}} & standard\\\\\nThm.~\\ref{thm:UkTax.below_taper_40}, p.~\\pageref{thm:UkTax.below_taper_40} & \\texttt{below\\_taper\\_40} & \\LeanSourceRef{UkTax/Theorems.lean}{306}{\\texttt{UkTax/\\allowbreak Theorems.lean:306}} & standard\\\\\nThm.~\\ref{thm:UkTax.above_taper_45}, p.~\\pageref{thm:UkTax.above_taper_45} & \\texttt{above\\_taper\\_45} & \\LeanSourceRef{UkTax/Theorems.lean}{317}{\\texttt{UkTax/\\allowbreak Theorems.lean:317}} & standard\\\\\nThm.~\\ref{thm:UkTax.taper_band_exact}, p.~\\pageref{thm:UkTax.taper_band_exact} & \\texttt{taper\\_band\\_exact} & \\LeanSourceRef{UkTax/Theorems.lean}{329}{\\texttt{UkTax/\\allowbreak Theorems.lean:329}} & standard\\\\\nThm.~\\ref{thm:UkTax.hrl_is_taper_end}, p.~\\pageref{thm:UkTax.hrl_is_taper_end} & \\texttt{hrl\\_is\\_taper\\_end} & \\LeanSourceRef{UkTax/Theorems.lean}{347}{\\texttt{UkTax/\\allowbreak Theorems.lean:347}} & standard\\\\\nThm.~\\ref{thm:UkTax.class1Of_step}, p.~\\pageref{thm:UkTax.class1Of_step} & \\texttt{class1Of\\_step} & \\LeanSourceRef{UkTax/Theorems.lean}{387}{\\texttt{UkTax/\\allowbreak Theorems.lean:387}} & standard\\\\\nThm.~\\ref{thm:UkTax.taper_62_with_ni}, p.~\\pageref{thm:UkTax.taper_62_with_ni} & \\texttt{taper\\_62\\_with\\_ni} & \\LeanSourceRef{UkTax/Theorems.lean}{395}{\\texttt{UkTax/\\allowbreak Theorems.lean:395}} & standard\\\\\nThm.~\\ref{thm:UkTax.combined_42_47}, p.~\\pageref{thm:UkTax.combined_42_47} & \\texttt{combined\\_42\\_47} & \\LeanSourceRef{UkTax/Theorems.lean}{404}{\\texttt{UkTax/\\allowbreak Theorems.lean:404}} & standard\\\\\nThm.~\\ref{thm:UkTax.hicbc_le_cb}, p.~\\pageref{thm:UkTax.hicbc_le_cb} & \\texttt{hicbc\\_le\\_cb} & \\LeanSourceRef{UkTax/Theorems.lean}{415}{\\texttt{UkTax/\\allowbreak Theorems.lean:415}} & standard\\\\\nThm.~\\ref{thm:UkTax.hicbc_mono}, p.~\\pageref{thm:UkTax.hicbc_mono} & \\texttt{hicbc\\_mono} & \\LeanSourceRef{UkTax/Theorems.lean}{430}{\\texttt{UkTax/\\allowbreak Theorems.lean:430}} & standard\\\\\nThm.~\\ref{thm:UkTax.child_benefit_k}, p.~\\pageref{thm:UkTax.child_benefit_k} & \\texttt{child\\_benefit\\_k} & \\LeanSourceRef{UkTax/Theorems.lean}{450}{\\texttt{UkTax/\\allowbreak Theorems.lean:450}} & standard\\\\\nThm.~\\ref{thm:UkTax.hicbc_steps}, p.~\\pageref{thm:UkTax.hicbc_steps} & \\texttt{hicbc\\_steps} & \\LeanSourceRef{UkTax/Theorems.lean}{460}{\\texttt{UkTax/\\allowbreak Theorems.lean:460}} & standard\\\\\nThm.~\\ref{thm:UkTax.hicbc_max_steps}, p.~\\pageref{thm:UkTax.hicbc_max_steps} & \\texttt{hicbc\\_max\\_steps} & \\LeanSourceRef{UkTax/Theorems.lean}{469}{\\texttt{UkTax/\\allowbreak Theorems.lean:469}} & standard\\\\\nThm.~\\ref{thm:UkTax.hicbc_notches}, p.~\\pageref{thm:UkTax.hicbc_notches} & \\texttt{hicbc\\_notches} & \\LeanSourceRef{UkTax/Theorems.lean}{515}{\\texttt{UkTax/\\allowbreak Theorems.lean:515}} & standard\\\\\nThm.~\\ref{thm:UkTax.it_ni_200_in_hicbc_band}, p.~\\pageref{thm:UkTax.it_ni_200_in_hicbc_band} & \\texttt{it\\_ni\\_200\\_in\\_hicbc\\_band} & \\LeanSourceRef{UkTax/Theorems.lean}{477}{\\texttt{UkTax/\\allowbreak Theorems.lean:477}} & standard\\\\\nThm.~\\ref{thm:UkTax.highest_marginal_four_children}, p.~\\pageref{thm:UkTax.highest_marginal_four_children} & \\texttt{highest\\_marginal\\_four\\_children} & \\LeanSourceRef{UkTax/Theorems.lean}{495}{\\texttt{UkTax/\\allowbreak Theorems.lean:495}} & standard\\\\\nThm.~\\ref{thm:UkTax.burden_le_wages}, p.~\\pageref{thm:UkTax.burden_le_wages} & \\texttt{burden\\_le\\_wages} & \\LeanSourceRef{UkTax/Theorems.lean}{525}{\\texttt{UkTax/\\allowbreak Theorems.lean:525}} & standard\\\\\nThm.~\\ref{thm:UkTax.cb_30_children}, p.~\\pageref{thm:UkTax.cb_30_children} & \\texttt{cb\\_30\\_children} & \\LeanSourceRef{UkTax/Theorems.lean}{538}{\\texttt{UkTax/\\allowbreak Theorems.lean:538}} & standard\\\\\nThm.~\\ref{thm:UkTax.giftaid_charge_exceeds_income}, p.~\\pageref{thm:UkTax.giftaid_charge_exceeds_income} & \\texttt{giftaid\\_charge\\_exceeds\\_income} & \\LeanSourceRef{UkTax/Theorems.lean}{544}{\\texttt{UkTax/\\allowbreak Theorems.lean:544}} & standard\\\\\nThm.~\\ref{thm:UkTax.psa_cliff}, p.~\\pageref{thm:UkTax.psa_cliff} & \\texttt{psa\\_cliff} & \\LeanSourceRef{UkTax/Theorems.lean}{553}{\\texttt{UkTax/\\allowbreak Theorems.lean:553}} & standard\\\\\nThm.~\\ref{thm:UkTax.psa_cliff_additional}, p.~\\pageref{thm:UkTax.psa_cliff_additional} & \\texttt{psa\\_cliff\\_additional} & \\LeanSourceRef{UkTax/Theorems.lean}{560}{\\texttt{UkTax/\\allowbreak Theorems.lean:560}} & standard\\\\\nThm.~\\ref{thm:UkTax.ma_cliff}, p.~\\pageref{thm:UkTax.ma_cliff} & \\texttt{ma\\_cliff} & \\LeanSourceRef{UkTax/Theorems.lean}{568}{\\texttt{UkTax/\\allowbreak Theorems.lean:568}} & standard\\\\\nThm.~\\ref{thm:UkTax.cgt_income_26}, p.~\\pageref{thm:UkTax.cgt_income_26} & \\texttt{cgt\\_income\\_26} & \\LeanSourceRef{UkTax/Theorems.lean}{660}{\\texttt{UkTax/\\allowbreak Theorems.lean:660}} & standard\\\\\nThm.~\\ref{thm:UkTax.reg100_cap}, p.~\\pageref{thm:UkTax.reg100_cap} & \\texttt{reg100\\_cap} & \\LeanSourceRef{UkTax/Theorems.lean}{650}{\\texttt{UkTax/\\allowbreak Theorems.lean:650}} & standard\\\\\nThm.~\\ref{thm:UkTax.f1_psa_literal}, p.~\\pageref{thm:UkTax.f1_psa_literal} & \\texttt{f1\\_psa\\_literal} & \\LeanSourceRef{UkTax/Theorems.lean}{581}{\\texttt{UkTax/\\allowbreak Theorems.lean:581}} & standard\\\\\nThm.~\\ref{thm:UkTax.f2_ras_literal}, p.~\\pageref{thm:UkTax.f2_ras_literal} & \\texttt{f2\\_ras\\_literal} & \\LeanSourceRef{UkTax/Theorems.lean}{593}{\\texttt{UkTax/\\allowbreak Theorems.lean:593}} & standard\\\\\nThm.~\\ref{thm:UkTax.f2_literal_not_monotone}, p.~\\pageref{thm:UkTax.f2_literal_not_monotone} & \\texttt{f2\\_literal\\_not\\_monotone} & \\LeanSourceRef{UkTax/Theorems.lean}{603}{\\texttt{UkTax/\\allowbreak Theorems.lean:603}} & standard\\\\\nThm.~\\ref{thm:UkTax.f2b_condition_cliff}, p.~\\pageref{thm:UkTax.f2b_condition_cliff} & \\texttt{f2b\\_condition\\_cliff} & \\LeanSourceRef{UkTax/Theorems.lean}{614}{\\texttt{UkTax/\\allowbreak Theorems.lean:614}} & standard\\\\\nThm.~\\ref{thm:UkTax.s25_allowance_against_dividends}, p.~\\pageref{thm:UkTax.s25_allowance_against_dividends} & \\texttt{s25\\_allowance\\_against\\_dividends} & \\LeanSourceRef{UkTax/Theorems.lean}{626}{\\texttt{UkTax/\\allowbreak Theorems.lean:626}} & standard\\\\\nThm.~\\ref{thm:UkTax.f3_ma_full_transfer}, p.~\\pageref{thm:UkTax.f3_ma_full_transfer} & \\texttt{f3\\_ma\\_full\\_transfer} & \\LeanSourceRef{UkTax/Theorems.lean}{635}{\\texttt{UkTax/\\allowbreak Theorems.lean:635}} & standard\\\\\nThm.~\\ref{thm:UkTax.f6_pound_125141}, p.~\\pageref{thm:UkTax.f6_pound_125141} & \\texttt{f6\\_pound\\_125141} & \\LeanSourceRef{UkTax/Theorems.lean}{645}{\\texttt{UkTax/\\allowbreak Theorems.lean:645}} & standard\\\\\nThm.~\\ref{thm:UkTax.scot_50000}, p.~\\pageref{thm:UkTax.scot_50000} & \\texttt{scot\\_50000} & \\LeanSourceRef{UkTax/Theorems.lean}{675}{\\texttt{UkTax/\\allowbreak Theorems.lean:675}} & standard\\\\\nThm.~\\ref{thm:UkTax.scot_vs_ruk_marginal}, p.~\\pageref{thm:UkTax.scot_vs_ruk_marginal} & \\texttt{scot\\_vs\\_ruk\\_marginal} & \\LeanSourceRef{UkTax/Theorems.lean}{683}{\\texttt{UkTax/\\allowbreak Theorems.lean:683}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.nsTax_val}, p.~\\pageref{thm:UkTax.Typed.nsTax_val} & \\texttt{nsTax\\_val} & \\LeanSourceRef{UkTax/Typed.lean}{195}{\\texttt{UkTax/\\allowbreak Typed.lean:195}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.hicbc_val}, p.~\\pageref{thm:UkTax.Typed.hicbc_val} & \\texttt{hicbc\\_val} & \\LeanSourceRef{UkTax/Typed.lean}{231}{\\texttt{UkTax/\\allowbreak Typed.lean:231}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.taper_60}, p.~\\pageref{thm:UkTax.Typed.taper_60} & \\texttt{taper\\_60} & \\LeanSourceRef{UkTax/Typed.lean}{355}{\\texttt{UkTax/\\allowbreak Typed.lean:355}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.taper_parity}, p.~\\pageref{thm:UkTax.Typed.taper_parity} & \\texttt{taper\\_parity} & \\LeanSourceRef{UkTax/Typed.lean}{382}{\\texttt{UkTax/\\allowbreak Typed.lean:382}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.burden_le_wages}, p.~\\pageref{thm:UkTax.Typed.burden_le_wages} & \\texttt{burden\\_le\\_wages} & \\LeanSourceRef{UkTax/Typed.lean}{502}{\\texttt{UkTax/\\allowbreak Typed.lean:502}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.taper_band_exact}, p.~\\pageref{thm:UkTax.Typed.taper_band_exact} & \\texttt{taper\\_band\\_exact} & \\LeanSourceRef{UkTax/Typed.lean}{399}{\\texttt{UkTax/\\allowbreak Typed.lean:399}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.hrl_is_taper_end}, p.~\\pageref{thm:UkTax.Typed.hrl_is_taper_end} & \\texttt{hrl\\_is\\_taper\\_end} & \\LeanSourceRef{UkTax/Typed.lean}{408}{\\texttt{UkTax/\\allowbreak Typed.lean:408}} & standard\\\\\nThm.~\\ref{thm:UkTax.Typed.class1_eq}, p.~\\pageref{thm:UkTax.Typed.class1_eq} & \\texttt{class1\\_eq} & \\LeanSourceRef{UkTax/Typed.lean}{304}{\\texttt{UkTax/\\allowbreak Typed.lean:304}} & standard\\\\\n\\end{longtable}\nThe standard axioms are \\texttt{propext}, \\texttt{Classical.choice} and \\texttt{Quot.sound}.\n"
+      }
+    },
+    "UkTax.Typed.burden_le_wages": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 59,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.burden_le_wages",
+      "doc": "**An employee's income tax, Class 1 and child benefit charge never exceed the wages**: the two taxes are\nrounded to pence before they are added to the charge, which is in pence already.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathit", "\\mathsf", "\\textbf", "\\tpounds"],
+      "sigHash": "25a5f5e72e3e561d57372a6dbd81e4b261ab7ac1bc5098d6333879482fefc4b8",
+      "sorry": false,
+      "source": {
+        "line": 502,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "2a03cf4c41ae8a9de555fa8b1b9edc50a4f8b14c2735b3336fce965025d80ab5",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{burden\\_le\\_wages} (\\LeanBound{y} : \\LeanConst{Pounds}) (\\LeanBound{hy} : \\LeanNumber{0} ≤ \\LeanBound{y}) (\\LeanBound{cb} : \\LeanConst{Pence})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{hcb0} : \\LeanNumber{0} ≤ \\LeanBound{cb}) (\\LeanBound{hcb} : \\LeanBound{cb} ≤ \\LeanNumber{2800000}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{pence} (\\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ \\LeanBound{y}) + \\LeanConst{pence} (\\LeanConst{Typed.class1Of} \\LeanBound{y}) +\\LeanNewline\n\\LeanIndent{6}\\LeanConst{Typed.hicbc} \\LeanConst{p2025} (£ \\LeanBound{y}) \\LeanBound{cb} ≤\\LeanNewline\n\\LeanIndent{4}£ \\LeanBound{y}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\textbf{An employee's income tax, Class 1 and child benefit charge never exceed the wages}: the two taxes are\nrounded to pence before they are added to the charge, which is in pence already.}",
+        "prose": "\\LeanProse{Let $y \\in \\mathit{Pounds}$ and $\\mathit{cb} \\in \\mathit{Pence}$. Assume $0 \\le y$, $0 \\le \\mathit{cb}$ and $\\mathit{cb} \\le 2800000$. Then $\\mathsf{pence}(\\mathsf{T}(\\tpounds y)) + \\mathsf{pence}(\\mathsf{NI}(y)) + \\mathsf{HICBC}(\\tpounds y, \\mathit{cb}) \\le \\tpounds y$.}"
+      }
+    },
+    "UkTax.Typed.class1_eq": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 164,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.class1_eq",
+      "doc": "The model's Class 1 is `class1Of` of the wages, below pensionable age.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\begin", "\\end", "\\in", "\\langle", "\\leanmetasource", "\\mathit", "\\mathsf", "\\rangle", "\\text"],
+      "sigHash": "0147541cbc61e0f5599041113c31f9e3998398c7a24d8facca2625845e594161",
+      "sorry": false,
+      "source": {
+        "line": 304,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "14a3920b80f3e34f6237c2c9f385cc575e5cbb679e662259935787e7fa1d8366",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{class1\\_eq} (\\LeanBound{r} : \\LeanConst{Reading}) (\\LeanBound{x} : \\LeanConst{Person}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Typed.class1} \\LeanBound{r} \\LeanBound{x} =\\LeanNewline\n\\LeanIndent{4}\\LeanKeyword{if} \\LeanBound{x}.age < \\LeanNumber{66} \\LeanKeyword{then} \\LeanConst{Typed.class1Of} (\\LeanConst{Typed.pos} \\{ \\LeanConst{val} := \\LeanBound{x}.employment \\}) \\LeanKeyword{else} \\LeanNumber{0}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{The model's Class 1 is \\LeanCodeInline{class1Of} of the wages, below pensionable age.}",
+        "prose": "\\LeanProse{Let $r \\in \\mathit{Reading}$ and $x \\in \\mathit{Person}$. Then $\\mathsf{Class1}^{r}(x) = \\begin{cases} \\mathsf{NI}(\\langle \\mathit{wages}(x) \\rangle^{\\mathsf{+}}) & \\text{if } \\mathit{age}(x) < 66 \\\\ 0 & \\text{otherwise} \\end{cases}$.}"
+      }
+    },
+    "UkTax.Typed.hicbc": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 25,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.hicbc",
+      "doc": "The high income child benefit charge in pence for adjusted net income `a` (pence) on child benefit `cb`\n(pence), ITEPA 2003 section 681C: the percentage is a number, the ratio of two amounts of pence, taken of the\nbenefit in whole pounds.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\frac", "\\le", "\\leanmetasource", "\\lfloor", "\\mathit", "\\mathsf", "\\min", "\\rfloor", "\\text", "\\tpounds", "\\varsigma", "\\vartheta"],
+      "sigHash": "d298a66e7c275c2981cc8f0b0926388bc9015669db03a3b2d762b05eaefc207d",
+      "sorry": false,
+      "source": {
+        "line": 225,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "939bba410ddec8f17f88ff18697f595c609765f08a5b29f033a804756fa5f749",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hicbc} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{a} \\LeanBound{cb} : \\LeanConst{Pence}) : \\LeanConst{Pence}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathsf{HICBC}_{p}(a, \\mathit{cb}) &= \\begin{cases} 0 & a \\le \\tpounds \\vartheta_{p} \\\\ \\tpounds \\lfloor \\min(100, \\frac{a - \\tpounds \\vartheta_{p}}{\\tpounds \\varsigma_{p}})\\,\\% \\text{ of } \\lfloor \\mathit{cb} \\rfloor_{\\tpounds} \\rfloor & \\text{otherwise} \\end{cases}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The high income child benefit charge in pence for adjusted net income \\LeanCodeInline{a} (pence) on child benefit \\LeanCodeInline{cb}\n(pence), ITEPA 2003 section 681C: the percentage is a number, the ratio of two amounts of pence, taken of the\nbenefit in whole pounds.}"
+      }
+    },
+    "UkTax.Typed.hicbc_val": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 27,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.hicbc_val",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\leanmetasource", "\\mathit", "\\mathsf", "\\underline"],
+      "sigHash": "4973aa5e2edce20bcf5684034792f6af61bb6d3453475d5da82c23b5ec0dbdcc",
+      "sorry": false,
+      "source": {
+        "line": 231,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "4d4c98de60f327b92f376f88cb977a04e594adefba327de3060faa1f36e87670",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hicbc\\_val} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{a} \\LeanBound{cb} : \\LeanConst{Pence}) :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{Typed.hicbc} \\LeanBound{p} \\LeanBound{a} \\LeanBound{cb}).\\LeanConst{val} = \\LeanConst{UkTax.hicbc} \\LeanBound{p} \\LeanBound{a}.val \\LeanBound{cb}.val}",
+        "math": "\\LeanMath{\\underline{\\mathsf{HICBC}_{p}(a, \\mathit{cb})} = \\mathit{HICBC}_{p}(\\underline{a}, \\underline{\\mathit{cb}})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "UkTax.Typed.hrl_is_taper_end": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 29,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.hrl_is_taper_end",
+      "doc": "**s. 10(5A) is drafted so the additional rate starts where the allowance ends.**",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathit", "\\mathsf", "\\text", "\\textbf", "\\tpounds"],
+      "sigHash": "0da4ab4c6d2159c1abf050a03e6ae8be8cec6f4a3c1a03114eb3816066aeeaf0",
+      "sorry": false,
+      "source": {
+        "line": 408,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "feda96af1b0a2595ec659ab4f647762f499d82a7535f0071eae760a501b7cea6",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hrl\\_is\\_taper\\_end} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{h} : \\LeanBound{p}.hrlOverride = \\LeanConst{none})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{hpa} : \\LeanNumber{0} < \\LeanBound{p}.pa) (\\LeanBound{hl} : \\LeanNumber{0} ≤ \\LeanBound{p}.paLimit) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Typed.personalAllowance} \\LeanBound{p} £ \\LeanBound{p}.hrl = \\LeanNumber{0} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Typed.personalAllowance} \\LeanBound{p} (£ \\LeanBound{p}.hrl - \\LeanNumber{200}) = \\LeanNumber{1}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{s. 10(5A) is drafted so the additional rate starts where the allowance ends.}}",
+        "prose": "\\LeanProse{Let $p \\in \\mathit{Params}$. Assume $p \\text{ uses the s.\\,10(5A) formula}$, $0 < \\mathsf{A}_{p}$ and $0 \\le \\mathsf{L}_{p}$. Then (1)~$\\mathsf{PA}_{p}(\\tpounds \\mathsf{HRL}_{p}) = 0$ and (2)~$\\mathsf{PA}_{p}(\\tpounds \\mathsf{HRL}_{p} - 200) = 1$.}"
+      }
+    },
+    "UkTax.Typed.nsTax": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 45,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.nsTax",
+      "doc": "The Step 5 tax (ticks) on it: pence in each band times the band's rate in basis points.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\infty", "\\lVert", "\\leanmetasource", "\\mathrm", "\\mathsf", "\\rVert", "\\tpounds", "\\varrho"],
+      "sigHash": "861e035d30ec4780d70b956cd2ee96921962487a01b8f015294a83758550743e",
+      "sorry": false,
+      "source": {
+        "line": 190,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "f6c93e327fe5de09a4e6040b35fc6fe3414d1194173d3199b8f0221c13ca8835",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{nsTax} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{N} : \\LeanConst{Pence}) : \\LeanConst{Ticks}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathsf{T}_{p}(N) &= \\varrho^{\\mathrm{b}}_{p} \\cdot \\lVert \\mathsf{S}_{p}(N) \\rVert_{0}^{\\tpounds \\mathsf{BRL}_{p}} + \\varrho^{\\mathrm{h}}_{p} \\cdot \\lVert \\mathsf{S}_{p}(N) \\rVert_{\\tpounds \\mathsf{BRL}_{p}}^{\\tpounds \\mathsf{HRL}_{p}} + \\varrho^{\\mathrm{a}}_{p} \\cdot \\lVert \\mathsf{S}_{p}(N) \\rVert_{\\tpounds \\mathsf{HRL}_{p}}^{\\infty}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The Step 5 tax (ticks) on it: pence in each band times the band's rate in basis points.}"
+      }
+    },
+    "UkTax.Typed.nsTax_val": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 50,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.nsTax_val",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\leanmetasource", "\\mathsf", "\\underline"],
+      "sigHash": "2ca3807f212318f1ebc695e68016be94f72416e2d43a0d77d799aedfcaa16f4d",
+      "sorry": false,
+      "source": {
+        "line": 195,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "360454288f34dca77983a507e2d7b677557700b21fea04598f824bfe9cbe9340",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{nsTax\\_val} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{N} : \\LeanConst{Pence}) :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{Typed.nsTax} \\LeanBound{p} \\LeanBound{N}).\\LeanConst{val} = \\LeanConst{UkTax.nsTax} \\LeanBound{p} \\LeanBound{N}.val}",
+        "math": "\\LeanMath{\\underline{\\mathsf{T}_{p}(N)} = T_{p}(\\underline{N})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "UkTax.Typed.taper_60": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 48,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.taper_60",
+      "doc": "**The 60 % band.** From £100,000 to £125,140, every £2 more of income costs exactly £1.20 of income tax.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathit", "\\mathrm", "\\mathsf", "\\textbf", "\\tpounds"],
+      "sigHash": "7a2c20e158fb634b24bc59da84178ec44afa80409155ad6e51d38b685d95ad48",
+      "sorry": false,
+      "source": {
+        "line": 355,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "c8c25d43e9fd8a7711f0e5f67e262ffba59f33ed40109c6d6f9bda6910162201",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{taper\\_60} (\\LeanBound{y} : \\LeanConst{Pounds}) (\\LeanBound{h1} : \\LeanNumber{100000} ≤ \\LeanBound{y}) (\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{2} ≤ \\LeanNumber{125140}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ (\\LeanBound{y} + \\LeanNumber{2}) - \\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ \\LeanBound{y} = \\LeanConst{ticks} \\LeanNumber{120}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{The 60 \\% band.} From £100,000 to £125,140, every £2 more of income costs exactly £1.20 of income tax.}",
+        "prose": "\\LeanProse{Let $y \\in \\mathit{Pounds}$. Assume $100000 \\le y$ and $y + 2 \\le 125140$. Then $\\mathsf{T}(\\tpounds (y + 2)) - \\mathsf{T}(\\tpounds y) = 120\\mathrm{p}$.}"
+      }
+    },
+    "UkTax.Typed.taper_band_exact": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 47,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.taper_band_exact",
+      "doc": "**The band is exactly £100,000 to £125,140.**",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource", "\\mathrm", "\\mathsf", "\\textbf", "\\tpounds", "\\wedge"],
+      "sigHash": "89e870f9bcd4b2e70677ba94737bcf1f3db87f149c2cbd78f247d82afd28518a",
+      "sorry": false,
+      "source": {
+        "line": 399,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "eed90db4c93ada1367ff1c432f54543312a38066dbb9642da750f4520a204bda",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{taper\\_band\\_exact} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ \\LeanNumber{100000} - \\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ \\LeanNumber{99998} = \\LeanConst{ticks} \\LeanNumber{80} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ \\LeanNumber{125142} - \\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ \\LeanNumber{125140} = \\LeanConst{ticks} \\LeanNumber{90} ∧\\LeanNewline\n\\LeanIndent{6}\\LeanConst{Typed.personalAllowance} \\LeanConst{p2025} £ \\LeanNumber{100000} = \\LeanNumber{12570} ∧\\LeanNewline\n\\LeanIndent{8}\\LeanConst{Typed.personalAllowance} \\LeanConst{p2025} £ \\LeanNumber{125140} = \\LeanNumber{0} ∧\\LeanNewline\n\\LeanIndent{10}\\LeanConst{Typed.personalAllowance} \\LeanConst{p2025} £ \\LeanNumber{125138} = \\LeanNumber{1}}",
+        "math": "\\LeanMath{\\mathsf{T}(\\tpounds 100000) - \\mathsf{T}(\\tpounds 99998) = 80\\mathrm{p} \\wedge \\mathsf{T}(\\tpounds 125142) - \\mathsf{T}(\\tpounds 125140) = 90\\mathrm{p} \\LeanBreak \\wedge \\mathsf{PA}(\\tpounds 100000) = 12570 \\wedge \\mathsf{PA}(\\tpounds 125140) = 0 \\wedge \\mathsf{PA}(\\tpounds 125138) = 1}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{The band is exactly £100,000 to £125,140.}}"
+      }
+    },
+    "UkTax.Typed.taper_parity": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 48,
+        "untrusted": []
+      },
+      "decl": "UkTax.Typed.taper_parity",
+      "doc": "The same with the units: 40p from an even number of pounds, 80p from an odd one.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\begin", "\\bmod", "\\end", "\\implies", "\\le", "\\leanmetasource", "\\mathrm", "\\mathsf", "\\text", "\\tpounds", "\\underline", "\\wedge"],
+      "sigHash": "f5b2b210bbd5466bdd9dfe750a781f2ad6ed7df45452a8a74594f2ea6b6b2125",
+      "sorry": false,
+      "source": {
+        "line": 382,
+        "path": "UkTax/Typed.lean"
+      },
+      "stmtHash": "0881837e339c5079b6a0fa83c7890e1816519f9763178471d3394cd834e7ab69",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{taper\\_parity} (\\LeanBound{y} : \\LeanConst{Pounds}) (\\LeanBound{h1} : \\LeanNumber{100000} ≤ \\LeanBound{y}) (\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{1} ≤ \\LeanNumber{125140}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ (\\LeanBound{y} + \\LeanNumber{1}) - \\LeanConst{Typed.nsTax} \\LeanConst{p2025} £ \\LeanBound{y} =\\LeanNewline\n\\LeanIndent{4}\\LeanKeyword{if} \\LeanBound{y}.val \\% \\LeanNumber{2} = \\LeanNumber{0} \\LeanKeyword{then} \\LeanConst{ticks} \\LeanNumber{40} \\LeanKeyword{else} \\LeanConst{ticks} \\LeanNumber{80}}",
+        "math": "\\LeanMath{100000 \\le y \\wedge y + 1 \\le 125140 \\LeanBreak \\implies \\mathsf{T}(\\tpounds (y + 1)) - \\mathsf{T}(\\tpounds y) = \\begin{cases} 40\\mathrm{p} & \\text{if } \\underline{y} \\bmod 2 = 0 \\\\ 80\\mathrm{p} & \\text{otherwise} \\end{cases}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The same with the units: 40p from an even number of pounds, 80p from an odd one.}"
+      }
+    },
+    "UkTax.above": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 2,
+        "untrusted": []
+      },
+      "decl": "UkTax.above",
+      "doc": "Length of the part of `[a, b]` that lies above `lo`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cap", "\\end", "\\infty", "\\leanmetasource", "\\left", "\\mathbin", "\\mathit", "\\max", "\\right"],
+      "sigHash": "91eb763cb2ad76d8fdddc750eea12814c7dc20ceeb6c42a2fada01b8be09de46",
+      "sorry": false,
+      "source": {
+        "line": 34,
+        "path": "UkTax/Basic.lean"
+      },
+      "stmtHash": "f7a761ff0e52057ee2676fd3ec8404b0932223ed6dcea4c04dd254a2886d1702",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{above} (\\LeanBound{a} \\LeanBound{b} \\LeanBound{lo} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\left|[a, b] \\cap [\\mathit{lo}, \\infty)\\right| &= (b \\mathbin{-} \\max(a, \\mathit{lo}))^{+}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Length of the part of \\LeanCodeInline{[a, b]} that lies above \\LeanCodeInline{lo}.}"
+      }
+    },
+    "UkTax.above_taper_45": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.above_taper_45",
+      "doc": "From £125,140 (no allowance left) each £1 costs 45p.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\pounds"],
+      "sigHash": "35a9c4e1f30840641164fe27feb6cb4e7c22a535d0d7b7b72a77c8a78539b033",
+      "sorry": false,
+      "source": {
+        "line": 317,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "cdedd3b3e8e9668118e278dfe58213da10a9825a474dfac0deecb542d87511a8",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{above\\_taper\\_45} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{125140} ≤ \\LeanBound{y}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) = \\LeanNumber{450000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{From £125,140 (no allowance left) each £1 costs 45p.}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $125140 \\le y$. Then $T(\\pounds (y \\mathbin{+} 1)) \\mathbin{-} T(\\pounds y) = 450000$.}"
+      }
+    },
+    "UkTax.allocate_ns": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 74,
+        "untrusted": []
+      },
+      "decl": "UkTax.allocate_ns",
+      "doc": "With only non-savings income the allocation is forced: everything left after the deductions is non-savings.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "4d81b4c6380710288d18b59bcac4322eae1022e6fe8becb41cad078df869f4ff",
+      "sorry": false,
+      "source": {
+        "line": 52,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "588b43162d1f86cc01aa693c1d5b43dc69dc2f5a270d384df2764f5b73a9c0af",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{allocate\\_ns} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{r} : \\LeanConst{Reading}) (\\LeanBound{l} : \\LeanConst{Limits})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{sc} : \\LeanConst{Option} \\LeanConst{ScotLimits}) (\\LeanBound{N} \\LeanBound{ded} \\LeanBound{g} : \\LeanConst{Int}) (\\LeanBound{\\_hN} : \\LeanNumber{0} ≤ \\LeanBound{N}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{allocate} \\LeanBound{p} \\LeanBound{r} \\LeanBound{l} \\LeanBound{sc} \\LeanBound{N} \\LeanNumber{0} \\LeanNumber{0} \\LeanBound{ded} \\LeanBound{g} =\\LeanNewline\n\\LeanIndent{4}(\\LeanBound{N} - \\LeanConst{min} (\\LeanConst{UkTax.pos} \\LeanBound{ded}) \\LeanBound{N}, \\LeanBound{N} - \\LeanConst{min} (\\LeanConst{UkTax.pos} \\LeanBound{ded}) \\LeanBound{N},\\LeanNewline\n\\LeanIndent{6}\\LeanBound{N} - \\LeanConst{min} (\\LeanConst{UkTax.pos} \\LeanBound{ded}) \\LeanBound{N})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{With only non-savings income the allocation is forced: everything left after the deductions is non-savings.}"
+      }
+    },
+    "UkTax.bandTax": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 4,
+        "untrusted": []
+      },
+      "decl": "UkTax.bandTax",
+      "doc": "Tax on Step 3 income `t` at 20 / 40 / 45 % (limits £37,700 and £125,140), in ticks.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\infty", "\\leanmetasource", "\\mathbin"],
+      "sigHash": "d8176f502afacf29bae19a5797f41ce39a5d42be3a1c07870863cc8ad80b3162",
+      "sorry": false,
+      "source": {
+        "line": 183,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "7933c49617a36143e342015553b98f6a2d64f394c5b7fc18464a18865423a778",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{bandTax} (\\LeanBound{t} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}B(t) &= 2000 \\cdot \\|t\\|_{0}^{3770000} \\mathbin{+} 4000 \\cdot \\|t\\|_{3770000}^{12514000} \\mathbin{+} 4500 \\cdot \\|t\\|_{12514000}^{\\infty}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Tax on Step 3 income \\LeanCodeInline{t} at 20 / 40 / 45 \\% (limits £37,700 and £125,140), in ticks.}"
+      }
+    },
+    "UkTax.bandTax_additional": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 4,
+        "untrusted": []
+      },
+      "decl": "UkTax.bandTax_additional",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "69c601392a6cdd4e4f958a27d19863e338368eeca00ae3a7efd509b8404ee59a",
+      "sorry": false,
+      "source": {
+        "line": 253,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "a02a7d8260cc916855231ef3e5a93a4d7cb041b2ac3080069ebbdcd31a74aa07",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{bandTax\\_additional} (\\LeanBound{t} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{12514000} ≤ \\LeanBound{t}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.bandTax} \\LeanBound{t} =\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{2000} * \\LeanNumber{3770000} + \\LeanNumber{4000} * (\\LeanNumber{12514000} - \\LeanNumber{3770000}) + \\LeanNumber{4500} * (\\LeanBound{t} - \\LeanNumber{12514000})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "UkTax.bandTax_higher": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 4,
+        "untrusted": []
+      },
+      "decl": "UkTax.bandTax_higher",
+      "doc": "In the higher-rate band the tax is a fixed amount plus 40 % of the Step 3 income above £37,700.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "45c3aa5acbd76515113112c2f230ef69db4f7215993e7a8c1ef851ab2f741ba1",
+      "sorry": false,
+      "source": {
+        "line": 246,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "57c859d1c1a2db42a3c9e34785607f19578e01a915c1b55aef34c9389ddef9e7",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{bandTax\\_higher} (\\LeanBound{t} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{3770000} ≤ \\LeanBound{t}) (\\LeanBound{h2} : \\LeanBound{t} ≤ \\LeanNumber{12514000}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.bandTax} \\LeanBound{t} = \\LeanNumber{2000} * \\LeanNumber{3770000} + \\LeanNumber{4000} * (\\LeanBound{t} - \\LeanNumber{3770000})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{In the higher-rate band the tax is a fixed amount plus 40 \\% of the Step 3 income above £37,700.}"
+      }
+    },
+    "UkTax.bands_sum": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 3,
+        "untrusted": []
+      },
+      "decl": "UkTax.bands_sum",
+      "doc": "The three bands add up to the Step 3 income.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "43b49b42468cdac0b67ac6b6f7f02364a1d07a74bb9b21ec91a622eb75eb6909",
+      "sorry": false,
+      "source": {
+        "line": 207,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "c2ae5c6908893fa52d1ff13b992079915e639d54bee43c219aa97bf46f39145f",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{bands\\_sum} (\\LeanBound{t} : \\LeanConst{Int}) (\\LeanBound{h} : \\LeanNumber{0} ≤ \\LeanBound{t}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.overlap} \\LeanNumber{0} \\LeanBound{t} \\LeanNumber{0} \\LeanNumber{3770000} + \\LeanConst{UkTax.overlap} \\LeanNumber{0} \\LeanBound{t} \\LeanNumber{3770000} \\LeanNumber{12514000} +\\LeanNewline\n\\LeanIndent{6}\\LeanConst{UkTax.above} \\LeanNumber{0} \\LeanBound{t} \\LeanNumber{12514000} =\\LeanNewline\n\\LeanIndent{4}\\LeanBound{t}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{The three bands add up to the Step 3 income.}"
+      }
+    },
+    "UkTax.below_taper_40": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.below_taper_40",
+      "doc": "Below the taper (£50,270 to £100,000) each £1 costs 40p.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\pounds"],
+      "sigHash": "4402d97c4fbb9de903b35e5727023c43c63418e98c872da22666b85d900461fe",
+      "sorry": false,
+      "source": {
+        "line": 306,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "7745454aedd5b560ed682057f6fff0261e7c51a6d16f5fda54f12156afd29892",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{below\\_taper\\_40} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{50270} ≤ \\LeanBound{y}) (\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{1} ≤ \\LeanNumber{100000}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) = \\LeanNumber{400000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Below the taper (£50,270 to £100,000) each £1 costs 40p.}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $50270 \\le y$ and $y \\mathbin{+} 1 \\le 100000$. Then $T(\\pounds (y \\mathbin{+} 1)) \\mathbin{-} T(\\pounds y) = 400000$.}"
+      }
+    },
+    "UkTax.bestSlices_le": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 2,
+        "untrusted": []
+      },
+      "decl": "UkTax.bestSlices_le",
+      "doc": "Every feasible candidate is at least as costly as the one chosen.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "270f694276c8bd51faa9ca88288d6d550c2e9c3dd378cc121c43abf17b8117e3",
+      "sorry": false,
+      "source": {
+        "line": 179,
+        "path": "UkTax/Person.lean"
+      },
+      "stmtHash": "78597c24a83c30c4c4c870ae06644ffb93cfd92b01c5a3ad5756cb7f35fc3717",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{bestSlices\\_le} (\\LeanBound{f} : \\LeanConst{Int} → \\LeanConst{Int} → \\LeanConst{Int}) (\\LeanBound{ok} : \\LeanConst{Int} → \\LeanConst{Int} → \\LeanConst{Bool})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{dflt} : \\LeanConst{Int} × \\LeanConst{Int}) (\\LeanBound{cs} : \\LeanConst{List} (\\LeanConst{Int} × \\LeanConst{Int})) (\\LeanBound{c} : \\LeanConst{Int} × \\LeanConst{Int}) (\\LeanBound{hc} : \\LeanBound{c} ∈ \\LeanBound{cs})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{hok} : \\LeanBound{ok} \\LeanBound{c}.fst \\LeanBound{c}.snd = \\LeanConst{true}) :\\LeanNewline\n\\LeanIndent{2}\\LeanBound{f} (\\LeanConst{bestSlices} \\LeanBound{f} \\LeanBound{ok} \\LeanBound{dflt} \\LeanBound{cs}).fst (\\LeanConst{bestSlices} \\LeanBound{f} \\LeanBound{ok} \\LeanBound{dflt} \\LeanBound{cs}).snd ≤ \\LeanBound{f} \\LeanBound{c}.fst \\LeanBound{c}.snd}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Every feasible candidate is at least as costly as the one chosen.}"
+      }
+    },
+    "UkTax.bestSlices_le_dflt": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 2,
+        "untrusted": []
+      },
+      "decl": "UkTax.bestSlices_le_dflt",
+      "doc": "The search never does worse than the usual order.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "ca41ae6234c3e8345a0e54e6105e9bed00f1bc5083582b556de082dc42ba1a65",
+      "sorry": false,
+      "source": {
+        "line": 174,
+        "path": "UkTax/Person.lean"
+      },
+      "stmtHash": "f4ee19a91b815cb720c8899b11603507a85c9192b4ee0ed48bf6d47b78726bcb",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{bestSlices\\_le\\_dflt} (\\LeanBound{f} : \\LeanConst{Int} → \\LeanConst{Int} → \\LeanConst{Int}) (\\LeanBound{ok} : \\LeanConst{Int} → \\LeanConst{Int} → \\LeanConst{Bool})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{dflt} : \\LeanConst{Int} × \\LeanConst{Int}) (\\LeanBound{cs} : \\LeanConst{List} (\\LeanConst{Int} × \\LeanConst{Int})) :\\LeanNewline\n\\LeanIndent{2}\\LeanBound{f} (\\LeanConst{bestSlices} \\LeanBound{f} \\LeanBound{ok} \\LeanBound{dflt} \\LeanBound{cs}).fst (\\LeanConst{bestSlices} \\LeanBound{f} \\LeanBound{ok} \\LeanBound{dflt} \\LeanBound{cs}).snd ≤\\LeanNewline\n\\LeanIndent{4}\\LeanBound{f} \\LeanBound{dflt}.fst \\LeanBound{dflt}.snd}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The search never does worse than the usual order.}"
+      }
+    },
+    "UkTax.burden_le_wages": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 23,
+        "untrusted": []
+      },
+      "decl": "UkTax.burden_le_wages",
+      "doc": "**An employee's income tax, Class 1 and child benefit charge never exceed the wages**, for any wages and up to\n30 children (pence; HICBC on the employee's own adjusted net income).",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\mathit", "\\pounds", "\\textbf"],
+      "sigHash": "aeb390a525e36f95014227179296180dd9332ec3d36c356b67f4b21130a57259",
+      "sorry": false,
+      "source": {
+        "line": 525,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "9f5d1cd6e20e984caa4b8ff2be2136057bd44602ce38a0bd0b4a96a237e2be23",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{burden\\_le\\_wages} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{hy} : \\LeanNumber{0} ≤ \\LeanBound{y}) (\\LeanBound{cb} : \\LeanConst{Int}) (\\LeanBound{hcb0} : \\LeanNumber{0} ≤ \\LeanBound{cb})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{hcb} : \\LeanBound{cb} ≤ \\LeanNumber{2800000}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) / \\LeanNumber{10000} + \\LeanConst{UkTax.class1Of} \\LeanBound{y} / \\LeanNumber{10000} +\\LeanNewline\n\\LeanIndent{6}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) \\LeanBound{cb} ≤\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{100} * \\LeanBound{y}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\textbf{An employee's income tax, Class 1 and child benefit charge never exceed the wages}, for any wages and up to\n30 children (pence; HICBC on the employee's own adjusted net income).}",
+        "prose": "\\LeanProse{Let $y, \\mathit{cb} \\in \\mathbb{Z}$. Assume $0 \\le y$, $0 \\le \\mathit{cb}$ and $\\mathit{cb} \\le 2800000$. Then $T(\\pounds y) / 10000 \\mathbin{+} \\mathit{NI}(y) / 10000 \\mathbin{+} \\mathit{HICBC}(\\pounds y, \\mathit{cb}) \\le \\pounds y$.}"
+      }
+    },
+    "UkTax.cb_30_children": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "UkTax.cb_30_children",
+      "doc": "30 children's child benefit is within that bound (52 × (26.05 + 29 × 17.25) = £27,367.60).",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\dots", "\\leanmetasource", "\\mathit"],
+      "sigHash": "d7aeedccad2838a1e54f1f5c0782f228e1784fdce353b94b3e0f730be6c7019e",
+      "sorry": false,
+      "source": {
+        "line": 538,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "36f9d13c9f19a789c4ad3f36fe129ecdf30eaade0a7bb46a33562f9075d4b516",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{cb\\_30\\_children} : \\LeanConst{UkTax.childBenefit} \\LeanConst{p2025} (\\LeanConst{List.replicate} \\LeanNumber{30} \\LeanNumber{3}) = \\LeanNumber{2736760}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{30 children's child benefit is within that bound (52 × (26.05 + 29 × 17.25) = £27,367.60).}",
+        "prose": "\\LeanProse{$\\mathit{CB}([3, \\dots, 3]_{30}) = 2736760$.}"
+      }
+    },
+    "UkTax.cgt_income_26": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 146,
+        "untrusted": []
+      },
+      "decl": "UkTax.cgt_income_26",
+      "doc": "**Gains and income interact**: a basic-rate taxpayer with £30,000 of taxable gains (more than the unused basic\nband): £1 more of wages costs 20p of income tax and moves £1 of gains from 18 % to 24 % (6p of CGT): 26 % in all.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathbin", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf"],
+      "sigHash": "6249153129d42b7e37405360a93443f7bb2c5df91b4ee888995239e7ad494fc8",
+      "sorry": false,
+      "source": {
+        "line": 660,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "e559e74b81316fbb0014e9c457266f57ed4b2679fe81fd47820d49ebcfdc5886",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{cgt\\_income\\_26} :\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{have} \\LeanBound{a} :=\\LeanNewline\n\\LeanIndent{4}\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ employment := \\LeanNumber{30000}, gains := \\LeanNumber{33000} \\} \\{ \\};\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{have} \\LeanBound{b} :=\\LeanNewline\n\\LeanIndent{4}\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ employment := \\LeanNumber{30001}, gains := \\LeanNumber{33000} \\} \\{ \\};\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence} (\\LeanBound{b}.liability + \\LeanBound{b}.cgt) - \\LeanConst{ticksToPence} (\\LeanBound{a}.liability + \\LeanBound{a}.cgt) = \\LeanNumber{26}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 30001,\\ \\mathrm{gains}\\ \\pounds 33000 \\rangle) \\LeanBreak \\mathbin{+} \\mathit{CGT}(\\langle \\mathrm{wages}\\ \\pounds 30001,\\ \\mathrm{gains}\\ \\pounds 33000 \\rangle)) \\LeanBreak \\mathbin{-} \\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 30000,\\ \\mathrm{gains}\\ \\pounds 33000 \\rangle) \\LeanBreak \\mathbin{+} \\mathit{CGT}(\\langle \\mathrm{wages}\\ \\pounds 30000,\\ \\mathrm{gains}\\ \\pounds 33000 \\rangle)) = 26}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{Gains and income interact}: a basic-rate taxpayer with £30,000 of taxable gains (more than the unused basic\nband): £1 more of wages costs 20p of income tax and moves £1 of gains from 18 \\% to 24 \\% (6p of CGT): 26 \\% in all.}"
+      }
+    },
+    "UkTax.child_benefit_k": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "UkTax.child_benefit_k",
+      "doc": "Child benefit for 2025-26 by number of children (pence): 52 weeks × (£26.05 + £17.25 × (k − 1)).",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\leanmetasource", "\\mathit"],
+      "sigHash": "17e269c232c5e7b380f29e0e4d24f64e1790d386c06a3cc2546afbf77d5c0319",
+      "sorry": false,
+      "source": {
+        "line": 450,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "586edaa0071072e717cf6b10032571d64c37132a94d0c2daba586b60cae43350",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{child\\_benefit\\_k} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.childBenefit} \\LeanConst{p2025} [\\LeanNumber{5}] = \\LeanNumber{135460} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{UkTax.childBenefit} \\LeanConst{p2025} [\\LeanNumber{5}, \\LeanNumber{3}] = \\LeanNumber{225160} ∧\\LeanNewline\n\\LeanIndent{6}\\LeanConst{UkTax.childBenefit} \\LeanConst{p2025} [\\LeanNumber{5}, \\LeanNumber{3}, \\LeanNumber{1}] = \\LeanNumber{314860} ∧\\LeanNewline\n\\LeanIndent{8}\\LeanConst{UkTax.childBenefit} \\LeanConst{p2025} [\\LeanNumber{5}, \\LeanNumber{3}, \\LeanNumber{1}, \\LeanNumber{0}] = \\LeanNumber{404560}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Child benefit for 2025-26 by number of children (pence): 52 weeks × (£26.05 + £17.25 × (k − 1)).}",
+        "prose": "\\LeanProse{(1)~$\\mathit{CB}([5]) = 135460$, (2)~$\\mathit{CB}([5,\\ 3]) = 225160$, (3)~$\\mathit{CB}([5,\\ 3,\\ 1]) = 314860$ and (4)~$\\mathit{CB}([5,\\ 3,\\ 1,\\ 0]) = 404560$.}"
+      }
+    },
+    "UkTax.class1Of": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 4,
+        "untrusted": []
+      },
+      "decl": "UkTax.class1Of",
+      "doc": "Primary Class 1 (ticks) for wages `y` pounds below pensionable age, 2025-26 (8 % from £12,570 to £50,270, 2 %\nabove).",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\infty", "\\leanmetasource", "\\mathbin", "\\mathit", "\\pounds"],
+      "sigHash": "41131133cea97b36bb24139ae5cc058884ca30618ab066751af32f1a391e3086",
+      "sorry": false,
+      "source": {
+        "line": 168,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "19b24a4424c249c9c297f087929706034f7545051bcdb75b7925eeb69af1771c",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{class1Of} (\\LeanBound{y} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathit{NI}(y) &= 800 \\cdot \\|\\pounds y\\|_{1257000}^{5027000} \\mathbin{+} 200 \\cdot \\|\\pounds y\\|_{5027000}^{\\infty}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Primary Class 1 (ticks) for wages \\LeanCodeInline{y} pounds below pensionable age, 2025-26 (8 \\% from £12,570 to £50,270, 2 \\%\nabove).}"
+      }
+    },
+    "UkTax.class1Of_step": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 4,
+        "untrusted": []
+      },
+      "decl": "UkTax.class1Of_step",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\mathit"],
+      "sigHash": "8cce7b9f49dfdee4b9f809ff3477f984d467e7d955b01cd60028b5332c0bba8a",
+      "sorry": false,
+      "source": {
+        "line": 387,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "7128d58036a2f9f2d4bd7303a10ac33473113421f522101cee1a7cef6b52b6b8",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{class1Of\\_step} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h} : \\LeanNumber{50270} ≤ \\LeanBound{y}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.class1Of} (\\LeanBound{y} + \\LeanNumber{1}) - \\LeanConst{UkTax.class1Of} \\LeanBound{y} = \\LeanNumber{20000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $50270 \\le y$. Then $\\mathit{NI}(y \\mathbin{+} 1) \\mathbin{-} \\mathit{NI}(y) = 20000$.}"
+      }
+    },
+    "UkTax.class1_eq": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 144,
+        "untrusted": []
+      },
+      "decl": "UkTax.class1_eq",
+      "doc": "Primary Class 1 contributions, as the model computes them (annual earnings period).",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\begin", "\\end", "\\in", "\\leanmetasource", "\\mathit", "\\text"],
+      "sigHash": "33fadb6eb4049edbb267b82a3731870d69bdb040c56c721db6ef61f7000b409e",
+      "sorry": false,
+      "source": {
+        "line": 171,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "ef10c9b573d11fc11763fa0cd14430274e857dee1f369c137434ea9fc8faeb62",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{class1\\_eq} (\\LeanBound{r} : \\LeanConst{Reading}) (\\LeanBound{x} : \\LeanConst{Person}) (\\LeanBound{e} : \\LeanConst{Elections}) :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanBound{r} \\LeanBound{x} \\LeanBound{e}).\\LeanConst{class1} =\\LeanNewline\n\\LeanIndent{4}\\LeanKeyword{if} \\LeanBound{x}.age < \\LeanNumber{66} \\LeanKeyword{then} \\LeanConst{UkTax.class1Of} (\\LeanConst{UkTax.pos} \\LeanBound{x}.employment) \\LeanKeyword{else} \\LeanNumber{0}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{Primary Class 1 contributions, as the model computes them (annual earnings period).}",
+        "prose": "\\LeanProse{Let $r \\in \\mathit{Reading}$, $x \\in \\mathit{Person}$ and $e \\in \\mathit{Elections}$. Then $\\mathit{Class1}^{r}(x) = \\begin{cases} \\mathit{NI}(\\mathit{wages}(x)^{+}) & \\mathit{age}(x) < 66 \\\\ 0 & \\text{else} \\end{cases}$.}"
+      }
+    },
+    "UkTax.combined_42_47": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 20,
+        "untrusted": []
+      },
+      "decl": "UkTax.combined_42_47",
+      "doc": "Below the taper an employee above the upper earnings limit pays 42 % (40 + 2), above it 47 % (45 + 2).",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\implies", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\mathit", "\\pounds"],
+      "sigHash": "7713ae9b60fad1aecd55d14bc76db2a9a85117ba74428d4b18c232813f5359bc",
+      "sorry": false,
+      "source": {
+        "line": 404,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "34e2c664a668c6a5df8958a1463b3f592e0530053934d7b9b85bea10d4867689",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{combined\\_42\\_47} (\\LeanBound{y} : \\LeanConst{Int}) :\\LeanNewline\n\\LeanIndent{2}(\\LeanNumber{50270} ≤ \\LeanBound{y} →\\LeanNewline\n\\LeanIndent{6}\\LeanBound{y} + \\LeanNumber{1} ≤ \\LeanNumber{100000} →\\LeanNewline\n\\LeanIndent{8}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) + \\LeanConst{UkTax.class1Of} (\\LeanBound{y} + \\LeanNumber{1}) -\\LeanNewline\n\\LeanIndent{12}(\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) + \\LeanConst{UkTax.class1Of} \\LeanBound{y}) =\\LeanNewline\n\\LeanIndent{10}\\LeanNumber{420000}) ∧\\LeanNewline\n\\LeanIndent{4}(\\LeanNumber{125140} ≤ \\LeanBound{y} →\\LeanNewline\n\\LeanIndent{6}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) + \\LeanConst{UkTax.class1Of} (\\LeanBound{y} + \\LeanNumber{1}) -\\LeanNewline\n\\LeanIndent{10}(\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) + \\LeanConst{UkTax.class1Of} \\LeanBound{y}) =\\LeanNewline\n\\LeanIndent{8}\\LeanNumber{470000})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Below the taper an employee above the upper earnings limit pays 42 \\% (40 + 2), above it 47 \\% (45 + 2).}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Then (1)~$50270 \\le y \\implies y \\mathbin{+} 1 \\le 100000 \\implies T(\\pounds (y \\mathbin{+} 1)) \\mathbin{+} \\mathit{NI}(y \\mathbin{+} 1) \\mathbin{-} (T(\\pounds y) \\mathbin{+} \\mathit{NI}(y)) = 420000$ and (2)~$125140 \\le y \\implies T(\\pounds (y \\mathbin{+} 1)) \\mathbin{+} \\mathit{NI}(y \\mathbin{+} 1) \\mathbin{-} (T(\\pounds y) \\mathbin{+} \\mathit{NI}(y)) = 470000$.}"
+      }
+    },
+    "UkTax.f1_psa_literal": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 147,
+        "untrusted": []
+      },
+      "decl": "UkTax.f1_psa_literal",
+      "doc": "**F1 (ITA 2007 s. 12B(8))**: wages £45,000 and interest £10,000. Only savings lie above the basic rate limit\n(s. 25(2) puts the allowance against savings so that non-savings income fills the basic band exactly). HMRC's\nreading: a higher-rate taxpayer, savings allowance £500, tax £9,232. The words (\"charged at the higher rate, default\nhigher rate or dividend upper rate\" — not the savings higher rate): allowance £1,000, tax £9,032.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf", "\\wedge"],
+      "sigHash": "28b77ff83d8e53ad5e5587496d5de52afa0c1d7a058534784811ef86c2acb6fb",
+      "sorry": false,
+      "source": {
+        "line": 581,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "3e68d32495a5a1aefc35af38e4e336f71ec7bd51427233bead3dce97f707fbbd",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{f1\\_psa\\_literal} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{12}\\{ employment := \\LeanNumber{45000}, interest := \\LeanNumber{10000} \\} \\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{923200} ∧\\LeanNewline\n\\LeanIndent{4}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ employment := \\LeanNumber{45000}, interest := \\LeanNumber{10000} \\}\\LeanNewline\n\\LeanIndent{14}\\{ \\}).ch.psa =\\LeanNewline\n\\LeanIndent{8}\\LeanNumber{50000} ∧\\LeanNewline\n\\LeanIndent{6}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{12}(\\LeanConst{personCalc} \\LeanConst{p2025} \\{ psaLiteral := \\LeanConst{true} \\}\\LeanNewline\n\\LeanIndent{16}\\{ employment := \\LeanNumber{45000}, interest := \\LeanNumber{10000} \\} \\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{10}\\LeanNumber{903200} ∧\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\{ psaLiteral := \\LeanConst{true} \\}\\LeanNewline\n\\LeanIndent{16}\\{ employment := \\LeanNumber{45000}, interest := \\LeanNumber{10000} \\} \\{ \\}).ch.psa =\\LeanNewline\n\\LeanIndent{10}\\LeanNumber{100000}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 45000,\\ \\mathrm{interest}\\ \\pounds 10000 \\rangle)) = 923200 \\LeanBreak \\wedge \\mathit{PSA}(\\langle \\mathrm{wages}\\ \\pounds 45000,\\ \\mathrm{interest}\\ \\pounds 10000 \\rangle) = 50000 \\LeanBreak \\wedge \\mathrm{pence}(\\mathit{IT}^{\\mathrm{lit}_{12B}}(\\langle \\mathrm{wages}\\ \\pounds 45000,\\ \\mathrm{interest}\\ \\pounds 10000 \\rangle)) = 903200 \\LeanBreak \\wedge \\mathit{PSA}^{\\mathrm{lit}_{12B}}(\\langle \\mathrm{wages}\\ \\pounds 45000,\\ \\mathrm{interest}\\ \\pounds 10000 \\rangle) = 100000}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{F1 (ITA 2007 s. 12B(8))}: wages £45,000 and interest £10,000. Only savings lie above the basic rate limit\n(s. 25(2) puts the allowance against savings so that non-savings income fills the basic band exactly). HMRC's\nreading: a higher-rate taxpayer, savings allowance £500, tax £9,232. The words (\"charged at the higher rate, default\nhigher rate or dividend upper rate\" — not the savings higher rate): allowance £1,000, tax £9,032.}"
+      }
+    },
+    "UkTax.f2_literal_not_monotone": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 144,
+        "untrusted": []
+      },
+      "decl": "UkTax.f2_literal_not_monotone",
+      "doc": "**Under the literal s. 192(4) income tax is not monotone**: with £37,700 of Step 3 non-savings income,\n£10,000 of dividends and a £10,000 contribution, £1 more of wages makes the non-savings income reach the higher rate,\nthe extension switches on, and the tax falls from £10,746.25 to £8,371.70.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf"],
+      "sigHash": "1bbebd25da2dadfed291d1baf669396a7ce8450f1a304d31830a102c64f5a554",
+      "sorry": false,
+      "source": {
+        "line": 603,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "4b1eee3c048a49960c186b12cb02876147802859a900ca96b84623f4b69878bf",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{f2\\_literal\\_not\\_monotone} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{personCalc} \\LeanConst{p2025} \\{ ras := \\LeanConst{RasRule.mainRatesOnly} \\}\\LeanNewline\n\\LeanIndent{10}\\{ employment := \\LeanNumber{50271}, dividends := \\LeanNumber{10000}, rasGross := \\LeanNumber{10000} \\}\\LeanNewline\n\\LeanIndent{10}\\{ \\}).\\LeanConst{liability} <\\LeanNewline\n\\LeanIndent{4}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{personCalc} \\LeanConst{p2025} \\{ ras := \\LeanConst{RasRule.mainRatesOnly} \\}\\LeanNewline\n\\LeanIndent{10}\\{ employment := \\LeanNumber{50270}, dividends := \\LeanNumber{10000}, rasGross := \\LeanNumber{10000} \\}\\LeanNewline\n\\LeanIndent{10}\\{ \\}).\\LeanConst{liability}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}^{\\mathrm{lit}_{192}}(\\langle \\mathrm{wages}\\ \\pounds 50271,\\ \\mathrm{dividends}\\ \\pounds 10000,\\ \\mathrm{pension}\\ \\pounds 10000 \\rangle)) \\LeanBreak < \\mathrm{pence}(\\mathit{IT}^{\\mathrm{lit}_{192}}(\\langle \\mathrm{wages}\\ \\pounds 50270,\\ \\mathrm{dividends}\\ \\pounds 10000,\\ \\mathrm{pension}\\ \\pounds 10000 \\rangle))}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{Under the literal s. 192(4) income tax is not monotone}: with £37,700 of Step 3 non-savings income,\n£10,000 of dividends and a £10,000 contribution, £1 more of wages makes the non-savings income reach the higher rate,\nthe extension switches on, and the tax falls from £10,746.25 to £8,371.70.}"
+      }
+    },
+    "UkTax.f2_ras_literal": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 145,
+        "untrusted": []
+      },
+      "decl": "UkTax.f2_ras_literal",
+      "doc": "**F2 (FA 2004 s. 192(4))**: wages £50,000, dividends £10,000, a £10,000 gross pension contribution. HMRC's\nreading: the bands are extended and the dividends stay in the basic band: £8,317.25. The words (only \"income tax at\nthe higher rate or the additional rate\" triggers the extension; the s. 25(2) search keeps the non-savings income\nwithin the basic band, so only dividends are above it): no extension, £10,655.12.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf", "\\wedge"],
+      "sigHash": "a419960160e32137bd208ea19bf23badb813219a523f7908280f4adb1e11c3f1",
+      "sorry": false,
+      "source": {
+        "line": 593,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "ce6e8037617ad4a8bc0f3d454e8daa920bbcd16d28e4e4487e3577eb06a1442b",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{f2\\_ras\\_literal} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{12}\\{ employment := \\LeanNumber{50000}, dividends := \\LeanNumber{10000}, rasGross := \\LeanNumber{10000} \\}\\LeanNewline\n\\LeanIndent{12}\\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{831725} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\{ ras := \\LeanConst{RasRule.mainRatesOnly} \\}\\LeanNewline\n\\LeanIndent{12}\\{ employment := \\LeanNumber{50000}, dividends := \\LeanNumber{10000}, rasGross := \\LeanNumber{10000} \\}\\LeanNewline\n\\LeanIndent{12}\\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{1065512}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 50000,\\ \\mathrm{dividends}\\ \\pounds 10000,\\ \\mathrm{pension}\\ \\pounds 10000 \\rangle)) \\LeanBreak = 831725 \\LeanBreak \\wedge \\mathrm{pence}(\\mathit{IT}^{\\mathrm{lit}_{192}}(\\langle \\mathrm{wages}\\ \\pounds 50000,\\ \\mathrm{dividends}\\ \\pounds 10000,\\ \\mathrm{pension}\\ \\pounds 10000 \\rangle)) \\LeanBreak = 1065512}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{F2 (FA 2004 s. 192(4))}: wages £50,000, dividends £10,000, a £10,000 gross pension contribution. HMRC's\nreading: the bands are extended and the dividends stay in the basic band: £8,317.25. The words (only \"income tax at\nthe higher rate or the additional rate\" triggers the extension; the s. 25(2) search keeps the non-savings income\nwithin the basic band, so only dividends are above it): no extension, £10,655.12.}"
+      }
+    },
+    "UkTax.f2b_condition_cliff": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 146,
+        "untrusted": []
+      },
+      "decl": "UkTax.f2b_condition_cliff",
+      "doc": "**F2b: the s. 192(4) condition is a cliff even on the generous reading.** Wages £50,270 (Step 3 income exactly\nthe basic rate limit), gains £30,000, a £10,000 gross contribution. No income is charged at a higher rate, so the\nbands are not extended and all £27,000 of taxable gains bear 24 %. One more pound of wages is charged at the higher\nrate \"apart from this section\", the bands extend by £10,000 at once, £9,999 of gains fall to 18 %: income tax and CGT\ntogether fall by £599.74. Extending unconditionally (CG21204's wording; PolicyEngine) there is no cliff: the extra\npound costs 20p of income tax and 6p of CGT.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource", "\\textbf"],
+      "sigHash": "ae136d58cb3cfb1529262b1aef54d23de46fc69cecb71f0d4673d37179b3031c",
+      "sorry": false,
+      "source": {
+        "line": 614,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "024790cc386a30750cf3e928312e10e1741f8169d4f73279495bb053704d3858",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{f2b\\_condition\\_cliff} :\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{have} \\LeanBound{a} :=\\LeanNewline\n\\LeanIndent{4}\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{6}\\{ employment := \\LeanNumber{50270}, gains := \\LeanNumber{30000}, rasGross := \\LeanNumber{10000} \\} \\{ \\};\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{have} \\LeanBound{b} :=\\LeanNewline\n\\LeanIndent{4}\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{6}\\{ employment := \\LeanNumber{50271}, gains := \\LeanNumber{30000}, rasGross := \\LeanNumber{10000} \\} \\{ \\};\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{have} \\LeanBound{a'} :=\\LeanNewline\n\\LeanIndent{4}\\LeanConst{personCalc} \\LeanConst{p2025} \\{ ras := \\LeanConst{RasRule.unconditional} \\}\\LeanNewline\n\\LeanIndent{6}\\{ employment := \\LeanNumber{50270}, gains := \\LeanNumber{30000}, rasGross := \\LeanNumber{10000} \\} \\{ \\};\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{have} \\LeanBound{b'} :=\\LeanNewline\n\\LeanIndent{4}\\LeanConst{personCalc} \\LeanConst{p2025} \\{ ras := \\LeanConst{RasRule.unconditional} \\}\\LeanNewline\n\\LeanIndent{6}\\{ employment := \\LeanNumber{50271}, gains := \\LeanNumber{30000}, rasGross := \\LeanNumber{10000} \\} \\{ \\};\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence} (\\LeanBound{b}.liability + \\LeanBound{b}.cgt) - \\LeanConst{ticksToPence} (\\LeanBound{a}.liability + \\LeanBound{a}.cgt) =\\LeanNewline\n\\LeanIndent{6}-\\LeanNumber{59974} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{ticksToPence} (\\LeanBound{b'}.liability + \\LeanBound{b'}.cgt) -\\LeanNewline\n\\LeanIndent{8}\\LeanConst{ticksToPence} (\\LeanBound{a'}.liability + \\LeanBound{a'}.cgt) =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{26}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{F2b: the s. 192(4) condition is a cliff even on the generous reading.} Wages £50,270 (Step 3 income exactly\nthe basic rate limit), gains £30,000, a £10,000 gross contribution. No income is charged at a higher rate, so the\nbands are not extended and all £27,000 of taxable gains bear 24 \\%. One more pound of wages is charged at the higher\nrate \"apart from this section\", the bands extend by £10,000 at once, £9,999 of gains fall to 18 \\%: income tax and CGT\ntogether fall by £599.74. Extending unconditionally (CG21204's wording; PolicyEngine) there is no cliff: the extra\npound costs 20p of income tax and 6p of CGT.}"
+      }
+    },
+    "UkTax.f3_ma_full_transfer": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 214,
+        "untrusted": []
+      },
+      "decl": "UkTax.f3_ma_full_transfer",
+      "doc": "**F3 (marriage allowance, s. 55B–55C)**: transferor with wages £1,603 and dividends £12,219, recipient wages\n£6,155 and dividends £12,218 (household `mixed-144`). Transferring the full £1,260 costs the transferor £110.25\n(at 8.75 %) and saves the recipient £252: the couple saves £141.75. The statute allows the election (no income test\nfor a UK resident, s. 55C(2) applies only under s. 56(3)); PolicyEngine's unused-allowance rule gives nothing.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathit", "\\mathrm", "\\mathsf", "\\pounds", "\\rangle", "\\textbf", "\\wedge"],
+      "sigHash": "294a461ebf90cf360c6597c0f53ecb69dd6b7b94f4762cf7e8fd4d5f31e961ab",
+      "sorry": false,
+      "source": {
+        "line": 635,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "d73cb08e62df0e85501b5ac326a1794811a5efacea639bfe2f871164f0625788",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{f3\\_ma\\_full\\_transfer} :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{householdCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{10}\\{ adults := [\\{ wages := \\LeanNumber{1603} \\}, \\{ wages := \\LeanNumber{6155} \\}], married := \\LeanConst{true},\\LeanNewline\n\\LeanIndent{12}dividends := \\LeanNumber{24437} \\}).\\LeanConst{incomeTax} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{38806} ∧\\LeanNewline\n\\LeanIndent{4}(\\LeanConst{householdCalc} \\LeanConst{p2025} \\{ peMaUnused := \\LeanConst{true} \\}\\LeanNewline\n\\LeanIndent{10}\\{ adults := [\\{ wages := \\LeanNumber{1603} \\}, \\{ wages := \\LeanNumber{6155} \\}], married := \\LeanConst{true},\\LeanNewline\n\\LeanIndent{12}dividends := \\LeanNumber{24437} \\}).\\LeanConst{incomeTax} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{52981}}",
+        "math": "\\LeanMath{\\mathit{IT}(\\mathsf{couple}([\\langle \\mathrm{wages}\\ \\pounds 1603 \\rangle,\\ \\langle \\mathrm{wages}\\ \\pounds 6155 \\rangle],\\ \\mathrm{dividends}\\ \\pounds 24437)) \\LeanBreak = 38806 \\LeanBreak \\wedge \\mathit{IT}^{\\mathrm{PE}_{\\mathit{MA}}}(\\mathsf{couple}([\\langle \\mathrm{wages}\\ \\pounds 1603 \\rangle,\\ \\langle \\mathrm{wages}\\ \\pounds 6155 \\rangle],\\ \\mathrm{dividends}\\ \\pounds 24437)) \\LeanBreak = 52981}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{F3 (marriage allowance, s. 55B–55C)}: transferor with wages £1,603 and dividends £12,219, recipient wages\n£6,155 and dividends £12,218 (household \\LeanCodeInline{mixed-144}). Transferring the full £1,260 costs the transferor £110.25\n(at 8.75 \\%) and saves the recipient £252: the couple saves £141.75. The statute allows the election (no income test\nfor a UK resident, s. 55C(2) applies only under s. 56(3)); PolicyEngine's unused-allowance rule gives nothing.}"
+      }
+    },
+    "UkTax.f6_pound_125141": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 4,
+        "untrusted": []
+      },
+      "decl": "UkTax.f6_pound_125141",
+      "doc": "**F6 (HMRC's rates table)**: the statute charges the pound between £125,140 and £125,141 at the additional rate\n(s. 10(3A): \"above the higher rate limit\"); HMRC's table has the higher rate ending at \"£125,140\" and the additional\nrate starting \"Over £125,141\".",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource", "\\mathbin", "\\textbf"],
+      "sigHash": "5e9ff5aaa3a938fe4edd8bb45b0bde675fa63e54e2ff73452fa3d156be4f0ca3",
+      "sorry": false,
+      "source": {
+        "line": 645,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "5151644c467c7156e9b8ab24cdb21ecad6e538b890654bf1e49e2b3e95de765d",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{f6\\_pound\\_125141} : \\LeanConst{UkTax.bandTax} \\LeanNumber{12514100} - \\LeanConst{UkTax.bandTax} \\LeanNumber{12514000} = \\LeanNumber{450000}}",
+        "math": "\\LeanMath{B(12514100) \\mathbin{-} B(12514000) = 450000}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{\\textbf{F6 (HMRC's rates table)}: the statute charges the pound between £125,140 and £125,141 at the additional rate\n(s. 10(3A): \"above the higher rate limit\"); HMRC's table has the higher rate ending at \"£125,140\" and the additional\nrate starting \"Over £125,141\".}"
+      }
+    },
+    "UkTax.giftaid_charge_exceeds_income": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 146,
+        "untrusted": []
+      },
+      "decl": "UkTax.giftaid_charge_exceeds_income",
+      "doc": "**But the Gift Aid charge can exceed income** (s. 424): someone with no income who gives £800 under Gift Aid\n(£1,000 gross, £200 \"treated as deducted\") is charged £200.",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf"],
+      "sigHash": "8aed20e701a56dc8f357d8fd0d9d82b076575d11d957752c863e92d10bd3f7a9",
+      "sorry": false,
+      "source": {
+        "line": 544,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "fec5ca145a9691d4e1bf3e280281ee92936d283a726da4eec6852b3e1876ab79",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{giftaid\\_charge\\_exceeds\\_income} :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ giftAid := \\LeanNumber{800} \\} \\{ \\}).\\LeanConst{totalIncome} = \\LeanNumber{0} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ giftAid := \\LeanNumber{800} \\} \\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{20000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{But the Gift Aid charge can exceed income} (s. 424): someone with no income who gives £800 under Gift Aid\n(£1,000 gross, £200 \"treated as deducted\") is charged £200.}",
+        "prose": "\\LeanProse{(1)~$\\mathit{income}(\\langle \\mathrm{gift}\\ \\pounds 800 \\rangle) = 0$ and (2)~$\\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{gift}\\ \\pounds 800 \\rangle)) = 20000$.}"
+      }
+    },
+    "UkTax.hicbc": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 6,
+        "untrusted": []
+      },
+      "decl": "UkTax.hicbc",
+      "doc": "**ITEPA 2003 s. 681C**: the charge for adjusted net income `a` (pence) on child benefit `cb` (pence), in pence.\n(2): the appropriate percentage is 100 %, or if less `(ANI − L) / X` %; (3): the child benefit total, the\npercentage and the charge are each \"rounded down to the nearest whole number\". s. 681B(1)(a): no charge unless\nadjusted net income \"exceeds £60,000\".",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\le", "\\leanmetasource", "\\mathbin", "\\mathit", "\\min", "\\pounds", "\\sigma", "\\text", "\\textbf", "\\theta"],
+      "sigHash": "ea598687e918637d90a5e406db943acc13f72181c057644ebd57ec03377f8cbc",
+      "sorry": false,
+      "source": {
+        "line": 95,
+        "path": "UkTax/Household.lean"
+      },
+      "stmtHash": "eccc6d16f4cacb9fb2b77269c6f3d47346d2ce9351e43433922aefe19a451e1e",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hicbc} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{a} \\LeanBound{cb} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathit{HICBC}_{p}(a, \\mathit{cb}) &= \\begin{cases} 0 & a \\le \\pounds \\theta_{p} \\\\ \\pounds (\\min(100, (a \\mathbin{-} \\pounds \\theta_{p}) / \\pounds \\sigma_{p}) \\cdot (\\mathit{cb} / 100) / 100) & \\text{else} \\end{cases}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{\\textbf{ITEPA 2003 s. 681C}: the charge for adjusted net income \\LeanCodeInline{a} (pence) on child benefit \\LeanCodeInline{cb} (pence), in pence.\n(2): the appropriate percentage is 100 \\%, or if less \\LeanCodeInline{(ANI − L) / X} \\%; (3): the child benefit total, the\npercentage and the charge are each \"rounded down to the nearest whole number\". s. 681B(1)(a): no charge unless\nadjusted net income \"exceeds £60,000\".}"
+      }
+    },
+    "UkTax.hicbcAt": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "UkTax.hicbcAt",
+      "doc": "The charge (pounds) at adjusted net income £60,000 + £200 j, for child benefit `cb` (pence).",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\leanmetasource", "\\mathbin", "\\mathit", "\\pounds"],
+      "sigHash": "700031571e5cd8c497edba1d94eb8644b9dd06c9fbd6e5da0ed0ebcbdbffc57a",
+      "sorry": false,
+      "source": {
+        "line": 455,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "5b52d1e31261b4207e8369046f7cb61a7049e855ed9cbc6cb9fa16ed730ab4a4",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hicbcAt} (\\LeanBound{cb} : \\LeanConst{Int}) (\\LeanBound{j} : \\LeanConst{Nat}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathit{HICBC}_{\\mathit{cb}}(j) &= \\mathit{HICBC}(\\pounds (60000 \\mathbin{+} 200 \\cdot j), \\mathit{cb}) / 100\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The charge (pounds) at adjusted net income £60,000 + £200 j, for child benefit \\LeanCodeInline{cb} (pence).}"
+      }
+    },
+    "UkTax.hicbc_le_cb": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 7,
+        "untrusted": []
+      },
+      "decl": "UkTax.hicbc_le_cb",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathit"],
+      "sigHash": "cd7b9d72924a4b55f90f2b25ad474ad9265571ec2705246c260d65bf0f7bfb2f",
+      "sorry": false,
+      "source": {
+        "line": 415,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "10df7f6152fa2e9a27af539ab9be9539d58498610702a17dbf5a88abe23fc939",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hicbc\\_le\\_cb} (\\LeanBound{a} \\LeanBound{cb} : \\LeanConst{Int}) (\\LeanBound{hcb} : \\LeanNumber{0} ≤ \\LeanBound{cb}) : \\LeanConst{UkTax.hicbc} \\LeanConst{p2025} \\LeanBound{a} \\LeanBound{cb} ≤ \\LeanBound{cb}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{}",
+        "prose": "\\LeanProse{Let $a, \\mathit{cb} \\in \\mathbb{Z}$. Assume $0 \\le \\mathit{cb}$. Then $\\mathit{HICBC}(a, \\mathit{cb}) \\le \\mathit{cb}$.}"
+      }
+    },
+    "UkTax.hicbc_max_steps": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "UkTax.hicbc_max_steps",
+      "doc": "The largest step is reached: £14, £23, £32 and £41 each occur.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\exists", "\\leanmetasource", "\\mathbin", "\\mathit", "\\wedge"],
+      "sigHash": "61a21da8f205f654ac0f793a89313b2717e9463cadafc7671517df5e2d841712",
+      "sorry": false,
+      "source": {
+        "line": 469,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "3fe71c88bcb83f5a2c132e83c1a5cd70ecff82278a8748c94679f05e7284e0c9",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hicbc\\_max\\_steps} :\\LeanNewline\n\\LeanIndent{2}(∃ \\LeanBound{j}, \\LeanConst{UkTax.hicbcAt} \\LeanNumber{135460} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{135460} ↑\\LeanBound{j} = \\LeanNumber{14}) ∧\\LeanNewline\n\\LeanIndent{4}(∃ \\LeanBound{j}, \\LeanConst{UkTax.hicbcAt} \\LeanNumber{225160} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{225160} ↑\\LeanBound{j} = \\LeanNumber{23}) ∧\\LeanNewline\n\\LeanIndent{6}(∃ \\LeanBound{j}, \\LeanConst{UkTax.hicbcAt} \\LeanNumber{314860} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{314860} ↑\\LeanBound{j} = \\LeanNumber{32}) ∧\\LeanNewline\n\\LeanIndent{8}∃ \\LeanBound{j}, \\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} ↑\\LeanBound{j} = \\LeanNumber{41}}",
+        "math": "\\LeanMath{(\\exists j,\\ \\mathit{HICBC}_{135460}(j + 1) \\mathbin{-} \\mathit{HICBC}_{135460}(j) = 14) \\wedge (\\exists j, \\LeanBreak \\mathit{HICBC}_{225160}(j + 1) \\mathbin{-} \\mathit{HICBC}_{225160}(j) = 23) \\LeanBreak \\wedge (\\exists j,\\ \\mathit{HICBC}_{314860}(j + 1) \\mathbin{-} \\mathit{HICBC}_{314860}(j) = 32) \\LeanBreak \\wedge (\\exists j,\\ \\mathit{HICBC}_{404560}(j + 1) \\mathbin{-} \\mathit{HICBC}_{404560}(j) = 41)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{The largest step is reached: £14, £23, £32 and £41 each occur.}"
+      }
+    },
+    "UkTax.hicbc_mono": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 7,
+        "untrusted": []
+      },
+      "decl": "UkTax.hicbc_mono",
+      "doc": "The charge never falls as adjusted net income rises.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathit"],
+      "sigHash": "8fdafc5e8c04a9b9c14850647c4030284d87ef169ffc85374b0810257ea8876d",
+      "sorry": false,
+      "source": {
+        "line": 430,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "74ff24b1710d69fb5a3e4ae246d6bd9b992c11b922966b84e4c23d10fe8d3d08",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hicbc\\_mono} (\\LeanBound{a} \\LeanBound{a'} \\LeanBound{cb} : \\LeanConst{Int}) (\\LeanBound{hcb} : \\LeanNumber{0} ≤ \\LeanBound{cb}) (\\LeanBound{h} : \\LeanBound{a} ≤ \\LeanBound{a'}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} \\LeanBound{a} \\LeanBound{cb} ≤ \\LeanConst{UkTax.hicbc} \\LeanConst{p2025} \\LeanBound{a'} \\LeanBound{cb}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{The charge never falls as adjusted net income rises.}",
+        "prose": "\\LeanProse{Let $a, a', \\mathit{cb} \\in \\mathbb{Z}$. Assume $0 \\le \\mathit{cb}$ and $a \\le a'$. Then $\\mathit{HICBC}(a, \\mathit{cb}) \\le \\mathit{HICBC}(a', \\mathit{cb})$.}"
+      }
+    },
+    "UkTax.hicbc_notches": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 7,
+        "untrusted": []
+      },
+      "decl": "UkTax.hicbc_notches",
+      "doc": "**The £1 notch of the charge**: one child, adjusted net income £60,199 → £60,200: the charge goes from nil to £13\n(0 % → 1 % of £1,354). With four children the step at £79,999 → £80,000 is £41.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource", "\\mathbin", "\\mathit", "\\pounds", "\\textbf", "\\wedge"],
+      "sigHash": "64082cd2752376c1783783162c763b3ed29e04b59f3dd2f2ea1a4de19bde6044",
+      "sorry": false,
+      "source": {
+        "line": 515,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "e2ba9dac7f6e58e75d1c368d620da52896d473f33670ac369e18476fedf31060",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hicbc\\_notches} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{60199}) \\LeanNumber{135460} = \\LeanNumber{0} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{60200}) \\LeanNumber{135460} = \\LeanNumber{1300} ∧\\LeanNewline\n\\LeanIndent{6}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{79999}) \\LeanNumber{404560} -\\LeanNewline\n\\LeanIndent{12}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{79998}) \\LeanNumber{404560} =\\LeanNewline\n\\LeanIndent{10}\\LeanNumber{0} ∧\\LeanNewline\n\\LeanIndent{8}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{80000}) \\LeanNumber{404560} -\\LeanNewline\n\\LeanIndent{12}\\LeanConst{UkTax.hicbc} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{79999}) \\LeanNumber{404560} =\\LeanNewline\n\\LeanIndent{10}\\LeanNumber{4100}}",
+        "math": "\\LeanMath{\\mathit{HICBC}(\\pounds 60199, 135460) = 0 \\wedge \\mathit{HICBC}(\\pounds 60200, 135460) = 1300 \\LeanBreak \\wedge \\mathit{HICBC}(\\pounds 79999, 404560) \\mathbin{-} \\mathit{HICBC}(\\pounds 79998, 404560) = 0 \\LeanBreak \\wedge \\mathit{HICBC}(\\pounds 80000, 404560) \\mathbin{-} \\mathit{HICBC}(\\pounds 79999, 404560) = 4100}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{\\textbf{The £1 notch of the charge}: one child, adjusted net income £60,199 → £60,200: the charge goes from nil to £13\n(0 \\% → 1 \\% of £1,354). With four children the step at £79,999 → £80,000 is £41.}"
+      }
+    },
+    "UkTax.hicbc_steps": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "UkTax.hicbc_steps",
+      "doc": "**Each £200 step of the charge.** Across £60,000–£80,000 the charge rises at each £200 by ⌊C/100⌋ or that plus £1,\nC being child benefit in whole pounds: £13 or £14 for one child, £22 or £23 for two, £31 or £32 for three, £40 or\n£41 for four; and the hundredth step completes the whole child benefit.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\forall", "\\in", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\mathit", "\\textbf", "\\wedge"],
+      "sigHash": "caa1351dcafb78e8349b9a9fd021bb1019ddfcddbbed313ff42f6bace05b1440",
+      "sorry": false,
+      "source": {
+        "line": 460,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "3d91e41a44a1df10b0538b21a11e672f455d1343c351eced179aaab3f20b9271",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hicbc\\_steps} :\\LeanNewline\n\\LeanIndent{2}(∀ (\\LeanBound{j} : \\LeanConst{Fin} \\LeanNumber{100}),\\LeanNewline\n\\LeanIndent{6}\\LeanConst{UkTax.hicbcAt} \\LeanNumber{135460} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{135460} ↑\\LeanBound{j} ∈ [\\LeanNumber{13}, \\LeanNumber{14}]) ∧\\LeanNewline\n\\LeanIndent{4}(∀ (\\LeanBound{j} : \\LeanConst{Fin} \\LeanNumber{100}),\\LeanNewline\n\\LeanIndent{8}\\LeanConst{UkTax.hicbcAt} \\LeanNumber{225160} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{225160} ↑\\LeanBound{j} ∈ [\\LeanNumber{22}, \\LeanNumber{23}]) ∧\\LeanNewline\n\\LeanIndent{6}(∀ (\\LeanBound{j} : \\LeanConst{Fin} \\LeanNumber{100}),\\LeanNewline\n\\LeanIndent{10}\\LeanConst{UkTax.hicbcAt} \\LeanNumber{314860} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{314860} ↑\\LeanBound{j} ∈ [\\LeanNumber{31}, \\LeanNumber{32}]) ∧\\LeanNewline\n\\LeanIndent{8}(∀ (\\LeanBound{j} : \\LeanConst{Fin} \\LeanNumber{100}),\\LeanNewline\n\\LeanIndent{12}\\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} ↑\\LeanBound{j} ∈\\LeanNewline\n\\LeanIndent{14}[\\LeanNumber{40}, \\LeanNumber{41}]) ∧\\LeanNewline\n\\LeanIndent{10}\\LeanConst{UkTax.hicbcAt} \\LeanNumber{135460} \\LeanNumber{100} = \\LeanNumber{1354} ∧\\LeanNewline\n\\LeanIndent{12}\\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} \\LeanNumber{100} = \\LeanNumber{4045} ∧ \\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} \\LeanNumber{0} = \\LeanNumber{0}}",
+        "math": "\\LeanMath{(\\forall j : \\mathbb{N}_{<100},\\ \\mathit{HICBC}_{135460}(j + 1) \\mathbin{-} \\mathit{HICBC}_{135460}(j) \\in [13,\\ 14]) \\LeanBreak \\wedge (\\forall j : \\mathbb{N}_{<100},\\ \\mathit{HICBC}_{225160}(j + 1) \\mathbin{-} \\mathit{HICBC}_{225160}(j) \\in [22,\\ 23]) \\LeanBreak \\wedge (\\forall j : \\mathbb{N}_{<100},\\ \\mathit{HICBC}_{314860}(j + 1) \\mathbin{-} \\mathit{HICBC}_{314860}(j) \\in [31,\\ 32]) \\LeanBreak \\wedge (\\forall j : \\mathbb{N}_{<100},\\ \\mathit{HICBC}_{404560}(j + 1) \\mathbin{-} \\mathit{HICBC}_{404560}(j) \\in [40,\\ 41]) \\LeanBreak \\wedge \\mathit{HICBC}_{135460}(100) = 1354 \\LeanBreak \\wedge \\mathit{HICBC}_{404560}(100) = 4045 \\wedge \\mathit{HICBC}_{404560}(0) = 0}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\textbf{Each £200 step of the charge.} Across £60,000–£80,000 the charge rises at each £200 by ⌊C/100⌋ or that plus £1,\nC being child benefit in whole pounds: £13 or £14 for one child, £22 or £23 for two, £31 or £32 for three, £40 or\n£41 for four; and the hundredth step completes the whole child benefit.}"
+      }
+    },
+    "UkTax.highest_marginal_four_children": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 24,
+        "untrusted": []
+      },
+      "decl": "UkTax.highest_marginal_four_children",
+      "doc": "**The highest marginal rate an employee family faces, averaged over £200** (income tax + Class 1 + HICBC on\nthe earner's wages, no other income): in the taper band £124 per £200 (62 %); in the HICBC band at most £84 + the\nlargest charge step: £98 (49 %) with one child, £107 (53.5 %) with two, £116 (58 %) with three, **£125 (62.5 %) with\nfour** — above the taper band. Stated: the taper band's £200 steps cost £124 and the HICBC band's largest step for\nfour children costs £125.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\exists", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\mathit", "\\pounds", "\\textbf"],
+      "sigHash": "a723a6eac6c770b3b3387898c4099315e199c8c3130f739d889b3168b9161a4a",
+      "sorry": false,
+      "source": {
+        "line": 495,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "4f034ece4e03732bca81bd9c07f937e360891d55f5cc3fda41a6689787679334",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{highest\\_marginal\\_four\\_children} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{100000} ≤ \\LeanBound{y})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{200} ≤ \\LeanNumber{125140}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{200})) + \\LeanConst{UkTax.class1Of} (\\LeanBound{y} + \\LeanNumber{200}) -\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) + \\LeanConst{UkTax.class1Of} \\LeanBound{y}) =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{124000000} ∧\\LeanNewline\n\\LeanIndent{4}∃ \\LeanBound{j}, \\LeanNumber{84} + (\\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} (↑\\LeanBound{j} + \\LeanNumber{1}) - \\LeanConst{UkTax.hicbcAt} \\LeanNumber{404560} ↑\\LeanBound{j}) = \\LeanNumber{125}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{The highest marginal rate an employee family faces, averaged over £200} (income tax + Class 1 + HICBC on\nthe earner's wages, no other income): in the taper band £124 per £200 (62 \\%); in the HICBC band at most £84 + the\nlargest charge step: £98 (49 \\%) with one child, £107 (53.5 \\%) with two, £116 (58 \\%) with three, \\textbf{£125 (62.5 \\%) with\nfour} — above the taper band. Stated: the taper band's £200 steps cost £124 and the HICBC band's largest step for\nfour children costs £125.}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $100000 \\le y$ and $y \\mathbin{+} 200 \\le 125140$. Then (1)~$T(\\pounds (y \\mathbin{+} 200)) \\mathbin{+} \\mathit{NI}(y \\mathbin{+} 200) \\mathbin{-} (T(\\pounds y) \\mathbin{+} \\mathit{NI}(y)) = 124000000$ and (2)~$\\exists j,\\ 84 \\mathbin{+} (\\mathit{HICBC}_{404560}(j + 1) \\mathbin{-} \\mathit{HICBC}_{404560}(j)) = 125$.}"
+      }
+    },
+    "UkTax.hrl_2025": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 7,
+        "untrusted": []
+      },
+      "decl": "UkTax.hrl_2025",
+      "doc": "s. 10(5A) gives £125,140 for 2025-26, the figure HMRC publishes (\"additional rate ... over £125,140\").",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "f5c45f61452ed1793aafb25783acdc7831c0eaaeba6ee194c2801b1ef801e1d9",
+      "sorry": false,
+      "source": {
+        "line": 191,
+        "path": "UkTax/Params.lean"
+      },
+      "stmtHash": "373bbd765c9ce359940d480c9823cbd83085c5de2072ac4ce8035af37b600415",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hrl\\_2025} : p2025.higherRateLimit = \\LeanNumber{125140}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{s. 10(5A) gives £125,140 for 2025-26, the figure HMRC publishes (\"additional rate ... over £125,140\").}"
+      }
+    },
+    "UkTax.hrl_is_taper_end": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 10,
+        "untrusted": []
+      },
+      "decl": "UkTax.hrl_is_taper_end",
+      "doc": "**s. 10(5A) is drafted so the additional rate starts where the allowance ends**: for any year whose higher rate\nlimit is the formula (twice the allowance plus the income limit), the allowance is nil at the higher rate limit and £1\ntwo pounds below it.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbin", "\\mathit", "\\pounds", "\\text", "\\textbf"],
+      "sigHash": "000a0a48858e86cde29998e3cbfd904b42130ecd82263739aad50a0123b98421",
+      "sorry": false,
+      "source": {
+        "line": 347,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "02783f2bf8e7614bb150bda8909826c3b0919d00a9589f1167a7cff10cbef6d9",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{hrl\\_is\\_taper\\_end} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{h} : \\LeanBound{p}.hrlOverride = \\LeanConst{none})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{hpa} : \\LeanNumber{0} < \\LeanBound{p}.personalAllowance) (\\LeanBound{\\_hl} : \\LeanNumber{0} ≤ \\LeanBound{p}.paIncomeLimit) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.personalAllowance} \\LeanBound{p} (\\LeanConst{gbp} \\LeanBound{p}.higherRateLimit) = \\LeanNumber{0} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{UkTax.personalAllowance} \\LeanBound{p} (\\LeanConst{gbp} \\LeanBound{p}.higherRateLimit - \\LeanNumber{200}) = \\LeanNumber{1}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{s. 10(5A) is drafted so the additional rate starts where the allowance ends}: for any year whose higher rate\nlimit is the formula (twice the allowance plus the income limit), the allowance is nil at the higher rate limit and £1\ntwo pounds below it.}",
+        "prose": "\\LeanProse{Let $p \\in \\mathit{Params}$. Assume $p \\text{ uses the s.\\,10(5A) formula}$, $0 < A_{p}$ and $0 \\le L_{p}$. Then (1)~$\\mathit{PA}_{p}(\\pounds \\mathit{HRL}_{p}) = 0$ and (2)~$\\mathit{PA}_{p}(\\pounds \\mathit{HRL}_{p} \\mathbin{-} 200) = 1$.}"
+      }
+    },
+    "UkTax.it_ni_200_in_hicbc_band": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 20,
+        "untrusted": []
+      },
+      "decl": "UkTax.it_ni_200_in_hicbc_band",
+      "doc": "Income tax and Class 1 over any £200 inside £60,000–£80,000: £84 (40 % + 2 %).",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\mathit", "\\pounds"],
+      "sigHash": "66e92426eec8cc733b3a3079dcbcda0ddc8da33bb359225ce12b3221ac25e5f4",
+      "sorry": false,
+      "source": {
+        "line": 477,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "cf6b0dabe9d836569905925e042b395aa62862e02dfac498127a3e849cd3089b",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{it\\_ni\\_200\\_in\\_hicbc\\_band} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{60000} ≤ \\LeanBound{y})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{200} ≤ \\LeanNumber{80000}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{200})) + \\LeanConst{UkTax.class1Of} (\\LeanBound{y} + \\LeanNumber{200}) -\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) + \\LeanConst{UkTax.class1Of} \\LeanBound{y}) =\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{84000000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Income tax and Class 1 over any £200 inside £60,000–£80,000: £84 (40 \\% + 2 \\%).}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $60000 \\le y$ and $y \\mathbin{+} 200 \\le 80000$. Then $T(\\pounds (y \\mathbin{+} 200)) \\mathbin{+} \\mathit{NI}(y \\mathbin{+} 200) \\mathbin{-} (T(\\pounds y) \\mathbin{+} \\mathit{NI}(y)) = 84000000$.}"
+      }
+    },
+    "UkTax.liability_mono_nsOnly": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 145,
+        "untrusted": []
+      },
+      "decl": "UkTax.liability_mono_nsOnly",
+      "doc": "The same, stated on the model: two individuals with non-savings income only, the one with more pays no less.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathit"],
+      "sigHash": "87d737436a6ebf65a92b3196e0c9aeef33cf70a742a3e13423f466326de879f0",
+      "sorry": false,
+      "source": {
+        "line": 268,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "621d6545039e4ae529107fb020411ae2cde01ecdde7af42c90cadc3f4a4c2cb5",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{liability\\_mono\\_nsOnly} (\\LeanBound{r} : \\LeanConst{Reading}) (\\LeanBound{x} \\LeanBound{x'} : \\LeanConst{Person}) (\\LeanBound{hx} : \\LeanConst{NsOnly} \\LeanBound{x})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{hx'} : \\LeanConst{NsOnly} \\LeanBound{x'}) (\\LeanBound{h} : \\LeanBound{x}.nonSavings ≤ \\LeanBound{x'}.nonSavings) :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanBound{r} \\LeanBound{x} \\{ \\}).\\LeanConst{liability} ≤ (\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanBound{r} \\LeanBound{x'} \\{ \\}).\\LeanConst{liability}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The same, stated on the model: two individuals with non-savings income only, the one with more pays no less.}",
+        "prose": "\\LeanProse{Let $r \\in \\mathit{Reading}$ and $x, x' \\in \\mathit{Person}$. Assume $\\mathit{NS}(x)$, $\\mathit{NS}(x')$ and $N(x) \\le N(x')$. Then $\\mathit{IT}^{r}(x) \\le \\mathit{IT}^{r}(x')$.}"
+      }
+    },
+    "UkTax.liability_nsOnly": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 147,
+        "untrusted": []
+      },
+      "decl": "UkTax.liability_nsOnly",
+      "doc": "**Bridge.** For an individual with non-savings income only (and no elections), under any reading, the model's\nliability (Steps 1–7) is `nsTax` of that income.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\leanmetasource", "\\mathit", "\\textbf"],
+      "sigHash": "0ee99e2eea2d16641b679b81ed1ba4bbf57e2af806a7ad688df046871454751d",
+      "sorry": false,
+      "source": {
+        "line": 136,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "3010cb804417b3f399d0ddadf5313b186286e2752453f1522db46a0c205e740a",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{liability\\_nsOnly} (\\LeanBound{r} : \\LeanConst{Reading}) (\\LeanBound{x} : \\LeanConst{Person}) (\\LeanBound{hx} : \\LeanConst{NsOnly} \\LeanBound{x}) :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanBound{r} \\LeanBound{x} \\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanConst{UkTax.pos} \\LeanBound{x}.nonSavings)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\textbf{Bridge.} For an individual with non-savings income only (and no elections), under any reading, the model's\nliability (Steps 1–7) is \\LeanCodeInline{nsTax} of that income.}",
+        "prose": "\\LeanProse{Let $r \\in \\mathit{Reading}$ and $x \\in \\mathit{Person}$. Assume $\\mathit{NS}(x)$. Then $\\mathit{IT}^{r}(x) = T(N(x)^{+})$.}"
+      }
+    },
+    "UkTax.ma_cliff": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 214,
+        "untrusted": []
+      },
+      "decl": "UkTax.ma_cliff",
+      "doc": "**The marriage allowance cliff** (s. 55B(2)(b)): a married couple, one with no income; the other earns £50,270\n(basic-rate taxpayer: £252 off) or £50,271 (one pound charged at the higher rate: no allowance). The couple's income\ntax rises by £252.40 for £1.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathbin", "\\mathit", "\\mathrm", "\\mathsf", "\\pounds", "\\rangle", "\\textbf"],
+      "sigHash": "7c09a812552deaac684e4b73705f045ef277f77a522ee3e870fff38f45b12168",
+      "sorry": false,
+      "source": {
+        "line": 568,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "6120456a87057e4bde263dd8f7500dd80b0eadd952bbc70cd752c03e4ab11d78",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ma\\_cliff} :\\LeanNewline\n\\LeanIndent{2}(\\LeanConst{householdCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{10}\\{ adults := [\\{ wages := \\LeanNumber{50271} \\}, \\{ \\}], married := \\LeanConst{true} \\}).\\LeanConst{incomeTax} -\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{householdCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{10}\\{ adults := [\\{ wages := \\LeanNumber{50270} \\}, \\{ \\}], married := \\LeanConst{true} \\}).\\LeanConst{incomeTax} =\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{25240}}",
+        "math": "\\LeanMath{\\mathit{IT}(\\mathsf{couple}([\\langle \\mathrm{wages}\\ \\pounds 50271 \\rangle,\\ \\langle \\mathrm{wages}\\ \\pounds 0 \\rangle])) \\LeanBreak \\mathbin{-} \\mathit{IT}(\\mathsf{couple}([\\langle \\mathrm{wages}\\ \\pounds 50270 \\rangle,\\ \\langle \\mathrm{wages}\\ \\pounds 0 \\rangle])) = 25240}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{The marriage allowance cliff} (s. 55B(2)(b)): a married couple, one with no income; the other earns £50,270\n(basic-rate taxpayer: £252 off) or £50,271 (one pound charged at the higher rate: no allowance). The couple's income\ntax rises by £252.40 for £1.}"
+      }
+    },
+    "UkTax.ma_transferable_2025": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 7,
+        "untrusted": []
+      },
+      "decl": "UkTax.ma_transferable_2025",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "226bd55bd9f435449b52d0967615a32686d36c796cac7daa9fd0fb591f51d8d2",
+      "sorry": false,
+      "source": {
+        "line": 198,
+        "path": "UkTax/Params.lean"
+      },
+      "stmtHash": "26ab3fcd0382d539462c0b71a3db9c3a9c7f0b8df573eb8cfc741167683fed63",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ma\\_transferable\\_2025} : p2025.maTransferable = \\LeanNumber{1260}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{}"
+      }
+    },
+    "UkTax.nsStep3": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 9,
+        "untrusted": []
+      },
+      "decl": "UkTax.nsStep3",
+      "doc": "Step 3 income (pence) of an individual whose only income is `N` pence of non-savings income.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathbin", "\\mathit", "\\pounds"],
+      "sigHash": "24f5b09e19c28d13d693339c73bcd2fc32be632722b37aae973a43a989e495bd",
+      "sorry": false,
+      "source": {
+        "line": 99,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "172bac010fdec2cd2be212171f429e9b3c73baa8b17d3afc84f27c1d4df7d1c2",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{nsStep3} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{N} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}S_{p}(N) &= (N \\mathbin{-} \\pounds \\mathit{PA}_{p}(N))^{+}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Step 3 income (pence) of an individual whose only income is \\LeanCodeInline{N} pence of non-savings income.}"
+      }
+    },
+    "UkTax.nsTax": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 18,
+        "untrusted": []
+      },
+      "decl": "UkTax.nsTax",
+      "doc": "The Step 5 tax (ticks) on it.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\infty", "\\leanmetasource", "\\mathbin", "\\mathit", "\\mathrm", "\\pounds", "\\rho"],
+      "sigHash": "d6f31571bfa08cbe09b87dd1a02c823be720991e3c64b79d2dd611ef49a5c7f2",
+      "sorry": false,
+      "source": {
+        "line": 102,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "0c6dfcc71fb81a9835fec1794f72d64cfaf167892b0b4d903d4fbca105bf9025",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{nsTax} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{N} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}T_{p}(N) &= \\rho^{\\mathrm{b}}_{p} \\cdot \\|S_{p}(N)\\|_{0}^{\\pounds \\mathit{BRL}_{p}} \\mathbin{+} \\rho^{\\mathrm{h}}_{p} \\cdot \\|S_{p}(N)\\|_{\\pounds \\mathit{BRL}_{p}}^{\\pounds \\mathit{HRL}_{p}} \\mathbin{+} \\rho^{\\mathrm{a}}_{p} \\cdot \\|S_{p}(N)\\|_{\\pounds \\mathit{HRL}_{p}}^{\\infty}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The Step 5 tax (ticks) on it.}"
+      }
+    },
+    "UkTax.nsTax_2025": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 21,
+        "untrusted": []
+      },
+      "decl": "UkTax.nsTax_2025",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\leanmetasource", "\\mathbb"],
+      "sigHash": "007cfb1d4ee0fddfe297b3dc36dbda4db907f5fb2e0aad1017847e332927c44c",
+      "sorry": false,
+      "source": {
+        "line": 186,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "50d2f6e2328aa1c41220ad3c1bf9b5e69710cd22a7a7cbbc59aae5bac04188a0",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{nsTax\\_2025} (\\LeanBound{N} : \\LeanConst{Int}) : \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} \\LeanBound{N} = \\LeanConst{UkTax.bandTax} (\\LeanConst{UkTax.step3} \\LeanBound{N})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{}",
+        "prose": "\\LeanProse{Let $N \\in \\mathbb{Z}$. Then $T(N) = B(S(N))$.}"
+      }
+    },
+    "UkTax.nsTax_le_45pct": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.nsTax_le_45pct",
+      "doc": "**Income tax never exceeds 45 % of income** for an individual with non-savings income only.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\cdot", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\textbf"],
+      "sigHash": "dd7806f637a7e57368ffc45a9555438aa89ac8fafda9e74c876d9af62fd1decb",
+      "sorry": false,
+      "source": {
+        "line": 378,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "7be40cbf0e4d8556a2ba2148e2beb6bde2a6b40e3cdd310e843af0424bf22fa0",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{nsTax\\_le\\_45pct} (\\LeanBound{N} : \\LeanConst{Int}) (\\LeanBound{h} : \\LeanNumber{0} ≤ \\LeanBound{N}) : \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} \\LeanBound{N} ≤ \\LeanNumber{4500} * \\LeanBound{N}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\textbf{Income tax never exceeds 45 \\% of income} for an individual with non-savings income only.}",
+        "prose": "\\LeanProse{Let $N \\in \\mathbb{Z}$. Assume $0 \\le N$. Then $T(N) \\le 4500 \\cdot N$.}"
+      }
+    },
+    "UkTax.nsTax_mono": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.nsTax_mono",
+      "doc": "**Income tax is non-decreasing in income** for every individual with non-savings income only.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\textbf"],
+      "sigHash": "0eb3b1c4d67c14c1ab2135e6d45a577e055d5b45033bfe3b45361ea678a2eebb",
+      "sorry": false,
+      "source": {
+        "line": 263,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "3d555bb54ab577e25ca9cb8dbb8284ce418ffd38ae2854e948159c9fd307efc2",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{nsTax\\_mono} (\\LeanBound{N} \\LeanBound{N'} : \\LeanConst{Int}) (\\LeanBound{h} : \\LeanBound{N} ≤ \\LeanBound{N'}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} \\LeanBound{N} ≤ \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} \\LeanBound{N'}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{Income tax is non-decreasing in income} for every individual with non-savings income only.}",
+        "prose": "\\LeanProse{Let $N, N' \\in \\mathbb{Z}$. Assume $N \\le N'$. Then $T(N) \\le T(N')$.}"
+      }
+    },
+    "UkTax.nsTax_step_le_80p": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.nsTax_step_le_80p",
+      "doc": "**No notches for a wage earner**: each extra £1 of non-savings income adds between 0 and 80p of income tax, for\nevery income. (The 80p is the taper band's every second pound.)",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\pounds", "\\textbf"],
+      "sigHash": "e86cb47737bda2a6fe1d56abdf9021b4ec6caa374326ba46ef1f5e52d9d38c0d",
+      "sorry": false,
+      "source": {
+        "line": 357,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "b8d333be8a86ffc43e47ab6ec9f197eec026b3fc1a89deb86318565f0a3b6acb",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{nsTax\\_step\\_le\\_80p} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{hy} : \\LeanNumber{0} ≤ \\LeanBound{y}) :\\LeanNewline\n\\LeanIndent{2}\\LeanNumber{0} ≤ \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) ≤ \\LeanNumber{800000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\textbf{No notches for a wage earner}: each extra £1 of non-savings income adds between 0 and 80p of income tax, for\nevery income. (The 80p is the taper band's every second pound.)}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $0 \\le y$. Then (1)~$0 \\le T(\\pounds (y \\mathbin{+} 1)) \\mathbin{-} T(\\pounds y)$ and (2)~$T(\\pounds (y \\mathbin{+} 1)) \\mathbin{-} T(\\pounds y) \\le 800000$.}"
+      }
+    },
+    "UkTax.overlap": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 2,
+        "untrusted": []
+      },
+      "decl": "UkTax.overlap",
+      "doc": "Length of the part of `[a, b]` that lies in `[lo, hi]` (0 if they do not meet).",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cap", "\\end", "\\leanmetasource", "\\left", "\\mathbin", "\\mathit", "\\max", "\\min", "\\right"],
+      "sigHash": "a4a7038132e8c823b2546047bddc4ba3805ba7cb28521f0e26af55c7c6932190",
+      "sorry": false,
+      "source": {
+        "line": 31,
+        "path": "UkTax/Basic.lean"
+      },
+      "stmtHash": "814bebb8d5031233e4035ac68b6536e1690566dfc0b68efd8834a31867a51e24",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{overlap} (\\LeanBound{a} \\LeanBound{b} \\LeanBound{lo} \\LeanBound{hi} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\left|[a, b] \\cap [\\mathit{lo}, \\mathit{hi}]\\right| &= (\\min(b, \\mathit{hi}) \\mathbin{-} \\max(a, \\mathit{lo}))^{+}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Length of the part of \\LeanCodeInline{[a, b]} that lies in \\LeanCodeInline{[lo, hi]} (0 if they do not meet).}"
+      }
+    },
+    "UkTax.personalAllowance": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "UkTax.personalAllowance",
+      "doc": "**s. 35**: the personal allowance for adjusted net income `a` (pence), in whole pounds: (1) £12,570; (2) \"reduced\nby one-half of the excess\" over £100,000; (3) \"rounded up to the nearest amount which is a multiple of £1\".",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\frac", "\\lceil", "\\leanmetasource", "\\left", "\\mathbin", "\\mathit", "\\pounds", "\\rceil", "\\right", "\\textbf"],
+      "sigHash": "1f1ba533335d46c7230a4b026fafbd748a20505b4ad04303fed1659be2e786c1",
+      "sorry": false,
+      "source": {
+        "line": 92,
+        "path": "UkTax/Person.lean"
+      },
+      "stmtHash": "e2e9974cbbb238e2d4215405b425e53f13754cfc54d896ac3e4039fba83ba6bc",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{personalAllowance} (\\LeanBound{p} : \\LeanConst{Params}) (\\LeanBound{a} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathit{PA}_{p}(a) &= \\left\\lceil \\frac{2 \\cdot \\pounds A_{p} \\mathbin{-} (a \\mathbin{-} \\pounds L_{p})^{+}}{200} \\right\\rceil^{+}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{\\textbf{s. 35}: the personal allowance for adjusted net income \\LeanCodeInline{a} (pence), in whole pounds: (1) £12,570; (2) \"reduced\nby one-half of the excess\" over £100,000; (3) \"rounded up to the nearest amount which is a multiple of £1\".}"
+      }
+    },
+    "UkTax.pos": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 1,
+        "untrusted": []
+      },
+      "decl": "UkTax.pos",
+      "doc": "The positive part, `max 0 x`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\max"],
+      "sigHash": "8656db6af33178a3970d0e96748f7863576645949af57eb7f32221ee55f6e430",
+      "sorry": false,
+      "source": {
+        "line": 28,
+        "path": "UkTax/Basic.lean"
+      },
+      "stmtHash": "5b881213b747f2dbda36e24837663b234f50dd945359e0b47306227f07063179",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{pos} (\\LeanBound{x} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}x^{+} &= \\max(0, x)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The positive part, \\LeanCodeInline{max 0 x}.}"
+      }
+    },
+    "UkTax.psa_cliff": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 145,
+        "untrusted": []
+      },
+      "decl": "UkTax.psa_cliff",
+      "doc": "**The savings allowance cliff** (s. 12B): £1,000 of interest, wages £49,270 → £49,271. Step 3 income goes over\nthe basic rate limit (£37,700); the allowance falls from £1,000 to £500; £1 more of wages costs £100.20 of tax.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathbin", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf"],
+      "sigHash": "7ea2bb8ff74aa5ea0b714b21054b2e3d3af56524bb2586786f9c9371f21ba02a",
+      "sorry": false,
+      "source": {
+        "line": 553,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "6d3f20aa7dd3a8dc1b0166c64b8890fd857eddb20c4427511786b5eb660629e4",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{psa\\_cliff} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ employment := \\LeanNumber{49271}, interest := \\LeanNumber{1000} \\}\\LeanNewline\n\\LeanIndent{12}\\{ \\}).\\LeanConst{liability} -\\LeanNewline\n\\LeanIndent{6}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ employment := \\LeanNumber{49270}, interest := \\LeanNumber{1000} \\}\\LeanNewline\n\\LeanIndent{12}\\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{10020}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 49271,\\ \\mathrm{interest}\\ \\pounds 1000 \\rangle)) \\LeanBreak \\mathbin{-} \\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 49270,\\ \\mathrm{interest}\\ \\pounds 1000 \\rangle)) = 10020}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{The savings allowance cliff} (s. 12B): £1,000 of interest, wages £49,270 → £49,271. Step 3 income goes over\nthe basic rate limit (£37,700); the allowance falls from £1,000 to £500; £1 more of wages costs £100.20 of tax.}"
+      }
+    },
+    "UkTax.psa_cliff_additional": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 145,
+        "untrusted": []
+      },
+      "decl": "UkTax.psa_cliff_additional",
+      "doc": "**The savings allowance cliff at the additional rate**: £1,000 of interest, wages £124,140 → £124,141 (no personal\nallowance left): the allowance falls from £500 to nil; £1 more costs £200.45.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathbin", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf"],
+      "sigHash": "f251512b254b581a599ce185333335d0eeea28430d2cf1472a52caac0b38bf72",
+      "sorry": false,
+      "source": {
+        "line": 560,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "8b4e1749b20fae1a52e50a3a749d37753e7015154db6d977a76de5dfd97878e4",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{psa\\_cliff\\_additional} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{12}\\{ employment := \\LeanNumber{124141}, interest := \\LeanNumber{1000} \\} \\{ \\}).\\LeanConst{liability} -\\LeanNewline\n\\LeanIndent{6}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{12}\\{ employment := \\LeanNumber{124140}, interest := \\LeanNumber{1000} \\} \\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{20045}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 124141,\\ \\mathrm{interest}\\ \\pounds 1000 \\rangle)) \\LeanBreak \\mathbin{-} \\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{wages}\\ \\pounds 124140,\\ \\mathrm{interest}\\ \\pounds 1000 \\rangle)) = 20045}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{The savings allowance cliff at the additional rate}: £1,000 of interest, wages £124,140 → £124,141 (no personal\nallowance left): the allowance falls from £500 to nil; £1 more costs £200.45.}"
+      }
+    },
+    "UkTax.reg100_cap": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 146,
+        "untrusted": []
+      },
+      "decl": "UkTax.reg100_cap",
+      "doc": "**Class 4 annual maximum (S.I. 2001/1004 reg. 100)**: an earner with wages £30,000 and profits £40,000 pays\n£1,127 of Class 4 instead of £1,645.80; there, £3 more of wages adds 24p of Class 1 and takes 16p off Class 4 — a\nmarginal rate of 2 2/3 % on wages.",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource", "\\textbf"],
+      "sigHash": "04d5ca6f19f1980b1cafafab182582731d07e591d4930b329d37de1744a380e1",
+      "sorry": false,
+      "source": {
+        "line": 650,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "a5275a2da62514d7e9415996fd5fc4237fb48d275899c10dc5d176c4778ddd35",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{reg100\\_cap} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ employment := \\LeanNumber{30000}, trading := \\LeanNumber{40000} \\}\\LeanNewline\n\\LeanIndent{12}\\{ \\}).\\LeanConst{class4} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{112700} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{10}((\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{16}\\{ employment := \\LeanNumber{30003}, trading := \\LeanNumber{40000} \\} \\{ \\}).\\LeanConst{class1} +\\LeanNewline\n\\LeanIndent{12}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{16}\\{ employment := \\LeanNumber{30003}, trading := \\LeanNumber{40000} \\} \\{ \\}).\\LeanConst{class4}) -\\LeanNewline\n\\LeanIndent{8}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{10}((\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{16}\\{ employment := \\LeanNumber{30000}, trading := \\LeanNumber{40000} \\} \\{ \\}).\\LeanConst{class1} +\\LeanNewline\n\\LeanIndent{12}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc}\\LeanNewline\n\\LeanIndent{16}\\{ employment := \\LeanNumber{30000}, trading := \\LeanNumber{40000} \\} \\{ \\}).\\LeanConst{class4}) =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{8}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{Class 4 annual maximum (S.I. 2001/1004 reg. 100)}: an earner with wages £30,000 and profits £40,000 pays\n£1,127 of Class 4 instead of £1,645.80; there, £3 more of wages adds 24p of Class 1 and takes 16p off Class 4 — a\nmarginal rate of 2 2/3 \\% on wages.}"
+      }
+    },
+    "UkTax.s25_allowance_against_dividends": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 145,
+        "untrusted": []
+      },
+      "decl": "UkTax.s25_allowance_against_dividends",
+      "doc": "**s. 25(2) matters**: interest £5,000 and dividends £20,000. Setting the personal allowance against the dividends\nkeeps all the interest in the starting rate band: tax £606.37; the usual order (allowance against savings first) would\ncharge £1,043.87.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathit", "\\mathrm", "\\pounds", "\\rangle", "\\textbf", "\\wedge"],
+      "sigHash": "e0785058488e51efeaefffa14cbbbb113e909edc9e1661d5c3f10174439a5dbe",
+      "sorry": false,
+      "source": {
+        "line": 626,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "9a266d050548afe8be8643631b0adeebba74812ac211b4fadaa77d9c72b9eb85",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{s25\\_allowance\\_against\\_dividends} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ interest := \\LeanNumber{5000}, dividends := \\LeanNumber{20000} \\}\\LeanNewline\n\\LeanIndent{12}\\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{60637} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{tax} \\LeanConst{p2025}\\LeanNewline\n\\LeanIndent{10}(\\LeanConst{charged} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ \\LeanConst{brl} := \\LeanNumber{3770000}, \\LeanConst{hrl} := \\LeanNumber{12514000} \\} \\LeanNumber{0} \\LeanNumber{0}\\LeanNewline\n\\LeanIndent{12}\\LeanNumber{1243000})) =\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{104387}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}(\\langle \\mathrm{interest}\\ \\pounds 5000,\\ \\mathrm{dividends}\\ \\pounds 20000 \\rangle)) = 60637 \\LeanBreak \\wedge \\mathrm{pence}(\\mathit{tax}_{\\langle 3770000, 12514000 \\rangle}(0, 0, 1243000)) = 104387}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{s. 25(2) matters}: interest £5,000 and dividends £20,000. Setting the personal allowance against the dividends\nkeeps all the interest in the starting rate band: tax £606.37; the usual order (allowance against savings first) would\ncharge £1,043.87.}"
+      }
+    },
+    "UkTax.scot_50000": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 145,
+        "untrusted": []
+      },
+      "decl": "UkTax.scot_50000",
+      "doc": "**A Scottish taxpayer earning £50,000 pays £9,013.80** (£2,827 at 19 %, £12,094 at 20 %, £16,171 at 21 %, £6,338\nat 42 %; HMRC's Scottish bands for 2025-26).",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\langle", "\\leanmetasource", "\\mathit", "\\mathrm", "\\mathsf", "\\pounds", "\\rangle", "\\textbf"],
+      "sigHash": "b1bdddb838ecbfb93c656ed7aba401250be8ac7cb1196fafb5454a7918756528",
+      "sorry": false,
+      "source": {
+        "line": 675,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "e11edea73271380159ee2344d7c5f7a60a5e5c4c355ca8b9040b642a6ec07065",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{scot\\_50000} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{ticksToPence}\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{personCalc} \\LeanConst{p2025} \\LeanConst{Reading.hmrc} \\{ scottish := \\LeanConst{true}, employment := \\LeanNumber{50000} \\}\\LeanNewline\n\\LeanIndent{10}\\{ \\}).\\LeanConst{liability} =\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{901380}}",
+        "math": "\\LeanMath{\\mathrm{pence}(\\mathit{IT}(\\mathsf{Scot}\\langle \\mathrm{wages}\\ \\pounds 50000 \\rangle)) = 901380}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{A Scottish taxpayer earning £50,000 pays £9,013.80} (£2,827 at 19 \\%, £12,094 at 20 \\%, £16,171 at 21 \\%, £6,338\nat 42 \\%; HMRC's Scottish bands for 2025-26).}"
+      }
+    },
+    "UkTax.scot_vs_ruk_marginal": {
+      "axioms": ["propext"],
+      "cone": {
+        "reasons": {},
+        "size": 147,
+        "untrusted": []
+      },
+      "decl": "UkTax.scot_vs_ruk_marginal",
+      "doc": "**Marginal rates of income tax + Class 1, pence per £1 (the taper: per £2).** Scotland: 28 (basic), 29\n(intermediate), **50 between £43,663 and £50,270** (Scottish higher rate 42 % while Class 1 is still 8 %), 44, 47\n(advanced), **139 per £2 = 69.5 % in the taper band**, 50 at the top. Rest of the UK: 28, 28, 28, 42, 42, 124 per £2\n(62 %), 47.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource", "\\mathbin", "\\mathit", "\\mathrm", "\\textbf", "\\wedge"],
+      "sigHash": "54e7e589f333e39372099fa8703dba49d9b90aa15a4acf01f6243e3d8b596053",
+      "sorry": false,
+      "source": {
+        "line": 683,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "c2ac2c37f586ad6ff934383a4bafbeac307dce7d7e5bfc208878eac861af86ff",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{scot\\_vs\\_ruk\\_marginal} :\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{20000} - \\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{19999},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{40001} - \\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{40000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{45001} - \\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{45000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{60001} - \\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{60000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{80001} - \\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{80000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{110002} - \\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{110000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{130001} - \\LeanConst{burdenPence} \\LeanConst{true} \\LeanNumber{130000}] =\\LeanNewline\n\\LeanIndent{6}[\\LeanNumber{28}, \\LeanNumber{29}, \\LeanNumber{50}, \\LeanNumber{44}, \\LeanNumber{47}, \\LeanNumber{139}, \\LeanNumber{50}] ∧\\LeanNewline\n\\LeanIndent{4}[\\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{20000} - \\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{19999},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{40001} - \\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{40000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{45001} - \\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{45000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{60001} - \\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{60000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{80001} - \\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{80000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{110002} - \\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{110000},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{130001} - \\LeanConst{burdenPence} \\LeanConst{false} \\LeanNumber{130000}] =\\LeanNewline\n\\LeanIndent{6}[\\LeanNumber{28}, \\LeanNumber{28}, \\LeanNumber{28}, \\LeanNumber{42}, \\LeanNumber{42}, \\LeanNumber{124}, \\LeanNumber{47}]}",
+        "math": "\\LeanMath{[\\mathit{burden}_{\\mathrm{Scot}}(20000) \\mathbin{-} \\mathit{burden}_{\\mathrm{Scot}}(19999), \\LeanBreak \\mathit{burden}_{\\mathrm{Scot}}(40001) \\mathbin{-} \\mathit{burden}_{\\mathrm{Scot}}(40000), \\LeanBreak \\mathit{burden}_{\\mathrm{Scot}}(45001) \\mathbin{-} \\mathit{burden}_{\\mathrm{Scot}}(45000), \\LeanBreak \\mathit{burden}_{\\mathrm{Scot}}(60001) \\mathbin{-} \\mathit{burden}_{\\mathrm{Scot}}(60000), \\LeanBreak \\mathit{burden}_{\\mathrm{Scot}}(80001) \\mathbin{-} \\mathit{burden}_{\\mathrm{Scot}}(80000), \\LeanBreak \\mathit{burden}_{\\mathrm{Scot}}(110002) \\mathbin{-} \\mathit{burden}_{\\mathrm{Scot}}(110000), \\LeanBreak \\mathit{burden}_{\\mathrm{Scot}}(130001) \\mathbin{-} \\mathit{burden}_{\\mathrm{Scot}}(130000)] = [28,\\ 29,\\ 50,\\ 44,\\ 47,\\ 139, \\LeanBreak 50] \\wedge [\\mathit{burden}_{\\mathrm{rUK}}(20000) \\mathbin{-} \\mathit{burden}_{\\mathrm{rUK}}(19999), \\LeanBreak \\mathit{burden}_{\\mathrm{rUK}}(40001) \\mathbin{-} \\mathit{burden}_{\\mathrm{rUK}}(40000), \\LeanBreak \\mathit{burden}_{\\mathrm{rUK}}(45001) \\mathbin{-} \\mathit{burden}_{\\mathrm{rUK}}(45000), \\LeanBreak \\mathit{burden}_{\\mathrm{rUK}}(60001) \\mathbin{-} \\mathit{burden}_{\\mathrm{rUK}}(60000), \\LeanBreak \\mathit{burden}_{\\mathrm{rUK}}(80001) \\mathbin{-} \\mathit{burden}_{\\mathrm{rUK}}(80000), \\LeanBreak \\mathit{burden}_{\\mathrm{rUK}}(110002) \\mathbin{-} \\mathit{burden}_{\\mathrm{rUK}}(110000), \\LeanBreak \\mathit{burden}_{\\mathrm{rUK}}(130001) \\mathbin{-} \\mathit{burden}_{\\mathrm{rUK}}(130000)] = [28,\\ 28,\\ 28,\\ 42,\\ 42,\\ 124, \\LeanBreak 47]}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{\\textbf{Marginal rates of income tax + Class 1, pence per £1 (the taper: per £2).} Scotland: 28 (basic), 29\n(intermediate), \\textbf{50 between £43,663 and £50,270} (Scottish higher rate 42 \\% while Class 1 is still 8 \\%), 44, 47\n(advanced), \\textbf{139 per £2 = 69.5 \\% in the taper band}, 50 at the top. Rest of the UK: 28, 28, 28, 42, 42, 124 per £2\n(62 \\%), 47.}"
+      }
+    },
+    "UkTax.step3": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 2,
+        "untrusted": []
+      },
+      "decl": "UkTax.step3",
+      "doc": "Step 3 income (pence) for `N` pence of non-savings income, the 2025-26 numbers written out:\npersonal allowance £12,570 reduced by half the excess over £100,000, rounded up (s. 35).",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\frac", "\\lceil", "\\leanmetasource", "\\left", "\\mathbin", "\\pounds", "\\rceil", "\\right"],
+      "sigHash": "5545404047df97e4358c831e485d269167e3a5288cf370ba5fb1cdbfafee5792",
+      "sorry": false,
+      "source": {
+        "line": 180,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "4cbc21f69962e8f93a798bf02af99e1ad7853101c8ed549cd7a0f6bebcf8e08a",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{step3} (\\LeanBound{N} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}S(N) &= (N \\mathbin{-} \\pounds (\\left\\lceil \\frac{2514000 \\mathbin{-} (N \\mathbin{-} 10000000)^{+}}{200} \\right\\rceil^{+}))^{+}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Step 3 income (pence) for \\LeanCodeInline{N} pence of non-savings income, the 2025-26 numbers written out:\npersonal allowance £12,570 reduced by half the excess over £100,000, rounded up (s. 35).}"
+      }
+    },
+    "UkTax.taper_60": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.taper_60",
+      "doc": "**The 60 % band.** For income from £100,000 to £125,140, every £2 more costs exactly £1.20 of income tax (60 %):\n£2 of income plus £1 of personal allowance lost, all at 40 %. In ticks (1/10 000 penny).",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\pounds", "\\textbf"],
+      "sigHash": "2319b987760a94c8fcda89f24ada7fb72fc60e6bebccbf7e8ac35b2a0230c001",
+      "sorry": false,
+      "source": {
+        "line": 279,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "37f5796b05fe8f2739d7bf6e0902435ceb485e10baec2d7910d0a883c2e48b83",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{taper\\_60} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{100000} ≤ \\LeanBound{y}) (\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{2} ≤ \\LeanNumber{125140}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{2})) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) = \\LeanNumber{1200000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{The 60 \\% band.} For income from £100,000 to £125,140, every £2 more costs exactly £1.20 of income tax (60 \\%):\n£2 of income plus £1 of personal allowance lost, all at 40 \\%. In ticks (1/10 000 penny).}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $100000 \\le y$ and $y \\mathbin{+} 2 \\le 125140$. Then $T(\\pounds (y \\mathbin{+} 2)) \\mathbin{-} T(\\pounds y) = 1200000$.}"
+      }
+    },
+    "UkTax.taper_62_with_ni": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 20,
+        "untrusted": []
+      },
+      "decl": "UkTax.taper_62_with_ni",
+      "doc": "**62 %**: in the taper band an employee's income tax and Class 1 together take £1.24 of every £2.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\mathit", "\\pounds", "\\textbf"],
+      "sigHash": "2e70e192a641d447ddc3620d08d89df6a3e929b96f96e06d46fc188bc8e1aedf",
+      "sorry": false,
+      "source": {
+        "line": 395,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "5934bf68167716f181fa4ba0d327ec7812daeb1fcf4fa966ff148696df056fb3",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{taper\\_62\\_with\\_ni} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{100000} ≤ \\LeanBound{y}) (\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{2} ≤ \\LeanNumber{125140}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{2})) + \\LeanConst{UkTax.class1Of} (\\LeanBound{y} + \\LeanNumber{2}) -\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) + \\LeanConst{UkTax.class1Of} \\LeanBound{y}) =\\LeanNewline\n\\LeanIndent{4}\\LeanNumber{1240000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{62 \\%}: in the taper band an employee's income tax and Class 1 together take £1.24 of every £2.}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $100000 \\le y$ and $y \\mathbin{+} 2 \\le 125140$. Then $T(\\pounds (y \\mathbin{+} 2)) \\mathbin{+} \\mathit{NI}(y \\mathbin{+} 2) \\mathbin{-} (T(\\pounds y) \\mathbin{+} \\mathit{NI}(y)) = 1240000$.}"
+      }
+    },
+    "UkTax.taper_band_exact": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.taper_band_exact",
+      "doc": "**The band is exactly £100,000 to £125,140**: the £2 below it cost 80p (40 %), the £2 from £125,140 cost 90p\n(45 %), and the allowance is £12,570 at £100,000 and nil at £125,140.",
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\leanmetasource", "\\mathbin", "\\mathit", "\\pounds", "\\textbf", "\\wedge"],
+      "sigHash": "92708f33535338effb5d73fcdb7602ce23ab0dd1360d3d9659f58d4bcb299392",
+      "sorry": false,
+      "source": {
+        "line": 329,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "28c2abe013ebaa1afc288ee9bcf0a558cbd3b3106cbc263d0c536067490eeae5",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{taper\\_band\\_exact} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{100000}) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{99998}) = \\LeanNumber{800000} ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{125142}) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{125140}) =\\LeanNewline\n\\LeanIndent{8}\\LeanNumber{900000} ∧\\LeanNewline\n\\LeanIndent{6}\\LeanConst{UkTax.personalAllowance} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{100000}) = \\LeanNumber{12570} ∧\\LeanNewline\n\\LeanIndent{8}\\LeanConst{UkTax.personalAllowance} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{125140}) = \\LeanNumber{0} ∧\\LeanNewline\n\\LeanIndent{10}\\LeanConst{UkTax.personalAllowance} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanNumber{125138}) = \\LeanNumber{1}}",
+        "math": "\\LeanMath{T(\\pounds 100000) \\mathbin{-} T(\\pounds 99998) = 800000 \\wedge T(\\pounds 125142) \\mathbin{-} T(\\pounds 125140) = 900000 \\LeanBreak \\wedge \\mathit{PA}(\\pounds 100000) = 12570 \\wedge \\mathit{PA}(\\pounds 125140) = 0 \\wedge \\mathit{PA}(\\pounds 125138) = 1}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{The band is exactly £100,000 to £125,140}: the £2 below it cost 80p (40 \\%), the £2 from £125,140 cost 90p\n(45 \\%), and the allowance is £12,570 at £100,000 and nil at £125,140.}"
+      }
+    },
+    "UkTax.taper_one_pound": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 19,
+        "untrusted": []
+      },
+      "decl": "UkTax.taper_one_pound",
+      "doc": "Pound by pound the 60 % is 40 % and 80 % in turn: the allowance is \"rounded up\" to a whole pound (s. 35(3)), so\nit falls by £1 on every second pound.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\mathbin", "\\pounds", "\\vee"],
+      "sigHash": "4c1b3165d0747161a4978d38e2f3f56c46a8493c5efdab200e9ac9349611b14c",
+      "sorry": false,
+      "source": {
+        "line": 292,
+        "path": "UkTax/Theorems.lean"
+      },
+      "stmtHash": "774c5839df871f253c49c3b69e49e41cec21699c58f642742c7d5b2131ee62d2",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{taper\\_one\\_pound} (\\LeanBound{y} : \\LeanConst{Int}) (\\LeanBound{h1} : \\LeanNumber{100000} ≤ \\LeanBound{y}) (\\LeanBound{h2} : \\LeanBound{y} + \\LeanNumber{1} ≤ \\LeanNumber{125140}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) = \\LeanNumber{400000} ∨\\LeanNewline\n\\LeanIndent{4}\\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * (\\LeanBound{y} + \\LeanNumber{1})) - \\LeanConst{UkTax.nsTax} \\LeanConst{p2025} (\\LeanNumber{100} * \\LeanBound{y}) = \\LeanNumber{800000}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Pound by pound the 60 \\% is 40 \\% and 80 \\% in turn: the allowance is \"rounded up\" to a whole pound (s. 35(3)), so\nit falls by £1 on every second pound.}",
+        "prose": "\\LeanProse{Let $y \\in \\mathbb{Z}$. Assume $100000 \\le y$ and $y \\mathbin{+} 1 \\le 125140$. Then $T(\\pounds (y \\mathbin{+} 1)) \\mathbin{-} T(\\pounds y) = 400000 \\vee T(\\pounds (y \\mathbin{+} 1)) \\mathbin{-} T(\\pounds y) = 800000$.}"
+      }
+    },
+    "UkTax.ticksToPence": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 1,
+        "untrusted": []
+      },
+      "decl": "UkTax.ticksToPence",
+      "doc": "Ticks to whole pence, rounded down.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathrm"],
+      "sigHash": "ff1021fa31a1977386dc10908e25f23e31908626316cfd30c46a77c649a9feae",
+      "sorry": false,
+      "source": {
+        "line": 40,
+        "path": "UkTax/Basic.lean"
+      },
+      "stmtHash": "caddf94ee76b7f649beaee72a3278e539210a89cc6caad80ddff922544777d09",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{ticksToPence} (\\LeanBound{t} : \\LeanConst{Int}) : \\LeanConst{Int}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathrm{pence}(t) &= t / 10000\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Ticks to whole pence, rounded down.}"
+      }
+    }
+  },
+  "producer": {
+    "lean": "v4.35.0",
+    "tool": "imprimatur-export",
+    "version": "0.0.0"
+  },
+  "schema": "imprimatur-bundle/1"
+}

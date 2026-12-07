@@ -1,0 +1,539 @@
+{"at": "splice", "phase": "scan", "ms": 0}
+{"at":"extract","ms":892,"phase":"load","what":"notation"}
+{"at":"extract","key":"UkTax.above","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.above","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":10,"key":"UkTax.above","ms":10,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":59,"tex":"\\left|[a, b] \\cap [\\mathit{lo}, \\infty)\\right|","tokens":19,"view":"math|def="}
+{"at":"extract","denote_ms":2,"key":"UkTax.above","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":116,"tex":"(b - \\max(a, \\mathit{lo}))^{+}","tokens":18,"view":"math|def="}
+{"at":"extract","key":"UkTax.above","ms":16,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"UkTax.above","ms":16,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.above","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.above","ms":20,"phase":"entry"}
+{"at":"extract","key":"UkTax.above_taper_45","ms":26,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.above_taper_45","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.above_taper_45","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.above_taper_45","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.above_taper_45","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":25,"tex":"125140 \\le y","tokens":8,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.above_taper_45","ms":1,"parse_ms":1,"phase":"formula","readings":0,"render_ms":0,"steps":162,"tex":"T(\\pounds(y + 1)) - T(\\poundsy) = 450000","tokens":21,"view":"prose"}
+{"at":"extract","key":"UkTax.above_taper_45","ms":9,"phase":"view","problems":1,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.above_taper_45","ms":9,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.above_taper_45","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.above_taper_45","ms":42,"phase":"entry"}
+{"at":"extract","key":"UkTax.bandTax","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.bandTax","ms":0,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.bandTax","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":13,"tex":"B(t)","tokens":4,"view":"math|def="}
+{"at":"extract","denote_ms":5,"key":"UkTax.bandTax","ms":9,"parse_ms":4,"phase":"formula","readings":1,"render_ms":0,"steps":1014,"tex":"2000 \\cdot \\left|[0, t] \\cap [0, 3770000]\\right| + 4000 \\cdot \\left|[0, t] \\cap [3770000, 12514000]\\right| + 4500 \\cdot ","tokens":88,"view":"math|def="}
+{"at":"extract","key":"UkTax.bandTax","ms":13,"phase":"view","problems":0,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.bandTax","ms":14,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.bandTax","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.bandTax","ms":15,"phase":"entry"}
+{"at":"extract","key":"UkTax.below_taper_40","ms":3,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.below_taper_40","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.below_taper_40","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.below_taper_40","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.below_taper_40","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"50270 \\le y","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.below_taper_40","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":57,"tex":"y + 1 \\le 100000","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.below_taper_40","ms":1,"parse_ms":1,"phase":"formula","readings":0,"render_ms":0,"steps":162,"tex":"T(\\pounds(y + 1)) - T(\\poundsy) = 400000","tokens":21,"view":"prose"}
+{"at":"extract","key":"UkTax.below_taper_40","ms":12,"phase":"view","problems":1,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.below_taper_40","ms":12,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.below_taper_40","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.below_taper_40","ms":19,"phase":"entry"}
+{"at":"extract","key":"UkTax.burdenPence","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.burdenPence","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.burdenPence","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":73,"tex":"\\LeanMathConst{burdenPence}\\,\\mathit{scottish}\\,y","tokens":28,"view":"math|def="}
+{"at":"extract","denote_ms":4,"key":"UkTax.burdenPence","ms":22,"parse_ms":18,"phase":"formula","readings":1,"render_ms":1,"steps":3788,"tex":"\\mathrm{pence}(\\mathit{IT}(\\LeanMathConst{Person.mk}\\,40\\,\\mathrm{false}\\,\\mathit{scottish}\\,y\\,0\\,0\\,0\\,0\\,0\\,0\\,0\\,0\\,","tokens":147,"view":"math|def="}
+{"at":"extract","key":"UkTax.burdenPence","ms":29,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"UkTax.burdenPence","ms":29,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.burdenPence","ms":36,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.burdenPence","ms":68,"phase":"entry"}
+{"at":"extract","key":"UkTax.burden_le_wages","ms":7,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.burden_le_wages","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.burden_le_wages","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.burden_le_wages","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":9,"tex":"\\mathit{cb}","tokens":5,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.burden_le_wages","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.burden_le_wages","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":20,"tex":"0 \\le y","tokens":3,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.burden_le_wages","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"0 \\le \\mathit{cb}","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":4,"key":"UkTax.burden_le_wages","ms":4,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":30,"tex":"\\mathit{cb} \\le 2800000","tokens":13,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.burden_le_wages","ms":1,"parse_ms":0,"phase":"formula","readings":0,"render_ms":1,"steps":84,"tex":"T(\\poundsy) / 10000 + \\mathit{NI}(y) / 10000 + \\mathit{HICBC}(\\poundsy, \\mathit{cb}) \\le \\poundsy","tokens":45,"view":"prose"}
+{"at":"extract","key":"UkTax.burden_le_wages","ms":17,"phase":"view","problems":1,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.burden_le_wages","ms":17,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.burden_le_wages","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.burden_le_wages","ms":31,"phase":"entry"}
+{"at":"extract","key":"UkTax.cb_30_children","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.cb_30_children","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":8,"key":"UkTax.cb_30_children","ms":9,"parse_ms":1,"phase":"formula","readings":2,"render_ms":0,"steps":76,"tex":"\\mathit{CB}([3]^{30}) = 2736760","tokens":23,"view":"prose"}
+{"at":"extract","key":"UkTax.cb_30_children","ms":12,"phase":"view","problems":1,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.cb_30_children","ms":12,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.cb_30_children","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.cb_30_children","ms":18,"phase":"entry"}
+{"at":"extract","key":"UkTax.ceilDiv","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.ceilDiv","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":4,"key":"UkTax.ceilDiv","ms":4,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":29,"tex":"\\left\\lceil a / b \\right\\rceil","tokens":7,"view":"math|def="}
+{"at":"extract","denote_ms":5,"key":"UkTax.ceilDiv","ms":5,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":72,"tex":"-(-a / b)","tokens":7,"view":"math|def="}
+{"at":"extract","key":"UkTax.ceilDiv","ms":13,"phase":"view","problems":0,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.ceilDiv","ms":13,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.ceilDiv","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.ceilDiv","ms":15,"phase":"entry"}
+{"at":"extract","key":"UkTax.cgt_income_26","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.cgt_income_26","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":9,"key":"UkTax.cgt_income_26","ms":15,"parse_ms":6,"phase":"formula","readings":1,"render_ms":1,"steps":1897,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds30001,\\ \\mathrm{gains}\\ \\pounds33000]) + \\mathit{CGT}(","tokens":228,"view":"prose"}
+{"at":"extract","key":"UkTax.cgt_income_26","ms":18,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.cgt_income_26","ms":18,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.cgt_income_26","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.cgt_income_26","ms":28,"phase":"entry"}
+{"at":"extract","key":"UkTax.child_benefit_k","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.child_benefit_k","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.child_benefit_k","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":58,"tex":"\\mathit{CB}([5]) = 135460","tokens":17,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.child_benefit_k","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":75,"tex":"\\mathit{CB}([5,\\ 3]) = 225160","tokens":20,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.child_benefit_k","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":123,"tex":"\\mathit{CB}([5,\\ 3,\\ 1]) = 314860","tokens":23,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.child_benefit_k","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":178,"tex":"\\mathit{CB}([5,\\ 3,\\ 1,\\ 0]) = 404560","tokens":26,"view":"prose"}
+{"at":"extract","key":"UkTax.child_benefit_k","ms":12,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.child_benefit_k","ms":12,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.child_benefit_k","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.child_benefit_k","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.class1Of","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.class1Of","ms":0,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.class1Of","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":17,"tex":"\\mathit{NI}(y)","tokens":8,"view":"math|def="}
+{"at":"extract","denote_ms":0,"key":"UkTax.class1Of","ms":1,"parse_ms":1,"phase":"formula","readings":0,"render_ms":0,"steps":197,"tex":"800 \\cdot \\left|[0, \\poundsy] \\cap [1257000, 5027000]\\right| + 200 \\cdot \\left|[0, \\poundsy] \\cap [5027000, \\infty)\\righ","tokens":57,"view":"math|def="}
+{"at":"extract","key":"UkTax.class1Of","ms":5,"phase":"view","problems":1,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"UkTax.class1Of","ms":5,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.class1Of","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.class1Of","ms":6,"phase":"entry"}
+{"at":"extract","key":"UkTax.class1Of_step","ms":2,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.class1Of_step","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.class1Of_step","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.class1Of_step","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.class1Of_step","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"50270 \\le y","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.class1Of_step","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":144,"tex":"\\mathit{NI}(y + 1) - \\mathit{NI}(y) = 20000","tokens":25,"view":"prose"}
+{"at":"extract","key":"UkTax.class1Of_step","ms":11,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.class1Of_step","ms":11,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.class1Of_step","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.class1Of_step","ms":15,"phase":"entry"}
+{"at":"extract","key":"UkTax.class1_eq","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.class1_eq","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.class1_eq","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"r","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.class1_eq","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":14,"tex":"\\LeanMathConst{Reading}","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.class1_eq","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"x","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.class1_eq","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":13,"tex":"\\LeanMathConst{Person}","tokens":9,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.class1_eq","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"e","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.class1_eq","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":16,"tex":"\\LeanMathConst{Elections}","tokens":12,"view":"prose"}
+{"at":"extract","denote_ms":6,"key":"UkTax.class1_eq","ms":8,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":422,"tex":"\\mathit{C1}^{r}(x) = (\\mathit{NI}(\\mathit{wages}(x)^{+}) \\text{ if } \\mathit{age}(x) < 66\\text{, else } 0)","tokens":63,"view":"prose"}
+{"at":"extract","key":"UkTax.class1_eq","ms":26,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.class1_eq","ms":27,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.class1_eq","ms":6,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.class1_eq","ms":36,"phase":"entry"}
+{"at":"extract","key":"UkTax.combined_42_47","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.combined_42_47","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.combined_42_47","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.combined_42_47","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.combined_42_47","ms":3,"parse_ms":3,"phase":"formula","readings":0,"render_ms":0,"steps":1020,"tex":"50270 \\le y \\implies y + 1 \\le 100000 \\implies T(\\pounds(y + 1)) + \\mathit{NI}(y + 1) - (T(\\poundsy) + \\mathit{NI}(y)) =","tokens":62,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.combined_42_47","ms":1,"parse_ms":1,"phase":"formula","readings":0,"render_ms":1,"steps":753,"tex":"125140 \\le y \\implies T(\\pounds(y + 1)) + \\mathit{NI}(y + 1) - (T(\\poundsy) + \\mathit{NI}(y)) = 470000","tokens":52,"view":"prose"}
+{"at":"extract","key":"UkTax.combined_42_47","ms":11,"phase":"view","problems":2,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.combined_42_47","ms":11,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.combined_42_47","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.combined_42_47","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.f1_psa_literal","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.f1_psa_literal","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"UkTax.f1_psa_literal","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":180,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds45000,\\ \\mathrm{interest}\\ \\pounds10000])) = 923200","tokens":70,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.f1_psa_literal","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":149,"tex":"\\mathit{PSA}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds45000,\\ \\mathrm{interest}\\ \\pounds10000]) = 50000","tokens":60,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.f1_psa_literal","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":245,"tex":"\\mathrm{pence}(\\mathit{IT}^{\\mathrm{lit}_{12B}}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds45000,\\ \\mathrm{interest}\\ \\pound","tokens":85,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.f1_psa_literal","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":213,"tex":"\\mathit{PSA}^{\\mathrm{lit}_{12B}}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds45000,\\ \\mathrm{interest}\\ \\pounds10000]) = 100","tokens":76,"view":"prose"}
+{"at":"extract","key":"UkTax.f1_psa_literal","ms":17,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.f1_psa_literal","ms":17,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.f1_psa_literal","ms":8,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.f1_psa_literal","ms":30,"phase":"entry"}
+{"at":"extract","key":"UkTax.f2_literal_not_monotone","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.f2_literal_not_monotone","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":6,"key":"UkTax.f2_literal_not_monotone","ms":8,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":936,"tex":"\\mathrm{pence}(\\mathit{IT}^{\\mathrm{lit}_{192}}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds50271,\\ \\mathrm{dividends}\\ \\poun","tokens":197,"view":"prose"}
+{"at":"extract","key":"UkTax.f2_literal_not_monotone","ms":10,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.f2_literal_not_monotone","ms":10,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.f2_literal_not_monotone","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.f2_literal_not_monotone","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.f2_ras_literal","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.f2_ras_literal","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":8,"key":"UkTax.f2_ras_literal","ms":9,"parse_ms":1,"phase":"formula","readings":1,"render_ms":1,"steps":219,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds50000,\\ \\mathrm{dividends}\\ \\pounds10000,\\ \\mathrm{pen","tokens":90,"view":"prose"}
+{"at":"extract","denote_ms":6,"key":"UkTax.f2_ras_literal","ms":8,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":318,"tex":"\\mathrm{pence}(\\mathit{IT}^{\\mathrm{lit}_{192}}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds50000,\\ \\mathrm{dividends}\\ \\poun","tokens":106,"view":"prose"}
+{"at":"extract","key":"UkTax.f2_ras_literal","ms":22,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.f2_ras_literal","ms":22,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.f2_ras_literal","ms":6,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.f2_ras_literal","ms":33,"phase":"entry"}
+{"at":"extract","key":"UkTax.f2b_condition_cliff","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.f2b_condition_cliff","ms":6,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":10,"key":"UkTax.f2b_condition_cliff","ms":16,"parse_ms":6,"phase":"formula","readings":1,"render_ms":2,"steps":2525,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds50271,\\ \\mathrm{gains}\\ \\pounds30000,\\ \\mathrm{pension","tokens":308,"view":"prose"}
+{"at":"extract","denote_ms":9,"key":"UkTax.f2b_condition_cliff","ms":18,"parse_ms":9,"phase":"formula","readings":1,"render_ms":2,"steps":4302,"tex":"\\mathrm{pence}(\\mathit{IT}^{\\mathrm{unc}_{192}}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds50271,\\ \\mathrm{gains}\\ \\pounds30","tokens":382,"view":"prose"}
+{"at":"extract","key":"UkTax.f2b_condition_cliff","ms":41,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.f2b_condition_cliff","ms":42,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.f2b_condition_cliff","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.f2b_condition_cliff","ms":54,"phase":"entry"}
+{"at":"extract","key":"UkTax.f3_ma_full_transfer","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.f3_ma_full_transfer","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":4,"key":"UkTax.f3_ma_full_transfer","ms":5,"parse_ms":1,"phase":"formula","readings":1,"render_ms":1,"steps":620,"tex":"\\mathit{IT}(\\mathsf{couple}[[\\mathsf{adult}[\\mathrm{wages}\\ \\pounds1603],\\ \\mathsf{adult}[\\mathrm{wages}\\ \\pounds6155]],","tokens":97,"view":"prose"}
+{"at":"extract","denote_ms":6,"key":"UkTax.f3_ma_full_transfer","ms":9,"parse_ms":3,"phase":"formula","readings":1,"render_ms":1,"steps":733,"tex":"\\mathit{IT}^{\\mathrm{PE}_{\\mathit{MA}}}(\\mathsf{couple}[[\\mathsf{adult}[\\mathrm{wages}\\ \\pounds1603],\\ \\mathsf{adult}[\\m","tokens":113,"view":"prose"}
+{"at":"extract","key":"UkTax.f3_ma_full_transfer","ms":17,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.f3_ma_full_transfer","ms":17,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.f3_ma_full_transfer","ms":33,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.f3_ma_full_transfer","ms":57,"phase":"entry"}
+{"at":"extract","key":"UkTax.f6_pound_125141","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.f6_pound_125141","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.f6_pound_125141","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":124,"tex":"B(12514100) - B(12514000) = 450000","tokens":30,"view":"prose"}
+{"at":"extract","key":"UkTax.f6_pound_125141","ms":4,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.f6_pound_125141","ms":4,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.f6_pound_125141","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.f6_pound_125141","ms":6,"phase":"entry"}
+{"at":"extract","key":"UkTax.gbp","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.gbp","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":0,"key":"UkTax.gbp","ms":0,"parse_ms":0,"phase":"formula","readings":0,"render_ms":1,"steps":4,"tex":"\\poundsx","tokens":1,"view":"math|def="}
+{"at":"extract","denote_ms":0,"key":"UkTax.gbp","ms":0,"parse_ms":0,"phase":"formula","readings":0,"render_ms":0,"steps":4,"tex":"\\poundsx","tokens":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.gbp","ms":2,"phase":"view","problems":2,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.gbp","ms":2,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.gbp","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.gbp","ms":4,"phase":"entry"}
+{"at":"extract","key":"UkTax.giftaid_charge_exceeds_income","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.giftaid_charge_exceeds_income","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"UkTax.giftaid_charge_exceeds_income","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":63,"tex":"\\mathit{income}(\\mathsf{person}[\\mathrm{gift}\\ \\pounds800]) = 0","tokens":36,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.giftaid_charge_exceeds_income","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":98,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{gift}\\ \\pounds800])) = 20000","tokens":46,"view":"prose"}
+{"at":"extract","key":"UkTax.giftaid_charge_exceeds_income","ms":10,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.giftaid_charge_exceeds_income","ms":10,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.giftaid_charge_exceeds_income","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.giftaid_charge_exceeds_income","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.hicbc","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hicbc","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hicbc","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":71,"tex":"\\LeanMathConst{hicbc}\\,p\\,a\\,\\mathit{cb}","tokens":18,"view":"math|def="}
+{"at":"extract","denote_ms":8,"key":"UkTax.hicbc","ms":12,"parse_ms":4,"phase":"formula","readings":1,"render_ms":1,"steps":1474,"tex":"(0 \\text{ if } a \\le \\pounds(\\LeanMathConst{Params.hicbcThreshold}\\,p)\\text{, else } \\pounds(\\min(100, (a - \\pounds(\\Lea","tokens":131,"view":"math|def="}
+{"at":"extract","key":"UkTax.hicbc","ms":19,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"UkTax.hicbc","ms":19,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hicbc","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hicbc","ms":21,"phase":"entry"}
+{"at":"extract","key":"UkTax.hicbcAt","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hicbcAt","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbcAt","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":40,"tex":"\\mathit{HICBC}_{\\mathit{cb}}(j)","tokens":19,"view":"math|def="}
+{"at":"extract","denote_ms":3,"key":"UkTax.hicbcAt","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":169,"tex":"\\mathit{HICBC}(\\pounds(60000 + 200 \\cdot j), \\mathit{cb}) / 100","tokens":34,"view":"math|def="}
+{"at":"extract","key":"UkTax.hicbcAt","ms":11,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"UkTax.hicbcAt","ms":11,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hicbcAt","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hicbcAt","ms":13,"phase":"entry"}
+{"at":"extract","key":"UkTax.hicbc_le_cb","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hicbc_le_cb","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hicbc_le_cb","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"a","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hicbc_le_cb","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":9,"tex":"\\mathit{cb}","tokens":5,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_le_cb","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hicbc_le_cb","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"0 \\le \\mathit{cb}","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hicbc_le_cb","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":56,"tex":"\\mathit{HICBC}(a, \\mathit{cb}) \\le \\mathit{cb}","tokens":23,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_le_cb","ms":9,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_le_cb","ms":10,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hicbc_le_cb","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hicbc_le_cb","ms":12,"phase":"entry"}
+{"at":"extract","key":"UkTax.hicbc_max_steps","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hicbc_max_steps","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":5,"key":"UkTax.hicbc_max_steps","ms":7,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":471,"tex":"\\exists j,\\ \\mathit{HICBC}_{135460}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{135460}(\\LeanMathConst{Fin.val}\\,j","tokens":72,"view":"prose"}
+{"at":"extract","denote_ms":5,"key":"UkTax.hicbc_max_steps","ms":7,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":453,"tex":"\\exists j,\\ \\mathit{HICBC}_{225160}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{225160}(\\LeanMathConst{Fin.val}\\,j","tokens":72,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.hicbc_max_steps","ms":5,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":471,"tex":"\\exists j,\\ \\mathit{HICBC}_{314860}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{314860}(\\LeanMathConst{Fin.val}\\,j","tokens":72,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.hicbc_max_steps","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":1,"steps":471,"tex":"\\exists j,\\ \\mathit{HICBC}_{404560}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{404560}(\\LeanMathConst{Fin.val}\\,j","tokens":72,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_max_steps","ms":28,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_max_steps","ms":29,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hicbc_max_steps","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hicbc_max_steps","ms":34,"phase":"entry"}
+{"at":"extract","key":"UkTax.hicbc_mono","ms":2,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hicbc_mono","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"a","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hicbc_mono","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":6,"tex":"a'","tokens":2,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":9,"tex":"\\mathit{cb}","tokens":5,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"0 \\le \\mathit{cb}","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":23,"tex":"a \\le a'","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":110,"tex":"\\mathit{HICBC}(a, \\mathit{cb}) \\le \\mathit{HICBC}(a', \\mathit{cb})","tokens":36,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_mono","ms":15,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_mono","ms":16,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hicbc_mono","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hicbc_mono","ms":19,"phase":"entry"}
+{"at":"extract","key":"UkTax.hicbc_notches","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hicbc_notches","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"UkTax.hicbc_notches","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":69,"tex":"\\mathit{HICBC}(\\pounds60199, 135460) = 0","tokens":25,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_notches","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":78,"tex":"\\mathit{HICBC}(\\pounds60200, 135460) = 1300","tokens":28,"view":"prose"}
+{"at":"extract","denote_ms":4,"key":"UkTax.hicbc_notches","ms":4,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":208,"tex":"\\mathit{HICBC}(\\pounds79999, 404560) - \\mathit{HICBC}(\\pounds79998, 404560) = 0","tokens":49,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.hicbc_notches","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":223,"tex":"\\mathit{HICBC}(\\pounds80000, 404560) - \\mathit{HICBC}(\\pounds79999, 404560) = 4100","tokens":52,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_notches","ms":17,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_notches","ms":17,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hicbc_notches","ms":2,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hicbc_notches","ms":23,"phase":"entry"}
+{"at":"extract","key":"UkTax.hicbc_steps","ms":11,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hicbc_steps","ms":9,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":8,"key":"UkTax.hicbc_steps","ms":11,"parse_ms":3,"phase":"formula","readings":1,"render_ms":0,"steps":694,"tex":"\\forall j : \\{0, \\dots, 100 - 1\\},\\ \\mathit{HICBC}_{135460}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{135460}(\\L","tokens":90,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.hicbc_steps","ms":5,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":667,"tex":"\\forall j : \\{0, \\dots, 100 - 1\\},\\ \\mathit{HICBC}_{225160}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{225160}(\\L","tokens":90,"view":"prose"}
+{"at":"extract","denote_ms":5,"key":"UkTax.hicbc_steps","ms":7,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":679,"tex":"\\forall j : \\{0, \\dots, 100 - 1\\},\\ \\mathit{HICBC}_{314860}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{314860}(\\L","tokens":90,"view":"prose"}
+{"at":"extract","denote_ms":5,"key":"UkTax.hicbc_steps","ms":7,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":688,"tex":"\\forall j : \\{0, \\dots, 100 - 1\\},\\ \\mathit{HICBC}_{404560}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{404560}(\\L","tokens":90,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_steps","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":70,"tex":"\\mathit{HICBC}_{135460}(100) = 1354","tokens":27,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hicbc_steps","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":66,"tex":"\\mathit{HICBC}_{404560}(100) = 4045","tokens":27,"view":"prose"}
+{"at":"extract","denote_ms":4,"key":"UkTax.hicbc_steps","ms":4,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":58,"tex":"\\mathit{HICBC}_{404560}(0) = 0","tokens":22,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_steps","ms":47,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.hicbc_steps","ms":49,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hicbc_steps","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hicbc_steps","ms":72,"phase":"entry"}
+{"at":"extract","key":"UkTax.highest_marginal_four_children","ms":5,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.highest_marginal_four_children","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.highest_marginal_four_children","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.highest_marginal_four_children","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.highest_marginal_four_children","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":25,"tex":"100000 \\le y","tokens":8,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.highest_marginal_four_children","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":60,"tex":"y + 200 \\le 125140","tokens":12,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.highest_marginal_four_children","ms":2,"parse_ms":2,"phase":"formula","readings":0,"render_ms":0,"steps":625,"tex":"T(\\pounds(y + 200)) + \\mathit{NI}(y + 200) - (T(\\poundsy) + \\mathit{NI}(y)) = 124000000","tokens":50,"view":"prose"}
+{"at":"extract","denote_ms":6,"key":"UkTax.highest_marginal_four_children","ms":8,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":581,"tex":"\\exists j,\\ 84 + (\\mathit{HICBC}_{404560}(\\LeanMathConst{Fin.val}\\,j + 1) - \\mathit{HICBC}_{404560}(\\LeanMathConst{Fin.v","tokens":78,"view":"prose"}
+{"at":"extract","key":"UkTax.highest_marginal_four_children","ms":20,"phase":"view","problems":1,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.highest_marginal_four_children","ms":20,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.highest_marginal_four_children","ms":2,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.highest_marginal_four_children","ms":31,"phase":"entry"}
+{"at":"extract","key":"UkTax.hrl_is_taper_end","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.hrl_is_taper_end","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hrl_is_taper_end","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"p","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hrl_is_taper_end","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":13,"tex":"\\LeanMathConst{Params}","tokens":9,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hrl_is_taper_end","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":65,"tex":"p \\text{ sets its higher rate limit by the formula of s.\\,10(5A)}","tokens":49,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.hrl_is_taper_end","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":29,"tex":"0 < A_{p}","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.hrl_is_taper_end","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":29,"tex":"0 \\le L_{p}","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.hrl_is_taper_end","ms":0,"parse_ms":0,"phase":"formula","readings":0,"render_ms":0,"steps":35,"tex":"\\mathit{PA}_{p}(\\poundsH_{p}) = 0","tokens":18,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.hrl_is_taper_end","ms":1,"parse_ms":1,"phase":"formula","readings":0,"render_ms":0,"steps":55,"tex":"\\mathit{PA}_{p}(\\poundsH_{p} - 200) = 1","tokens":22,"view":"prose"}
+{"at":"extract","key":"UkTax.hrl_is_taper_end","ms":11,"phase":"view","problems":2,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.hrl_is_taper_end","ms":12,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.hrl_is_taper_end","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.hrl_is_taper_end","ms":16,"phase":"entry"}
+{"at":"extract","key":"UkTax.it_ni_200_in_hicbc_band","ms":3,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.it_ni_200_in_hicbc_band","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.it_ni_200_in_hicbc_band","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.it_ni_200_in_hicbc_band","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.it_ni_200_in_hicbc_band","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"60000 \\le y","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.it_ni_200_in_hicbc_band","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":59,"tex":"y + 200 \\le 80000","tokens":11,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.it_ni_200_in_hicbc_band","ms":2,"parse_ms":1,"phase":"formula","readings":0,"render_ms":0,"steps":625,"tex":"T(\\pounds(y + 200)) + \\mathit{NI}(y + 200) - (T(\\poundsy) + \\mathit{NI}(y)) = 84000000","tokens":49,"view":"prose"}
+{"at":"extract","key":"UkTax.it_ni_200_in_hicbc_band","ms":11,"phase":"view","problems":1,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.it_ni_200_in_hicbc_band","ms":11,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.it_ni_200_in_hicbc_band","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.it_ni_200_in_hicbc_band","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.liability_mono_nsOnly","ms":11,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.liability_mono_nsOnly","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_mono_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"r","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_mono_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":14,"tex":"\\LeanMathConst{Reading}","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_mono_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"x","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_mono_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":6,"tex":"x'","tokens":2,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_mono_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":13,"tex":"\\LeanMathConst{Person}","tokens":9,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_mono_nsOnly","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":44,"tex":"x \\text{ has non-savings income only}","tokens":28,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_mono_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":45,"tex":"x' \\text{ has non-savings income only}","tokens":29,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.liability_mono_nsOnly","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":47,"tex":"N(x) \\le N(x')","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.liability_mono_nsOnly","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":180,"tex":"\\mathit{IT}^{r}(x) \\le \\mathit{IT}^{r}(x')","tokens":26,"view":"prose"}
+{"at":"extract","key":"UkTax.liability_mono_nsOnly","ms":16,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.liability_mono_nsOnly","ms":16,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.liability_mono_nsOnly","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.liability_mono_nsOnly","ms":37,"phase":"entry"}
+{"at":"extract","key":"UkTax.liability_nsOnly","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.liability_nsOnly","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"r","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":14,"tex":"\\LeanMathConst{Reading}","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"x","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":13,"tex":"\\LeanMathConst{Person}","tokens":9,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.liability_nsOnly","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":44,"tex":"x \\text{ has non-savings income only}","tokens":28,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.liability_nsOnly","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":215,"tex":"\\mathit{IT}^{r}(x) = T(N(x)^{+})","tokens":24,"view":"prose"}
+{"at":"extract","key":"UkTax.liability_nsOnly","ms":11,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.liability_nsOnly","ms":11,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.liability_nsOnly","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.liability_nsOnly","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.ma_cliff","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.ma_cliff","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":9,"key":"UkTax.ma_cliff","ms":16,"parse_ms":7,"phase":"formula","readings":1,"render_ms":1,"steps":2439,"tex":"\\mathit{IT}(\\mathsf{couple}[[\\mathsf{adult}[\\mathrm{wages}\\ \\pounds50271],\\ \\mathsf{adult}[\\mathrm{wages}\\ \\pounds0]]]) ","tokens":143,"view":"prose"}
+{"at":"extract","key":"UkTax.ma_cliff","ms":19,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.ma_cliff","ms":19,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.ma_cliff","ms":7,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.ma_cliff","ms":30,"phase":"entry"}
+{"at":"extract","key":"UkTax.nsStep3","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.nsStep3","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsStep3","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"S_{p}(N)","tokens":8,"view":"math|def="}
+{"at":"extract","denote_ms":2,"key":"UkTax.nsStep3","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":109,"tex":"(N - \\pounds\\mathit{PA}_{p}(N))^{+}","tokens":21,"view":"math|def="}
+{"at":"extract","key":"UkTax.nsStep3","ms":6,"phase":"view","problems":0,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.nsStep3","ms":6,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.nsStep3","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.nsStep3","ms":8,"phase":"entry"}
+{"at":"extract","key":"UkTax.nsTax","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.nsTax","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":24,"tex":"T_{p}(N)","tokens":8,"view":"math|def="}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax","ms":7,"parse_ms":6,"phase":"formula","readings":0,"render_ms":0,"steps":2686,"tex":"\\LeanMathConst{Params.basicRate}\\,p \\cdot \\left|[0, S_{p}(N)] \\cap [0, \\pounds(\\LeanMathConst{Params.basicRateLimit}\\,p)","tokens":204,"view":"math|def="}
+{"at":"extract","key":"UkTax.nsTax","ms":12,"phase":"view","problems":1,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.nsTax","ms":12,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.nsTax","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.nsTax","ms":14,"phase":"entry"}
+{"at":"extract","key":"UkTax.nsTax_2025","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.nsTax_2025","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_2025","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"N","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_2025","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.nsTax_2025","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":63,"tex":"T(N) = B(S(N))","tokens":12,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_2025","ms":7,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_2025","ms":7,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.nsTax_2025","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.nsTax_2025","ms":10,"phase":"entry"}
+{"at":"extract","key":"UkTax.nsTax_le_45pct","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.nsTax_le_45pct","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_le_45pct","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"N","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_le_45pct","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_le_45pct","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":20,"tex":"0 \\le N","tokens":3,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.nsTax_le_45pct","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":55,"tex":"T(N) \\le 4500 \\cdot N","tokens":11,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_le_45pct","ms":8,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_le_45pct","ms":8,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.nsTax_le_45pct","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.nsTax_le_45pct","ms":10,"phase":"entry"}
+{"at":"extract","key":"UkTax.nsTax_mono","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.nsTax_mono","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_mono","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"N","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_mono","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":6,"tex":"N'","tokens":2,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.nsTax_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_mono","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":23,"tex":"N \\le N'","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.nsTax_mono","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":47,"tex":"T(N) \\le T(N')","tokens":10,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_mono","ms":9,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_mono","ms":9,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.nsTax_mono","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.nsTax_mono","ms":11,"phase":"entry"}
+{"at":"extract","key":"UkTax.nsTax_step_le_80p","ms":3,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.nsTax_step_le_80p","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.nsTax_step_le_80p","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_step_le_80p","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.nsTax_step_le_80p","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":20,"tex":"0 \\le y","tokens":3,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.nsTax_step_le_80p","ms":0,"parse_ms":0,"phase":"formula","readings":0,"render_ms":1,"steps":177,"tex":"0 \\le T(\\pounds(y + 1)) - T(\\poundsy)","tokens":16,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.nsTax_step_le_80p","ms":1,"parse_ms":1,"phase":"formula","readings":0,"render_ms":0,"steps":162,"tex":"T(\\pounds(y + 1)) - T(\\poundsy) \\le 800000","tokens":21,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_step_le_80p","ms":8,"phase":"view","problems":2,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.nsTax_step_le_80p","ms":8,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.nsTax_step_le_80p","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.nsTax_step_le_80p","ms":15,"phase":"entry"}
+{"at":"extract","key":"UkTax.overlap","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.overlap","ms":0,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.overlap","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":63,"tex":"\\left|[a, b] \\cap [\\mathit{lo}, \\mathit{hi}]\\right|","tokens":23,"view":"math|def="}
+{"at":"extract","denote_ms":2,"key":"UkTax.overlap","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":214,"tex":"(\\min(b, \\mathit{hi}) - \\max(a, \\mathit{lo}))^{+}","tokens":27,"view":"math|def="}
+{"at":"extract","key":"UkTax.overlap","ms":6,"phase":"view","problems":0,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.overlap","ms":7,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.overlap","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.overlap","ms":7,"phase":"entry"}
+{"at":"extract","key":"UkTax.personalAllowance","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.personalAllowance","ms":0,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.personalAllowance","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":32,"tex":"\\mathit{PA}_{p}(a)","tokens":12,"view":"math|def="}
+{"at":"extract","denote_ms":1,"key":"UkTax.personalAllowance","ms":1,"parse_ms":0,"phase":"formula","readings":0,"render_ms":0,"steps":176,"tex":"\\left\\lceil 2 \\cdot \\poundsA_{p} - (a - \\poundsL_{p})^{+} / 200 \\right\\rceil^{+}","tokens":33,"view":"math|def="}
+{"at":"extract","key":"UkTax.personalAllowance","ms":6,"phase":"view","problems":1,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"UkTax.personalAllowance","ms":6,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.personalAllowance","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.personalAllowance","ms":7,"phase":"entry"}
+{"at":"extract","key":"UkTax.pos","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.pos","ms":0,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.pos","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":36,"tex":"x^{+}","tokens":5,"view":"math|def="}
+{"at":"extract","denote_ms":2,"key":"UkTax.pos","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":25,"tex":"\\max(0, x)","tokens":6,"view":"math|def="}
+{"at":"extract","key":"UkTax.pos","ms":6,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"UkTax.pos","ms":6,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.pos","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.pos","ms":6,"phase":"entry"}
+{"at":"extract","key":"UkTax.psa_cliff","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.psa_cliff","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":5,"key":"UkTax.psa_cliff","ms":7,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":605,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds49271,\\ \\mathrm{interest}\\ \\pounds1000])) - \\mathrm{pe","tokens":131,"view":"prose"}
+{"at":"extract","key":"UkTax.psa_cliff","ms":9,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.psa_cliff","ms":9,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.psa_cliff","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.psa_cliff","ms":15,"phase":"entry"}
+{"at":"extract","key":"UkTax.psa_cliff_additional","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.psa_cliff_additional","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":6,"key":"UkTax.psa_cliff_additional","ms":7,"parse_ms":1,"phase":"formula","readings":1,"render_ms":1,"steps":602,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds124141,\\ \\mathrm{interest}\\ \\pounds1000])) - \\mathrm{p","tokens":133,"view":"prose"}
+{"at":"extract","key":"UkTax.psa_cliff_additional","ms":9,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.psa_cliff_additional","ms":9,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.psa_cliff_additional","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.psa_cliff_additional","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.reg100_cap","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.reg100_cap","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"UkTax.reg100_cap","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":1,"steps":214,"tex":"\\mathrm{pence}(\\mathit{C4}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds30000,\\ \\mathrm{profits}\\ \\pounds40000])) = 112700","tokens":69,"view":"prose"}
+{"at":"extract","denote_ms":8,"key":"UkTax.reg100_cap","ms":14,"parse_ms":6,"phase":"formula","readings":1,"render_ms":1,"steps":2581,"tex":"\\mathrm{pence}(\\mathit{C1}^{\\mathrm{HMRC}}(\\mathsf{person}[\\mathrm{wages}\\ \\pounds30003,\\ \\mathrm{profits}\\ \\pounds40000","tokens":253,"view":"prose"}
+{"at":"extract","key":"UkTax.reg100_cap","ms":21,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.reg100_cap","ms":21,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.reg100_cap","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.reg100_cap","ms":32,"phase":"entry"}
+{"at":"extract","key":"UkTax.s25_allowance_against_dividends","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.s25_allowance_against_dividends","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"UkTax.s25_allowance_against_dividends","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":129,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{person}[\\mathrm{interest}\\ \\pounds5000,\\ \\mathrm{dividends}\\ \\pounds20000])) = 60637","tokens":72,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.s25_allowance_against_dividends","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":124,"tex":"\\mathrm{pence}(\\mathit{tax}_{\\langle 3770000, 12514000 \\rangle}(0, 0, 1243000)) = 104387","tokens":57,"view":"prose"}
+{"at":"extract","key":"UkTax.s25_allowance_against_dividends","ms":9,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.s25_allowance_against_dividends","ms":9,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.s25_allowance_against_dividends","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.s25_allowance_against_dividends","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.scot_50000","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.scot_50000","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"UkTax.scot_50000","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":106,"tex":"\\mathrm{pence}(\\mathit{IT}(\\mathsf{Scot}[\\mathrm{wages}\\ \\pounds50000])) = 901380","tokens":48,"view":"prose"}
+{"at":"extract","key":"UkTax.scot_50000","ms":5,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"UkTax.scot_50000","ms":5,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.scot_50000","ms":6,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.scot_50000","ms":13,"phase":"entry"}
+{"at":"extract","key":"UkTax.scot_vs_ruk_marginal","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.scot_vs_ruk_marginal","ms":6,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":10,"key":"UkTax.scot_vs_ruk_marginal","ms":85,"parse_ms":75,"phase":"formula","readings":1,"render_ms":1,"steps":26084,"tex":"[\\mathit{burden}_{\\mathrm{Scot}}(20000) - \\mathit{burden}_{\\mathrm{Scot}}(19999),\\ \\mathit{burden}_{\\mathrm{Scot}}(40001","tokens":419,"view":"prose"}
+{"at":"extract","denote_ms":8,"key":"UkTax.scot_vs_ruk_marginal","ms":94,"parse_ms":86,"phase":"formula","readings":1,"render_ms":1,"steps":25188,"tex":"[\\mathit{burden}_{\\mathrm{rUK}}(20000) - \\mathit{burden}_{\\mathrm{rUK}}(19999),\\ \\mathit{burden}_{\\mathrm{rUK}}(40001) -","tokens":405,"view":"prose"}
+{"at":"extract","key":"UkTax.scot_vs_ruk_marginal","ms":183,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.scot_vs_ruk_marginal","ms":184,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.scot_vs_ruk_marginal","ms":13,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.scot_vs_ruk_marginal","ms":207,"phase":"entry"}
+{"at":"extract","key":"UkTax.step3","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.step3","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"UkTax.step3","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":13,"tex":"S(N)","tokens":4,"view":"math|def="}
+{"at":"extract","denote_ms":14,"key":"UkTax.step3","ms":18,"parse_ms":4,"phase":"formula","readings":2,"render_ms":0,"steps":914,"tex":"(N - \\pounds(-(-(2514000 - (N - 10000000)^{+}) / 200))^{+})^{+}","tokens":49,"view":"math|def="}
+{"at":"extract","key":"UkTax.step3","ms":24,"phase":"view","problems":1,"setup_ms":3,"view":"math|def="}
+{"at":"extract","key":"UkTax.step3","ms":24,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.step3","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.step3","ms":26,"phase":"entry"}
+{"at":"extract","key":"UkTax.taper_60","ms":2,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.taper_60","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.taper_60","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.taper_60","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.taper_60","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":25,"tex":"100000 \\le y","tokens":8,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.taper_60","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":55,"tex":"y + 2 \\le 125140","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.taper_60","ms":0,"parse_ms":0,"phase":"formula","readings":0,"render_ms":1,"steps":162,"tex":"T(\\pounds(y + 2)) - T(\\poundsy) = 1200000","tokens":22,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_60","ms":10,"phase":"view","problems":1,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_60","ms":11,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.taper_60","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.taper_60","ms":15,"phase":"entry"}
+{"at":"extract","key":"UkTax.taper_62_with_ni","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.taper_62_with_ni","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.taper_62_with_ni","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.taper_62_with_ni","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"UkTax.taper_62_with_ni","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":25,"tex":"100000 \\le y","tokens":8,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.taper_62_with_ni","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":55,"tex":"y + 2 \\le 125140","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.taper_62_with_ni","ms":2,"parse_ms":2,"phase":"formula","readings":0,"render_ms":1,"steps":619,"tex":"T(\\pounds(y + 2)) + \\mathit{NI}(y + 2) - (T(\\poundsy) + \\mathit{NI}(y)) = 1240000","tokens":44,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_62_with_ni","ms":10,"phase":"view","problems":1,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_62_with_ni","ms":10,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.taper_62_with_ni","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.taper_62_with_ni","ms":15,"phase":"entry"}
+{"at":"extract","key":"UkTax.taper_band_exact","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.taper_band_exact","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"UkTax.taper_band_exact","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":117,"tex":"T(\\pounds100000) - T(\\pounds99998) = 800000","tokens":27,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.taper_band_exact","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":124,"tex":"T(\\pounds125142) - T(\\pounds125140) = 900000","tokens":28,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"UkTax.taper_band_exact","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":51,"tex":"\\mathit{PA}(\\pounds100000) = 12570","tokens":20,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.taper_band_exact","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":43,"tex":"\\mathit{PA}(\\pounds125140) = 0","tokens":16,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.taper_band_exact","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":43,"tex":"\\mathit{PA}(\\pounds125138) = 1","tokens":16,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_band_exact","ms":18,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_band_exact","ms":18,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.taper_band_exact","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.taper_band_exact","ms":23,"phase":"entry"}
+{"at":"extract","key":"UkTax.taper_one_pound","ms":2,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.taper_one_pound","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.taper_one_pound","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":5,"tex":"y","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.taper_one_pound","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":8,"tex":"\\mathbb{Z}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.taper_one_pound","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":25,"tex":"100000 \\le y","tokens":8,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"UkTax.taper_one_pound","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":57,"tex":"y + 1 \\le 125140","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":0,"key":"UkTax.taper_one_pound","ms":1,"parse_ms":1,"phase":"formula","readings":0,"render_ms":1,"steps":394,"tex":"T(\\pounds(y + 1)) - T(\\poundsy) = 400000 \\vee T(\\pounds(y + 1)) - T(\\poundsy) = 800000","tokens":43,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_one_pound","ms":10,"phase":"view","problems":1,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"UkTax.taper_one_pound","ms":10,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.taper_one_pound","ms":2,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.taper_one_pound","ms":17,"phase":"entry"}
+{"at":"extract","key":"UkTax.ticksToPence","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"UkTax.ticksToPence","ms":1,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"UkTax.ticksToPence","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":20,"tex":"\\mathrm{pence}(t)","tokens":11,"view":"math|def="}
+{"at":"extract","denote_ms":1,"key":"UkTax.ticksToPence","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":25,"tex":"t / 10000","tokens":7,"view":"math|def="}
+{"at":"extract","key":"UkTax.ticksToPence","ms":5,"phase":"view","problems":0,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"UkTax.ticksToPence","ms":5,"phase":"stage","stage":"views"}
+{"at":"extract","key":"UkTax.ticksToPence","ms":1,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"UkTax.ticksToPence","ms":7,"phase":"entry"}
+{"at":"extract","key":"Notation","ms":30,"phase":"view","problems":0,"setup_ms":2,"view":"vocabulary|scope=all"}
+{"at":"extract","key":"Notation","ms":30,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Notation","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Notation","ms":30,"phase":"entry"}
+{"at":"extract","key":"Provenance","ms":6,"phase":"view","problems":0,"setup_ms":2,"view":"provenance"}
+{"at":"extract","key":"Provenance","ms":6,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Provenance","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Provenance","ms":7,"phase":"entry"}
+{"at":"extract","count":58,"ms":1440,"phase":"entries"}
+{"at":"extract","entries":58,"ms":2,"phase":"write"}
+{"at":"extract","ms":2335,"phase":"extractor"}
+{"at": "splice", "phase": "export", "ms": 2469}
+{"at": "splice", "phase": "apply", "ms": 126}

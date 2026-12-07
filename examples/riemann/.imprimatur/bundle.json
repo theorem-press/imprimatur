@@ -1,0 +1,1166 @@
+{
+  "entries": {
+    "Complex.Gamma": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Complex.Gamma",
+      "doc": "The `Γ` function (of a complex variable `s`).",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "ced18950cb7b8c20ee5b6fffb0307d889e4ebbbb981864bed2b7088748c4b763",
+      "sorry": false,
+      "source": {
+        "line": 287,
+        "package": "mathlib",
+        "path": "Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean"
+      },
+      "stmtHash": "b784ef19679097f510b40c5af314dd6e7110ef3559d00a05a3b58067c70b1509",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{Gamma} (\\LeanBound{s} : ℂ) : ℂ}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The \\LeanCodeInline{Γ} function (of a complex variable \\LeanCodeInline{s}).}"
+      }
+    },
+    "Complex.GammaIntegral": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Complex.GammaIntegral",
+      "doc": "Euler's integral for the `Γ` function (of a complex variable `s`), defined as\n`∫ x in Ioi 0, exp (-x) * x ^ (s - 1)`.\n\nSee `Complex.GammaIntegral_convergent` for a proof of the convergence of the integral for\n`0 < re s`.",
+      "kind": "definition",
+      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\exp", "\\infty", "\\int", "\\leanmetasource", "\\mathrm", "\\textasciicircum"],
+      "sigHash": "1a3e9c799345911e339459cfa85839fb27734af4004881b2a5eb9c288177ae24",
+      "sorry": false,
+      "source": {
+        "line": 110,
+        "package": "mathlib",
+        "path": "Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean"
+      },
+      "stmtHash": "b784ef19679097f510b40c5af314dd6e7110ef3559d00a05a3b58067c70b1509",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{GammaIntegral} (\\LeanBound{s} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\Gamma^{\\!\\int}(s) &= \\int_{(0, \\infty)} \\exp(-x) \\cdot x^{s - 1} \\,\\mathrm{d}x\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Euler's integral for the \\LeanCodeInline{Γ} function (of a complex variable \\LeanCodeInline{s}), defined as\n\\LeanCodeInline{∫ x in Ioi 0, exp (-x) * x \\textasciicircum{} (s - 1)}.\n\nSee \\LeanCodeInline{Complex.GammaIntegral\\_convergent} for a proof of the convergence of the integral for\n\\LeanCodeInline{0 < re s}.}"
+      }
+    },
+    "Complex.Gamma_add_one": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Complex.Gamma_add_one",
+      "doc": "The recurrence relation for the `Γ` function.",
+      "kind": "theorem",
+      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\cdot", "\\implies", "\\leanmetasource", "\\ne"],
+      "sigHash": "0abfcd2be1b80090b0a5ecf703226cb3a5b151768c4a6abcc028a4bc5065c53a",
+      "sorry": false,
+      "source": {
+        "line": 312,
+        "package": "mathlib",
+        "path": "Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean"
+      },
+      "stmtHash": "306388b7aa9c7602a53dcb05301dac654b49e8491a919bdbaec664fa122c0097",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{Gamma\\_add\\_one} (\\LeanBound{s} : ℂ) (\\LeanBound{h2} : \\LeanBound{s} ≠ \\LeanNumber{0}) : \\LeanConst{Gamma} (\\LeanBound{s} + \\LeanNumber{1}) = \\LeanBound{s} * \\LeanConst{Gamma} \\LeanBound{s}}",
+        "math": "\\LeanMath{s \\ne 0 \\implies \\Gamma(s + 1) = s \\cdot \\Gamma(s)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The recurrence relation for the \\LeanCodeInline{Γ} function.}"
+      }
+    },
+    "Complex.Gamma_eq_integral": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Complex.Gamma_eq_integral",
+      "kind": "theorem",
+      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\implies", "\\int", "\\leanmetasource", "\\operatorname"],
+      "sigHash": "f1610795df0a27413615ad2b8104a77de657e05aafcd24062d3287a9ff3ecf92",
+      "sorry": false,
+      "source": {
+        "line": 319,
+        "package": "mathlib",
+        "path": "Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean"
+      },
+      "stmtHash": "35394c2ce9013cedc8f778f62b794220742783b54499710e6f57432c8e47e352",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{Gamma\\_eq\\_integral} \\{\\LeanBound{s} : ℂ\\} (\\LeanBound{hs} : \\LeanNumber{0} < \\LeanBound{s}.re) : \\LeanConst{Gamma} \\LeanBound{s} = \\LeanBound{s}.GammaIntegral}",
+        "math": "\\LeanMath{0 < \\operatorname{Re}(s) \\implies \\Gamma(s) = \\Gamma^{\\!\\int}(s)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "Complex.Gammaℝ": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Complex.Gammaℝ",
+      "doc": "Deligne's archimedean Gamma factor for a real infinite place.\n\nSee \"Valeurs de fonctions L et périodes d'intégrales\" § 5.3. Note that this is not the same as\n`Real.Gamma`; in particular it is a function `ℂ → ℂ`.",
+      "kind": "definition",
+      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\leanmetasource", "\\mathbb", "\\pi"],
+      "sigHash": "fd6903450f88395dde9577c4b044a90f4859e562be5eb42c7ebb8ca5094e2faf",
+      "sorry": false,
+      "source": {
+        "line": 45,
+        "package": "mathlib",
+        "path": "Mathlib/Analysis/SpecialFunctions/Gamma/Deligne.lean"
+      },
+      "stmtHash": "b784ef19679097f510b40c5af314dd6e7110ef3559d00a05a3b58067c70b1509",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{Gammaℝ} (\\LeanBound{s} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\Gamma_{\\mathbb{R}}(s) &= \\pi^{-s / 2} \\cdot \\Gamma(s / 2)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Deligne's archimedean Gamma factor for a real infinite place.\n\nSee \"Valeurs de fonctions L et périodes d'intégrales\" § 5.3. Note that this is not the same as\n\\LeanCodeInline{Real.Gamma}; in particular it is a function \\LeanCodeInline{ℂ → ℂ}.}"
+      }
+    },
+    "DirichletCharacter": {
+      "axioms": ["Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "DirichletCharacter",
+      "doc": "The type of Dirichlet characters of level `n`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource"],
+      "sigHash": "13dd23b0b4155bffb48a558308450485504de13aa7ace57a19fc028dc1446b55",
+      "sorry": false,
+      "source": {
+        "line": 40,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/DirichletCharacter/Basic.lean"
+      },
+      "stmtHash": "7f28ef8240a752c2e0b85343ada997ac35eabc433d7e0517ff13676fb1bde9f2",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{DirichletCharacter}.\\{\\LeanBound{u\\_1}\\} (\\LeanBound{R} : \\LeanSort{Type} \\LeanBound{u\\_1}) [\\LeanConst{CommMonoidWithZero} \\LeanBound{R}] (\\LeanBound{n} : ℕ) :\\LeanNewline\n\\LeanIndent{2}\\LeanSort{Type} \\LeanBound{u\\_1}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{The type of Dirichlet characters of level \\LeanCodeInline{n}.}"
+      }
+    },
+    "DirichletCharacter.FactorsThrough": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "DirichletCharacter.FactorsThrough",
+      "doc": "`χ` of level `n` factors through a Dirichlet character `χ₀` of level `d` if `d ∣ n` and\n`χ₀ = χ ∘ (ZMod n → ZMod d)`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\chi", "\\end", "\\exists", "\\leanmetasource", "\\mathrm", "\\text"],
+      "sigHash": "0f33ad132de952683e0ad483685d938f3b64c275c6d12bb46b7aad04d0c03b78",
+      "sorry": false,
+      "source": {
+        "line": 115,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/DirichletCharacter/Basic.lean"
+      },
+      "stmtHash": "8ce8eb12841b7255fd964c33e723e0c1f5ce94428fa45d734cf0e1782348e9f3",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{FactorsThrough}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{R} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{CommMonoidWithZero} \\LeanBound{R}]\\LeanNewline\n\\LeanIndent{2}\\{\\LeanBound{n} : ℕ\\} (\\LeanBound{χ} : \\LeanConst{DirichletCharacter} \\LeanBound{R} \\LeanBound{n}) (\\LeanBound{d} : ℕ) : \\LeanSort{Prop}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\chi \\text{ factors through } d &= \\exists h,\\ \\exists \\chi_{0},\\ \\chi = \\mathrm{lift}\\,\\chi_{0}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\LeanCodeInline{χ} of level \\LeanCodeInline{n} factors through a Dirichlet character \\LeanCodeInline{χ₀} of level \\LeanCodeInline{d} if \\LeanCodeInline{d ∣ n} and\n\\LeanCodeInline{χ₀ = χ ∘ (ZMod n → ZMod d)}.}"
+      }
+    },
+    "DirichletCharacter.IsPrimitive": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "DirichletCharacter.IsPrimitive",
+      "doc": "A character is primitive if its level is equal to its conductor.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\chi", "\\end", "\\leanmetasource", "\\mathfrak", "\\text"],
+      "sigHash": "f9543d84e44ea2f0897df9fb1bf9450b1435e6ed7a896559b16fc7fbeb0ce96a",
+      "sorry": false,
+      "source": {
+        "line": 292,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/DirichletCharacter/Basic.lean"
+      },
+      "stmtHash": "976b159f56ad50dcb93512c93c5254a67e47998c38ecf1e0324d4b010f152975",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{IsPrimitive}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{R} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{CommMonoidWithZero} \\LeanBound{R}]\\LeanNewline\n\\LeanIndent{2}\\{\\LeanBound{n} : ℕ\\} (\\LeanBound{χ} : \\LeanConst{DirichletCharacter} \\LeanBound{R} \\LeanBound{n}) : \\LeanSort{Prop}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\chi \\text{ is primitive} &= \\mathfrak{f}(\\chi) = n\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{A character is primitive if its level is equal to its conductor.}"
+      }
+    },
+    "DirichletCharacter.LFunction": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "DirichletCharacter.LFunction",
+      "doc": "The unique meromorphic function `ℂ → ℂ` which agrees with `∑' n : ℕ, χ n / n ^ s` wherever the\nlatter is convergent. This is constructed as a linear combination of Hurwitz zeta functions.\n\nNote that this is not the same as `LSeries χ`: they agree in the convergence range, but\n`LSeries χ s` is defined to be `0` if `re s ≤ 1`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\leanmetasource", "\\textasciicircum"],
+      "sigHash": "4223ae2262f574a71d94174afae779dab1a39f94be376e5f77145601e1802819",
+      "sorry": false,
+      "source": {
+        "line": 61,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/DirichletContinuation.lean"
+      },
+      "stmtHash": "34750d56cd8e2fe3d28a74810acbc26aed07c317ba19afe922345a53c3f86548",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{LFunction} \\{\\LeanBound{N} : ℕ\\} [\\LeanConst{NeZero} \\LeanBound{N}] (\\LeanBound{χ} : \\LeanConst{DirichletCharacter} ℂ \\LeanBound{N})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{s} : ℂ) : ℂ}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The unique meromorphic function \\LeanCodeInline{ℂ → ℂ} which agrees with \\LeanCodeInline{∑' n : ℕ, χ n / n \\textasciicircum{} s} wherever the\nlatter is convergent. This is constructed as a linear combination of Hurwitz zeta functions.\n\nNote that this is not the same as \\LeanCodeInline{LSeries χ}: they agree in the convergence range, but\n\\LeanCodeInline{LSeries χ s} is defined to be \\LeanCodeInline{0} if \\LeanCodeInline{re s ≤ 1}.}"
+      }
+    },
+    "DirichletCharacter.changeLevel": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "DirichletCharacter.changeLevel",
+      "doc": "A function that modifies the level of a Dirichlet character to some multiple\nof its original level.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource"],
+      "sigHash": "104f766459a6ccd64166becf44890dfa17245f5a1fe9e91ec79a4f4ead0a3eca",
+      "sorry": false,
+      "source": {
+        "line": 66,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/DirichletCharacter/Basic.lean"
+      },
+      "stmtHash": "a03dc3296f420b49f61e5e5bcf9eb7e93f751495b7b1d11566d11fb636989734",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{changeLevel}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{R} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{CommMonoidWithZero} \\LeanBound{R}]\\LeanNewline\n\\LeanIndent{2}\\{\\LeanBound{n} \\LeanBound{m} : ℕ\\} (\\LeanBound{hm} : \\LeanBound{n} ∣ \\LeanBound{m}) : \\LeanConst{DirichletCharacter} \\LeanBound{R} \\LeanBound{n} →* \\LeanConst{DirichletCharacter} \\LeanBound{R} \\LeanBound{m}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{A function that modifies the level of a Dirichlet character to some multiple\nof its original level.}"
+      }
+    },
+    "DirichletCharacter.conductor": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "DirichletCharacter.conductor",
+      "doc": "The minimum natural number level `n` through which `χ` factors.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\chi", "\\end", "\\inf", "\\leanmetasource", "\\mathcal", "\\mathfrak"],
+      "sigHash": "897b7c44c48b847d2338a0b13879c3bbad8e62925103cdd731e868cb1c74dfcd",
+      "sorry": false,
+      "source": {
+        "line": 246,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/DirichletCharacter/Basic.lean"
+      },
+      "stmtHash": "718c68eac8908ae0fd6a21e1b6fdc5fd9b558fcb1d4a5ae6e056904cdf0a3858",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{conductor}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{R} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{CommMonoidWithZero} \\LeanBound{R}] \\{\\LeanBound{n} : ℕ\\}\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{χ} : \\LeanConst{DirichletCharacter} \\LeanBound{R} \\LeanBound{n}) : ℕ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathfrak{f}(\\chi) &= \\inf \\mathcal{F}(\\chi)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The minimum natural number level \\LeanCodeInline{n} through which \\LeanCodeInline{χ} factors.}"
+      }
+    },
+    "DirichletCharacter.conductorSet": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "DirichletCharacter.conductorSet",
+      "doc": "The set of natural numbers `d` such that `χ` factors through a character of level `d`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\chi", "\\end", "\\leanmetasource", "\\mathcal", "\\mid", "\\text"],
+      "sigHash": "d9e0e7fcc0bc6129eed7eb654f230f8a8b4b4689e8923b6a93a2d30c8e207192",
+      "sorry": false,
+      "source": {
+        "line": 234,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/DirichletCharacter/Basic.lean"
+      },
+      "stmtHash": "5a9c4496133b0164ba44098eb8290530a42167023b9da27700deb028aa1c5c36",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{conductorSet}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{R} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{CommMonoidWithZero} \\LeanBound{R}]\\LeanNewline\n\\LeanIndent{2}\\{\\LeanBound{n} : ℕ\\} (\\LeanBound{χ} : \\LeanConst{DirichletCharacter} \\LeanBound{R} \\LeanBound{n}) : \\LeanConst{Set} ℕ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathcal{F}(\\chi) &= \\{d \\mid \\chi \\text{ factors through } d\\}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The set of natural numbers \\LeanCodeInline{d} such that \\LeanCodeInline{χ} factors through a character of level \\LeanCodeInline{d}.}"
+      }
+    },
+    "HurwitzZeta.completedHurwitzZetaEven": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.completedHurwitzZetaEven",
+      "doc": "The meromorphic function of `s` which agrees with\n`1 / 2 * Gamma (s / 2) * π ^ (-s / 2) * ∑' (n : ℤ), 1 / |n + a| ^ s` for `1 < re s`.",
+      "kind": "definition",
+      "macros": ["\\Lambda", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathcal", "\\textasciicircum"],
+      "sigHash": "afd87551eb92dd76c488f66806caa5dacc70acefc0129b5b4778f18f57e9f45f",
+      "sorry": false,
+      "source": {
+        "line": 299,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean"
+      },
+      "stmtHash": "8eb76b49759c420f0f7b59c1bba8d6c1c4e58054c71bd1f26906ff1a736cc973",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{completedHurwitzZetaEven} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda^{+}_{a}(s) &= \\Lambda_{\\mathcal{P}^{+}_{a}}(s / 2) / 2\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The meromorphic function of \\LeanCodeInline{s} which agrees with\n\\LeanCodeInline{1 / 2 * Gamma (s / 2) * π \\textasciicircum{} (-s / 2) * ∑' (n : ℤ), 1 / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}.}"
+      }
+    },
+    "HurwitzZeta.completedHurwitzZetaOdd": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.completedHurwitzZetaOdd",
+      "doc": "The entire function of `s` which agrees with\n`1 / 2 * Gamma ((s + 1) / 2) * π ^ (-(s + 1) / 2) * ∑' (n : ℤ), sgn (n + a) / |n + a| ^ s`\nfor `1 < re s`.",
+      "kind": "definition",
+      "macros": ["\\Lambda", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathcal", "\\textasciicircum"],
+      "sigHash": "7575d8fd8914c662c0e483153a80f7f3eab230b3b204fb36b6988b05faf8be63",
+      "sorry": false,
+      "source": {
+        "line": 339,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean"
+      },
+      "stmtHash": "8eb76b49759c420f0f7b59c1bba8d6c1c4e58054c71bd1f26906ff1a736cc973",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{completedHurwitzZetaOdd} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda^{-}_{a}(s) &= \\Lambda_{\\mathcal{P}^{-}_{a}}((s + 1) / 2) / 2\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The entire function of \\LeanCodeInline{s} which agrees with\n\\LeanCodeInline{1 / 2 * Gamma ((s + 1) / 2) * π \\textasciicircum{} (-(s + 1) / 2) * ∑' (n : ℤ), sgn (n + a) / |n + a| \\textasciicircum{} s}\nfor \\LeanCodeInline{1 < re s}.}"
+      }
+    },
+    "HurwitzZeta.cosKernel_def": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.cosKernel_def",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\cdot", "\\cos", "\\leanmetasource", "\\mathrm", "\\theta"],
+      "sigHash": "a0e9a51fb3ace38680c02c69f840bfe8dd43fae4c25b24f62163b0775e3addf7",
+      "sorry": false,
+      "source": {
+        "line": 95,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean"
+      },
+      "stmtHash": "8fae03aa230c28167433f29419f69c4ef111e9cee86e0c2e66cdaa67af9d32e2",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{cosKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{cosKernel} (↑\\LeanBound{a}) \\LeanBound{x}) = \\LeanConst{jacobiTheta₂} (↑\\LeanBound{a}) (\\LeanConst{I} * ↑\\LeanBound{x})}",
+        "math": "\\LeanMath{K^{\\cos}_{a}(x) = \\theta(a, \\mathrm{i} \\cdot x)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "HurwitzZeta.evenKernel_def": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.evenKernel_def",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\cdot", "\\leanmetasource", "\\mathrm", "\\pi", "\\textasciicircum", "\\theta"],
+      "sigHash": "3321272303ade21da8d8ac84df5917d9c9f7db7077a44fd040b9db30399ac4fa",
+      "sorry": false,
+      "source": {
+        "line": 79,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean"
+      },
+      "stmtHash": "c3dd0f50721a28eeff77f6cef592b6d3b15949a71269328f7141ac439604a8bf",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{evenKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{evenKernel} (↑\\LeanBound{a}) \\LeanBound{x}) =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{exp} (-↑\\LeanConst{Real.pi} * ↑\\LeanBound{a} \\textasciicircum{} \\LeanNumber{2} * ↑\\LeanBound{x}) * \\LeanConst{jacobiTheta₂} (↑\\LeanBound{a} * \\LeanConst{I} * ↑\\LeanBound{x}) (\\LeanConst{I} * ↑\\LeanBound{x})}",
+        "math": "\\LeanMath{K^{+}_{a}(x) = e^{-\\pi \\cdot a^{2} \\cdot x} \\cdot \\theta(a \\cdot \\mathrm{i} \\cdot x, \\mathrm{i} \\cdot x)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "HurwitzZeta.hurwitzEvenFEPair": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.hurwitzEvenFEPair",
+      "doc": "A `WeakFEPair` structure with `f = evenKernel a` and `g = cosKernel a`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "58ad105876d98e7d599983ad8f2b43f5a9b5c14415a6d4aaa0badaeb4fe03905",
+      "sorry": false,
+      "source": {
+        "line": 256,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean"
+      },
+      "stmtHash": "3d6844c6a81a701df53ae4106755c7f6de0fa1561520e84e59936cbb23bf5176",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzEvenFEPair} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) : \\LeanConst{WeakFEPair} ℂ}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{A \\LeanCodeInline{WeakFEPair} structure with \\LeanCodeInline{f = evenKernel a} and \\LeanCodeInline{g = cosKernel a}.}"
+      }
+    },
+    "HurwitzZeta.hurwitzOddFEPair": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.hurwitzOddFEPair",
+      "doc": "A `StrongFEPair` structure with `f = oddKernel a` and `g = sinKernel a`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "d1483878ceb662eed00e4ea0af7f61ad587f186424429c8675d2bc624ac60c5b",
+      "sorry": false,
+      "source": {
+        "line": 302,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean"
+      },
+      "stmtHash": "3d6844c6a81a701df53ae4106755c7f6de0fa1561520e84e59936cbb23bf5176",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzOddFEPair} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) : \\LeanConst{WeakFEPair} ℂ}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{A \\LeanCodeInline{StrongFEPair} structure with \\LeanCodeInline{f = oddKernel a} and \\LeanCodeInline{g = sinKernel a}.}"
+      }
+    },
+    "HurwitzZeta.hurwitzZeta": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.hurwitzZeta",
+      "doc": "The Hurwitz zeta function, which is the meromorphic continuation of\n`∑ (n : ℕ), 1 / (n + a) ^ s` if `0 ≤ a ≤ 1`. See `hasSum_hurwitzZeta_of_one_lt_re` for the relation\nto the Dirichlet series in the convergence range.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\textasciicircum", "\\zeta"],
+      "sigHash": "8a89e568908e28f5ccbf9abe7fdcbc3885f08c3bac95b44379a17b0365ae2595",
+      "sorry": false,
+      "source": {
+        "line": 54,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZeta.lean"
+      },
+      "stmtHash": "8eb76b49759c420f0f7b59c1bba8d6c1c4e58054c71bd1f26906ff1a736cc973",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzZeta} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\zeta_{a}(s) &= \\zeta^{+}_{a}(s) + \\zeta^{-}_{a}(s)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The Hurwitz zeta function, which is the meromorphic continuation of\n\\LeanCodeInline{∑ (n : ℕ), 1 / (n + a) \\textasciicircum{} s} if \\LeanCodeInline{0 ≤ a ≤ 1}. See \\LeanCodeInline{hasSum\\_hurwitzZeta\\_of\\_one\\_lt\\_re} for the relation\nto the Dirichlet series in the convergence range.}"
+      }
+    },
+    "HurwitzZeta.hurwitzZetaEven": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.hurwitzZetaEven",
+      "doc": "The even part of the Hurwitz zeta function, i.e. the meromorphic function of `s` which agrees\nwith `1 / 2 * ∑' (n : ℤ), 1 / |n + a| ^ s` for `1 < re s`",
+      "kind": "definition",
+      "macros": ["\\Gamma", "\\Lambda", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\lambda", "\\leanmetasource", "\\mapsto", "\\mathbb", "\\text", "\\textasciicircum", "\\zeta"],
+      "sigHash": "b37c342cb76e9bc1732e11c3990211501b6f5995c58387f1aa448238b99ab5d4",
+      "sorry": false,
+      "source": {
+        "line": 585,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean"
+      },
+      "stmtHash": "8eb76b49759c420f0f7b59c1bba8d6c1c4e58054c71bd1f26906ff1a736cc973",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzZetaEven} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) : ℂ → ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\zeta^{+}_{a} &= (\\lambda s.\\,\\Lambda^{+}_{a}(s) / \\Gamma_{\\mathbb{R}}(s))[0 \\mapsto (-1 / 2 \\text{ if } a = 0\\text{, else } 0)]\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The even part of the Hurwitz zeta function, i.e. the meromorphic function of \\LeanCodeInline{s} which agrees\nwith \\LeanCodeInline{1 / 2 * ∑' (n : ℤ), 1 / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}}"
+      }
+    },
+    "HurwitzZeta.hurwitzZetaOdd": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.hurwitzZetaOdd",
+      "doc": "The odd part of the Hurwitz zeta function, i.e. the meromorphic function of `s` which agrees\nwith `1 / 2 * ∑' (n : ℤ), sign (n + a) / |n + a| ^ s` for `1 < re s`",
+      "kind": "definition",
+      "macros": ["\\Gamma", "\\Lambda", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathbb", "\\textasciicircum", "\\zeta"],
+      "sigHash": "c4ca9de78937334fd8e0fa71c94f61bad7ae80f2e19e7b1b575ddb4ca020cdf1",
+      "sorry": false,
+      "source": {
+        "line": 458,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean"
+      },
+      "stmtHash": "8eb76b49759c420f0f7b59c1bba8d6c1c4e58054c71bd1f26906ff1a736cc973",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzZetaOdd} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\zeta^{-}_{a}(s) &= \\Lambda^{-}_{a}(s) / \\Gamma_{\\mathbb{R}}(s + 1)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The odd part of the Hurwitz zeta function, i.e. the meromorphic function of \\LeanCodeInline{s} which agrees\nwith \\LeanCodeInline{1 / 2 * ∑' (n : ℤ), sign (n + a) / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}}"
+      }
+    },
+    "HurwitzZeta.jacobiTheta₂''": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.jacobiTheta₂''",
+      "doc": "Variant of `jacobiTheta₂'` which we introduce to simplify some formulae.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\leanmetasource", "\\mathrm", "\\pi", "\\tau", "\\theta"],
+      "sigHash": "70c468c31aadc4d270ffbe1462ddc3e9eb78e2de628b8cc58aafb35e894a1793",
+      "sorry": false,
+      "source": {
+        "line": 61,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean"
+      },
+      "stmtHash": "2a21a8aeaf60d8559ac675552629090c4cd0edd9d4a9fcdc7b3557daa0f00196",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂''} (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\theta''(z, \\tau) &= e^{\\pi \\cdot \\mathrm{i} \\cdot z^{2} \\cdot \\tau} \\cdot (\\theta'(z \\cdot \\tau, \\tau) / (2 \\cdot \\pi \\cdot \\mathrm{i}) + z \\cdot \\theta(z \\cdot \\tau, \\tau))\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Variant of \\LeanCodeInline{jacobiTheta₂'} which we introduce to simplify some formulae.}"
+      }
+    },
+    "HurwitzZeta.oddKernel_def": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.oddKernel_def",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\cdot", "\\leanmetasource", "\\mathrm", "\\theta"],
+      "sigHash": "bff576a2a864ddd29ff4f90ff4cc0149b7d11bbc56278b51f1e1be1a43e141a7",
+      "sorry": false,
+      "source": {
+        "line": 114,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean"
+      },
+      "stmtHash": "78f2fcfddedfdf22fc733be86369ccb2d6e360e570a9ea5643be767e3700c9be",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{oddKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{oddKernel} (↑\\LeanBound{a}) \\LeanBound{x}) = \\LeanConst{jacobiTheta₂''} (↑\\LeanBound{a}) (\\LeanConst{I} * ↑\\LeanBound{x})}",
+        "math": "\\LeanMath{K^{-}_{a}(x) = \\theta''(a, \\mathrm{i} \\cdot x)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "HurwitzZeta.sinKernel_def": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "HurwitzZeta.sinKernel_def",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\cdot", "\\leanmetasource", "\\mathrm", "\\pi", "\\sin", "\\theta"],
+      "sigHash": "6a1f51e018f148d0983b2ab9455ec64dfc75c9717c75ba896066116c93d2d068",
+      "sorry": false,
+      "source": {
+        "line": 135,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean"
+      },
+      "stmtHash": "a4838b74db4685e7175cb3e636b032a636dfc37601a0ffdf728e937bc839b867",
+      "validation": {
+        "math": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{sinKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{sinKernel} (↑\\LeanBound{a}) \\LeanBound{x}) = \\LeanConst{jacobiTheta₂'} (↑\\LeanBound{a}) (\\LeanConst{I} * ↑\\LeanBound{x}) / (-\\LeanNumber{2} * ↑\\LeanConst{Real.pi})}",
+        "math": "\\LeanMath{K^{\\sin}_{a}(x) = \\theta'(a, \\mathrm{i} \\cdot x) / (-2 \\cdot \\pi)}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
+      }
+    },
+    "MulChar": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "MulChar",
+      "doc": "Define a structure for multiplicative characters.\nA multiplicative character from a commutative monoid `R` to a commutative monoid with zero `R'`\nis a homomorphism of (multiplicative) monoids that sends non-units to zero.",
+      "kind": "structure",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource"],
+      "sigHash": "112bcb496969e8e4d396627d0716781db3def525b956fea0ed64fda0a411368a",
+      "sorry": false,
+      "source": {
+        "line": 72,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/MulChar/Basic.lean"
+      },
+      "stmtHash": "53eb114d60936cbb3b2e167e87d66cb0ba99f13b48ed67e432d6762ad0cef88a",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{structure} \\LeanConst{MulChar}.\\{\\LeanBound{u\\_1}, \\LeanBound{u\\_2}\\} (\\LeanBound{R} : \\LeanSort{Type} \\LeanBound{u\\_1}) [\\LeanConst{CommMonoid} \\LeanBound{R}] (\\LeanBound{R'} : \\LeanSort{Type} \\LeanBound{u\\_2})\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{CommMonoidWithZero} \\LeanBound{R'}] : \\LeanSort{Type} (\\LeanConst{max} \\LeanBound{u\\_1} \\LeanBound{u\\_2})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Define a structure for multiplicative characters.\nA multiplicative character from a commutative monoid \\LeanCodeInline{R} to a commutative monoid with zero \\LeanCodeInline{R'}\nis a homomorphism of (multiplicative) monoids that sends non-units to zero.}"
+      }
+    },
+    "Notation": {
+      "axioms": [],
+      "decl": "Notation",
+      "kind": "group",
+      "macros": ["\\Gamma", "\\Lambda", "\\LeanCodeInline", "\\LeanSourceRef", "\\Phi", "\\begin", "\\bullet", "\\chi", "\\cos", "\\end", "\\exp", "\\in", "\\inf", "\\infty", "\\int", "\\iota", "\\leanslot", "\\linewidth", "\\mapsto", "\\mathbb", "\\mathbf", "\\mathcal", "\\mathfrak", "\\mathrm", "\\multicolumn", "\\ne", "\\pi", "\\quad", "\\sin", "\\sum", "\\tau", "\\text", "\\textasciicircum", "\\textit", "\\texttt", "\\tfrac", "\\theta", "\\tilde", "\\varepsilon", "\\zeta"],
+      "sorry": false,
+      "validation": {
+        "vocabulary|scope=all": []
+      },
+      "views": {
+        "vocabulary|scope=all": "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}p{.45\\linewidth}@{}}\n\\multicolumn{3}{@{}l}{\\textit{Lean}}\\\\\n$\\tfrac{1}{2}$ & \\texttt{HDiv.hDiv} & \\leanslot{HDiv.hDiv/0}{\\LeanCodeInline{a / b} computes the result of dividing \\LeanCodeInline{a} by \\LeanCodeInline{b}}\\\\\n$N^{-s}$ & \\texttt{HPow.hPow} & \\leanslot{HPow.hPow/0}{\\LeanCodeInline{a \\textasciicircum{} b} computes \\LeanCodeInline{a} to the power of \\LeanCodeInline{b}}\\\\\n$a \\bullet b$ & \\texttt{HSMul.hSMul} & \\leanslot{HSMul.hSMul/0}{\\LeanCodeInline{a • b} computes the product of \\LeanCodeInline{a} and \\LeanCodeInline{b}}\\\\\n$s \\ne -2(n + 1) \\text{ for every } n \\in \\mathbb{N}$ & \\texttt{Not} & \\leanslot{Not/0}{\\LeanCodeInline{Not p}, or \\LeanCodeInline{¬p}, is the negation of \\LeanCodeInline{p}}\\\\\n$(a \\text{ if } c\\text{, else } b)$ & \\texttt{ite} & \\leanslot{ite/0}{\\LeanCodeInline{if c then t else e} is notation for \\LeanCodeInline{ite c t e}, \"if-then-else\", which decides to return \\LeanCodeInline{t} or \\LeanCodeInline{e} depending on whether \\LeanCodeInline{c} is true or false}\\\\\n\\multicolumn{3}{@{}l}{\\textit{Mathlib}}\\\\\n$\\mathbb{C}$ & \\LeanSourceRef[mathlib]{Mathlib/Basic/Complex/Basic.lean}{35}{\\texttt{Complex}} & \\leanslot{Complex/0}{Complex numbers consist of two \\LeanCodeInline{Real}s: a real part \\LeanCodeInline{re} and an imaginary part \\LeanCodeInline{im}}\\\\\n$\\Gamma(s)$ & \\LeanSourceRef[mathlib]{Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean}{287}{\\texttt{Gamma}} & \\leanslot{Complex.Gamma/0}{The \\LeanCodeInline{Γ} function (of a complex variable \\LeanCodeInline{s})}\\\\\n$\\Gamma^{\\!\\int}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean}{110}{\\texttt{GammaIntegral}} & \\leanslot{Complex.GammaIntegral/0}{Euler's integral for the \\LeanCodeInline{Γ} function (of a complex variable \\LeanCodeInline{s}), defined as \\LeanCodeInline{∫ x in Ioi 0, exp (-x) * x \\textasciicircum{} (s - 1)}}\\\\\n$\\Gamma_{\\mathbb{R}}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/Analysis/SpecialFunctions/Gamma/Deligne.lean}{45}{\\texttt{Gammaℝ}} & \\leanslot{Complex.Gammaℝ/0}{Deligne's archimedean Gamma factor for a real infinite place}\\\\\n$e^{z}$ & \\LeanSourceRef[mathlib]{Mathlib/Analysis/Complex/Exponential.lean}{62}{\\texttt{exp}} & \\leanslot{Complex.exp/0}{The complex exponential function, defined via its Taylor series}\\\\\n$x$ & \\LeanSourceRef[mathlib]{Mathlib/Basic/Complex/Basic.lean}{83}{\\texttt{ofReal}} & \\leanslot{Complex.ofReal/0}{The natural inclusion of the real numbers into the complex numbers}\\\\\n$\\pi$ & \\LeanSourceRef[mathlib]{Mathlib/Basic/Complex/Basic.lean}{83}{\\texttt{ofReal}} & \\leanslot{Complex.ofReal/1}{The natural inclusion of the real numbers into the complex numbers}\\\\\n$\\mathrm{Char}(N)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{40}{\\texttt{DirichletCharacter}} & \\leanslot{DirichletCharacter/0}{The type of Dirichlet characters of level \\LeanCodeInline{n}}\\\\\n$\\chi \\text{ factors through } d$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{115}{\\texttt{FactorsThrough}} & \\leanslot{DirichletCharacter.FactorsThrough/0}{\\LeanCodeInline{χ} of level \\LeanCodeInline{n} factors through a Dirichlet character \\LeanCodeInline{χ₀} of level \\LeanCodeInline{d} if \\LeanCodeInline{d ∣ n} and \\LeanCodeInline{χ₀ = χ ∘ (ZMod n → ZMod d)}}\\\\\n$\\chi \\text{ is primitive}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{292}{\\texttt{IsPrimitive}} & \\leanslot{DirichletCharacter.IsPrimitive/0}{A character is primitive if its level is equal to its conductor}\\\\\n$L(\\chi, s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/DirichletContinuation.lean}{61}{\\texttt{LFunction}} & \\leanslot{DirichletCharacter.LFunction/0}{The unique meromorphic function \\LeanCodeInline{ℂ → ℂ} which agrees with \\LeanCodeInline{∑' n : ℕ, χ n / n \\textasciicircum{} s} wherever the latter is convergent}\\\\\n$\\mathrm{lift}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{66}{\\texttt{changeLevel}} & \\leanslot{DirichletCharacter.changeLevel/0}{A function that modifies the level of a Dirichlet character to some multiple of its original level}\\\\\n$\\mathfrak{f}(\\chi)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{246}{\\texttt{conductor}} & \\leanslot{DirichletCharacter.conductor/0}{The minimum natural number level \\LeanCodeInline{n} through which \\LeanCodeInline{χ} factors}\\\\\n$\\mathcal{F}(\\chi)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/DirichletCharacter/Basic.lean}{234}{\\texttt{conductorSet}} & \\leanslot{DirichletCharacter.conductorSet/0}{The set of natural numbers \\LeanCodeInline{d} such that \\LeanCodeInline{χ} factors through a character of level \\LeanCodeInline{d}}\\\\\n$f[a \\mapsto b]$ & \\LeanSourceRef[mathlib]{Mathlib/Logic/Function/Basic.lean}{645}{\\texttt{Function.update}} & \\leanslot{Function.update/0}{Replacing the value of a function at a given point by a given value}\\\\\n$\\Lambda^{+}_{a}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{299}{\\texttt{completedHurwitzZetaEven}} & \\leanslot{HurwitzZeta.completedHurwitzZetaEven/0}{The meromorphic function of \\LeanCodeInline{s} which agrees with \\LeanCodeInline{1 / 2 * Gamma (s / 2) * π \\textasciicircum{} (-s / 2) * ∑' (n : ℤ), 1 / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}}\\\\\n$\\Lambda^{-}_{a}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{339}{\\texttt{completedHurwitzZetaOdd}} & \\leanslot{HurwitzZeta.completedHurwitzZetaOdd/0}{The entire function of \\LeanCodeInline{s} which agrees with \\LeanCodeInline{1 / 2 * Gamma ((s + 1) / 2) * π \\textasciicircum{} (-(s + 1) / 2) * ∑' (n : ℤ), sgn (n + a) / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}}\\\\\n$K^{\\cos}_{a}(x)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{91}{\\texttt{cosKernel}} & \\leanslot{HurwitzZeta.cosKernel/0}{Cosine Hurwitz zeta kernel}\\\\\n$K^{+}_{a}(x)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{67}{\\texttt{evenKernel}} & \\leanslot{HurwitzZeta.evenKernel/0}{Even Hurwitz zeta kernel (function whose Mellin transform will be the even part of the completed Hurwitz zeta function)}\\\\\n$\\mathcal{P}^{+}_{a}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{256}{\\texttt{hurwitzEvenFEPair}} & \\leanslot{HurwitzZeta.hurwitzEvenFEPair/0}{A \\LeanCodeInline{WeakFEPair} structure with \\LeanCodeInline{f = evenKernel a} and \\LeanCodeInline{g = cosKernel a}}\\\\\n$\\mathcal{P}^{-}_{a}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{302}{\\texttt{hurwitzOddFEPair}} & \\leanslot{HurwitzZeta.hurwitzOddFEPair/0}{A \\LeanCodeInline{StrongFEPair} structure with \\LeanCodeInline{f = oddKernel a} and \\LeanCodeInline{g = sinKernel a}}\\\\\n$\\zeta_{a}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZeta.lean}{54}{\\texttt{hurwitzZeta}} & \\leanslot{HurwitzZeta.hurwitzZeta/0}{The Hurwitz zeta function, which is the meromorphic continuation of \\LeanCodeInline{∑ (n : ℕ), 1 / (n + a) \\textasciicircum{} s} if \\LeanCodeInline{0 ≤ a ≤ 1}}\\\\\n$\\zeta^{+}_{a}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{585}{\\texttt{hurwitzZetaEven}} & \\leanslot{HurwitzZeta.hurwitzZetaEven/0}{The even part of the Hurwitz zeta function, i.e}\\\\\n$\\zeta^{+}_{a}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{585}{\\texttt{hurwitzZetaEven}} & \\leanslot{HurwitzZeta.hurwitzZetaEven/1}{The even part of the Hurwitz zeta function, i.e}\\\\\n$\\zeta^{-}_{a}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{458}{\\texttt{hurwitzZetaOdd}} & \\leanslot{HurwitzZeta.hurwitzZetaOdd/0}{The odd part of the Hurwitz zeta function, i.e}\\\\\n$\\theta''(z, \\tau)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{61}{\\texttt{jacobiTheta₂''}} & \\leanslot{HurwitzZeta.jacobiTheta₂''/0}{Variant of \\LeanCodeInline{jacobiTheta₂'} which we introduce to simplify some formulae}\\\\\n$K^{-}_{a}(x)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{110}{\\texttt{oddKernel}} & \\leanslot{HurwitzZeta.oddKernel/0}{Odd Hurwitz zeta kernel (function whose Mellin transform will be the odd part of the completed Hurwitz zeta function)}\\\\\n$K^{\\sin}_{a}(x)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{131}{\\texttt{sinKernel}} & \\leanslot{HurwitzZeta.sinKernel/0}{Auxiliary function appearing in the functional equation for the odd Hurwitz zeta kernel, equal to \\LeanCodeInline{∑ (n : ℕ), 2 * n * sin (2 * π * n * a) * exp (-π * n \\textasciicircum{} 2 * x)}}\\\\\n$\\inf S$ & \\LeanSourceRef[mathlib]{Mathlib/Order/SetNotation.lean}{52}{\\texttt{InfSet.sInf}} & \\leanslot{InfSet.sInf/0}{Infimum of a set}\\\\\n$\\int_{S} f \\,\\mathrm{d}t$ & \\LeanSourceRef[mathlib]{Mathlib/MeasureTheory/Integral/Bochner/Basic.lean}{158}{\\texttt{MeasureTheory.integral}} & \\leanslot{MeasureTheory.integral/0}{The Bochner integral}\\\\\n$a$ & \\LeanSourceRef[mathlib]{Mathlib/GroupTheory/Coset/Defs.lean}{159}{\\texttt{QuotientAddGroup.mk}} & \\leanslot{QuotientAddGroup.mk/0}{The canonical map from an \\LeanCodeInline{AddGroup} \\LeanCodeInline{α} to the quotient \\LeanCodeInline{α ⧸ s}}\\\\\n$\\exp(x)$ & \\LeanSourceRef[mathlib]{Mathlib/Analysis/Complex/Exponential.lean}{80}{\\texttt{Real.exp}} & \\leanslot{Real.exp/0}{The real exponential function, defined as the real part of the complex exponential}\\\\\n$(a, \\infty)$ & \\LeanSourceRef[mathlib]{Mathlib/Order/Interval/Set/Defs.lean}{36}{\\texttt{Set.Ioi}} & \\leanslot{Set.Ioi/0}{\\LeanCodeInline{Ioi a} is the left-open right-infinite interval $(a, ∞)$}\\\\\n$(a, b)$ & \\LeanSourceRef[mathlib]{Mathlib/Order/Interval/Set/Defs.lean}{51}{\\texttt{Set.Ioo}} & \\leanslot{Set.Ioo/0}{\\LeanCodeInline{Ioo a b} is the left-open right-open interval $(a, b)$}\\\\\n$\\mathbf{1}_{S}\\,f$ & \\LeanSourceRef[mathlib]{Mathlib/Algebra/Notation/Indicator.lean}{51}{\\texttt{Set.indicator}} & \\leanslot{Set.indicator/0}{\\LeanCodeInline{Set.indicator s f a} is \\LeanCodeInline{f a} if \\LeanCodeInline{a ∈ s}, \\LeanCodeInline{0} otherwise}\\\\\n$f_{P}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{84}{\\texttt{f}} & \\leanslot{WeakFEPair.f/0}{The functions whose Mellin transform we study}\\\\\n$\\tilde{f}_{P}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{249}{\\texttt{f\\_modif}} & \\leanslot{WeakFEPair.f_modif/0}{Piecewise modified version of \\LeanCodeInline{f} with optimal asymptotics}\\\\\n$f^{0}_{P}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{90}{\\texttt{f₀}} & \\leanslot{WeakFEPair.f₀/0}{Constant terms at \\LeanCodeInline{∞}}\\\\\n$g^{0}_{P}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{90}{\\texttt{g₀}} & \\leanslot{WeakFEPair.g₀/0}{Constant terms at \\LeanCodeInline{∞}}\\\\\n$k_{P}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{86}{\\texttt{k}} & \\leanslot{WeakFEPair.k/0}{Weight (exponent in the functional equation)}\\\\\n$\\Lambda_{P}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{381}{\\texttt{Λ}} & \\leanslot{WeakFEPair.Λ/0}{A meromorphic function which agrees with the Mellin transform of \\LeanCodeInline{f - f₀} where defined}\\\\\n$\\Lambda^{0}_{P}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{378}{\\texttt{Λ₀}} & \\leanslot{WeakFEPair.Λ₀/0}{An entire function which differs from the Mellin transform of \\LeanCodeInline{f - f₀}, where defined, by a correction term of the form \\LeanCodeInline{A / s + B / (k - s)}}\\\\\n$\\Lambda^{0}_{P}(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{378}{\\texttt{Λ₀}} & \\leanslot{WeakFEPair.Λ₀/1}{An entire function which differs from the Mellin transform of \\LeanCodeInline{f - f₀}, where defined, by a correction term of the form \\LeanCodeInline{A / s + B / (k - s)}}\\\\\n$\\varepsilon_{P}$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{88}{\\texttt{ε}} & \\leanslot{WeakFEPair.ε/0}{Root number}\\\\\n$\\mathcal{L}(\\Phi, s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/ZMod.lean}{85}{\\texttt{ZMod.LFunction}} & \\leanslot{ZMod.LFunction/0}{The unique meromorphic function \\LeanCodeInline{ℂ → ℂ} which agrees with \\LeanCodeInline{∑' n : ℕ, Φ n / n \\textasciicircum{} s} wherever the latter is convergent}\\\\\n$\\iota$ & \\LeanSourceRef[mathlib]{Mathlib/Topology/Instances/AddCircle/Real.lean}{61}{\\texttt{ZMod.toAddCircle}} & \\leanslot{ZMod.toAddCircle/0}{The \\LeanCodeInline{AddMonoidHom} from \\LeanCodeInline{ZMod N} to \\LeanCodeInline{ℝ / ℤ} sending \\LeanCodeInline{j mod N} to \\LeanCodeInline{j / N mod 1}}\\\\\n$\\theta(z, \\tau)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean}{251}{\\texttt{jacobiTheta₂}} & \\leanslot{jacobiTheta₂/0}{The two-variable Jacobi theta function, \\LeanCodeInline{θ z τ = ∑' (n : ℤ), cexp (2 * π * I * n * z + π * I * n \\textasciicircum{} 2 * τ)}}\\\\\n$\\theta'(z, \\tau)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean}{259}{\\texttt{jacobiTheta₂'}} & \\leanslot{jacobiTheta₂'/0}{The \\LeanCodeInline{z}-derivative of the Jacobi theta function, \\LeanCodeInline{θ' z τ = ∑' (n : ℤ), 2 * π * I * n * cexp (2 * π * I * n * z + π * I * n \\textasciicircum{} 2 * τ)}}\\\\\n$\\theta'_{n}(z, \\tau)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean}{62}{\\texttt{jacobiTheta₂'\\_term}} & \\leanslot{jacobiTheta₂'_term/0}{Summand in the series for the \\LeanCodeInline{z}-derivative of the Jacobi theta function}\\\\\n$\\theta_{n}(z, \\tau)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean}{45}{\\texttt{jacobiTheta₂\\_term}} & \\leanslot{jacobiTheta₂_term/0}{Summand in the series for the Jacobi theta function}\\\\\n$\\mathcal{M}(f)$ & \\LeanSourceRef[mathlib]{Mathlib/Analysis/MellinTransform.lean}{91}{\\texttt{mellin}} & \\leanslot{mellin/0}{The Mellin transform of a function \\LeanCodeInline{f} (for a complex exponent \\LeanCodeInline{s}), defined as the integral of \\LeanCodeInline{t \\textasciicircum{} (s - 1) • f} over \\LeanCodeInline{Ioi 0}}\\\\\n$\\mathcal{M}(f)(s)$ & \\LeanSourceRef[mathlib]{Mathlib/Analysis/MellinTransform.lean}{91}{\\texttt{mellin}} & \\leanslot{mellin/1}{The Mellin transform of a function \\LeanCodeInline{f} (for a complex exponent \\LeanCodeInline{s}), defined as the integral of \\LeanCodeInline{t \\textasciicircum{} (s - 1) • f} over \\LeanCodeInline{Ioi 0}}\\\\\n$\\zeta$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/RiemannZeta.lean}{121}{\\texttt{riemannZeta}} & \\leanslot{riemannZeta/0}{The Riemann zeta function \\LeanCodeInline{ζ(s)}}\\\\\n$\\zeta(s)$ & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/RiemannZeta.lean}{121}{\\texttt{riemannZeta}} & \\leanslot{riemannZeta/1}{The Riemann zeta function \\LeanCodeInline{ζ(s)}}\\\\\n$\\sum_{n \\in \\mathbb{Z}} f$ & \\LeanSourceRef[mathlib]{Mathlib/Topology/Algebra/InfiniteSum/Defs.lean}{132}{\\texttt{tsum}} & \\leanslot{tsum/0}{\\LeanCodeInline{∑' i, f i} is the unconditional sum of \\LeanCodeInline{f} if it exists, or 0 otherwise}\\\\\n\\end{longtable}\n"
+      }
+    },
+    "Provenance": {
+      "axioms": [],
+      "decl": "Provenance",
+      "kind": "group",
+      "macros": ["\\LeanSourceRef", "\\allowbreak", "\\arraybackslash", "\\begin", "\\end", "\\endhead", "\\hline", "\\linewidth", "\\pageref", "\\quad", "\\raggedright", "\\ref", "\\textbf", "\\textit", "\\texttt"],
+      "sorry": false,
+      "validation": {
+        "provenance": []
+      },
+      "views": {
+        "provenance": "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}>{\\raggedright\\arraybackslash}p{.3\\linewidth}@{\\quad}l@{}}\n\\textit{Result} & \\textit{Lean} & \\textit{Source} & \\textit{Axioms}\\\\\n\\hline\\endhead\nFact~\\ref{fact:HurwitzZeta.evenKernel_def}, p.~\\pageref{fact:HurwitzZeta.evenKernel_def} & \\texttt{evenKernel\\_def} & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{79}{\\texttt{Mathlib/\\allowbreak NumberTheory/\\allowbreak LSeries/\\allowbreak HurwitzZetaEven.lean:79}} & standard\\\\\nFact~\\ref{fact:HurwitzZeta.cosKernel_def}, p.~\\pageref{fact:HurwitzZeta.cosKernel_def} & \\texttt{cosKernel\\_def} & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{95}{\\texttt{Mathlib/\\allowbreak NumberTheory/\\allowbreak LSeries/\\allowbreak HurwitzZetaEven.lean:95}} & standard\\\\\nFact~\\ref{fact:HurwitzZeta.oddKernel_def}, p.~\\pageref{fact:HurwitzZeta.oddKernel_def} & \\texttt{oddKernel\\_def} & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{114}{\\texttt{Mathlib/\\allowbreak NumberTheory/\\allowbreak LSeries/\\allowbreak HurwitzZetaOdd.lean:114}} & standard\\\\\nFact~\\ref{fact:HurwitzZeta.sinKernel_def}, p.~\\pageref{fact:HurwitzZeta.sinKernel_def} & \\texttt{sinKernel\\_def} & \\LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{135}{\\texttt{Mathlib/\\allowbreak NumberTheory/\\allowbreak LSeries/\\allowbreak HurwitzZetaOdd.lean:135}} & standard\\\\\nFact~\\ref{fact:Complex.Gamma_eq_integral}, p.~\\pageref{fact:Complex.Gamma_eq_integral} & \\texttt{Gamma\\_eq\\_integral} & \\LeanSourceRef[mathlib]{Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean}{319}{\\texttt{Mathlib/\\allowbreak Analysis/\\allowbreak SpecialFunctions/\\allowbreak Gamma/\\allowbreak Basic.lean:319}} & standard\\\\\nFact~\\ref{fact:Complex.Gamma_add_one}, p.~\\pageref{fact:Complex.Gamma_add_one} & \\texttt{Gamma\\_add\\_one} & \\LeanSourceRef[mathlib]{Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean}{312}{\\texttt{Mathlib/\\allowbreak Analysis/\\allowbreak SpecialFunctions/\\allowbreak Gamma/\\allowbreak Basic.lean:312}} & standard\\\\\nClaim~\\ref{claim:Riemann.riemannHypothesis}, p.~\\pageref{claim:Riemann.riemannHypothesis} & \\texttt{riemannHypothesis} & \\LeanSourceRef{Riemann/Statements.lean}{17}{\\texttt{Riemann/\\allowbreak Statements.lean:17}} & \\textbf{sorry}\\\\\nClaim~\\ref{claim:Riemann.riemannZeta_eq_zero_re}, p.~\\pageref{claim:Riemann.riemannZeta_eq_zero_re} & \\texttt{riemannZeta\\_eq\\_zero\\_re} & \\LeanSourceRef{Riemann/Statements.lean}{20}{\\texttt{Riemann/\\allowbreak Statements.lean:20}} & \\textbf{sorry}\\\\\nClaim~\\ref{claim:Riemann.LFunction_ne_zero_of_half_lt_re}, p.~\\pageref{claim:Riemann.LFunction_ne_zero_of_half_lt_re} & \\texttt{LFunction\\_ne\\_zero\\_of\\_half\\_lt\\_re} & \\LeanSourceRef{Riemann/Statements.lean}{26}{\\texttt{Riemann/\\allowbreak Statements.lean:26}} & \\textbf{sorry}\\\\\nClaim~\\ref{claim:Riemann.LFunction_eq_zero_re}, p.~\\pageref{claim:Riemann.LFunction_eq_zero_re} & \\texttt{LFunction\\_eq\\_zero\\_re} & \\LeanSourceRef{Riemann/Statements.lean}{32}{\\texttt{Riemann/\\allowbreak Statements.lean:32}} & \\textbf{sorry}\\\\\nClaim~\\ref{claim:Riemann.LFunction_eq_zero_re_of_isPrimitive}, p.~\\pageref{claim:Riemann.LFunction_eq_zero_re_of_isPrimitive} & \\texttt{LFunction\\_eq\\_zero\\_re\\_of\\_isPrimitive} & \\LeanSourceRef{Riemann/Statements.lean}{37}{\\texttt{Riemann/\\allowbreak Statements.lean:37}} & \\textbf{sorry}\\\\\n\\end{longtable}\nThe standard axioms are \\texttt{propext}, \\texttt{Classical.choice} and \\texttt{Quot.sound}.\n"
+      }
+    },
+    "Riemann.LFunction_eq_zero_re": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext", "sorryAx"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Riemann.LFunction_eq_zero_re",
+      "doc": "The Generalized Riemann Hypothesis: every zero of a Dirichlet L-function\nin the critical strip lies on the critical line.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanUsesSorry", "\\chi", "\\in", "\\leanmetasource", "\\mathbb", "\\mathrm", "\\ne", "\\operatorname", "\\tfrac"],
+      "sigHash": "39d58ebc64d82dbafa586a7410d5d43aa2e2aebd977754e5cbc6ae673351b8d1",
+      "sorry": true,
+      "source": {
+        "line": 32,
+        "path": "Riemann/Statements.lean"
+      },
+      "stmtHash": "ac62dc7f6a955ed03d8bc2548198213cefb40737324c4f50a15a829b60e84f09",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{LFunction\\_eq\\_zero\\_re} (\\LeanBound{N} : ℕ) [\\LeanConst{NeZero} \\LeanBound{N}] (\\LeanBound{χ} : \\LeanConst{DirichletCharacter} ℂ \\LeanBound{N})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{s} : ℂ) (\\LeanBound{h₀} : \\LeanNumber{0} < \\LeanBound{s}.re) (\\LeanBound{h₁} : \\LeanBound{s}.re < \\LeanNumber{1}) (\\LeanBound{h} : \\LeanConst{LFunction} \\LeanBound{χ} \\LeanBound{s} = \\LeanNumber{0}) : \\LeanBound{s}.re = \\LeanNumber{1} / \\LeanNumber{2}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext, sorryAx}{\\LeanUsesSorry}{The Generalized Riemann Hypothesis: every zero of a Dirichlet L-function\nin the critical strip lies on the critical line.}",
+        "prose": "\\LeanProse{Let $N \\in \\mathbb{N}$, $\\chi \\in \\mathrm{Char}(N)$ and $s \\in \\mathbb{C}$. Assume $N \\ne 0$, $0 < \\operatorname{Re}(s)$, $\\operatorname{Re}(s) < 1$ and $L(\\chi, s) = 0$. Then $\\operatorname{Re}(s) = \\tfrac{1}{2}$.}"
+      }
+    },
+    "Riemann.LFunction_eq_zero_re_of_isPrimitive": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext", "sorryAx"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Riemann.LFunction_eq_zero_re_of_isPrimitive",
+      "doc": "The Generalized Riemann Hypothesis for primitive characters.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanUsesSorry", "\\chi", "\\in", "\\leanmetasource", "\\mathbb", "\\mathrm", "\\ne", "\\operatorname", "\\text", "\\tfrac"],
+      "sigHash": "84379ac5e984d88d829cc2e1b3ce44e38a6ec7f816799fdf98f07712266e805f",
+      "sorry": true,
+      "source": {
+        "line": 37,
+        "path": "Riemann/Statements.lean"
+      },
+      "stmtHash": "baa3b68ba0d982427a4249199ed344b9a0e70c7d997b18f05585d9cc25682734",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{LFunction\\_eq\\_zero\\_re\\_of\\_isPrimitive} (\\LeanBound{N} : ℕ) [\\LeanConst{NeZero} \\LeanBound{N}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{χ} : \\LeanConst{DirichletCharacter} ℂ \\LeanBound{N}) (\\LeanBound{hχ} : \\LeanBound{χ}.IsPrimitive) (\\LeanBound{s} : ℂ) (\\LeanBound{h₀} : \\LeanNumber{0} < \\LeanBound{s}.re)\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{h₁} : \\LeanBound{s}.re < \\LeanNumber{1}) (\\LeanBound{h} : \\LeanConst{LFunction} \\LeanBound{χ} \\LeanBound{s} = \\LeanNumber{0}) : \\LeanBound{s}.re = \\LeanNumber{1} / \\LeanNumber{2}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext, sorryAx}{\\LeanUsesSorry}{The Generalized Riemann Hypothesis for primitive characters.}",
+        "prose": "\\LeanProse{Let $N \\in \\mathbb{N}$, $\\chi \\in \\mathrm{Char}(N)$ and $s \\in \\mathbb{C}$. Assume $N \\ne 0$, $\\chi \\text{ is primitive}$, $0 < \\operatorname{Re}(s)$, $\\operatorname{Re}(s) < 1$ and $L(\\chi, s) = 0$. Then $\\operatorname{Re}(s) = \\tfrac{1}{2}$.}"
+      }
+    },
+    "Riemann.LFunction_ne_zero_of_half_lt_re": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext", "sorryAx"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Riemann.LFunction_ne_zero_of_half_lt_re",
+      "doc": "A Dirichlet L-function has no zero to the right of the critical line,\nexcept that the trivial character's L-function is the zeta function, which\nhas its pole at `1`.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanUsesSorry", "\\chi", "\\in", "\\leanmetasource", "\\mathbb", "\\mathrm", "\\ne", "\\operatorname", "\\tfrac", "\\vee"],
+      "sigHash": "b0831cea47a5fa1d80bb19a45b74137f447b1fd18d82194d128fd12740dbb7a0",
+      "sorry": true,
+      "source": {
+        "line": 26,
+        "path": "Riemann/Statements.lean"
+      },
+      "stmtHash": "97439b15f5559abfb53a99d2a9c28430d53ca7c75167e4e847415b7909139ea6",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{LFunction\\_ne\\_zero\\_of\\_half\\_lt\\_re} (\\LeanBound{N} : ℕ) [\\LeanConst{NeZero} \\LeanBound{N}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{χ} : \\LeanConst{DirichletCharacter} ℂ \\LeanBound{N}) (\\LeanBound{s} : ℂ) (\\LeanBound{hs} : \\LeanNumber{1} / \\LeanNumber{2} < \\LeanBound{s}.re) (\\LeanBound{h} : \\LeanBound{χ} ≠ \\LeanNumber{1} ∨ \\LeanBound{s} ≠ \\LeanNumber{1}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{LFunction} \\LeanBound{χ} \\LeanBound{s} ≠ \\LeanNumber{0}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext, sorryAx}{\\LeanUsesSorry}{A Dirichlet L-function has no zero to the right of the critical line,\nexcept that the trivial character's L-function is the zeta function, which\nhas its pole at \\LeanCodeInline{1}.}",
+        "prose": "\\LeanProse{Let $N \\in \\mathbb{N}$, $\\chi \\in \\mathrm{Char}(N)$ and $s \\in \\mathbb{C}$. Assume $N \\ne 0$, $\\tfrac{1}{2} < \\operatorname{Re}(s)$ and $\\chi \\ne 1 \\vee s \\ne 1$. Then $L(\\chi, s) \\ne 0$.}"
+      }
+    },
+    "Riemann.riemannHypothesis": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext", "sorryAx"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Riemann.riemannHypothesis",
+      "doc": "The Riemann Hypothesis, as Mathlib states it: every zero of `riemannZeta`\nother than the trivial zeros at the negative even integers, and other than\nthe point `1` where Mathlib's `riemannZeta` takes a junk value, has real part\none half.",
+      "kind": "theorem",
+      "macros": ["\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanUsesSorry", "\\in", "\\leanmetasource", "\\mathbb", "\\ne", "\\operatorname", "\\text", "\\tfrac", "\\zeta"],
+      "sigHash": "e59b7dfe9392830b497d1692f0c1049bf3d4bae5ef587bd070af3a803d572041",
+      "sorry": true,
+      "source": {
+        "line": 17,
+        "path": "Riemann/Statements.lean"
+      },
+      "stmtHash": "401b40ce3499a98c81d085ec4dc6cf9be69277b755a86b5f81534662a9d0496d",
+      "validation": {
+        "prose|unfold=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{riemannHypothesis} : \\LeanConst{RiemannHypothesis}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext, sorryAx}{\\LeanUsesSorry}{The Riemann Hypothesis, as Mathlib states it: every zero of \\LeanCodeInline{riemannZeta}\nother than the trivial zeros at the negative even integers, and other than\nthe point \\LeanCodeInline{1} where Mathlib's \\LeanCodeInline{riemannZeta} takes a junk value, has real part\none half.}",
+        "prose|unfold=": "\\LeanProse{Let $s \\in \\mathbb{C}$. Assume $\\zeta(s) = 0$, $s \\ne -2(n + 1) \\text{ for every } n \\in \\mathbb{N}$ and $s \\ne 1$. Then $\\operatorname{Re}(s) = \\tfrac{1}{2}$.}"
+      }
+    },
+    "Riemann.riemannZeta_eq_zero_re": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext", "sorryAx"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Riemann.riemannZeta_eq_zero_re",
+      "doc": "The Riemann Hypothesis, with the hypotheses written as implications.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanUsesSorry", "\\in", "\\leanmetasource", "\\mathbb", "\\ne", "\\operatorname", "\\text", "\\tfrac", "\\zeta"],
+      "sigHash": "c54b140b35dcf47454a7a673db344a7d0c6f38340a6c56c1a54aaab010bef94d",
+      "sorry": true,
+      "source": {
+        "line": 20,
+        "path": "Riemann/Statements.lean"
+      },
+      "stmtHash": "a8706d369488618d5d6af2aebbdd52e6a46e6fcec3d2522ce862471da944f74f",
+      "validation": {
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{riemannZeta\\_eq\\_zero\\_re} (\\LeanBound{s} : ℂ) (\\LeanBound{h} : \\LeanConst{riemannZeta} \\LeanBound{s} = \\LeanNumber{0})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{htriv} : ¬∃ \\LeanBound{n}, \\LeanBound{s} = -\\LeanNumber{2} * (↑\\LeanBound{n} + \\LeanNumber{1})) (\\LeanBound{hone} : \\LeanBound{s} ≠ \\LeanNumber{1}) : \\LeanBound{s}.re = \\LeanNumber{1} / \\LeanNumber{2}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext, sorryAx}{\\LeanUsesSorry}{The Riemann Hypothesis, with the hypotheses written as implications.}",
+        "prose": "\\LeanProse{Let $s \\in \\mathbb{C}$. Assume $\\zeta(s) = 0$, $s \\ne -2(n + 1) \\text{ for every } n \\in \\mathbb{N}$ and $s \\ne 1$. Then $\\operatorname{Re}(s) = \\tfrac{1}{2}$.}"
+      }
+    },
+    "WeakFEPair": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "WeakFEPair",
+      "doc": "A structure designed to hold the hypotheses for the Mellin-functional-equation argument\n(most general version: rapid decay at `∞` up to constant terms)",
+      "kind": "structure",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource"],
+      "sigHash": "93984769c83bfbfd4ef6bc6559c0fd9341b3b56ef109c360c35e5eb997adc50a",
+      "sorry": false,
+      "source": {
+        "line": 82,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean"
+      },
+      "stmtHash": "15c4044eb21922cff6527f642c4e96fa8f4e6c369bd940ad881a41921dd01f5b",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{structure} \\LeanConst{WeakFEPair}.\\{\\LeanBound{u\\_1}\\} (\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}) [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}] :\\LeanNewline\n\\LeanIndent{2}\\LeanSort{Type} \\LeanBound{u\\_1}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{A structure designed to hold the hypotheses for the Mellin-functional-equation argument\n(most general version: rapid decay at \\LeanCodeInline{∞} up to constant terms)}"
+      }
+    },
+    "WeakFEPair.f_modif": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "WeakFEPair.f_modif",
+      "doc": "Piecewise modified version of `f` with optimal asymptotics. We deliberately choose intervals\nwhich don't quite join up, so the function is `0` at `x = 1`, in order to maintain symmetry;\nthere is no \"good\" choice of value at `1`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\bullet", "\\cdot", "\\end", "\\infty", "\\lambda", "\\leanmetasource", "\\mathbf", "\\tilde", "\\varepsilon"],
+      "sigHash": "970bdbe89d1984a6c8f9a94cd842726d26ea2fde949a7909768d1ed9ea7cf860",
+      "sorry": false,
+      "source": {
+        "line": 249,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean"
+      },
+      "stmtHash": "d3d3190422e9a0b4f2d189be3de872f7a82f0213aec8e818a5cb963c695e9ed0",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{f\\_modif}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{P} : \\LeanConst{WeakFEPair} \\LeanBound{E}) : ℝ → \\LeanBound{E}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\tilde{f}_{P} &= \\mathbf{1}_{(1, \\infty)}\\,(\\lambda x.\\,f_{P}\\,x - f^{0}_{P}) + \\mathbf{1}_{(0, 1)}\\,(\\lambda x.\\,f_{P}\\,x - (\\varepsilon_{P} \\cdot x^{-k_{P}}) \\bullet g^{0}_{P})\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Piecewise modified version of \\LeanCodeInline{f} with optimal asymptotics. We deliberately choose intervals\nwhich don't quite join up, so the function is \\LeanCodeInline{0} at \\LeanCodeInline{x = 1}, in order to maintain symmetry;\nthere is no \"good\" choice of value at \\LeanCodeInline{1}.}"
+      }
+    },
+    "WeakFEPair.Λ": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "WeakFEPair.Λ",
+      "doc": "A meromorphic function which agrees with the Mellin transform of `f - f₀` where defined",
+      "kind": "definition",
+      "macros": ["\\Lambda", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\bullet", "\\end", "\\leanmetasource", "\\varepsilon"],
+      "sigHash": "ff156e6b079be3ebd64ce10170447a293c4f5362d59276fcff5d6b4e64336d87",
+      "sorry": false,
+      "source": {
+        "line": 381,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean"
+      },
+      "stmtHash": "8ad74a0aefd72c790d5a694325e3437d90b6bc97ab4fa32f350a9eba2199c92f",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{Λ}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{P} : \\LeanConst{WeakFEPair} \\LeanBound{E}) (\\LeanBound{s} : ℂ) : \\LeanBound{E}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda_{P}(s) &= \\Lambda^{0}_{P}(s) - (1 / s) \\bullet f^{0}_{P} - (\\varepsilon_{P} / (k_{P} - s)) \\bullet g^{0}_{P}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{A meromorphic function which agrees with the Mellin transform of \\LeanCodeInline{f - f₀} where defined}"
+      }
+    },
+    "WeakFEPair.Λ₀": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "WeakFEPair.Λ₀",
+      "doc": "An entire function which differs from the Mellin transform of `f - f₀`, where defined, by a\ncorrection term of the form `A / s + B / (k - s)`.",
+      "kind": "definition",
+      "macros": ["\\Lambda", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\end", "\\leanmetasource", "\\mathcal", "\\tilde"],
+      "sigHash": "381e3a4c491a5d2256477179dcc835ddc6b6777e14b1999374a81321b82dfe4f",
+      "sorry": false,
+      "source": {
+        "line": 378,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean"
+      },
+      "stmtHash": "8ad74a0aefd72c790d5a694325e3437d90b6bc97ab4fa32f350a9eba2199c92f",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{Λ₀}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{P} : \\LeanConst{WeakFEPair} \\LeanBound{E}) : ℂ → \\LeanBound{E}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda^{0}_{P} &= \\mathcal{M}(\\tilde{f}_{P})\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{An entire function which differs from the Mellin transform of \\LeanCodeInline{f - f₀}, where defined, by a\ncorrection term of the form \\LeanCodeInline{A / s + B / (k - s)}.}"
+      }
+    },
+    "ZMod.LFunction": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "ZMod.LFunction",
+      "doc": "The unique meromorphic function `ℂ → ℂ` which agrees with `∑' n : ℕ, Φ n / n ^ s` wherever the\nlatter is convergent. This is constructed as a linear combination of Hurwitz zeta functions.\n\nNote that this is not the same as `LSeries Φ`: they agree in the convergence range, but\n`LSeries Φ s` is defined to be `0` if `re s ≤ 1`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\Phi", "\\begin", "\\cdot", "\\end", "\\iota", "\\leanmetasource", "\\mathcal", "\\sum", "\\textasciicircum", "\\zeta"],
+      "sigHash": "cad6b77a936b6366df3b91bb98434778549e62277635519e35521d4c3cc271c6",
+      "sorry": false,
+      "source": {
+        "line": 85,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/ZMod.lean"
+      },
+      "stmtHash": "960cbb7d8278b637a52b7a7126cba187dcdc5efcc636bc94fd9ad76d3ed291ff",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{ZMod.LFunction} \\{\\LeanBound{N} : ℕ\\} [\\LeanConst{NeZero} \\LeanBound{N}] (\\LeanBound{Φ} : \\LeanConst{ZMod} \\LeanBound{N} → ℂ) (\\LeanBound{s} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathcal{L}(\\Phi, s) &= N^{-s} \\cdot (\\sum_{j} \\Phi\\,j \\cdot \\zeta_{\\iota\\,j}(s))\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The unique meromorphic function \\LeanCodeInline{ℂ → ℂ} which agrees with \\LeanCodeInline{∑' n : ℕ, Φ n / n \\textasciicircum{} s} wherever the\nlatter is convergent. This is constructed as a linear combination of Hurwitz zeta functions.\n\nNote that this is not the same as \\LeanCodeInline{LSeries Φ}: they agree in the convergence range, but\n\\LeanCodeInline{LSeries Φ s} is defined to be \\LeanCodeInline{0} if \\LeanCodeInline{re s ≤ 1}.}"
+      }
+    },
+    "ZMod.toAddCircle": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "ZMod.toAddCircle",
+      "doc": "The `AddMonoidHom` from `ZMod N` to `ℝ / ℤ` sending `j mod N` to `j / N mod 1`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "0955de50df4e30cf2dbd8e1e87e60a13a21293d02c9b608667f928423af6c7fc",
+      "sorry": false,
+      "source": {
+        "line": 61,
+        "package": "mathlib",
+        "path": "Mathlib/Topology/Instances/AddCircle/Real.lean"
+      },
+      "stmtHash": "b1778ad3a2b7dc8a180c5fdac2598cb1337511d22576644809df13a313bc70c7",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{ZMod.toAddCircle} \\{\\LeanBound{N} : ℕ\\} [\\LeanConst{NeZero} \\LeanBound{N}] : \\LeanConst{ZMod} \\LeanBound{N} →+ \\LeanConst{UnitAddCircle}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The \\LeanCodeInline{AddMonoidHom} from \\LeanCodeInline{ZMod N} to \\LeanCodeInline{ℝ / ℤ} sending \\LeanCodeInline{j mod N} to \\LeanCodeInline{j / N mod 1}.}"
+      }
+    },
+    "jacobiTheta₂": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "jacobiTheta₂",
+      "doc": "The two-variable Jacobi theta function,\n`θ z τ = ∑' (n : ℤ), cexp (2 * π * I * n * z + π * I * n ^ 2 * τ)`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\in", "\\leanmetasource", "\\mathbb", "\\sum", "\\tau", "\\textasciicircum", "\\theta"],
+      "sigHash": "608b25e8a3d5e83383d358ff64839b4d991d6adb25bda0ce0b1755a1dfd9e387",
+      "sorry": false,
+      "source": {
+        "line": 251,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean"
+      },
+      "stmtHash": "2a21a8aeaf60d8559ac675552629090c4cd0edd9d4a9fcdc7b3557daa0f00196",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂} (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\theta(z, \\tau) &= \\sum_{n \\in \\mathbb{Z}} \\theta_{n}(z, \\tau)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The two-variable Jacobi theta function,\n\\LeanCodeInline{θ z τ = ∑' (n : ℤ), cexp (2 * π * I * n * z + π * I * n \\textasciicircum{} 2 * τ)}.}"
+      }
+    },
+    "jacobiTheta₂'": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "jacobiTheta₂'",
+      "doc": "The `z`-derivative of the Jacobi theta function,\n`θ' z τ = ∑' (n : ℤ), 2 * π * I * n * cexp (2 * π * I * n * z + π * I * n ^ 2 * τ)`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\in", "\\leanmetasource", "\\mathbb", "\\sum", "\\tau", "\\textasciicircum", "\\theta"],
+      "sigHash": "75e9e40a3da37fcbcd12c86c329b3bf121703eee18e2141874b55f62fa553752",
+      "sorry": false,
+      "source": {
+        "line": 259,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean"
+      },
+      "stmtHash": "2a21a8aeaf60d8559ac675552629090c4cd0edd9d4a9fcdc7b3557daa0f00196",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂'} (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\theta'(z, \\tau) &= \\sum_{n \\in \\mathbb{Z}} \\theta'_{n}(z, \\tau)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The \\LeanCodeInline{z}-derivative of the Jacobi theta function,\n\\LeanCodeInline{θ' z τ = ∑' (n : ℤ), 2 * π * I * n * cexp (2 * π * I * n * z + π * I * n \\textasciicircum{} 2 * τ)}.}"
+      }
+    },
+    "jacobiTheta₂'_term": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "jacobiTheta₂'_term",
+      "doc": "Summand in the series for the `z`-derivative of the Jacobi theta function.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\leanmetasource", "\\mathrm", "\\pi", "\\tau", "\\theta"],
+      "sigHash": "3235d57522b600760e0bd99c30360b421e34d55b370bec5ec17042626568e3d6",
+      "sorry": false,
+      "source": {
+        "line": 62,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean"
+      },
+      "stmtHash": "6b4c3b7c0a8bff314b9675a364cc61f9def57a7c6e7ecdb9569bdae46f57a7b1",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂'\\_term} (\\LeanBound{n} : ℤ) (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\theta'_{n}(z, \\tau) &= 2 \\cdot \\pi \\cdot \\mathrm{i} \\cdot n \\cdot \\theta_{n}(z, \\tau)\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Summand in the series for the \\LeanCodeInline{z}-derivative of the Jacobi theta function.}"
+      }
+    },
+    "jacobiTheta₂_term": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "jacobiTheta₂_term",
+      "doc": "Summand in the series for the Jacobi theta function.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\leanmetasource", "\\mathrm", "\\pi", "\\tau", "\\theta"],
+      "sigHash": "3b51282708c87dceff4281fafd0a56445c0ee7fbb4dc683329ddd5c4b5593bd0",
+      "sorry": false,
+      "source": {
+        "line": 45,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean"
+      },
+      "stmtHash": "6b4c3b7c0a8bff314b9675a364cc61f9def57a7c6e7ecdb9569bdae46f57a7b1",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂\\_term} (\\LeanBound{n} : ℤ) (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\theta_{n}(z, \\tau) &= e^{2 \\cdot \\pi \\cdot \\mathrm{i} \\cdot n \\cdot z + \\pi \\cdot \\mathrm{i} \\cdot n^{2} \\cdot \\tau}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Summand in the series for the Jacobi theta function.}"
+      }
+    },
+    "mellin": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "mellin",
+      "doc": "The Mellin transform of a function `f` (for a complex exponent `s`), defined as the integral of\n`t ^ (s - 1) • f` over `Ioi 0`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\bullet", "\\end", "\\infty", "\\int", "\\leanmetasource", "\\mathcal", "\\mathrm", "\\textasciicircum"],
+      "sigHash": "4dec102abe685efda2c30158a71297e3a2b55852a8c17560ed292dce84b29953",
+      "sorry": false,
+      "source": {
+        "line": 91,
+        "package": "mathlib",
+        "path": "Mathlib/Analysis/MellinTransform.lean"
+      },
+      "stmtHash": "70ea6c4c52897186e280b96fdc77838dc7fb012ada2cf8e0abdb8f67d899922d",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{mellin}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}] (\\LeanBound{f} : ℝ → \\LeanBound{E})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{s} : ℂ) : \\LeanBound{E}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\mathcal{M}(f)(s) &= \\int_{(0, \\infty)} t^{s - 1} \\bullet f\\,t \\,\\mathrm{d}t\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The Mellin transform of a function \\LeanCodeInline{f} (for a complex exponent \\LeanCodeInline{s}), defined as the integral of\n\\LeanCodeInline{t \\textasciicircum{} (s - 1) • f} over \\LeanCodeInline{Ioi 0}.}"
+      }
+    },
+    "riemannZeta": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "riemannZeta",
+      "doc": "The Riemann zeta function `ζ(s)`.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\zeta"],
+      "sigHash": "f51d86b76675c900ad64382ba3cf1f7e0d57585e1b86f7732e3f359cf4732ca2",
+      "sorry": false,
+      "source": {
+        "line": 121,
+        "package": "mathlib",
+        "path": "Mathlib/NumberTheory/LSeries/RiemannZeta.lean"
+      },
+      "stmtHash": "b784ef19679097f510b40c5af314dd6e7110ef3559d00a05a3b58067c70b1509",
+      "validation": {
+        "math|def=": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{riemannZeta} (\\LeanBound{a} : ℂ) : ℂ}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\zeta &= \\zeta^{+}_{0}\\end{aligned}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The Riemann zeta function \\LeanCodeInline{ζ(s)}.}"
+      }
+    }
+  },
+  "producer": {
+    "lean": "v4.34.1",
+    "tool": "imprimatur-export",
+    "version": "0.0.0"
+  },
+  "schema": "imprimatur-bundle/1"
+}

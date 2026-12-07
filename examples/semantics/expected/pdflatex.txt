@@ -174,46 +174,65 @@ The notation, grouped by where it is defined: the paper’s own (Stlc) and
 Lean’s. Each is written as the paper writes it, with the Lean constant it stands
 for.
 Lean
-Γ, x:τ List.cons The list whose first element is head,
-where tail is the rest of the list
+Γ, x:τ List.cons {α : Type u}  α 
+List α  List α
+The list whose first ele-
+ment is head, where tail
+is the rest of the list
 Stlc
 e =α e′
-Alpha α-equivalence
-x:τ Atom Names of variables
-Name Atom Names of variables
-Context Ctx Contexts: names with their types,
-the most recent first
-(a b) · Γ Ctx.swap Swapping two names in a context
-Γ ⊢ e : τ HasType Typing
-⊢ e : τ HasType Typing
-v ∈ Val IsValue Values
+Alpha Tm  Tm  Prop α-equivalence
+x:τ Atom Type Names of variables
+Name Atom Type Names of variables
+Context Ctx Type Contexts: names with
+their types, the most re-
+cent first
+(a b) · Γ Ctx.swap Atom  Atom  Ctx 
+Ctx
+Swapping two names in
+a context
+Γ ⊢ e : τ HasType Ctx  Tm  Ty  Prop Typing
+⊢ e : τ HasType Ctx  Tm  Ty  Prop Typing
+v ∈ Val IsValue Tm  Prop Values
 v /
-∈ Val IsValue Values
-Val IsValue Values
-f Names.f The name f
-x Names.x The name x
-y Names.y The name y
-z Names.z The name z, fresh for x and y
+∈ Val IsValue Tm  Prop Values
+Val IsValue Tm  Prop Values
+f Names.f Atom The name f
+x Names.x Atom The name x
+y Names.y Atom The name y
+z Names.z Atom The name z, fresh for x
+and y
 e −→ e′
-Step Small-step reduction, call by value
-e1 e2 Tm.app an application
+Step Tm  Tm  Prop Small-step reduction,
+call by value
+e1 e2 Tm.app Tm  Tm  Tm an application
 c # a, b, e, e′
-Tm.atoms The names that occur in a term,
-bound or free
+Tm.atoms Tm  List Atom The names that occur
+in a term, bound or free
 a /
-∈ fv(e) Tm.fv The free names of a term
-fv(e) Tm.fv The free names of a term
-λx:τ. e Tm.lam an abstraction, binding x in e
-(a b) · e Tm.swap Swapping two names throughout a
-term: bound, binding and free oc-
-currences alike
-() Tm.unit the unit value
-x Tm.var a variable
-τ1 → τ2 Ty.arrow functions
-b Ty.base the base type
-Γ(x) = τ lookup The type of a name in a context
-e[u/x] subst Capture-avoiding substitution of u
-for x in e
-(a b)(c) swapAtom Swapping two names: a becomes b,
-b becomes a, and other names are
-unchanged
+∈ fv(e) Tm.fv Tm  List Atom The free names of a
+term
+fv(e) Tm.fv Tm  List Atom The free names of a
+term
+λx:τ. e Tm.lam Atom  Ty  Tm  Tm an abstraction, binding
+x in e
+(a b) · e Tm.swap Atom  Atom  Tm  Tm Swapping two names
+throughout a term:
+bound, binding and free
+occurrences alike
+() Tm.unit Tm the unit value
+x Tm.var Atom  Tm a variable
+τ1 → τ2 Ty.arrow Ty  Ty  Ty functions
+b Ty.base Ty the base type
+Γ(x) = τ lookup Ctx  Atom  Option
+Ty
+The type of a name in a
+context
+e[u/x] subst Atom  Tm  Tm  Tm Capture-avoiding sub-
+stitution of u for x in e
+(a b)(c) swapAtom Atom  Atom  Atom 
+Atom
+Swapping two names: a
+becomes b, b becomes a,
+and other names are un-
+changed
