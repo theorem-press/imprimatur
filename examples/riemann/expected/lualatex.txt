@@ -345,11 +345,7 @@ a • b computes
 product of a and b
 s 6= −2(n + 1) for every n ∈ N Not Prop → Prop Not p, or ¬p, is the ne
 tion of p
-(a if c, else b) ite {α : Sort u} → (c :
-Prop) → [h :
-Decidable c] → α →
-α → α
-if c then t else e is
+(a if c, else b) ite Prop → C → C → C if c then t else e is
 tation for ite c t e,
 then-else”, which
 cides to return t or e
@@ -381,14 +377,10 @@ via its Taylor series
 x ofReal R → C The natural inclusio
 the real numbers
 the complex number
-π ofReal R → C The natural inclusio
+π ofReal C The natural inclusio
 the real numbers
 the complex number
-Char(N) DirichletCharacter (R : Type u_1) →
-[CommMonoidWithZero
-R] → N → Type (max
-0 u_1)
-The type of Diric
+Char(N) DirichletCharacter N → Type The type of Diric
 characters of level n
 χ factors through d FactorsThrough {R : Type u_1} →
 [inst :

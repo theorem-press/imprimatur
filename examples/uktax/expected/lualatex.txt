@@ -603,13 +603,8 @@ j Fin.val {n : Nat} →
 Fin n → Nat
 The number that is
 strictly less than n
-a + b HAdd.hAdd {α : Type u}
-→ {β : Type
-v} → {γ :
-outParam (Type
-w)} → [self :
-HAdd α β γ] →
-α → β → γ
+a + b HAdd.hAdd Int → Int →
+Int
 a + b computes the
 sum of a and b
 £y HMul.hMul {α : Type u}
@@ -623,13 +618,8 @@ The amount y
 pounds in pence,
 100 · y, as the
 theorems write it
-a − b HSub.hSub {α : Type u}
-→ {β : Type
-v} → {γ :
-outParam (Type
-w)} → [self :
-HSub α β γ] →
-α → β → γ
+a − b HSub.hSub Int → Int →
+Int
 a - b computes the
 difference of a and b
 [a, . . . , a]n List.replicate {α : Type u}
@@ -650,11 +640,8 @@ site of a
 (
 a c
 b else
-ite {α : Sort u}
-→ (c : Prop)
-→ [h :
-Decidable c] →
-α → α → α
+ite Prop → Int →
+Int → Int
 if c then t else
 e is notation for
 ite c t e, ”if-
@@ -676,8 +663,9 @@ lowance applied (s.
 PSAr(x) psa Charged → Int The savings al-
 lowance applied
 under a reading
-taxl(c1, c2, t) tax Params →
-Charged → Int
+taxl(c1, c2, t) tax Limits → Int
+→ Int → Int
+→ Int
 The tax on given
 slices against given
 limits, Steps 4 and
@@ -707,14 +695,15 @@ Household
 A married couple
 with joint divi-
 dends in pounds
-IT(h) incomeTax HouseholdResult
-→ Int
+IT(h) incomeTax Household →
+Int
 The household’s in-
 come tax: the s. 23
 liabilities less relief
 at source, in pence
-ITr(h) incomeTax HouseholdResult
-→ Int
+ITr(h) incomeTax Reading →
+Household →
+Int
 The same under a
 reading
 hb, hi Limits.mk Int → Int →
@@ -887,7 +876,9 @@ Capital gains tax
 (TCGA 1992 ss.
 1H to 1K), in ticks
 Class1r
-(x) class1 PersonResult →
+(x) class1 Reading →
+Person →
+Elections →
 Int
 Primary Class 1
 contributions, in
@@ -912,25 +903,13 @@ statute, where its
 words and HMRC’s
 practice part com-
 pany
-PEMA Reading.mk Bool → RasRule
-→ Bool → Bool
-→ Bool → Bool
-→ Reading
-PolicyEngine-UK’s
+PEMA Reading.mk Reading PolicyEngine-UK’s
 marriage allowance
 rule, for compari-
 son
-lit12B Reading.mk Bool → RasRule
-→ Bool → Bool
-→ Bool → Bool
-→ Reading
-ITA 2007 s. 12B(8)
+lit12B Reading.mk Reading ITA 2007 s. 12B(8)
 read literally
-lit192 Reading.mk Bool → RasRule
-→ Bool → Bool
-→ Bool → Bool
-→ Reading
-FA 2004 s. 192(4)
+lit192 Reading.mk Reading FA 2004 s. 192(4)
 read literally: the
 main rates only
 hvi mk {d : Dim} →
@@ -965,12 +944,17 @@ its unit
 (
 a c
 b otherwise
-Pence Type A choice between
+Pence Prop → Pence
+→ Pence →
+Pence
+A choice between
 two amounts of
 pence
 a
 b
-Pence Type The ratio of two
+Pence Pence → Pence
+→ Int
+The ratio of two
 amounts of pence, a
 number
 Pence Pence Type An amount in
@@ -982,7 +966,10 @@ gbp
 (
 a if c
 b otherwise
-Ticks Type A choice between
+Ticks Prop → Ticks
+→ Ticks →
+Ticks
+A choice between
 two amounts of
 ticks
 kbk∞
@@ -1007,9 +994,8 @@ pensionable age,
 2025-26: 8 % from
 č12,570 to č50,270,
 2 % above
-HICBC(a, cb) hicbc Params → Pence
-→ Pence →
-Pence
+HICBC(a, cb) hicbc Pence → Pence
+→ Pence
 The high income
 child benefit charge
 in pence for ad-
@@ -1030,9 +1016,7 @@ Step 3 income
 vidual whose only
 income is N pence of
 non-savings income
-T(N) nsTax Params → Pence
-→ Ticks
-The Step 5 tax
+T(N) nsTax Pence → Ticks The Step 5 tax
 (ticks) on it: pence
 in each band times
 the band’s rate in
@@ -1051,9 +1035,7 @@ Amount d
 Length of the part
 of [a, b] that lies
 in [lo, hi]
-PA(a) personalAllowance Params → Pence
-→ Pounds
-The personal al-
+PA(a) personalAllowance Pence → Pounds The personal al-
 lowance in pounds
 for adjusted net in-
 come a in pence
@@ -1082,15 +1064,11 @@ income t at 20 /
 40 / 45 % (lim-
 its č37,700 and
 č125,140), in ticks
-burdenScot(y) burdenPence Bool → Int →
-Int
-An employee’s in-
+burdenScot(y) burdenPence Int → Int An employee’s in-
 come tax + Class 1
 (pence) for wages y,
 Scottish or not
-burdenrUK(y) burdenPence Bool → Int →
-Int
-The same for the
+burdenrUK(y) burdenPence Int → Int The same for the
 rest of the UK
  a
 b
@@ -1102,9 +1080,7 @@ a positive divisor:
 Lean’s integer divi-
 sion rounds towards
 minus infinity
-CB(ks) childBenefit Params → List
-Nat → Int
-Child benefit for
+CB(ks) childBenefit List Nat → Int Child benefit for
 the year, S.I.
 2006/965 reg. 2, in
 pence
@@ -1119,8 +1095,8 @@ pensionable age,
 the same amount as
 100 times the num-
 ber
-HICBC(a, cb) hicbc Params → Int
-→ Int → Int
+HICBC(a, cb) hicbc Int → Int →
+Int
 The high in-
 come child benefit
 charge, ITEPA
@@ -1145,9 +1121,7 @@ Step 3 income
 vidual whose only
 income is N pence of
 non-savings income
-T(N) nsTax Params → Int
-→ Int
-The Step 5 tax
+T(N) nsTax Int → Int The Step 5 tax
 (ticks) on it
 Tp(N) nsTax Params → Int
 → Int
@@ -1168,9 +1142,7 @@ Length of the part
 of [a, b] that lies
 in [lo, hi] (0 if
 they do not meet)
-PA(a) personalAllowance Params → Int
-→ Int
-The personal al-
+PA(a) personalAllowance Int → Int The personal al-
 lowance of s. 35 at
 an adjusted net in-
 come, in pounds

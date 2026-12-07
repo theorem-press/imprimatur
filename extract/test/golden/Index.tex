@@ -9,6 +9,9 @@ $\val$ & $\mathit{Val}$ & \leanslot{Stlc.IsValue}{Values} & \textit{IsValue}, p.
 A variable with a prime or a subscript ($\tau'$, $\tau_{1}$) ranges over the same type.
 % vocabulary
 \begin{LeanVocabulary}
+\multicolumn{3}{@{}l}{\textit{Lean}}\\
+\LeanIndexRow{List.cons}{\{α : Type u\} → α → List α → List α}$\Gamma, t$ & \texttt{List.\allowbreak cons} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \LeanBound{α} → \LeanConst{List} \LeanBound{α} → \LeanConst{List} \LeanBound{α}} & \leanslot{List.cons/0}{The list whose first element is \LeanCodeInline{head}, where \LeanCodeInline{tail} is the rest of the list}\\
 \end{LeanVocabulary}
 % provenance
 \begin{longtable}{@{}l@{\quad}l@{\quad}>{\raggedright\arraybackslash}p{.3\linewidth}@{\quad}l@{}}

@@ -214,14 +214,26 @@
 % tooltips option, the type is also their tooltip (pdfcomment's \pdftooltip,
 % which in maths keeps the symbols' spacing). The type text is Lean's own
 % pretty-printing, not read back (docs/trust.md).
-% \LeanTypeDef{constant}{type}, in the aux file, records a row's type.
+% \LeanTypeDef{key}{type}, in the aux file, records a row's type. A key is
+% a constant, or constant/hash for a notation that is more than the
+% constant applied to variables (flagged_S(G, ts, s) for
+% Flags.any (readBackWith S G ts s).2): the index writes the constant's own
+% type at its row (\LeanIndexRow) and the notation's signature under the
+% longer key (\LeanRuleType), and the links of such a notation carry the
+% longer key: their target is the constant's row, their tooltip the
+% signature.
 \newcommand\LeanTypeDef[2]{%
   \expandafter\gdef\csname imprimatur@type@\detokenize{#1}\endcsname{#2}}
 \newcommand\LeanIndexRow[2]{%
   \ifimprimatur@hyper\Hy@raisedlink{\hypertarget{lean:\detokenize{#1}}{}}\fi
   \protected@write\@auxout{}{\string\LeanTypeDef{\detokenize{#1}}{#2}}}
-% \LeanRef{constant}{symbols}: the symbols, linked to the constant's row.
+\newcommand\LeanRuleType[2]{%
+  \protected@write\@auxout{}{\string\LeanTypeDef{\detokenize{#1}}{#2}}}
+% \LeanRef{key}{symbols}: the symbols, linked to the constant's row.
 \newcommand\LeanRef[2]{\imprimatur@linked{#1}{#2}}
+% The constant of a key: the text before its slash, if any.
+\let\imprimatur@nil\relax
+\def\imprimatur@base#1/#2\imprimatur@nil{#1}
 % The conditionals close before the text is set, so that text with an
 % alignment or a line break in it is safe.
 \newcommand\imprimatur@linked[2]{%
@@ -231,14 +243,23 @@
     \expandafter\@secondoftwo
   \fi{#1}{#2}}
 \newcommand\imprimatur@linked@hyper[2]{%
-  \ifcsname imprimatur@type@\detokenize{#1}\endcsname
+  \edef\imprimatur@key{\detokenize{#1}}%
+  \edef\imprimatur@target{\expandafter\imprimatur@base\imprimatur@key/\imprimatur@nil}%
+  \ifcsname imprimatur@type@\imprimatur@target\endcsname
     \expandafter\imprimatur@link
   \else
     \expandafter\@secondoftwo
   \fi{#1}{#2}}
-\newcommand\imprimatur@link[2]{\imprimatur@tip{#1}{\hyperlink{lean:\detokenize{#1}}{#2}}}
+\newcommand\imprimatur@link[2]{\imprimatur@tip{#1}{\hyperlink{lean:\imprimatur@target}{#2}}}
 \ifimprimatur@tooltips
-  \newcommand\imprimatur@tip[2]{\pdftooltip{#2}{\csname imprimatur@type@\detokenize{#1}\endcsname}}
+  % The tooltip: the key's type if the index recorded one, else the constant's.
+  \newcommand\imprimatur@tip[2]{%
+    \ifcsname imprimatur@type@\imprimatur@key\endcsname
+      \expandafter\let\expandafter\imprimatur@tiptext\csname imprimatur@type@\imprimatur@key\endcsname
+    \else
+      \expandafter\let\expandafter\imprimatur@tiptext\csname imprimatur@type@\imprimatur@target\endcsname
+    \fi
+    \pdftooltip{#2}{\imprimatur@tiptext}}
 \else
   \newcommand\imprimatur@tip[2]{#2}
 \fi

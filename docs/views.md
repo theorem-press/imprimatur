@@ -278,7 +278,9 @@ view notes what it displays). Each table is a `longtable`, which
   project's constant it mentions, and the types the `conventions` table lists
   are left out. Under the `url` profile each of the project's constants links
   to its Lean ([blocks.md](blocks.md#source-links)). Each constant's type,
-  as Lean prints it, is a column, left out with `types=false`; and the
+  as Lean prints it, is a column, left out with `types=false`, or, for a
+  notation that is more than the constant applied to variables (`Γ(x) =
+  τ`), the notation's own signature; and the
   constant's first row is the target of the links from its notation in
   every formula, and holds the type its tooltips show
   ([blocks.md](blocks.md#links-to-the-index-of-notation)). The table with

@@ -10,6 +10,7 @@ import Imprimatur.Trust
 import Imprimatur.TeX
 import Imprimatur.Notation
 import Imprimatur.Commands
+import Imprimatur.Compat
 import Imprimatur.Views.Lean
 import Imprimatur.Requests
 import Imprimatur.Validate
@@ -820,6 +821,24 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       unless (← problems.get).contains p do problems.modify (·.push p)
     unless seen.any (·.1 == f) do seen := seen.push (f, t)
 
+/-- The constant the index of notation lists a rule under, and so the target
+of its links: its head, or, for a project's rule headed by the library's
+constant (`Γ(x) = τ`, an equation), the project's constant the pattern
+mentions first. -/
+def indexHead (r : NotationRule) : RenderM Name := do
+  let env ← getEnv
+  let roots := (← read).imports.map (·.getRoot)
+  let modOf (n : Name) : Option Name := do
+    let idx ← env.getModuleIdxFor? n
+    Compat.moduleName? env idx
+  let head := r.pat.head
+  let own := r.pat.consts.findSome? fun n => match modOf n with
+    | some m => if roots.contains m.getRoot then some n else none
+    | none => none
+  return match own, (modOf head).any (roots.contains ·.getRoot) with
+    | some n, false => n
+    | _, _ => head
+
 mutual
 
   /-- Render an expression. A formula a view renders (not a part of one) is
@@ -1063,13 +1082,18 @@ mutual
     -- notation of punctuation alone (`|#x|`) has them all wrapped, so that
     -- its symbols still link, and a notation with both leaves its
     -- punctuation (`(#a, #b)`'s parentheses and comma, `#e \; #e'`'s space)
-    -- alone. A part that a hole's braces cut (`\mathsf{flagged}_{` of
-    -- `\mathsf{flagged}_{#A}(#g)`) has the text before the brace left open
-    -- wrapped, less a trailing `_` or `^`, when that stands alone:
-    -- `\LeanRef{flagged}{\mathsf{flagged}}_{`. A pack's rule is not
+    -- alone. A part that a hole's subscript or superscript cuts
+    -- (`\mathsf{flagged}_{` of `\mathsf{flagged}_{#A}(#g)`) has the text
+    -- before the `_` or `^` wrapped, when that stands alone:
+    -- `\LeanRef{flagged}{\mathsf{flagged}}_{`; a control word's own
+    -- argument (`\frac{#a}{#b}`) is not cut from it. A pack's rule is not
     -- wrapped, as the index lists packs only on request, nor a rule for a
     -- form that is no constant (the arrow).
-    let wrapName := TeX.escape (Views.stripName (← read).strip r.pat.head).toString
+    -- The key: the constant the index lists the rule under, with a hash of
+    -- the template when the pattern is more than the constant applied to
+    -- variables.
+    let indexed ← indexHead r
+    let wrapName := r.refKey (TeX.escape (Views.stripName (← read).strip indexed).toString)
     -- A part of an alignment (`&`, `\\`), of an environment or of a
     -- `\left`…`\right` pair cannot go into a macro's argument; spacing
     -- (`\;`) is nothing to link.
@@ -1115,12 +1139,16 @@ mutual
       else if depth == 0 then
         match unmatchedOpen t with
         | some i =>
-          let pre := (t.toList.take i).reverse.dropWhile
-            (fun (c : Char) => c.isWhitespace || c == '_' || c == '^') |>.reverse
-          let lead := String.ofList (pre.takeWhile Char.isWhitespace)
-          let core := String.ofList (pre.drop lead.length)
-          let rest := String.ofList (t.toList.drop pre.length)
-          if standsAlone core 0 then some (lead, core, rest) else none
+          -- Only the brace of a subscript or a superscript: a control word's
+          -- own argument (`\frac{`) stays with it.
+          let pre := (t.toList.take i).reverse.dropWhile Char.isWhitespace
+          if pre.head? == some '_' || pre.head? == some '^' then
+            let pre := (pre.tail.dropWhile Char.isWhitespace).reverse
+            let lead := String.ofList (pre.takeWhile Char.isWhitespace)
+            let core := String.ofList (pre.drop lead.length)
+            let rest := String.ofList (t.toList.drop pre.length)
+            if standsAlone core 0 then some (lead, core, rest) else none
+          else none
         | none => none
       else none
     let anySymbol := Id.run do
@@ -1132,7 +1160,7 @@ mutual
             if hasSymbol core then any := true
           d := TeX.braceDepth t d
       return any
-    let links := (← read).links && !r.origin.startsWith "pack " && (← getEnv).contains r.pat.head
+    let links := (← read).links && !r.origin.startsWith "pack " && (← getEnv).contains indexed
     let wrap (t : String) (depth : Nat) : String :=
       match (if links then toWrap t depth else none) with
       | some (lead, core, rest) =>

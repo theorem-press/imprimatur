@@ -20,7 +20,10 @@ All notable changes to imprimatur are recorded here. Versions follow
   The table with the types is the `LeanVocabulary` environment, with the
   columns `\LeanVocabularyColumns` for a document to renew; in the table a
   constant's name breaks after its dots. A symbol that a hole's subscript
-  or superscript follows (`\mathsf{flagged}_{#A}`) is wrapped before it.
+  or superscript follows (`\mathsf{flagged}_{#A}`) is wrapped before it. A
+  notation that is more than its constant applied to variables shows its
+  own signature, in the index and as its tooltip (`\LeanRuleType`), its
+  links keyed `constant/hash`.
 - In the `grammar` and `grammar|display` views of a structure, a field's
   type names the structure's earlier fields plainly: `plan : Fin self.n →
   Row` is set as `plan : ℕ_{<n} → Row`, where it was set with the notation

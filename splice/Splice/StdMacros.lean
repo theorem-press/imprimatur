@@ -44,7 +44,7 @@ def stdMacros : Array String := #[
   "LeanBound", "LeanBreak", "LeanCategory", "LeanClause", "LeanCode", "LeanCodeFont",
   "LeanCodeInline", "LeanCodeSpecials", "LeanConst", "LeanEntry", "LeanField", "LeanHyp",
   "LeanIndent", "LeanIndexRow", "LeanKeyword", "LeanMath", "LeanMathCode", "LeanMathConst", "LeanMeta",
-  "LeanNewline", "LeanNumber", "LeanProduction", "LeanProse", "LeanRef", "LeanSorryFree", "LeanSort",
+  "LeanNewline", "LeanNumber", "LeanProduction", "LeanProse", "LeanRef", "LeanRuleType", "LeanSorryFree", "LeanSort",
   "LeanSourceLine", "LeanSourceMark", "LeanSourceMarkText", "LeanSourceRef", "LeanSourceTitle",
   "LeanSpace", "LeanString", "LeanStructure", "LeanTypeDef", "LeanUsesSorry", "LeanVocabularyColumns", "LeftTirName",
   "LeftTirNameStyle", "Leftarrow", "Leftarrowfill", "Leftrightarrow", "Leftrightarrowfill",

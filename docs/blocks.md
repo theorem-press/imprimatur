@@ -231,7 +231,11 @@ under the `url` profile, its Lean. The row is written
 `\LeanIndexRow{constant}{type}` by the extractor, and is the link's target;
 the viewer's back button returns. The same link is on every constant of the
 `lean` view (`\LeanConst`) and on a constant without notation
-(`\LeanMathConst`). A link needs hyperref, loaded by the paper, and a row
+(`\LeanMathConst`). A notation that is more than its constant applied to
+variables (`flagged_S(G, ts, σ)` for `Flags.any (readBackWith S G ts σ).2`)
+has its own signature, `SortAlgebra → Grammar → Array String → String →
+Bool`, in the index and as its tooltip, where the constant's type, `Flags
+→ Bool`, would mislead; its links are keyed `constant/hash`. A link needs hyperref, loaded by the paper, and a row
 to go to: a notation whose constant has no row (a notation pack's, or a
 paper without an index of notation) is set as it is, and so is everything
 without hyperref. The rows are known from the previous LaTeX run, through

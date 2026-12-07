@@ -201,7 +201,8 @@ unsafe def indexTest : TestM Unit := group "index" do
     blk "Stlc.size_pos" "prose" 4 (some "thm:Stlc.size_pos"),
     blk "Provenance" "provenance" 5, blk "Notation" "vocabulary|scope=project" 6,
     blk "Stlc.IsValue" "rules" 7 (some "fig:values"), blk "Stlc.step_app" "prose" 8,
-    blk "Untyped" "vocabulary|scope=project|types=false" 9] }
+    blk "Untyped" "vocabulary|scope=project|types=false" 9,
+    blk "Stlc.HasType" "rules" 10 (some "fig:typing")] }
   let settings : Settings := { imports := #[f.module], stripNamespaces := f.strip, document }
   let reqs : Array Request := #[
     { key := "Conventions", views := #["conventions"] }, { key := "Vocabulary", views := #["vocabulary"] },
@@ -210,7 +211,8 @@ unsafe def indexTest : TestM Unit := group "index" do
     { key := "Untyped", views := #["vocabulary|scope=project|types=false"] },
     { key := "Stlc.Ty", views := #["grammar"] }, { key := "Stlc.Tm", views := #["grammar"] },
     { key := "Stlc.size_pos", views := #["prose"] },
-    { key := "Stlc.IsValue", views := #["rules"] }, { key := "Stlc.step_app", views := #["prose"] }]
+    { key := "Stlc.IsValue", views := #["rules"] }, { key := "Stlc.step_app", views := #["prose"] },
+    { key := "Stlc.HasType", views := #["rules"] }]
   let (entries, warnings) ← exportEntries env dir settings reqs
   checkEq "extract/index/no-warnings" warnings #[]
   let bundle := renderBundle entries none
@@ -234,6 +236,17 @@ unsafe def indexTest : TestM Unit := group "index" do
   check "extract/index/vocabulary-anchor"
     ((own.splitOn "\\LeanIndexRow{Tm.app}{").length == 2 && (own.splitOn "\\LeanRef").length == 1) own
   check "extract/index/vocabulary-types" ((own.splitOn "& \\LeanCode{").length > 1) own
+  -- A notation that is more than its constant applied to variables
+  -- (`lookup Γ i = some t`, an equation, listed under `lookup`) shows its
+  -- own signature, under the key its links carry (`lookup/hash`), at the
+  -- constant's row; and its links carry that key.
+  check "extract/index/vocabulary-signature"
+    ((own.splitOn "\\LeanRuleType{lookup/").length == 2 &&
+      (own.splitOn "}{Ctx → Nat → Ty → Prop}").length == 2 &&
+      (own.splitOn "\\LeanIndexRow{lookup}{").length == 2) own
+  let typing := view "Stlc.HasType" "rules"
+  check "extract/index/link-key-of-equation"
+    ((typing.splitOn "\\LeanRef{lookup/").length > 1 && (typing.splitOn "\\LeanRef{Eq").length == 1) typing
   let untyped := view "Untyped" "vocabulary|scope=project|types=false"
   check "extract/index/vocabulary-no-types"
     ((untyped.splitOn "\\texttt{Tm.\\allowbreak app}").length == 2 && (untyped.splitOn "\\LeanCode{").length == 1) untyped

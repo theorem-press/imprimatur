@@ -251,9 +251,29 @@ the proposal above, each for a reason found in the code:
   and a control space keeps its space. A part that a hole's braces cut,
   `\mathsf{flagged}_{` of `\mathsf{flagged}_{#A}(#g, #ts, #s)`, is not
   balanced, and at first the link went on the one part of that rule that
-  was, its closing parenthesis; now the text before the brace left open,
-  less a trailing `_` or `^`, is wrapped when it stands alone:
-  `\LeanRef{flagged}{\mathsf{flagged}}_{`.
+  was, its closing parenthesis; now the text before a subscript's or a
+  superscript's brace is wrapped when it stands alone:
+  `\LeanRef{flagged}{\mathsf{flagged}}_{`. A control word's own argument
+  (`\frac{#a}{#b}`) is not cut from it: `\LeanRef{..}{\frac}{a}{b}` would
+  leave `\frac` without its arguments.
+- **A notation that is more than its constant applied to variables shows
+  its own signature.** The paper's `flagged_S(G, ts, σ)` stands for
+  `Flags.any (readBackWith S G ts σ).2`, and the type of `Flags.any`,
+  `Flags → Bool`, said nothing about the notation's holes; a reader took it
+  for the notation's type. The index now records the pattern's type as a
+  function of its variables, `SortAlgebra → Grammar → Array String → String
+  → Bool`, computed by elaborating the pattern with its variables as
+  metavariables (`Pat.signature?`), when every type is determined and the
+  pattern binds no variable (`∃ x, p` is better told by `Exists`'s type
+  than by `Prop → Prop`; `List.cons a l` has `?α` left open). Such a
+  notation's links carry the key `constant/hash` (`\LeanRef{Flags.any/3f9a1c}{…}`,
+  the hash of the template), under which the row writes
+  `\LeanRuleType{key}{signature}` to the aux file; the style links the key
+  to the constant's row and shows the signature as the tooltip, or the
+  constant's type when none was recorded. The type column of the row shows
+  the signature too. A rule headed by the library's constant but listed
+  under the project's (`Γ(x) = τ`, an equation) is keyed by the constant it
+  is listed under, so that its links find the row.
 - **Names are the paper's, not Lean's full names**, escaped as the `lean`
   view escapes them, so that `\LeanRef`, `\LeanIndexRow` and `\LeanConst`
   agree without an optional argument. Two constants that strip to one name
