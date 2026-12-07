@@ -12,8 +12,7 @@ open DirichletCharacter HurwitzZeta
 -- The zeta function and the L-functions.
 latex_notation riemannZeta s => r"\zeta(#s)"
 latex_notation LFunction χ s => r"L(#χ, #s)"
--- The real part, and the complex numbers.
-latex_notation Complex.re s => r"\Re #s" prec := 100
+-- The complex numbers; the real part is the mathlib pack's, Re(s).
 latex_notation Complex => r"\mathbb{C}"
 -- A Dirichlet character modulo N; the trivial one is written 1 by the core pack.
 latex_notation DirichletCharacter ℂ N => r"\mathrm{Char}(#N)"

@@ -55,7 +55,7 @@ The claims use four of Mathlib's definitions: the zeta function $\zeta$, the
 Dirichlet characters $\mathrm{Char}(N)$, their $L$-functions $L(\chi, s)$,
 and primitivity. None of them is elementary, and Mathlib does not define
 $\zeta$ by its Dirichlet series, which converges only to the right of
-$\Re s = 1$, but as a meromorphic function on all of $\mathbb{C}$, built from
+$\operatorname{Re}(s) = 1$, but as a meromorphic function on all of $\mathbb{C}$, built from
 the Mellin transform of a theta function. This section pulls that chain of
 definitions in from Mathlib, from the bottom up, so that the note says what
 it claims without reference to Mathlib's text: each definition uses only
@@ -225,7 +225,7 @@ value at $a$ replaced by $b$.
 
 The Hurwitz zeta function is the sum of the two parts, and the zeta
 function is the even part at the point $0$ of the circle. For
-$\Re s > 1$ these agree with the series $\sum_{n \ge 0} (n + a)^{-s}$ and
+$\operatorname{Re}(s) > 1$ these agree with the series $\sum_{n \ge 0} (n + a)^{-s}$ and
 $\sum_{n \ge 1} n^{-s}$, which Mathlib proves and this note does not need.
 
 \begin{leandefinition}[def, sum=Ewg0DTIMEo]{HurwitzZeta.hurwitzZeta}{The Hurwitz zeta function}
