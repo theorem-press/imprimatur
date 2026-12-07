@@ -261,6 +261,13 @@ the proposal above, each for a reason found in the code:
   `imprimatur.toml`.
 - **The index's type column is on by default** (`types=false` leaves it
   out), since every expected output was regenerated anyway.
+- **The table's columns are a command of the style.** Four columns did not
+  fit the paper about imprimatur, whose constants have long names: the
+  table with the types is the `LeanVocabulary` environment, whose columns
+  are `\LeanVocabularyColumns`, and in the table a constant's name breaks
+  after its dots, in its own column and in a type, so a document renews
+  the command with those columns `p` columns. (A command is not expanded
+  in a `longtable` preamble; the environment expands it first.)
 - **The tokenizer strips the wrappers in a pass of its own** (`stripRefs`,
   total, in the shared `ReadBack` module), before the tokens are made; the
   model's theorems take the tokens as given and are untouched.

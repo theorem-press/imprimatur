@@ -245,8 +245,9 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
   let sorted := rows.qsort fun a b =>
     a.1 < b.1 || (a.1 == b.1 && (a.2.1.toString < b.2.1.toString ||
       (a.2.1 == b.2.1 && a.2.2.template < b.2.2.template)))
-  let mut out := if types then
-      "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}>{\\raggedright\\arraybackslash}p{.27\\linewidth}@{\\quad}p{.3\\linewidth}@{}}\n"
+  -- With the types, the columns are the style's `\LeanVocabularyColumns`,
+  -- which a document renews.
+  let mut out := if types then "\\begin{LeanVocabulary}\n"
     else "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}p{.45\\linewidth}@{}}\n"
   let mut group : Option String := none
   let mut n := 0
@@ -260,7 +261,8 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     -- The project's constants as the paper names them, without the
     -- namespaces it strips.
     let shown := Views.stripName (← read).strip head
-    let name := s!"\\texttt\{{TeX.escape shown.toString}}"
+    -- The name breaks after its dots, in a column that wraps.
+    let name := s!"\\texttt\{{".\\allowbreak ".intercalate ((shown.toString.splitOn ".").map TeX.escape)}}"
     -- The project's constants link to their Lean, and a dependency's into
     -- its package (DESIGN §11).
     let name ← match ← srcOf head with
@@ -274,7 +276,7 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     let anchor := if n == 0 then s!"\\LeanIndexRow\{{TeX.escape shown.toString}}\{{plain}}" else ""
     let typeCol := if types then s!" & {code}" else ""
     out := out ++ s!"{anchor}${← ruleTeX r}$ & {name}{typeCol} & \\leanslot\{{head}/{n}}\{{← docSentence head}}\\\\\n"
-  out := out ++ "\\end{longtable}\n"
+  out := out ++ (if types then "\\end{LeanVocabulary}\n" else "\\end{longtable}\n")
   return out
 
 /-- The axioms every result is allowed: those of classical mathematics in Lean. -/

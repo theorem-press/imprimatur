@@ -236,12 +236,12 @@ unsafe def indexTest : TestM Unit := group "index" do
   check "extract/index/vocabulary-types" ((own.splitOn "& \\LeanCode{").length > 1) own
   let untyped := view "Untyped" "vocabulary|scope=project|types=false"
   check "extract/index/vocabulary-no-types"
-    ((untyped.splitOn "\\texttt{Tm.app}").length == 2 && (untyped.splitOn "\\LeanCode{").length == 1) untyped
+    ((untyped.splitOn "\\texttt{Tm.\\allowbreak app}").length == 2 && (untyped.splitOn "\\LeanCode{").length == 1) untyped
   -- `scope=project`: the project's notation, under the project, and not the
   -- category types the table of conventions lists.
   check "extract/index/vocabulary-project"
     ((own.splitOn "\\textit{Semantics}").length == 2 && (own.splitOn "\\textit{Lean}").length == 1 &&
-      (own.splitOn "\\texttt{Tm.app}").length > 1 && (own.splitOn "\\texttt{Ty}").length == 1) own
+      (own.splitOn "\\texttt{Tm.\\allowbreak app}").length > 1 && (own.splitOn "\\texttt{Ty}").length == 1) own
   -- A metavariable convention hides `IsValue e₂`, but not what it says
   -- (#77): the prose binds the variable in the predicate, and the table of
   -- conventions lists the metavariable, pointing to where values are shown.

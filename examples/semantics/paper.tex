@@ -386,10 +386,10 @@ The notation, grouped by where it is defined: the paper's own (\textit{Stlc})
 and Lean's. Each is written as the paper writes it, with the Lean constant it
 stands for.
 
-\begin{leannotation}[sum=httg5V78vc, dflt=VgTVkeFcO1]{Notation}{The notation of the paper}
-\begin{longtable}{@{}l@{\quad}l@{\quad}>{\raggedright\arraybackslash}p{.27\linewidth}@{\quad}p{.3\linewidth}@{}}
+\begin{leannotation}[sum=ncr9P_wgqA, dflt=VgTVkeFcO1]{Notation}{The notation of the paper}
+\begin{LeanVocabulary}
 \multicolumn{3}{@{}l}{\textit{Lean}}\\
-\LeanIndexRow{List.cons}{\{α : Type u\} → α → List α → List α}$\Gamma, x{:}\tau$ & \texttt{List.cons} & \LeanCode{%
+\LeanIndexRow{List.cons}{\{α : Type u\} → α → List α → List α}$\Gamma, x{:}\tau$ & \texttt{List.\allowbreak cons} & \LeanCode{%
 \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \LeanBound{α} → \LeanConst{List} \LeanBound{α} → \LeanConst{List} \LeanBound{α}} & \leanslot{List.cons/0}{The list whose first element is \LeanCodeInline{head}, where \LeanCodeInline{tail} is the rest of the list}\\
 \multicolumn{3}{@{}l}{\textit{Stlc}}\\
 \LeanIndexRow{Alpha}{Tm → Tm → Prop}$e =_{\alpha} e'$ & \LeanSourceRef{Stlc/Lang.lean}{89}{\texttt{Alpha}} & \LeanCode{%
@@ -400,7 +400,7 @@ $\mathit{Name}$ & \LeanSourceRef{Stlc/Lang.lean}{14}{\texttt{Atom}} & \LeanCode{
 \LeanSort{Type}} & \leanslot{Stlc.Atom/1}{Names of variables}\\
 \LeanIndexRow{Ctx}{Type}$\mathit{Context}$ & \LeanSourceRef{Stlc/Lang.lean}{122}{\texttt{Ctx}} & \LeanCode{%
 \LeanSort{Type}} & \leanslot{Stlc.Ctx/0}{Contexts: names with their types, the most recent first}\\
-\LeanIndexRow{Ctx.swap}{Atom → Atom → Ctx → Ctx}$(a\ b) \cdot \Gamma$ & \LeanSourceRef{Stlc/Safety.lean}{82}{\texttt{Ctx.swap}} & \LeanCode{%
+\LeanIndexRow{Ctx.swap}{Atom → Atom → Ctx → Ctx}$(a\ b) \cdot \Gamma$ & \LeanSourceRef{Stlc/Safety.lean}{82}{\texttt{Ctx.\allowbreak swap}} & \LeanCode{%
 \LeanConst{Atom} → \LeanConst{Atom} → \LeanConst{Ctx} → \LeanConst{Ctx}} & \leanslot{Stlc.Ctx.swap/0}{Swapping two names in a context}\\
 \LeanIndexRow{HasType}{Ctx → Tm → Ty → Prop}$\Gamma \vdash e : \tau$ & \LeanSourceRef{Stlc/Lang.lean}{131}{\texttt{HasType}} & \LeanCode{%
 \LeanConst{Ctx} → \LeanConst{Tm} → \LeanConst{Ty} → \LeanSort{Prop}} & \leanslot{Stlc.HasType/0}{Typing}\\
@@ -412,35 +412,35 @@ $v \notin \mathit{Val}$ & \LeanSourceRef{Stlc/Lang.lean}{117}{\texttt{IsValue}} 
 \LeanConst{Tm} → \LeanSort{Prop}} & \leanslot{Stlc.IsValue/1}{Values}\\
 $\mathit{Val}$ & \LeanSourceRef{Stlc/Lang.lean}{117}{\texttt{IsValue}} & \LeanCode{%
 \LeanConst{Tm} → \LeanSort{Prop}} & \leanslot{Stlc.IsValue/2}{Values}\\
-\LeanIndexRow{Names.f}{Atom}$\mathtt{f}$ & \LeanSourceRef{Stlc/Examples.lean}{17}{\texttt{Names.f}} & \LeanCode{%
+\LeanIndexRow{Names.f}{Atom}$\mathtt{f}$ & \LeanSourceRef{Stlc/Examples.lean}{17}{\texttt{Names.\allowbreak f}} & \LeanCode{%
 \LeanConst{Atom}} & \leanslot{Stlc.Names.f/0}{The name $\mathtt{f}$}\\
-\LeanIndexRow{Names.x}{Atom}$\mathtt{x}$ & \LeanSourceRef{Stlc/Examples.lean}{11}{\texttt{Names.x}} & \LeanCode{%
+\LeanIndexRow{Names.x}{Atom}$\mathtt{x}$ & \LeanSourceRef{Stlc/Examples.lean}{11}{\texttt{Names.\allowbreak x}} & \LeanCode{%
 \LeanConst{Atom}} & \leanslot{Stlc.Names.x/0}{The name $\mathtt{x}$}\\
-\LeanIndexRow{Names.y}{Atom}$\mathtt{y}$ & \LeanSourceRef{Stlc/Examples.lean}{13}{\texttt{Names.y}} & \LeanCode{%
+\LeanIndexRow{Names.y}{Atom}$\mathtt{y}$ & \LeanSourceRef{Stlc/Examples.lean}{13}{\texttt{Names.\allowbreak y}} & \LeanCode{%
 \LeanConst{Atom}} & \leanslot{Stlc.Names.y/0}{The name $\mathtt{y}$}\\
-\LeanIndexRow{Names.z}{Atom}$\mathtt{z}$ & \LeanSourceRef{Stlc/Examples.lean}{15}{\texttt{Names.z}} & \LeanCode{%
+\LeanIndexRow{Names.z}{Atom}$\mathtt{z}$ & \LeanSourceRef{Stlc/Examples.lean}{15}{\texttt{Names.\allowbreak z}} & \LeanCode{%
 \LeanConst{Atom}} & \leanslot{Stlc.Names.z/0}{The name $\mathtt{z}$, fresh for $\mathtt{x}$ and $\mathtt{y}$}\\
 \LeanIndexRow{Step}{Tm → Tm → Prop}$e \longrightarrow e'$ & \LeanSourceRef{Stlc/Lang.lean}{143}{\texttt{Step}} & \LeanCode{%
 \LeanConst{Tm} → \LeanConst{Tm} → \LeanSort{Prop}} & \leanslot{Stlc.Step/0}{Small-step reduction, call by value}\\
-\LeanIndexRow{Tm.app}{Tm → Tm → Tm}$e_{1}\; e_{2}$ & \LeanSourceRef{Stlc/Lang.lean}{30}{\texttt{Tm.app}} & \LeanCode{%
+\LeanIndexRow{Tm.app}{Tm → Tm → Tm}$e_{1}\; e_{2}$ & \LeanSourceRef{Stlc/Lang.lean}{30}{\texttt{Tm.\allowbreak app}} & \LeanCode{%
 \LeanConst{Tm} → \LeanConst{Tm} → \LeanConst{Tm}} & \leanslot{Stlc.Tm.app/0}{an application}\\
-\LeanIndexRow{Tm.atoms}{Tm → List Atom}$c \mathrel{\#} a, b, e, e'$ & \LeanSourceRef{Stlc/Lang.lean}{49}{\texttt{Tm.atoms}} & \LeanCode{%
+\LeanIndexRow{Tm.atoms}{Tm → List Atom}$c \mathrel{\#} a, b, e, e'$ & \LeanSourceRef{Stlc/Lang.lean}{49}{\texttt{Tm.\allowbreak atoms}} & \LeanCode{%
 \LeanConst{Tm} → \LeanConst{List} \LeanConst{Atom}} & \leanslot{Stlc.Tm.atoms/0}{The names that occur in a term, bound or free}\\
-\LeanIndexRow{Tm.fv}{Tm → List Atom}$a \notin \mathit{fv}{(e)}$ & \LeanSourceRef{Stlc/Safety.lean}{16}{\texttt{Tm.fv}} & \LeanCode{%
+\LeanIndexRow{Tm.fv}{Tm → List Atom}$a \notin \mathit{fv}{(e)}$ & \LeanSourceRef{Stlc/Safety.lean}{16}{\texttt{Tm.\allowbreak fv}} & \LeanCode{%
 \LeanConst{Tm} → \LeanConst{List} \LeanConst{Atom}} & \leanslot{Stlc.Tm.fv/0}{The free names of a term}\\
-$\mathit{fv}(e)$ & \LeanSourceRef{Stlc/Safety.lean}{16}{\texttt{Tm.fv}} & \LeanCode{%
+$\mathit{fv}(e)$ & \LeanSourceRef{Stlc/Safety.lean}{16}{\texttt{Tm.\allowbreak fv}} & \LeanCode{%
 \LeanConst{Tm} → \LeanConst{List} \LeanConst{Atom}} & \leanslot{Stlc.Tm.fv/1}{The free names of a term}\\
-\LeanIndexRow{Tm.lam}{Atom → Ty → Tm → Tm}$\lambda x{:}\tau.\, e$ & \LeanSourceRef{Stlc/Lang.lean}{28}{\texttt{Tm.lam}} & \LeanCode{%
+\LeanIndexRow{Tm.lam}{Atom → Ty → Tm → Tm}$\lambda x{:}\tau.\, e$ & \LeanSourceRef{Stlc/Lang.lean}{28}{\texttt{Tm.\allowbreak lam}} & \LeanCode{%
 \LeanConst{Atom} → \LeanConst{Ty} → \LeanConst{Tm} → \LeanConst{Tm}} & \leanslot{Stlc.Tm.lam/0}{an abstraction, binding $x$ in $e$}\\
-\LeanIndexRow{Tm.swap}{Atom → Atom → Tm → Tm}$(a\ b) \cdot e$ & \LeanSourceRef{Stlc/Lang.lean}{42}{\texttt{Tm.swap}} & \LeanCode{%
+\LeanIndexRow{Tm.swap}{Atom → Atom → Tm → Tm}$(a\ b) \cdot e$ & \LeanSourceRef{Stlc/Lang.lean}{42}{\texttt{Tm.\allowbreak swap}} & \LeanCode{%
 \LeanConst{Atom} → \LeanConst{Atom} → \LeanConst{Tm} → \LeanConst{Tm}} & \leanslot{Stlc.Tm.swap/0}{Swapping two names throughout a term: bound, binding and free occurrences alike}\\
-\LeanIndexRow{Tm.unit}{Tm}$()$ & \LeanSourceRef{Stlc/Lang.lean}{32}{\texttt{Tm.unit}} & \LeanCode{%
+\LeanIndexRow{Tm.unit}{Tm}$()$ & \LeanSourceRef{Stlc/Lang.lean}{32}{\texttt{Tm.\allowbreak unit}} & \LeanCode{%
 \LeanConst{Tm}} & \leanslot{Stlc.Tm.unit/0}{the unit value}\\
-\LeanIndexRow{Tm.var}{Atom → Tm}$x$ & \LeanSourceRef{Stlc/Lang.lean}{26}{\texttt{Tm.var}} & \LeanCode{%
+\LeanIndexRow{Tm.var}{Atom → Tm}$x$ & \LeanSourceRef{Stlc/Lang.lean}{26}{\texttt{Tm.\allowbreak var}} & \LeanCode{%
 \LeanConst{Atom} → \LeanConst{Tm}} & \leanslot{Stlc.Tm.var/0}{a variable}\\
-\LeanIndexRow{Ty.arrow}{Ty → Ty → Ty}$\tau_{1} \to \tau_{2}$ & \LeanSourceRef{Stlc/Lang.lean}{21}{\texttt{Ty.arrow}} & \LeanCode{%
+\LeanIndexRow{Ty.arrow}{Ty → Ty → Ty}$\tau_{1} \to \tau_{2}$ & \LeanSourceRef{Stlc/Lang.lean}{21}{\texttt{Ty.\allowbreak arrow}} & \LeanCode{%
 \LeanConst{Ty} → \LeanConst{Ty} → \LeanConst{Ty}} & \leanslot{Stlc.Ty.arrow/0}{functions}\\
-\LeanIndexRow{Ty.base}{Ty}$\mathsf{b}$ & \LeanSourceRef{Stlc/Lang.lean}{19}{\texttt{Ty.base}} & \LeanCode{%
+\LeanIndexRow{Ty.base}{Ty}$\mathsf{b}$ & \LeanSourceRef{Stlc/Lang.lean}{19}{\texttt{Ty.\allowbreak base}} & \LeanCode{%
 \LeanConst{Ty}} & \leanslot{Stlc.Ty.base/0}{the base type}\\
 \LeanIndexRow{lookup}{Ctx → Atom → Option Ty}$\Gamma(x) = \tau$ & \LeanSourceRef{Stlc/Lang.lean}{128}{\texttt{lookup}} & \LeanCode{%
 \LeanConst{Ctx} → \LeanConst{Atom} → \LeanConst{Option} \LeanConst{Ty}} & \leanslot{Stlc.lookup/0}{The type of a name in a context}\\
@@ -448,7 +448,7 @@ $\mathit{fv}(e)$ & \LeanSourceRef{Stlc/Safety.lean}{16}{\texttt{Tm.fv}} & \LeanC
 \LeanConst{Atom} → \LeanConst{Tm} → \LeanConst{Tm} → \LeanConst{Tm}} & \leanslot{Stlc.subst/0}{Capture-avoiding substitution of \LeanCodeInline{u} for \LeanCodeInline{x} in \LeanCodeInline{e}}\\
 \LeanIndexRow{swapAtom}{Atom → Atom → Atom → Atom}$(a\ b)(c)$ & \LeanSourceRef{Stlc/Lang.lean}{38}{\texttt{swapAtom}} & \LeanCode{%
 \LeanConst{Atom} → \LeanConst{Atom} → \LeanConst{Atom} → \LeanConst{Atom}} & \leanslot{Stlc.swapAtom/0}{Swapping two names: \LeanCodeInline{a} becomes \LeanCodeInline{b}, \LeanCodeInline{b} becomes \LeanCodeInline{a}, and other names are unchanged}\\
-\end{longtable}
+\end{LeanVocabulary}
 \end{leannotation}
 
 \end{document}

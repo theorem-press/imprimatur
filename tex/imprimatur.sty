@@ -242,6 +242,26 @@
 \else
   \newcommand\imprimatur@tip[2]{#2}
 \fi
+% The index of notation with its type column is a longtable whose columns,
+% the notation, the constant, its type and its description, are
+% \LeanVocabularyColumns. A document whose constants have long names renews
+% it, say with the constant's column a p column: the view breaks a name
+% after its dots.
+\newcommand\LeanVocabularyColumns{@{}l@{\quad}l@{\quad}>{\raggedright\arraybackslash}p{.27\linewidth}@{\quad}p{.3\linewidth}@{}}
+% In the table, a constant's name in a type (\LeanConst) breaks after its
+% dots too; elsewhere a name is one word.
+\newcommand\imprimatur@name[1]{#1}
+\ExplSyntaxOn
+\newcommand\imprimatur@breakablename[1]
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl { . } { .\allowbreak }
+    \tl_use:N \l_tmpa_tl
+  }
+\ExplSyntaxOff
+\newenvironment{LeanVocabulary}{%
+  \let\imprimatur@name\imprimatur@breakablename
+  \expandafter\longtable\expandafter{\LeanVocabularyColumns}}{\endlongtable}
 
 % ---------------------------------------------------------------------------
 % The lean view (DESIGN 7.3): semantic macros for tokens, in the manner of
@@ -261,7 +281,7 @@
 \newcommand\LeanSpace[1]{\hspace*{#1\fontcharwd\font`m}}
 \newcommand\LeanKeyword[1]{\textbf{#1}}
 \newcommand\LeanSort[1]{\textbf{#1}}
-\newcommand\LeanConst[1]{\imprimatur@linked{#1}{#1}}
+\newcommand\LeanConst[1]{\imprimatur@linked{#1}{\imprimatur@name{#1}}}
 \newcommand\LeanBound[1]{\textsl{#1}}
 \newcommand\LeanNumber[1]{#1}
 \newcommand\LeanString[1]{#1}
@@ -281,7 +301,7 @@
   \definecolor{leanstring}{HTML}{A31515}
   \renewcommand\LeanKeyword[1]{\textcolor{leankeyword}{\textbf{#1}}}
   \renewcommand\LeanSort[1]{\textcolor{leansort}{\textbf{#1}}}
-  \renewcommand\LeanConst[1]{\imprimatur@linked{#1}{\textcolor{leanconst}{#1}}}
+  \renewcommand\LeanConst[1]{\imprimatur@linked{#1}{\textcolor{leanconst}{\imprimatur@name{#1}}}}
   \renewcommand\LeanBound[1]{\textcolor{leanbound}{\textsl{#1}}}
   \renewcommand\LeanNumber[1]{\textcolor{leannumber}{#1}}
   \renewcommand\LeanString[1]{\textcolor{leanstring}{#1}}

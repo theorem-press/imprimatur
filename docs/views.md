@@ -281,7 +281,12 @@ view notes what it displays). Each table is a `longtable`, which
   as Lean prints it, is a column, left out with `types=false`; and the
   constant's first row is the target of the links from its notation in
   every formula, and holds the type its tooltips show
-  ([blocks.md](blocks.md#links-to-the-index-of-notation)).
+  ([blocks.md](blocks.md#links-to-the-index-of-notation)). The table with
+  the types is the `LeanVocabulary` environment of `imprimatur.sty`, whose
+  columns are `\LeanVocabularyColumns`: a document whose constants have
+  long names renews that command, say with the constant's column a `p`
+  column: in the table, a name breaks after its dots, in that column and
+  in a type.
   `examples/semantics` ends with such an index.
 - **`provenance`**: each theorem the document states, in document order, with
   its kind and number (from its label's prefix: `thm:`, `lem:`, `prop:`,
