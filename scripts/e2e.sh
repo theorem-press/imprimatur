@@ -35,7 +35,9 @@ compare() {  # compare GOT EXPECTED-FILE NAME [loose]
   # the fonts lualatex loads differ by TeX Live version and move the line
   # breaks (`in-come`, uktax, December 2026); an underscore in typewriter
   # text is in the extracted text or not by poppler version; the typewriter
-  # apostrophe comes out as U+2019 or U+0027 by font version. The differences
+  # apostrophe comes out as U+2019 or U+0027 by font version; and TeX Live
+  # 2022's lualatex labels the pound sign of one text font as č (uktax's
+  # index, 10 of 276), which is read as £. The differences
   # shown are runs of the canonical texts, each with some context, so that
   # they are what the comparison saw and not the lines that merely break or
   # space differently (a line diff of a 19-page note showed 40 lines of
@@ -57,9 +59,9 @@ compare() {  # compare GOT EXPECTED-FILE NAME [loose]
 }
 
 canon() {  # the text as a loose comparison sees it (compare, above); canon_py is the same in Python
-  tr -d '[:space:]_-' | sed "s/’/'/g"
+  tr -d '[:space:]_-' | sed "s/’/'/g; s/č/£/g"
 }
-canon_py='lambda t: "".join(t.split()).replace("_", "").replace("-", "").replace("\u2019", "\x27")'
+canon_py='lambda t: "".join(t.split()).replace("_", "").replace("-", "").replace("\u2019", "\x27").replace("č", "£")'
 
 stripped_diff() {  # stripped_diff WANT GOT: the runs that differ between the canonical texts
   python3 - "$1" "$2" "$canon_py" <<'PY'

@@ -664,9 +664,9 @@ benefit charge in pounds, “L
 is £60,000” (ITEPA 2003 sec-
 tion 681B(1)(a))
 σp hicbcStep X in ITEPA 2003 s. 681C(2):
-č200
+£200
 θp hicbcThreshold L in ITEPA 2003 s.
-681B(1)(a): č60,000
+681B(1)(a): £60,000
 ςp hicbcX The step X of the charge in
 pounds, “X is £200” (section
 681C(2))
@@ -784,7 +784,7 @@ tions (ticks)
 NI(y) class1Of Primary Class 1 (ticks) for
 wages y (pounds) below pen-
 sionable age, 2025-26: 8 %
-from č12,570 to č50,270, 2 %
+from £12,570 to £50,270, 2 %
 above
 HICBC(a, cb) hicbc The high income child benefit
 charge in pence for adjusted
@@ -817,8 +817,8 @@ kbk∞
 lo above Length of the part of [a, b]
 that lies above lo
 B(t) bandTax Tax on Step 3 income t at 20
-/ 40 / 45 % (limits č37,700
-and č125,140), in ticks
+/ 40 / 45 % (limits £37,700
+and £125,140), in ticks
 burdenScot(y) burdenPence An employee’s income tax +
 Class 1 (pence) for wages y,
 Scottish or not
@@ -836,7 +836,7 @@ CB(ks) childBenefit Child benefit for the year, S.I.
 NI (y) class1Of Primary Class 1 (ticks) for
 wages y pounds below pen-
 sionable age, 2025-26 (8 %
-from č12,570 to č50,270, 2 %
+from £12,570 to £50,270, 2 %
 above)
 £y gbp Pounds to pence: the same
 amount as 100 times the
@@ -847,8 +847,8 @@ in pence
 HICBCp(a, cb) hicbc The same for any year’s pa-
 rameters
 HICBCcb(j) hicbcAt The charge (pounds) at ad-
-justed net income č60,000 +
-č200 j, for child benefit cb
+justed net income £60,000 +
+£200 j, for child benefit cb
 (pence)
 Sp(N) nsStep3 Step 3 income (pence) of an
 individual whose only income
