@@ -220,6 +220,41 @@ block gets `srcbase=`, the template with the commit filled in and
 `\LeanSourceRef` makes each text a link. It follows the commit, and is
 removed, like `src=`.
 
+## Links to the index of notation
+
+A reader who meets `e ⟶ e'` and wants to know what `⟶` is can click it: the
+extractor wraps a notation's own symbols in `\LeanRef{constant}{symbols}`,
+and `imprimatur.sty` links them to the constant's row in the index of
+notation (the `vocabulary` view, [views.md](views.md#views-that-index-the-document)),
+which gives the constant's name, its type as Lean prints it, its gloss and,
+under the `url` profile, its Lean. The row is written
+`\LeanIndexRow{constant}{type}` by the extractor, and is the link's target;
+the viewer's back button returns. The same link is on every constant of the
+`lean` view (`\LeanConst`) and on a constant without notation
+(`\LeanMathConst`). A link needs hyperref, loaded by the paper, and a row
+to go to: a notation whose constant has no row (a notation pack's, or a
+paper without an index of notation) is set as it is, and so is everything
+without hyperref. The rows are known from the previous LaTeX run, through
+the aux file, as a `\ref` is, so a new index links on the run after it.
+
+The wrapper costs the spliced TeX some readability, a design discussed in
+[constant-types.md](constant-types.md): `\LeanProse{… $\neg (\val
+\LeanRef{Step}{\longrightarrow} e)$ …}`. It goes on a notation's symbols,
+not on its arguments and not on its punctuation; a paper that wants its
+TeX plain turns the wrappers off in its notation module, with
+`latex_style links := off` ([notation.md](notation.md#latex_style)), and
+keeps the index.
+
+With `\usepackage[tooltips]{imprimatur}`, the type is also shown when the
+pointer rests on the symbols, on a constant of the `lean` view or on a
+`\LeanMathConst`, in the viewers that show form-field tooltips: Acrobat and
+the poppler viewers (Evince, Okular), not the browsers' built-in viewers
+(spike [S3](spikes/S3-pdf-tooltips.md)). The option loads pdfcomment, which
+loads hyperref, so a paper that gives hyperref options loads hyperref before
+imprimatur. The type text is Lean's own pretty-printing, as the `lean` view
+is, not the paper's notation, and is not read back
+([trust.md](trust.md#what-is-not-checked)).
+
 ## Slots
 
 A slot's text is carried over each time the block is regenerated, matched by

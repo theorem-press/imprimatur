@@ -175,6 +175,19 @@ With `[manifests] blueprint = true`, leanblueprint's `\lean{…}` and
   reported;
 - `strip` leaves blueprint markup alone.
 
+## What is not checked
+
+The index of notation gives each constant's type, and the `tooltips` option
+of `imprimatur.sty` shows it where the constant's notation is
+([blocks.md](blocks.md#links-to-the-index-of-notation)). The text is
+Lean's own pretty-printing of the type, as the `lean` view is, not the
+paper's notation: it is not read back, and the validation theorems say
+nothing of it. What they cover is unchanged by the links: the wrapper
+`\LeanRef{constant}{…}` the extractor puts around a notation's symbols is
+dropped by the reader's tokenizer before a formula is read back
+(`stripRefs` in the shared `ReadBack` module), so a formula reads as it is
+written without the links.
+
 ## In CI
 
 Run `imprimatur check` in CI and before submitting. It exits non-zero on

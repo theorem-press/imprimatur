@@ -277,8 +277,12 @@ view notes what it displays). Each table is a `longtable`, which
   headed by a library constant (`Γ(x) = τ`, an equation) is listed under the
   project's constant it mentions, and the types the `conventions` table lists
   are left out. Under the `url` profile each of the project's constants links
-  to its Lean ([blocks.md](blocks.md#source-links)). `examples/semantics`
-  ends with such an index.
+  to its Lean ([blocks.md](blocks.md#source-links)). Each constant's type,
+  as Lean prints it, is a column, left out with `types=false`; and the
+  constant's first row is the target of the links from its notation in
+  every formula, and holds the type its tooltips show
+  ([blocks.md](blocks.md#links-to-the-index-of-notation)).
+  `examples/semantics` ends with such an index.
 - **`provenance`**: each theorem the document states, in document order, with
   its kind and number (from its label's prefix: `thm:`, `lem:`, `prop:`,
   `cor:`, `def:`, `claim:`, written Thm., Lemma, Prop., Cor., Def., Claim), its declaration

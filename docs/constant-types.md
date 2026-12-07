@@ -1,7 +1,9 @@
 # A constant's type where the reader meets it
 
-*Design for #157. Status: proposed, 2026-12-07; nothing implemented. The
-viewer experiment behind it is [spike S3](spikes/S3-pdf-tooltips.md).*
+*Design for #157, written 2026-12-07 and implemented the same day, with the
+differences recorded at the end. The viewer experiment behind it is
+[spike S3](spikes/S3-pdf-tooltips.md); what was built is documented in
+[blocks.md](blocks.md#links-to-the-index-of-notation).*
 
 ## The request
 
@@ -229,3 +231,41 @@ the parser. `docs/trust.md` gets a line for each.
 
 Each step is a pull request on its own; the first changes no theorem, the
 second a trusted function by one case, the third the style alone.
+
+## What was built, and where it differs
+
+All three steps, in one pull request, each a commit. The differences from
+the proposal above, each for a reason found in the code:
+
+- **The wrapper goes on a notation's symbols, not around the whole
+  formula.** pdfTeX forbids a link inside a link, and a wrapper around a
+  rule's output would nest for `IsValue v ⟶ e`; a link around a formula
+  that breaks across lines fails too. So `\LeanRef{constant}{…}` wraps each
+  literal part of a template that stands alone (balanced, outside another
+  part's braces) and carries a letter or a control word; a notation of
+  punctuation alone has every part wrapped. Arguments and punctuation are
+  outside it, which also keeps the TeX shorter: `$\neg (\val
+  \LeanRef{Step}{\longrightarrow} e)$`. A part that cannot go into a
+  macro's argument is left alone: one with an alignment (`&`, `\\`), an
+  environment, or one of a `\left`…`\right` pair; so is spacing (`\;`),
+  and a control space keeps its space.
+- **Names are the paper's, not Lean's full names**, escaped as the `lean`
+  view escapes them, so that `\LeanRef`, `\LeanIndexRow` and `\LeanConst`
+  agree without an optional argument. Two constants that strip to one name
+  share a target; hyperref warns of the duplicate.
+- **No wrapper for a notation pack's rule, or for a form that is no
+  constant** (the arrow): the index lists packs only on request, and a link
+  to no row is noise in the source.
+- **The switch is `latex_style links := off`** in the notation module, where
+  the renderer's other conventions are, rather than a key of
+  `imprimatur.toml`.
+- **The index's type column is on by default** (`types=false` leaves it
+  out), since every expected output was regenerated anyway.
+- **The tokenizer strips the wrappers in a pass of its own** (`stripRefs`,
+  total, in the shared `ReadBack` module), before the tokens are made; the
+  model's theorems take the tokens as given and are untouched.
+- **The tooltip's type text travels through the aux file** from
+  `\LeanIndexRow`, as proposed; pdfcomment's `\pdftooltip` keeps a symbol's
+  spacing in maths, so no overlay was needed. Under lualatex it needs the
+  `luatex85` package, which a minimal TeX Live lacks.
+
