@@ -1063,8 +1063,12 @@ mutual
     -- notation of punctuation alone (`|#x|`) has them all wrapped, so that
     -- its symbols still link, and a notation with both leaves its
     -- punctuation (`(#a, #b)`'s parentheses and comma, `#e \; #e'`'s space)
-    -- alone. A pack's rule is not wrapped, as the index lists packs only on
-    -- request, nor a rule for a form that is no constant (the arrow).
+    -- alone. A part that a hole's braces cut (`\mathsf{flagged}_{` of
+    -- `\mathsf{flagged}_{#A}(#g)`) has the text before the brace left open
+    -- wrapped, less a trailing `_` or `^`, when that stands alone:
+    -- `\LeanRef{flagged}{\mathsf{flagged}}_{`. A pack's rule is not
+    -- wrapped, as the index lists packs only on request, nor a rule for a
+    -- form that is no constant (the arrow).
     let wrapName := TeX.escape (Views.stripName (← read).strip r.pat.head).toString
     -- A part of an alignment (`&`, `\\`), of an environment or of a
     -- `\left`…`\right` pair cannot go into a macro's argument; spacing
@@ -1077,25 +1081,63 @@ mutual
         !has t "\\\\" && !has t "\\begin" && !has t "\\end" && !has t "\\left" && !has t "\\right"
     -- A control symbol (`\;`) has no letter; a control word has.
     let hasSymbol (t : String) : Bool := t.any Char.isAlpha
-    let anySymbol := Id.run do
+    -- The index of the first brace a part leaves open, for a part that ends
+    -- inside it.
+    let unmatchedOpen (t : String) : Option Nat := Id.run do
       let mut d := 0
-      let mut any := false
-      for p in parts do
-        if let .inl t := p then
-          if standsAlone t d && hasSymbol t then any := true
-          d := TeX.braceDepth t d
-      return any
-    let links := (← read).links && !r.origin.startsWith "pack " && (← getEnv).contains r.pat.head
-    let wrap (t : String) (depth : Nat) : String :=
-      if links && standsAlone t depth && (hasSymbol t || !anySymbol) then
-        -- The spaces around go outside, but a control space (`\ `) keeps its.
+      let mut esc := false
+      let mut opened : Option Nat := none
+      let mut i := 0
+      for c in t.toList do
+        if esc then esc := false
+        else if c == '\\' then esc := true
+        else if c == '{' then
+          if d == 0 then opened := some i
+          d := d + 1
+        else if c == '}' then
+          d := d - 1
+          if d == 0 then opened := none
+        i := i + 1
+      return if d > 0 then opened else none
+    -- What a part has to wrap, as the text before it, the text wrapped and
+    -- the text after: a part that stands alone, less the spaces around it
+    -- (a control space, `\ `, keeps its); else the text before the brace a
+    -- part at depth 0 leaves open, less a trailing `_` or `^`, when that
+    -- stands alone.
+    let toWrap (t : String) (depth : Nat) : Option (String × String × String) :=
+      if standsAlone t depth then
         let lead := String.ofList (t.toList.takeWhile Char.isWhitespace)
         let trail := String.ofList (t.toList.reverse.takeWhile Char.isWhitespace).reverse
         let core := t.trimAscii.toString
         let (core, trail) := if core.endsWith "\\" && !trail.isEmpty then
             (core ++ " ", (trail.drop 1).toString) else (core, trail)
-        s!"{lead}\\LeanRef\{{wrapName}}\{{core}}{trail}"
-      else t
+        some (lead, core, trail)
+      else if depth == 0 then
+        match unmatchedOpen t with
+        | some i =>
+          let pre := (t.toList.take i).reverse.dropWhile
+            (fun (c : Char) => c.isWhitespace || c == '_' || c == '^') |>.reverse
+          let lead := String.ofList (pre.takeWhile Char.isWhitespace)
+          let core := String.ofList (pre.drop lead.length)
+          let rest := String.ofList (t.toList.drop pre.length)
+          if standsAlone core 0 then some (lead, core, rest) else none
+        | none => none
+      else none
+    let anySymbol := Id.run do
+      let mut d := 0
+      let mut any := false
+      for p in parts do
+        if let .inl t := p then
+          if let some (_, core, _) := toWrap t d then
+            if hasSymbol core then any := true
+          d := TeX.braceDepth t d
+      return any
+    let links := (← read).links && !r.origin.startsWith "pack " && (← getEnv).contains r.pat.head
+    let wrap (t : String) (depth : Nat) : String :=
+      match (if links then toWrap t depth else none) with
+      | some (lead, core, rest) =>
+        if hasSymbol core || !anySymbol then s!"{lead}\\LeanRef\{{wrapName}}\{{core}}{rest}" else t
+      | none => t
     let mut out : Array Doc := #[]
     let mut depth := 0
     let mut holeIdx := 0

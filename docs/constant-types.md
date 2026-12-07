@@ -248,7 +248,12 @@ the proposal above, each for a reason found in the code:
   \LeanRef{Step}{\longrightarrow} e)$`. A part that cannot go into a
   macro's argument is left alone: one with an alignment (`&`, `\\`), an
   environment, or one of a `\left`…`\right` pair; so is spacing (`\;`),
-  and a control space keeps its space.
+  and a control space keeps its space. A part that a hole's braces cut,
+  `\mathsf{flagged}_{` of `\mathsf{flagged}_{#A}(#g, #ts, #s)`, is not
+  balanced, and at first the link went on the one part of that rule that
+  was, its closing parenthesis; now the text before the brace left open,
+  less a trailing `_` or `^`, is wrapped when it stands alone:
+  `\LeanRef{flagged}{\mathsf{flagged}}_{`.
 - **Names are the paper's, not Lean's full names**, escaped as the `lean`
   view escapes them, so that `\LeanRef`, `\LeanIndexRow` and `\LeanConst`
   agree without an optional argument. Two constants that strip to one name

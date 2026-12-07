@@ -44,8 +44,7 @@ Definition 1 (The terms of the theta function).
 Definition 2 (Jacobi’s theta function).
 θ(z, τ) =
 X
-n∈Z
-θn(z, τ)
+n∈Zθn(z, τ)
 Definition 3 (The terms of its derivative).
 θ′
 n(z, τ) = 2 · π · i · n · θn(z, τ)
@@ -53,8 +52,7 @@ Definition 4 (The derivative of the theta function).
 θ′
 (z, τ) =
 X
-n∈Z
-θ′
+n∈Zθ′
 n(z, τ)
 Definition 5 (A variant of the derivative).
 θ′′
@@ -69,19 +67,19 @@ following facts, in which a and x are real and the kernel is taken at the image
 of a on the circle.
 Fact 1 (The even kernel).
 K+
-a (x) = e−π·a2
+a(x) = e−π·a2
 ·x
 · θ(a · i · x, i · x)
 Fact 2 (The cosine kernel).
 Kcos
-a (x) = θ(a, i · x)
+a(x) = θ(a, i · x)
 Fact 3 (The odd kernel).
 K−
-a (x) = θ′′
+a(x) = θ′′
 (a, i · x)
 Fact 4 (The sine kernel).
 Ksin
-a (x) = θ′
+a(x) = θ′
 (a, i · x)/(−2 · π)
 The Mellin transform of a function f on (0, ∞) with values in a complex
 normed space E is the integral below. The bullet in z • v is the product of
@@ -91,8 +89,7 @@ number is both.
 Definition 6 (The Mellin transform).
 M(f)(s) =
 Z
-(0,∞)
-ts−1
+(0,∞)ts−1
 • f t dt
 A pair P of functions related by a functional equation under x 7→ 1/x has
 two functions fP and gP on (0, ∞) with values in E, a weight kP , a root number
@@ -140,8 +137,7 @@ Definition 10 (Euler’s integral).
 R
 (s) =
 Z
-(0,∞)
-exp(−x) · xs−1
+(0,∞) exp(−x) · xs−1
 dx
 Fact 5 (The Gamma function, where the integral converges).
 0 < Re(s) =⇒ Γ(s) = Γ
@@ -160,22 +156,22 @@ by hand at s = 0, where both the completed function and ΓR vanish: f[a 7→ b]
 is the function f with its value at a replaced by b.
 Definition 12 (The completed even Hurwitz zeta function).
 Λ+
-a (s) = ΛP+
+a(s) = ΛP+
 a
 (s/2)/2
 Definition 13 (The completed odd Hurwitz zeta function).
 Λ−
-a (s) = ΛP−
+a(s) = ΛP−
 a
 ((s + 1)/2)/2
 Definition 14 (The even part of the Hurwitz zeta function).
 ζ+
 a = (λs. Λ+
-a (s)/ΓR(s))[0 7→ (−1/2 if a = 0, else 0)]
+a(s)/ΓR(s))[0 7→ (−1/2 if a = 0, else 0)]
 Definition 15 (The odd part).
 ζ−
-a (s) = Λ−
-a (s)/ΓR(s + 1)
+a(s) = Λ−
+a(s)/ΓR(s + 1)
 The Hurwitz zeta function is the sum of the two parts, and the zeta function
 is the even part at the point 0 of the circle. For Re(s) > 1 these agree with the
 series
@@ -188,8 +184,8 @@ n≥1 n−s
 not need.
 Definition 16 (The Hurwitz zeta function).
 ζa(s) = ζ+
-a (s) + ζ−
-a (s)
+a(s) + ζ−
+a(s)
 Definition 17 (The zeta function).
 ζ = ζ+
 0
@@ -282,6 +278,7 @@ NumberTheory/
 LSeries/
 HurwitzZetaEven.lean:95
 standard
+Result Lean Source Axioms
 Fact 3, p. 2 oddKernel def Mathlib/
 NumberTheory/
 LSeries/
@@ -297,7 +294,7 @@ SpecialFunctions/
 Gamma/
 Basic.lean:319
 standard
-Fact 6, p. 4 Gamma add one Mathlib/Analysis/
+Fact 6, p. 3 Gamma add one Mathlib/Analysis/
 SpecialFunctions/
 Gamma/
 Basic.lean:312
@@ -305,7 +302,7 @@ standard
 Claim 1, p. 5 riemannHypothesis Riemann/
 Statements.lean:17
 sorry
-Claim 2, p. 6 riemannZeta eq zero re Riemann/
+Claim 2, p. 5 riemannZeta eq zero re Riemann/
 Statements.lean:20
 sorry
 Claim 3, p. 6 LFunction ne zero of half lt re Riemann/
@@ -553,9 +550,9 @@ Type u_7}  [inst :
 NormedAddCommGroup G]
  [NormedSpace R G] 
 {x : MeasurableSpace
-α} 
-MeasureTheory.Measure
-α  (α  G)  G
+α}  MeasureTheory.
+Measure α  (α  G) 
+G
 The Bochner integra
 a QuotientAddGroup.mk {α : Type u_1} 
 [inst : AddGroup α] 
@@ -746,8 +743,8 @@ Type u_5} 
 [TopologicalSpace α]
  (β  α)  optParam
 (SummationFilter β)
-(SummationFilter.unconditional
-β)  α
+(SummationFilter.
+unconditional β)  α
 P
 ’ i, f i is the unc
 ditional sum of f if it

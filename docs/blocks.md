@@ -240,7 +240,9 @@ the aux file, as a `\ref` is, so a new index links on the run after it.
 The wrapper costs the spliced TeX some readability, a design discussed in
 [constant-types.md](constant-types.md): `\LeanProse{… $\neg (\val
 \LeanRef{Step}{\longrightarrow} e)$ …}`. It goes on a notation's symbols,
-not on its arguments and not on its punctuation; a paper that wants its
+not on its arguments and not on its punctuation (a symbol that a hole's
+subscript follows, `\mathsf{flagged}_{#A}`, is wrapped before the
+subscript); a paper that wants its
 TeX plain turns the wrappers off in its notation module, with
 `latex_style links := off` ([notation.md](notation.md#latex_style)), and
 keeps the index.

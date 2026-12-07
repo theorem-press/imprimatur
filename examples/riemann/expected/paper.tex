@@ -70,29 +70,29 @@ Jacobi's theta function is a series over the integers, and its derivative
 in the first variable is the series of the derivatives of the terms. A
 variant of the derivative, $\theta''$, is what the odd kernel below needs.
 
-\begin{leandefinition}[def, sum=U6_9v0Oi1m]{jacobiTheta₂_term}{The terms of the theta function}
+\begin{leandefinition}[def, sum=E18lENrI2z]{jacobiTheta₂_term}{The terms of the theta function}
 \label{def:jacobiThetau2082_term}
-\[\LeanMath{\begin{aligned}\theta_{n}(z, \tau\LeanRef{jacobiTheta₂\_term}{)} &= e^{2 \cdot \LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot n \cdot z + \LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot n^{2} \cdot \tau}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau) &= \LeanRef{exp}{e}^{2 \cdot \LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot n \cdot z + \LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot n^{2} \cdot \tau}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=XeQ-0PEpBN]{jacobiTheta₂}{Jacobi's theta function}
+\begin{leandefinition}[def, sum=Ig3F2xREcv]{jacobiTheta₂}{Jacobi's theta function}
 \label{def:jacobiThetau2082}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂}{\theta(}z, \tau) &= \sum_{n \in \mathbb{Z}} \theta_{n}(z, \tau\LeanRef{jacobiTheta₂\_term}{)}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂}{\theta(}z, \tau) &= \LeanRef{tsum}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau)\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=LMvKOXCnQd]{jacobiTheta₂'_term}{The terms of its derivative}
+\begin{leandefinition}[def, sum=1SvhvMVAoV]{jacobiTheta₂'_term}{The terms of its derivative}
 \label{def:jacobiThetau2082'_term}
-\[\LeanMath{\begin{aligned}\theta'_{n}(z, \tau\LeanRef{jacobiTheta₂'\_term}{)} &= 2 \cdot \LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot n \cdot \theta_{n}(z, \tau\LeanRef{jacobiTheta₂\_term}{)}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'\_term}{\theta'}_{n}(z, \tau) &= 2 \cdot \LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot n \cdot \LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau)\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=Jxp7GVD8Qp]{jacobiTheta₂'}{The derivative of the theta function}
+\begin{leandefinition}[def, sum=Dy-eQPbpEJ]{jacobiTheta₂'}{The derivative of the theta function}
 \label{def:jacobiThetau2082'}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'}{\theta'(}z, \tau) &= \sum_{n \in \mathbb{Z}} \theta'_{n}(z, \tau\LeanRef{jacobiTheta₂'\_term}{)}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'}{\theta'(}z, \tau) &= \LeanRef{tsum}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂'\_term}{\theta'}_{n}(z, \tau)\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=MPwEv7BIWm]{HurwitzZeta.jacobiTheta₂''}{A variant of the derivative}
+\begin{leandefinition}[def, sum=g8q0pkQ_x6]{HurwitzZeta.jacobiTheta₂''}{A variant of the derivative}
 \label{def:HurwitzZeta.jacobiThetau2082''}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂''}{\theta''(}z, \tau) &= e^{\LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot z^{2} \cdot \tau} \cdot (\LeanRef{jacobiTheta₂'}{\theta'(}z \cdot \tau, \tau) / (2 \cdot \LeanRef{ofReal}{\pi} \cdot \mathrm{i}) + z \cdot \LeanRef{jacobiTheta₂}{\theta(}z \cdot \tau, \tau))\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂''}{\theta''(}z, \tau) &= \LeanRef{exp}{e}^{\LeanRef{ofReal}{\pi} \cdot \mathrm{i} \cdot z^{2} \cdot \tau} \cdot (\LeanRef{jacobiTheta₂'}{\theta'(}z \cdot \tau, \tau) / (2 \cdot \LeanRef{ofReal}{\pi} \cdot \mathrm{i}) + z \cdot \LeanRef{jacobiTheta₂}{\theta(}z \cdot \tau, \tau))\end{aligned}}\]
 \end{leandefinition}
 
 Four kernels on $(0, \infty)$, indexed by a point $a$ of the circle
@@ -101,24 +101,24 @@ the even and odd parts of the Hurwitz zeta function. They are Mathlib's
 irreducible definitions, characterised by the following facts, in which $a$
 and $x$ are real and the kernel is taken at the image of $a$ on the circle.
 
-\begin{leanfact}[sum=KLdTeU1vtr]{HurwitzZeta.evenKernel_def}{The even kernel}
+\begin{leanfact}[sum=Y4T5r5dDve]{HurwitzZeta.evenKernel_def}{The even kernel}
 \label{fact:HurwitzZeta.evenKernel_def}
-\[\LeanMath{K^{+}_{a}(x\LeanRef{evenKernel}{)} = e^{-\LeanRef{ofReal}{\pi} \cdot a^{2} \cdot x} \cdot \LeanRef{jacobiTheta₂}{\theta(}a \cdot \mathrm{i} \cdot x, \mathrm{i} \cdot x)}\]
+\[\LeanMath{\LeanRef{evenKernel}{K^{+}}_{a}(x) = \LeanRef{exp}{e}^{-\LeanRef{ofReal}{\pi} \cdot a^{2} \cdot x} \cdot \LeanRef{jacobiTheta₂}{\theta(}a \cdot \mathrm{i} \cdot x, \mathrm{i} \cdot x)}\]
 \end{leanfact}
 
-\begin{leanfact}[sum=qfaJMQDPL2]{HurwitzZeta.cosKernel_def}{The cosine kernel}
+\begin{leanfact}[sum=tU9ACXaHk5]{HurwitzZeta.cosKernel_def}{The cosine kernel}
 \label{fact:HurwitzZeta.cosKernel_def}
-\[\LeanMath{K^{\cos}_{a}(x\LeanRef{cosKernel}{)} = \LeanRef{jacobiTheta₂}{\theta(}a, \mathrm{i} \cdot x)}\]
+\[\LeanMath{\LeanRef{cosKernel}{K^{\cos}}_{a}(x) = \LeanRef{jacobiTheta₂}{\theta(}a, \mathrm{i} \cdot x)}\]
 \end{leanfact}
 
-\begin{leanfact}[sum=ViBeX2VtiX]{HurwitzZeta.oddKernel_def}{The odd kernel}
+\begin{leanfact}[sum=4-401AEcMb]{HurwitzZeta.oddKernel_def}{The odd kernel}
 \label{fact:HurwitzZeta.oddKernel_def}
-\[\LeanMath{K^{-}_{a}(x\LeanRef{oddKernel}{)} = \LeanRef{jacobiTheta₂''}{\theta''(}a, \mathrm{i} \cdot x)}\]
+\[\LeanMath{\LeanRef{oddKernel}{K^{-}}_{a}(x) = \LeanRef{jacobiTheta₂''}{\theta''(}a, \mathrm{i} \cdot x)}\]
 \end{leanfact}
 
-\begin{leanfact}[sum=VffeF0ftys]{HurwitzZeta.sinKernel_def}{The sine kernel}
+\begin{leanfact}[sum=NAXMPLlwwr]{HurwitzZeta.sinKernel_def}{The sine kernel}
 \label{fact:HurwitzZeta.sinKernel_def}
-\[\LeanMath{K^{\sin}_{a}(x\LeanRef{sinKernel}{)} = \LeanRef{jacobiTheta₂'}{\theta'(}a, \mathrm{i} \cdot x) / (-2 \cdot \LeanRef{ofReal}{\pi})}\]
+\[\LeanMath{\LeanRef{sinKernel}{K^{\sin}}_{a}(x) = \LeanRef{jacobiTheta₂'}{\theta'(}a, \mathrm{i} \cdot x) / (-2 \cdot \LeanRef{ofReal}{\pi})}\]
 \end{leanfact}
 
 The Mellin transform of a function $f$ on $(0, \infty)$ with values in a
@@ -127,9 +127,9 @@ is the product of a complex number $z$ and a vector $v$ of $E$, Lean's
 scalar multiplication, written apart from the product of two numbers since
 a complex number times a complex number is both.
 
-\begin{leandefinition}[def, sum=K1Wpx8Sllz]{mellin}{The Mellin transform}
+\begin{leandefinition}[def, sum=SFPNa1NGRJ]{mellin}{The Mellin transform}
 \label{def:mellin}
-\[\LeanMath{\begin{aligned}\LeanRef{mellin}{\mathcal{M}(}f)(s) &= \int_{(0\LeanRef{Set.Ioi}{, \infty)}} t^{s - 1} \LeanRef{HSMul.hSMul}{\bullet} f\,t \LeanRef{MeasureTheory.integral}{\,\mathrm{d}}t\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{mellin}{\mathcal{M}(}f)(s) &= \LeanRef{MeasureTheory.integral}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} t^{s - 1} \LeanRef{HSMul.hSMul}{\bullet} f\,t \LeanRef{MeasureTheory.integral}{\,\mathrm{d}}t\end{aligned}}\]
 \end{leandefinition}
 
 A pair $P$ of functions related by a functional equation under
@@ -141,19 +141,19 @@ transform $\Lambda_P$ is the Mellin transform of $f_P$ with its constant
 terms at $0$ and $\infty$ removed, so that the integral converges, and the
 two poles this introduces put back.
 
-\begin{leandefinition}[def, sum=x7O1fiksKY]{WeakFEPair.f_modif}{The first function with its constant terms removed}
+\begin{leandefinition}[def, sum=SjaBSYTbSN]{WeakFEPair.f_modif}{The first function with its constant terms removed}
 \label{def:WeakFEPair.f_modif}
-\[\LeanMath{\begin{aligned}\tilde{f}_{P} &= \mathbf{1}_{(1\LeanRef{Set.Ioi}{, \infty)}}\,(\lambda x.\,f_{P}\,x - f^{0}_{P}) + \mathbf{1}_{\LeanRef{Set.Ioo}{(}0, 1\LeanRef{Set.Ioo}{)}}\,(\lambda x.\,f_{P}\,x - (\varepsilon_{P} \cdot x^{-k_{P}}) \LeanRef{HSMul.hSMul}{\bullet} g^{0}_{P})\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{f\_modif}{\tilde{f}}_{P} &= \LeanRef{Set.indicator}{\mathbf{1}}_{(1\LeanRef{Set.Ioi}{, \infty)}}\,(\lambda x.\,\LeanRef{f}{f}_{P}\,x - \LeanRef{f₀}{f^{0}}_{P}) + \LeanRef{Set.indicator}{\mathbf{1}}_{\LeanRef{Set.Ioo}{(}0, 1\LeanRef{Set.Ioo}{)}}\,(\lambda x.\,\LeanRef{f}{f}_{P}\,x - (\LeanRef{ε}{\varepsilon}_{P} \cdot x^{-\LeanRef{k}{k}_{P}}) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{g₀}{g^{0}}_{P})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=EJrB3vWXy1]{WeakFEPair.Λ₀}{The entire part of the transform}
+\begin{leandefinition}[def, sum=oFVyhlgkRr]{WeakFEPair.Λ₀}{The entire part of the transform}
 \label{def:WeakFEPair.u39bu2080}
-\[\LeanMath{\begin{aligned}\Lambda^{0}_{P} &= \LeanRef{mellin}{\mathcal{M}(}\tilde{f}_{P})\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{Λ₀}{\Lambda^{0}}_{P} &= \LeanRef{mellin}{\mathcal{M}(}\LeanRef{f\_modif}{\tilde{f}}_{P})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=Ueil2nQHMu]{WeakFEPair.Λ}{The completed transform of a pair}
+\begin{leandefinition}[def, sum=xqdGr-TlLF]{WeakFEPair.Λ}{The completed transform of a pair}
 \label{def:WeakFEPair.u39b}
-\[\LeanMath{\begin{aligned}\Lambda_{P}(s\LeanRef{Λ}{)} &= \Lambda^{0}_{P}(s\LeanRef{Λ₀}{)} - (1 / s) \LeanRef{HSMul.hSMul}{\bullet} f^{0}_{P} - (\varepsilon_{P} / (k_{P} - s)) \LeanRef{HSMul.hSMul}{\bullet} g^{0}_{P}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{Λ}{\Lambda}_{P}(s) &= \LeanRef{Λ₀}{\Lambda^{0}}_{P}(s) - (1 / s) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{f₀}{f^{0}}_{P} - (\LeanRef{ε}{\varepsilon}_{P} / (\LeanRef{k}{k}_{P} - s)) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{g₀}{g^{0}}_{P}\end{aligned}}\]
 \end{leandefinition}
 
 Two such pairs are built from the kernels. The even pair at $a$,
@@ -174,9 +174,9 @@ interesting; the two facts are what it proves of the result
 \leancheck[stmt=b784ef196790, sig=ced18950cb7b]{Complex.Gamma}. Deligne's $\Gamma_{\mathbb{R}}$ is the Gamma
 factor of the functional equation.
 
-\begin{leandefinition}[def, sum=jwFQzsc58u]{Complex.GammaIntegral}{Euler's integral}
+\begin{leandefinition}[def, sum=PjsoRv3u3g]{Complex.GammaIntegral}{Euler's integral}
 \label{def:Complex.GammaIntegral}
-\[\LeanMath{\begin{aligned}\LeanRef{GammaIntegral}{\Gamma^{\!\int}(}s) &= \int_{(0\LeanRef{Set.Ioi}{, \infty)}} \LeanRef{Real.exp}{\exp(}-x) \cdot x^{s - 1} \LeanRef{MeasureTheory.integral}{\,\mathrm{d}}x\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{GammaIntegral}{\Gamma^{\!\int}(}s) &= \LeanRef{MeasureTheory.integral}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} \LeanRef{Real.exp}{\exp(}-x) \cdot x^{s - 1} \LeanRef{MeasureTheory.integral}{\,\mathrm{d}}x\end{aligned}}\]
 \end{leandefinition}
 
 \begin{leanfact}[sum=9lozGf97Db]{Complex.Gamma_eq_integral}{The Gamma function, where the integral converges}
@@ -203,24 +203,24 @@ part is set by hand at $s = 0$, where both the completed function and
 $\Gamma_{\mathbb{R}}$ vanish: $f[a \mapsto b]$ is the function $f$ with its
 value at $a$ replaced by $b$.
 
-\begin{leandefinition}[def, sum=iLth1oIBiw]{HurwitzZeta.completedHurwitzZetaEven}{The completed even Hurwitz zeta function}
+\begin{leandefinition}[def, sum=XjJKTf70vH]{HurwitzZeta.completedHurwitzZetaEven}{The completed even Hurwitz zeta function}
 \label{def:HurwitzZeta.completedHurwitzZetaEven}
-\[\LeanMath{\begin{aligned}\Lambda^{+}_{a}(s\LeanRef{completedHurwitzZetaEven}{)} &= \Lambda_{\mathcal{P}^{+}_{a}}(s / 2\LeanRef{Λ}{)} / 2\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{a}(s) &= \LeanRef{Λ}{\Lambda}_{\LeanRef{hurwitzEvenFEPair}{\mathcal{P}^{+}}_{a}}(s / 2) / 2\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=PIxrRs9mSS]{HurwitzZeta.completedHurwitzZetaOdd}{The completed odd Hurwitz zeta function}
+\begin{leandefinition}[def, sum=v2gzeicMlN]{HurwitzZeta.completedHurwitzZetaOdd}{The completed odd Hurwitz zeta function}
 \label{def:HurwitzZeta.completedHurwitzZetaOdd}
-\[\LeanMath{\begin{aligned}\Lambda^{-}_{a}(s\LeanRef{completedHurwitzZetaOdd}{)} &= \Lambda_{\mathcal{P}^{-}_{a}}((s + 1) / 2\LeanRef{Λ}{)} / 2\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{completedHurwitzZetaOdd}{\Lambda^{-}}_{a}(s) &= \LeanRef{Λ}{\Lambda}_{\LeanRef{hurwitzOddFEPair}{\mathcal{P}^{-}}_{a}}((s + 1) / 2) / 2\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=1G8u92KWuN]{HurwitzZeta.hurwitzZetaEven}{The even part of the Hurwitz zeta function}
+\begin{leandefinition}[def, sum=o-XEWLW7CR]{HurwitzZeta.hurwitzZetaEven}{The even part of the Hurwitz zeta function}
 \label{def:HurwitzZeta.hurwitzZetaEven}
-\[\LeanMath{\begin{aligned}\zeta^{+}_{a} &= (\lambda s.\,\Lambda^{+}_{a}(s\LeanRef{completedHurwitzZetaEven}{)} / \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}s))[0 \LeanRef{Function.update}{\mapsto} (-1 / 2 \LeanRef{ite}{\text{ if }} a = 0\LeanRef{ite}{\text{, else }} 0)]\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaEven}{\zeta^{+}}_{a} &= (\lambda s.\,\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{a}(s) / \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}s))[0 \LeanRef{Function.update}{\mapsto} (-1 / 2 \LeanRef{ite}{\text{ if }} a = 0\LeanRef{ite}{\text{, else }} 0)]\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=ERvg05suan]{HurwitzZeta.hurwitzZetaOdd}{The odd part}
+\begin{leandefinition}[def, sum=2TuYunyY2H]{HurwitzZeta.hurwitzZetaOdd}{The odd part}
 \label{def:HurwitzZeta.hurwitzZetaOdd}
-\[\LeanMath{\begin{aligned}\zeta^{-}_{a}(s\LeanRef{hurwitzZetaOdd}{)} &= \Lambda^{-}_{a}(s\LeanRef{completedHurwitzZetaOdd}{)} / \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}s + 1)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaOdd}{\zeta^{-}}_{a}(s) &= \LeanRef{completedHurwitzZetaOdd}{\Lambda^{-}}_{a}(s) / \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}s + 1)\end{aligned}}\]
 \end{leandefinition}
 
 The Hurwitz zeta function is the sum of the two parts, and the zeta
@@ -228,14 +228,14 @@ function is the even part at the point $0$ of the circle. For
 $\operatorname{Re}(s) > 1$ these agree with the series $\sum_{n \ge 0} (n + a)^{-s}$ and
 $\sum_{n \ge 1} n^{-s}$, which Mathlib proves and this note does not need.
 
-\begin{leandefinition}[def, sum=uWb8oQv1nm]{HurwitzZeta.hurwitzZeta}{The Hurwitz zeta function}
+\begin{leandefinition}[def, sum=NFBQ764IGd]{HurwitzZeta.hurwitzZeta}{The Hurwitz zeta function}
 \label{def:HurwitzZeta.hurwitzZeta}
-\[\LeanMath{\begin{aligned}\zeta_{a}(s\LeanRef{hurwitzZeta}{)} &= \zeta^{+}_{a}(s\LeanRef{hurwitzZetaEven}{)} + \zeta^{-}_{a}(s\LeanRef{hurwitzZetaOdd}{)}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZeta}{\zeta}_{a}(s) &= \LeanRef{hurwitzZetaEven}{\zeta^{+}}_{a}(s) + \LeanRef{hurwitzZetaOdd}{\zeta^{-}}_{a}(s)\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=luK34zuhFH]{riemannZeta}{The zeta function}
+\begin{leandefinition}[def, sum=CdgENAt0dw]{riemannZeta}{The zeta function}
 \label{def:riemannZeta}
-\[\LeanMath{\begin{aligned}\LeanRef{riemannZeta}{\zeta} &= \zeta^{+}_{0}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{riemannZeta}{\zeta} &= \LeanRef{hurwitzZetaEven}{\zeta^{+}}_{0}\end{aligned}}\]
 \end{leandefinition}
 
 \subsection{Dirichlet characters and their $L$-functions}
@@ -250,9 +250,9 @@ $N$ to $j/N$ modulo $1$ \leancheck[stmt=b1778ad3a2b7, sig=0955de50df4e]{ZMod.toA
 $L(\chi, s)$ of a character is $\mathcal{L}(\chi, s)$, with $\chi$ as a
 function on $\mathbb{Z}/N\mathbb{Z}$ \leancheck[stmt=34750d56cd8e, sig=4223ae2262f5]{DirichletCharacter.LFunction}.
 
-\begin{leandefinition}[def, sum=lu6iCHbBWf]{ZMod.LFunction}{The $L$-function of a function on $\mathbb{Z}/N\mathbb{Z}$}
+\begin{leandefinition}[def, sum=kD3PuQ9-Hd]{ZMod.LFunction}{The $L$-function of a function on $\mathbb{Z}/N\mathbb{Z}$}
 \label{def:ZMod.LFunction}
-\[\LeanMath{\begin{aligned}\LeanRef{ZMod.LFunction}{\mathcal{L}(}\Phi, s) &= N^{-s} \cdot (\sum_{j} \Phi\,j \cdot \zeta_{\LeanRef{ZMod.toAddCircle}{\iota}\,j}(s\LeanRef{hurwitzZeta}{)})\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{ZMod.LFunction}{\mathcal{L}(}\Phi, s) &= N^{-s} \cdot (\sum_{j} \Phi\,j \cdot \LeanRef{hurwitzZeta}{\zeta}_{\LeanRef{ZMod.toAddCircle}{\iota}\,j}(s))\end{aligned}}\]
 \end{leandefinition}
 
 Lastly, primitivity. A character $\chi$ modulo $N$ factors through a

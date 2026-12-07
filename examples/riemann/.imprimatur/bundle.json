@@ -48,7 +48,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{GammaIntegral} (\\LeanBound{s} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{GammaIntegral}{\\Gamma^{\\!\\int}(}s) &= \\int_{(0\\LeanRef{Set.Ioi}{, \\infty)}} \\LeanRef{Real.exp}{\\exp(}-x) \\cdot x^{s - 1} \\LeanRef{MeasureTheory.integral}{\\,\\mathrm{d}}x\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{GammaIntegral}{\\Gamma^{\\!\\int}(}s) &= \\LeanRef{MeasureTheory.integral}{\\int}_{(0\\LeanRef{Set.Ioi}{, \\infty)}} \\LeanRef{Real.exp}{\\exp(}-x) \\cdot x^{s - 1} \\LeanRef{MeasureTheory.integral}{\\,\\mathrm{d}}x\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Euler's integral for the \\LeanCodeInline{Γ} function (of a complex variable \\LeanCodeInline{s}), defined as\n\\LeanCodeInline{∫ x in Ioi 0, exp (-x) * x \\textasciicircum{} (s - 1)}.\n\nSee \\LeanCodeInline{Complex.GammaIntegral\\_convergent} for a proof of the convergence of the integral for\n\\LeanCodeInline{0 < re s}.}"
       }
     },
@@ -343,7 +343,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{completedHurwitzZetaEven} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda^{+}_{a}(s\\LeanRef{completedHurwitzZetaEven}{)} &= \\Lambda_{\\mathcal{P}^{+}_{a}}(s / 2\\LeanRef{Λ}{)} / 2\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{completedHurwitzZetaEven}{\\Lambda^{+}}_{a}(s) &= \\LeanRef{Λ}{\\Lambda}_{\\LeanRef{hurwitzEvenFEPair}{\\mathcal{P}^{+}}_{a}}(s / 2) / 2\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The meromorphic function of \\LeanCodeInline{s} which agrees with\n\\LeanCodeInline{1 / 2 * Gamma (s / 2) * π \\textasciicircum{} (-s / 2) * ∑' (n : ℤ), 1 / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}.}"
       }
     },
@@ -371,7 +371,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{completedHurwitzZetaOdd} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda^{-}_{a}(s\\LeanRef{completedHurwitzZetaOdd}{)} &= \\Lambda_{\\mathcal{P}^{-}_{a}}((s + 1) / 2\\LeanRef{Λ}{)} / 2\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{completedHurwitzZetaOdd}{\\Lambda^{-}}_{a}(s) &= \\LeanRef{Λ}{\\Lambda}_{\\LeanRef{hurwitzOddFEPair}{\\mathcal{P}^{-}}_{a}}((s + 1) / 2) / 2\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The entire function of \\LeanCodeInline{s} which agrees with\n\\LeanCodeInline{1 / 2 * Gamma ((s + 1) / 2) * π \\textasciicircum{} (-(s + 1) / 2) * ∑' (n : ℤ), sgn (n + a) / |n + a| \\textasciicircum{} s}\nfor \\LeanCodeInline{1 < re s}.}"
       }
     },
@@ -398,7 +398,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{cosKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{cosKernel} (↑\\LeanBound{a}) \\LeanBound{x}) = \\LeanConst{jacobiTheta₂} (↑\\LeanBound{a}) (\\LeanConst{I} * ↑\\LeanBound{x})}",
-        "math": "\\LeanMath{K^{\\cos}_{a}(x\\LeanRef{cosKernel}{)} = \\LeanRef{jacobiTheta₂}{\\theta(}a, \\mathrm{i} \\cdot x)}",
+        "math": "\\LeanMath{\\LeanRef{cosKernel}{K^{\\cos}}_{a}(x) = \\LeanRef{jacobiTheta₂}{\\theta(}a, \\mathrm{i} \\cdot x)}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
       }
     },
@@ -425,7 +425,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{evenKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{evenKernel} (↑\\LeanBound{a}) \\LeanBound{x}) =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{exp} (-↑\\LeanConst{Real.pi} * ↑\\LeanBound{a} \\textasciicircum{} \\LeanNumber{2} * ↑\\LeanBound{x}) * \\LeanConst{jacobiTheta₂} (↑\\LeanBound{a} * \\LeanConst{I} * ↑\\LeanBound{x}) (\\LeanConst{I} * ↑\\LeanBound{x})}",
-        "math": "\\LeanMath{K^{+}_{a}(x\\LeanRef{evenKernel}{)} = e^{-\\LeanRef{ofReal}{\\pi} \\cdot a^{2} \\cdot x} \\cdot \\LeanRef{jacobiTheta₂}{\\theta(}a \\cdot \\mathrm{i} \\cdot x, \\mathrm{i} \\cdot x)}",
+        "math": "\\LeanMath{\\LeanRef{evenKernel}{K^{+}}_{a}(x) = \\LeanRef{exp}{e}^{-\\LeanRef{ofReal}{\\pi} \\cdot a^{2} \\cdot x} \\cdot \\LeanRef{jacobiTheta₂}{\\theta(}a \\cdot \\mathrm{i} \\cdot x, \\mathrm{i} \\cdot x)}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
       }
     },
@@ -501,7 +501,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzZeta} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\zeta_{a}(s\\LeanRef{hurwitzZeta}{)} &= \\zeta^{+}_{a}(s\\LeanRef{hurwitzZetaEven}{)} + \\zeta^{-}_{a}(s\\LeanRef{hurwitzZetaOdd}{)}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{hurwitzZeta}{\\zeta}_{a}(s) &= \\LeanRef{hurwitzZetaEven}{\\zeta^{+}}_{a}(s) + \\LeanRef{hurwitzZetaOdd}{\\zeta^{-}}_{a}(s)\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The Hurwitz zeta function, which is the meromorphic continuation of\n\\LeanCodeInline{∑ (n : ℕ), 1 / (n + a) \\textasciicircum{} s} if \\LeanCodeInline{0 ≤ a ≤ 1}. See \\LeanCodeInline{hasSum\\_hurwitzZeta\\_of\\_one\\_lt\\_re} for the relation\nto the Dirichlet series in the convergence range.}"
       }
     },
@@ -529,7 +529,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzZetaEven} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) : ℂ → ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\zeta^{+}_{a} &= (\\lambda s.\\,\\Lambda^{+}_{a}(s\\LeanRef{completedHurwitzZetaEven}{)} / \\LeanRef{Gammaℝ}{\\Gamma_{\\mathbb{R}}(}s))[0 \\LeanRef{Function.update}{\\mapsto} (-1 / 2 \\LeanRef{ite}{\\text{ if }} a = 0\\LeanRef{ite}{\\text{, else }} 0)]\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{hurwitzZetaEven}{\\zeta^{+}}_{a} &= (\\lambda s.\\,\\LeanRef{completedHurwitzZetaEven}{\\Lambda^{+}}_{a}(s) / \\LeanRef{Gammaℝ}{\\Gamma_{\\mathbb{R}}(}s))[0 \\LeanRef{Function.update}{\\mapsto} (-1 / 2 \\LeanRef{ite}{\\text{ if }} a = 0\\LeanRef{ite}{\\text{, else }} 0)]\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The even part of the Hurwitz zeta function, i.e. the meromorphic function of \\LeanCodeInline{s} which agrees\nwith \\LeanCodeInline{1 / 2 * ∑' (n : ℤ), 1 / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}}"
       }
     },
@@ -557,7 +557,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{hurwitzZetaOdd} (\\LeanBound{a} : \\LeanConst{UnitAddCircle}) (\\LeanBound{s} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\zeta^{-}_{a}(s\\LeanRef{hurwitzZetaOdd}{)} &= \\Lambda^{-}_{a}(s\\LeanRef{completedHurwitzZetaOdd}{)} / \\LeanRef{Gammaℝ}{\\Gamma_{\\mathbb{R}}(}s + 1)\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{hurwitzZetaOdd}{\\zeta^{-}}_{a}(s) &= \\LeanRef{completedHurwitzZetaOdd}{\\Lambda^{-}}_{a}(s) / \\LeanRef{Gammaℝ}{\\Gamma_{\\mathbb{R}}(}s + 1)\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The odd part of the Hurwitz zeta function, i.e. the meromorphic function of \\LeanCodeInline{s} which agrees\nwith \\LeanCodeInline{1 / 2 * ∑' (n : ℤ), sign (n + a) / |n + a| \\textasciicircum{} s} for \\LeanCodeInline{1 < re s}}"
       }
     },
@@ -585,7 +585,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂''} (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂''}{\\theta''(}z, \\tau) &= e^{\\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot z^{2} \\cdot \\tau} \\cdot (\\LeanRef{jacobiTheta₂'}{\\theta'(}z \\cdot \\tau, \\tau) / (2 \\cdot \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i}) + z \\cdot \\LeanRef{jacobiTheta₂}{\\theta(}z \\cdot \\tau, \\tau))\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂''}{\\theta''(}z, \\tau) &= \\LeanRef{exp}{e}^{\\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot z^{2} \\cdot \\tau} \\cdot (\\LeanRef{jacobiTheta₂'}{\\theta'(}z \\cdot \\tau, \\tau) / (2 \\cdot \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i}) + z \\cdot \\LeanRef{jacobiTheta₂}{\\theta(}z \\cdot \\tau, \\tau))\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Variant of \\LeanCodeInline{jacobiTheta₂'} which we introduce to simplify some formulae.}"
       }
     },
@@ -612,7 +612,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{oddKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{oddKernel} (↑\\LeanBound{a}) \\LeanBound{x}) = \\LeanConst{jacobiTheta₂''} (↑\\LeanBound{a}) (\\LeanConst{I} * ↑\\LeanBound{x})}",
-        "math": "\\LeanMath{K^{-}_{a}(x\\LeanRef{oddKernel}{)} = \\LeanRef{jacobiTheta₂''}{\\theta''(}a, \\mathrm{i} \\cdot x)}",
+        "math": "\\LeanMath{\\LeanRef{oddKernel}{K^{-}}_{a}(x) = \\LeanRef{jacobiTheta₂''}{\\theta''(}a, \\mathrm{i} \\cdot x)}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
       }
     },
@@ -639,7 +639,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{sinKernel\\_def} (\\LeanBound{a} \\LeanBound{x} : ℝ) :\\LeanNewline\n\\LeanIndent{2}↑(\\LeanConst{sinKernel} (↑\\LeanBound{a}) \\LeanBound{x}) = \\LeanConst{jacobiTheta₂'} (↑\\LeanBound{a}) (\\LeanConst{I} * ↑\\LeanBound{x}) / (-\\LeanNumber{2} * ↑\\LeanConst{Real.pi})}",
-        "math": "\\LeanMath{K^{\\sin}_{a}(x\\LeanRef{sinKernel}{)} = \\LeanRef{jacobiTheta₂'}{\\theta'(}a, \\mathrm{i} \\cdot x) / (-2 \\cdot \\LeanRef{ofReal}{\\pi})}",
+        "math": "\\LeanMath{\\LeanRef{sinKernel}{K^{\\sin}}_{a}(x) = \\LeanRef{jacobiTheta₂'}{\\theta'(}a, \\mathrm{i} \\cdot x) / (-2 \\cdot \\LeanRef{ofReal}{\\pi})}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{}"
       }
     },
@@ -876,7 +876,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{f\\_modif}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{P} : \\LeanConst{WeakFEPair} \\LeanBound{E}) : ℝ → \\LeanBound{E}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\tilde{f}_{P} &= \\mathbf{1}_{(1\\LeanRef{Set.Ioi}{, \\infty)}}\\,(\\lambda x.\\,f_{P}\\,x - f^{0}_{P}) + \\mathbf{1}_{\\LeanRef{Set.Ioo}{(}0, 1\\LeanRef{Set.Ioo}{)}}\\,(\\lambda x.\\,f_{P}\\,x - (\\varepsilon_{P} \\cdot x^{-k_{P}}) \\LeanRef{HSMul.hSMul}{\\bullet} g^{0}_{P})\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{f\\_modif}{\\tilde{f}}_{P} &= \\LeanRef{Set.indicator}{\\mathbf{1}}_{(1\\LeanRef{Set.Ioi}{, \\infty)}}\\,(\\lambda x.\\,\\LeanRef{f}{f}_{P}\\,x - \\LeanRef{f₀}{f^{0}}_{P}) + \\LeanRef{Set.indicator}{\\mathbf{1}}_{\\LeanRef{Set.Ioo}{(}0, 1\\LeanRef{Set.Ioo}{)}}\\,(\\lambda x.\\,\\LeanRef{f}{f}_{P}\\,x - (\\LeanRef{ε}{\\varepsilon}_{P} \\cdot x^{-\\LeanRef{k}{k}_{P}}) \\LeanRef{HSMul.hSMul}{\\bullet} \\LeanRef{g₀}{g^{0}}_{P})\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Piecewise modified version of \\LeanCodeInline{f} with optimal asymptotics. We deliberately choose intervals\nwhich don't quite join up, so the function is \\LeanCodeInline{0} at \\LeanCodeInline{x = 1}, in order to maintain symmetry;\nthere is no \"good\" choice of value at \\LeanCodeInline{1}.}"
       }
     },
@@ -904,7 +904,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{Λ}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{P} : \\LeanConst{WeakFEPair} \\LeanBound{E}) (\\LeanBound{s} : ℂ) : \\LeanBound{E}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda_{P}(s\\LeanRef{Λ}{)} &= \\Lambda^{0}_{P}(s\\LeanRef{Λ₀}{)} - (1 / s) \\LeanRef{HSMul.hSMul}{\\bullet} f^{0}_{P} - (\\varepsilon_{P} / (k_{P} - s)) \\LeanRef{HSMul.hSMul}{\\bullet} g^{0}_{P}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{Λ}{\\Lambda}_{P}(s) &= \\LeanRef{Λ₀}{\\Lambda^{0}}_{P}(s) - (1 / s) \\LeanRef{HSMul.hSMul}{\\bullet} \\LeanRef{f₀}{f^{0}}_{P} - (\\LeanRef{ε}{\\varepsilon}_{P} / (\\LeanRef{k}{k}_{P} - s)) \\LeanRef{HSMul.hSMul}{\\bullet} \\LeanRef{g₀}{g^{0}}_{P}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{A meromorphic function which agrees with the Mellin transform of \\LeanCodeInline{f - f₀} where defined}"
       }
     },
@@ -932,7 +932,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{Λ₀}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{P} : \\LeanConst{WeakFEPair} \\LeanBound{E}) : ℂ → \\LeanBound{E}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\Lambda^{0}_{P} &= \\LeanRef{mellin}{\\mathcal{M}(}\\tilde{f}_{P})\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{Λ₀}{\\Lambda^{0}}_{P} &= \\LeanRef{mellin}{\\mathcal{M}(}\\LeanRef{f\\_modif}{\\tilde{f}}_{P})\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{An entire function which differs from the Mellin transform of \\LeanCodeInline{f - f₀}, where defined, by a\ncorrection term of the form \\LeanCodeInline{A / s + B / (k - s)}.}"
       }
     },
@@ -960,7 +960,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{ZMod.LFunction} \\{\\LeanBound{N} : ℕ\\} [\\LeanConst{NeZero} \\LeanBound{N}] (\\LeanBound{Φ} : \\LeanConst{ZMod} \\LeanBound{N} → ℂ) (\\LeanBound{s} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{ZMod.LFunction}{\\mathcal{L}(}\\Phi, s) &= N^{-s} \\cdot (\\sum_{j} \\Phi\\,j \\cdot \\zeta_{\\LeanRef{ZMod.toAddCircle}{\\iota}\\,j}(s\\LeanRef{hurwitzZeta}{)})\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{ZMod.LFunction}{\\mathcal{L}(}\\Phi, s) &= N^{-s} \\cdot (\\sum_{j} \\Phi\\,j \\cdot \\LeanRef{hurwitzZeta}{\\zeta}_{\\LeanRef{ZMod.toAddCircle}{\\iota}\\,j}(s))\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The unique meromorphic function \\LeanCodeInline{ℂ → ℂ} which agrees with \\LeanCodeInline{∑' n : ℕ, Φ n / n \\textasciicircum{} s} wherever the\nlatter is convergent. This is constructed as a linear combination of Hurwitz zeta functions.\n\nNote that this is not the same as \\LeanCodeInline{LSeries Φ}: they agree in the convergence range, but\n\\LeanCodeInline{LSeries Φ s} is defined to be \\LeanCodeInline{0} if \\LeanCodeInline{re s ≤ 1}.}"
       }
     },
@@ -1012,7 +1012,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂} (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂}{\\theta(}z, \\tau) &= \\sum_{n \\in \\mathbb{Z}} \\theta_{n}(z, \\tau\\LeanRef{jacobiTheta₂\\_term}{)}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂}{\\theta(}z, \\tau) &= \\LeanRef{tsum}{\\sum}_{n \\in \\mathbb{Z}} \\LeanRef{jacobiTheta₂\\_term}{\\theta}_{n}(z, \\tau)\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The two-variable Jacobi theta function,\n\\LeanCodeInline{θ z τ = ∑' (n : ℤ), cexp (2 * π * I * n * z + π * I * n \\textasciicircum{} 2 * τ)}.}"
       }
     },
@@ -1040,7 +1040,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂'} (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂'}{\\theta'(}z, \\tau) &= \\sum_{n \\in \\mathbb{Z}} \\theta'_{n}(z, \\tau\\LeanRef{jacobiTheta₂'\\_term}{)}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂'}{\\theta'(}z, \\tau) &= \\LeanRef{tsum}{\\sum}_{n \\in \\mathbb{Z}} \\LeanRef{jacobiTheta₂'\\_term}{\\theta'}_{n}(z, \\tau)\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The \\LeanCodeInline{z}-derivative of the Jacobi theta function,\n\\LeanCodeInline{θ' z τ = ∑' (n : ℤ), 2 * π * I * n * cexp (2 * π * I * n * z + π * I * n \\textasciicircum{} 2 * τ)}.}"
       }
     },
@@ -1068,7 +1068,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂'\\_term} (\\LeanBound{n} : ℤ) (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\theta'_{n}(z, \\tau\\LeanRef{jacobiTheta₂'\\_term}{)} &= 2 \\cdot \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot n \\cdot \\theta_{n}(z, \\tau\\LeanRef{jacobiTheta₂\\_term}{)}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂'\\_term}{\\theta'}_{n}(z, \\tau) &= 2 \\cdot \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot n \\cdot \\LeanRef{jacobiTheta₂\\_term}{\\theta}_{n}(z, \\tau)\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Summand in the series for the \\LeanCodeInline{z}-derivative of the Jacobi theta function.}"
       }
     },
@@ -1096,7 +1096,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{jacobiTheta₂\\_term} (\\LeanBound{n} : ℤ) (\\LeanBound{z} \\LeanBound{τ} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\theta_{n}(z, \\tau\\LeanRef{jacobiTheta₂\\_term}{)} &= e^{2 \\cdot \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot n \\cdot z + \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot n^{2} \\cdot \\tau}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{jacobiTheta₂\\_term}{\\theta}_{n}(z, \\tau) &= \\LeanRef{exp}{e}^{2 \\cdot \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot n \\cdot z + \\LeanRef{ofReal}{\\pi} \\cdot \\mathrm{i} \\cdot n^{2} \\cdot \\tau}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Summand in the series for the Jacobi theta function.}"
       }
     },
@@ -1124,7 +1124,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{mellin}.\\{\\LeanBound{u\\_1}\\} \\{\\LeanBound{E} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}] [\\LeanConst{NormedSpace} ℂ \\LeanBound{E}] (\\LeanBound{f} : ℝ → \\LeanBound{E})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{s} : ℂ) : \\LeanBound{E}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{mellin}{\\mathcal{M}(}f)(s) &= \\int_{(0\\LeanRef{Set.Ioi}{, \\infty)}} t^{s - 1} \\LeanRef{HSMul.hSMul}{\\bullet} f\\,t \\LeanRef{MeasureTheory.integral}{\\,\\mathrm{d}}t\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{mellin}{\\mathcal{M}(}f)(s) &= \\LeanRef{MeasureTheory.integral}{\\int}_{(0\\LeanRef{Set.Ioi}{, \\infty)}} t^{s - 1} \\LeanRef{HSMul.hSMul}{\\bullet} f\\,t \\LeanRef{MeasureTheory.integral}{\\,\\mathrm{d}}t\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The Mellin transform of a function \\LeanCodeInline{f} (for a complex exponent \\LeanCodeInline{s}), defined as the integral of\n\\LeanCodeInline{t \\textasciicircum{} (s - 1) • f} over \\LeanCodeInline{Ioi 0}.}"
       }
     },
@@ -1152,7 +1152,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{riemannZeta} (\\LeanBound{a} : ℂ) : ℂ}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{riemannZeta}{\\zeta} &= \\zeta^{+}_{0}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanRef{riemannZeta}{\\zeta} &= \\LeanRef{hurwitzZetaEven}{\\zeta^{+}}_{0}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The Riemann zeta function \\LeanCodeInline{ζ(s)}.}"
       }
     }

@@ -364,6 +364,11 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       (e.getObjVal? "views" >>= (·.getObjValAs? String "math")).toOption).getD ""
     check "extract/notation/break-before-operator"
       ((joins.splitOn "\\LeanBreak \\LeanRef{join}{\\sqcup}").length > 1) joins
+    -- A symbol a hole's braces cut (`\sum_{#k}`) is wrapped before the brace.
+    let binders := ((entry? r.bundle "Notation.binderRules").bind fun e =>
+      (e.getObjVal? "views" >>= (·.getObjValAs? String "math:binders")).toOption).getD ""
+    check "extract/notation/link-before-subscript"
+      ((binders.splitOn "\\LeanRef{bigsum}{\\sum}_{k}").length > 1) binders
     checkEq "extract/notation/no-render-errors"
       (f.keys.filter fun k => ((entry? r.bundle k).bind (·.getObjVal? "errors" |>.toOption)).isSome) #[]
   | "Semantics" =>

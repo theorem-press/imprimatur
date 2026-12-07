@@ -70,9 +70,9 @@ them. A name is bound by the abstraction that carries it, and free otherwise.
 \LeanProse{$(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}) \ne (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.y}{\mathtt{y}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.y}{\mathtt{y}})$.}
 \end{leanexample}
 
-\begin{leanexample}[sum=wl2H7BwrdI]{Stlc.ex_fv}{Bound and free names}
+\begin{leanexample}[sum=_DZGHZchWQ]{Stlc.ex_fv}{Bound and free names}
 \label{ex:Stlc.ex_fv}
-\LeanProse{(1)~$\LeanRef{Names.x}{\mathtt{x}} \notin \mathit{fv}{(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})}$ and (2)~$\LeanRef{Names.y}{\mathtt{y}} \in \LeanRef{Tm.fv}{\mathit{fv}(}\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})$.}
+\LeanProse{(1)~$\LeanRef{Names.x}{\mathtt{x}} \LeanRef{Not}{\notin \mathit{fv}}{(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})}$ and (2)~$\LeanRef{Names.y}{\mathtt{y}} \in \LeanRef{Tm.fv}{\mathit{fv}(}\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})$.}
 \end{leanexample}
 
 \subsection{Names, \texorpdfstring{$\alpha$}{α}-equivalence and substitution}
