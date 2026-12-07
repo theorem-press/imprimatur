@@ -56,6 +56,39 @@ def toClose : List Char → Nat → Nat
   | '}' :: cs, depth => if depth ≤ 1 then 1 else 1 + toClose cs (depth - 1)
   | _ :: cs, depth => 1 + toClose cs depth
 
+/-- `\LeanRef{` -/
+def refOpen : List Char := "\\LeanRef{".toList
+
+theorem refOpen_length : refOpen.length = 9 := by decide
+
+-- The lengths' lemmas serve some of the recursive calls each.
+set_option linter.unusedSimpArgs false in
+/-- The text without its `\LeanRef{constant}{…}` wrappers, which link a
+notation's own symbols to the constant's row in the index of notation
+(docs/constant-types.md): the macro and its first argument go, with the
+braces of the second, whose content is kept and stripped in turn. The
+symbols read as they are written without the links. -/
+def stripRefs : List Char → List Char
+  | [] => []
+  | c :: cs =>
+    if refOpen.isPrefixOf (c :: cs) then
+      -- Past `\LeanRef{`, then past the `}` that closes the constant.
+      let rest := (c :: cs).drop refOpen.length
+      let rest := rest.drop (toClose rest 1)
+      if rest.head? = some '{' then
+        let body := rest.tail
+        let m := toClose body 1
+        -- A wrapper left open runs to the end.
+        if body[m - 1]? = some '}' then stripRefs (body.take (m - 1)) ++ stripRefs (body.drop m)
+        else stripRefs body
+      else stripRefs rest
+    else c :: stripRefs cs
+termination_by cs => cs.length
+decreasing_by
+  all_goals simp_wf
+  all_goals (try simp only [List.length_take, List.length_drop, List.length_tail, List.length_cons, refOpen_length])
+  all_goals omega
+
 /-- Tokens, onto `acc` (held reversed): control words (`\vdash`), control
 symbols (`\,`, `\{`, `\ `), and single characters; spaces separate tokens and
 are dropped. `\LeanMathCode{…}`, Lean's own rendering of what has no
@@ -84,8 +117,8 @@ decreasing_by
   all_goals (try simp only [List.length_cons, List.length_drop, List.length_tail])
   all_goals omega
 
-/-- TeX tokens. -/
-def tokenize (s : String) : Array String := (tokenizeGo s.toList []).toArray
+/-- TeX tokens, of the text without its `\LeanRef` wrappers (`stripRefs`). -/
+def tokenize (s : String) : Array String := (tokenizeGo (stripRefs s.toList) []).toArray
 
 /-! ## Readings -/
 

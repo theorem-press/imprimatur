@@ -420,7 +420,11 @@ syntax (name := latexEntry) "latex_entry " str " => " ident (&"options" " := " s
   `applied_variables := subscript` as `f_{a, b}` (a family, as in `k_x`).
 - `pattern_matching := code` (the default) renders a `match` with Lean's printer;
   `pattern_matching := cases` as a case analysis in the notation in scope,
-  `\mathsf{case}\ d\ \mathsf{of}\ p_1 \Rightarrow e_1 \mid \dots`. -/
+  `\mathsf{case}\ d\ \mathsf{of}\ p_1 \Rightarrow e_1 \mid \dots`.
+- `links := on` (the default) wraps a notation's own symbols in
+  `\LeanRef{constant}{…}`, which links them to the constant's row in the
+  index of notation; `links := off` writes the symbols alone
+  (docs/constant-types.md). -/
 syntax (name := latexStyle) "latex_style " ident " := " ident : command
 
 /-- Elaborate `latex_style`. -/
@@ -430,7 +434,7 @@ syntax (name := latexStyle) "latex_style " ident " := " ident : command
   let known : List (String × List String) :=
     [("names", ["italic", "raw"]), ("applied_variables", ["juxtaposed", "call", "subscript"]),
      ("pattern_matching", ["code", "cases"]), ("lists", ["cons", "literal"]),
-     ("categories", ["loose", "unique", "strict"])]
+     ("categories", ["loose", "unique", "strict"]), ("links", ["on", "off"])]
   let some (_, values) := known.find? (·.1 == key)
     | throwErrorAt stx[1] "unknown style {key}; the styles are {", ".intercalate (known.map (·.1))}"
   unless values.contains value do

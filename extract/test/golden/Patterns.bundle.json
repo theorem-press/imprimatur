@@ -118,7 +118,7 @@
       "decl": "Patterns.nested",
       "doc": "Nested cases whose patterns bind the same name: the inner `x` is not the\nouter one. (The discriminants are not variables, so the cases are not split\ninto equations.)",
       "kind": "definition",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\Rightarrow", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\mid"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\Rightarrow", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\mid"],
       "sigHash": "6851d0f47d46072cb11af99cd905ecd8e2319691ce0584179508c378d96acbbf",
       "sorry": false,
       "source": {
@@ -131,7 +131,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{nested} (\\LeanBound{o} \\LeanBound{p} : \\LeanConst{Option} (\\LeanConst{Nat} × \\LeanConst{Nat})) : \\LeanConst{Nat}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{nested}\\,o\\,p &= \\mathsf{case}\\ \\LeanMathConst{id}\\,o\\ \\mathsf{of}\\ \\mathsf{some}\\,(x, \\_) \\Rightarrow (\\mathsf{case}\\ \\LeanMathConst{id}\\,p\\ \\mathsf{of}\\ \\mathsf{some}\\,(x_{1}, y) \\Rightarrow x_{1} + y \\mid \\mathsf{none} \\Rightarrow x) \\mid \\mathsf{none} \\Rightarrow 0\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{nested}\\,o\\,p &= \\mathsf{case}\\ \\LeanMathConst{id}\\,o\\ \\mathsf{of}\\ \\LeanRef{Option.some}{\\mathsf{some}\\,}(x, \\_) \\Rightarrow (\\mathsf{case}\\ \\LeanMathConst{id}\\,p\\ \\mathsf{of}\\ \\LeanRef{Option.some}{\\mathsf{some}\\,}(x_{1}, y) \\Rightarrow x_{1} + y \\mid \\LeanRef{Option.none}{\\mathsf{none}} \\Rightarrow x) \\mid \\LeanRef{Option.none}{\\mathsf{none}} \\Rightarrow 0\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Nested cases whose patterns bind the same name: the inner \\LeanCodeInline{x} is not the\nouter one. (The discriminants are not variables, so the cases are not split\ninto equations.)}"
       }
     },
@@ -145,7 +145,7 @@
       "decl": "Patterns.safeHead",
       "doc": "A dependent `if`, whose branches bind a proof.",
       "kind": "definition",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\ne"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\ne"],
       "sigHash": "ec06de703ee03c136688d61be656b64593bf9733acc0ae248fab9cf1e32a391c",
       "sorry": false,
       "source": {
@@ -158,7 +158,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{safeHead} (\\LeanBound{l} : \\LeanConst{List} \\LeanConst{Nat}) : \\LeanConst{Nat}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{safeHead}\\,l &= \\mathsf{if}\\ l \\ne [\\,]\\ \\mathsf{then}\\ \\mathsf{head}(l)\\ \\mathsf{else}\\ 0\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{safeHead}\\,l &= \\LeanRef{dite}{\\mathsf{if}\\ }l \\ne \\LeanRef{List.nil}{[\\,]}\\LeanRef{dite}{\\ \\mathsf{then}\\ }\\LeanRef{List.head}{\\mathsf{head}(}l)\\LeanRef{dite}{\\ \\mathsf{else}\\ }0\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A dependent \\LeanCodeInline{if}, whose branches bind a proof.}"
       }
     },
@@ -172,7 +172,7 @@
       "decl": "Patterns.side",
       "doc": "A case on a disjoint union, whose injections the patterns test.",
       "kind": "definition",
-      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathrm", "\\mathsf"],
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathrm", "\\mathsf"],
       "sigHash": "46c64ada509dbf71a089bbc49f3aa08e87b3633143160c3c882807a7c752d037",
       "sorry": false,
       "source": {
@@ -185,7 +185,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{side} : \\LeanConst{Nat} ⊕ \\LeanConst{Nat} → \\LeanConst{Bool}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{side}\\,(\\mathsf{inl}\\,\\_) &= \\mathrm{true} \\\\ \\LeanMathConst{side}\\,(\\mathsf{inr}\\,\\_) &= \\mathrm{false}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{side}\\,(\\LeanRef{Sum.inl}{\\mathsf{inl}\\,}\\_) &= \\mathrm{true} \\\\ \\LeanMathConst{side}\\,(\\LeanRef{Sum.inr}{\\mathsf{inr}\\,}\\_) &= \\mathrm{false}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A case on a disjoint union, whose injections the patterns test.}"
       }
     },

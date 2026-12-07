@@ -175,6 +175,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let subscriptVars := style "applied_variables" "subscript"
   let casesMatch := style "pattern_matching" "cases"
   let listLiterals := style "lists" "literal"
+  let links := !style "links" "off"
   -- A pack rule for a constant this environment lacks never matches, and
   -- would only enlarge the read-back grammar: it is dropped here.
   let packRules := (Packs.select s.notationPacks).filter fun r =>
@@ -183,7 +184,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
     | _ => true
   return { rules := projectRules env ++ packRules,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
-           callVars, subscriptVars, casesMatch, listLiterals, document := s.document, key,
+           callVars, subscriptVars, casesMatch, listLiterals, links, document := s.document, key,
            root, imports := s.imports }
 
 /-- Run a view that renders mathematics. The formulas it renders are read
@@ -238,8 +239,10 @@ def groupEntry (s : Settings) (r : Request) (g : Option RuleGroup) (used : IO.Re
     let spec := { spec with opts := spec.opts ++ extra }
     let run := fun act => runRendered s spec.variant used r.key act root (view := v)
     if Views.indexViews.contains spec.base then
-      -- A view that indexes the document (`Views/Index.lean`).
-      let (res, ps) ← run (Views.runIndexView spec.base (sourceOf root) axiomsOf spec.opts).run
+      -- A view that indexes the document (`Views/Index.lean`). Its rows are
+      -- what the formulas link to, so the formulas in them do not link.
+      let (res, ps) ← run (withReader (fun c => { c with links := false })
+        (Views.runIndexView spec.base (sourceOf root) axiomsOf spec.opts)).run
       validation := validation.push (v, ps)
       match res with
       | .ok t => views := views.push (v, t)

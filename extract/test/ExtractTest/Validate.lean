@@ -74,6 +74,13 @@ def tests : TestM Unit := group "validate" do
     #["\\Gamma", "\\vdash", "e", "_", "{", "1", "}", "\\;", "x", "\\,", "y", "z"]
   checkEq "extract/validate/tokens-code" (tokenize "\\LeanMathCode{match x \\{ y \\}} = 1")
     #["\\LeanMathCode{match x \\{ y \\}}", "=", "1"]
+  -- A notation's symbols linked to the index of notation read as the symbols
+  -- (docs/constant-types.md): the wrapper goes, its content stays, braces
+  -- inside it and all, and a wrapper left open is dropped to the end.
+  checkEq "extract/validate/tokens-ref"
+    (tokenize "e \\LeanRef{Step}{\\longrightarrow} e' \\LeanRef{Ctx.swap}{(a\\ b) \\cdot \\mathit{x\\_y}}")
+    #["e", "\\longrightarrow", "e", "'", "(", "a", "\\ ", "b", ")", "\\cdot", "\\mathit", "{", "x", "\\_", "y", "}"]
+  checkEq "extract/validate/tokens-ref-unclosed" (tokenize "a \\LeanRef{S}{b") #["a", "b"]
   -- A rule's production: its holes at the precedence the emitter needs.
   let p := (ofRule (app 100 "none")).get!
   checkEq "extract/validate/production" (repr p.syms).pretty

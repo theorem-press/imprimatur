@@ -6,6 +6,7 @@ import Imprimatur.Render
 import Imprimatur.TeX
 import Imprimatur.Compat
 import Imprimatur.Bundle
+import Imprimatur.Views.Lean
 
 /-!
 # Views that index the document
@@ -181,13 +182,31 @@ def packageOf (mod : Name) : String :=
   | "Init" | "Std" | "Lean" => "Lean"
   | r => r
 
+/-- A constant's type as the `lean` view prints it: in `\LeanCode{…}`, on one
+line (the table's column breaks it at its spaces), and as plain text for a
+tooltip (docs/constant-types.md). The type is Lean's own text, not the
+paper's notation, and is not read back. -/
+def typeCode (n : Name) : RenderM (String × String) := do
+  let ci ← getConstInfo n
+  let strip := (← read).strip
+  let openDecls := strip.toList.map (OpenDecl.simple · [])
+  let fmt ← (withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ci.type) : MetaM _)
+  let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
+  let bound := boundNames ci.type (ci.levelParams.toArray.map (·.toString))
+  let ctx : LeanCtx := { env := ← getEnv, openDecls, bound }
+  return (renderLines ctx line "" "", TeX.escape line)
+
 /-- The notation that the document uses, grouped by package, with a gloss for
 each: the library's (`scope=library`, the default), the project's
 (`scope=project`), or both (`scope=all`). Notation packs (logic and the like)
-are left out unless the block asks for them (`packs=true`). -/
+are left out unless the block asks for them (`packs=true`). Each constant's
+type is a column unless `types=false`, and its first row carries
+`\LeanIndexRow{constant}{type}`, the target of the links from its symbols
+in the formulas and the source of their tooltips (docs/constant-types.md). -/
 def vocabularyView (srcOf : Name → MetaM (Option Source))
     (opts : Array (String × String)) : RenderM String := do
   let env ← getEnv
+  let types := !opts.any (· == ("types", "false"))
   let roots := (← read).imports.map (·.getRoot)
   let modOf (n : Name) : Option Name := do
     let idx ← env.getModuleIdxFor? n
@@ -226,7 +245,9 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
   let sorted := rows.qsort fun a b =>
     a.1 < b.1 || (a.1 == b.1 && (a.2.1.toString < b.2.1.toString ||
       (a.2.1 == b.2.1 && a.2.2.template < b.2.2.template)))
-  let mut out := "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}p{.45\\linewidth}@{}}\n"
+  let mut out := if types then
+      "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}>{\\raggedright\\arraybackslash}p{.27\\linewidth}@{\\quad}p{.3\\linewidth}@{}}\n"
+    else "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}p{.45\\linewidth}@{}}\n"
   let mut group : Option String := none
   let mut n := 0
   let mut prev : Name := .anonymous
@@ -247,7 +268,12 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
         if s.package.isSome || (modOf head).any (roots.contains ·.getRoot) then pure (sourceRef s name)
         else pure name
       | none => pure name
-    out := out ++ s!"${← ruleTeX r}$ & {name} & \\leanslot\{{head}/{n}}\{{← docSentence head}}\\\\\n"
+    -- The constant's first row is the target of the links from its symbols
+    -- (`\LeanRef`, named as the symbols are) and records its type.
+    let (code, plain) ← typeCode head
+    let anchor := if n == 0 then s!"\\LeanIndexRow\{{TeX.escape shown.toString}}\{{plain}}" else ""
+    let typeCol := if types then s!" & {code}" else ""
+    out := out ++ s!"{anchor}${← ruleTeX r}$ & {name}{typeCol} & \\leanslot\{{head}/{n}}\{{← docSentence head}}\\\\\n"
   out := out ++ "\\end{longtable}\n"
   return out
 

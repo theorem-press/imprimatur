@@ -111,6 +111,11 @@ structure Ctx where
   /-- Rendering a `case`'s patterns: a constructor a rule writes as its bare
   argument (`Sum.inl i` as `i`) is shown, since it is what the case tests. -/
   inPattern : Bool := false
+  /-- Whether a rule's own text is wrapped in `\LeanRef{constant}{…}`, which
+  `imprimatur.sty` links to the constant's row in the index of notation
+  (docs/constant-types.md). Off under `latex_style links := off`, and for
+  the views that index the document, whose rows are the targets. -/
+  links : Bool := true
   /-- The document's blocks and labels, for views that index it. -/
   document : DocumentInfo := {}
   /-- The key being rendered, as the document writes it. -/
@@ -1050,6 +1055,47 @@ mutual
         | .inr _ => out := out.push d
       return out
     let topCount := (topHoles.filter (· == 0)).size
+    -- The rule's own text links to the constant's row in the index of
+    -- notation (docs/constant-types.md): each literal part that stands
+    -- alone (balanced, outside the braces of another part) is wrapped in
+    -- `\LeanRef{constant}{…}`, its surrounding spaces left outside. The
+    -- parts with a letter or a control word are the notation's symbols; a
+    -- notation of punctuation alone (`|#x|`) has them all wrapped, so that
+    -- its symbols still link, and a notation with both leaves its
+    -- punctuation (`(#a, #b)`'s parentheses and comma, `#e \; #e'`'s space)
+    -- alone. A pack's rule is not wrapped, as the index lists packs only on
+    -- request, nor a rule for a form that is no constant (the arrow).
+    let wrapName := TeX.escape (Views.stripName (← read).strip r.pat.head).toString
+    -- A part of an alignment (`&`, `\\`), of an environment or of a
+    -- `\left`…`\right` pair cannot go into a macro's argument; spacing
+    -- (`\;`) is nothing to link.
+    let has (t sub : String) : Bool := (t.splitOn sub).length > 1
+    let spacing (t : String) : Bool :=
+      t.toList.all (fun (c : Char) => c.isWhitespace || "\\,;:!".toList.contains c)
+    let standsAlone (t : String) (depth : Nat) : Bool :=
+      depth == 0 && TeX.balanced t && !t.trimAscii.isEmpty && !spacing t && !t.contains '&' &&
+        !has t "\\\\" && !has t "\\begin" && !has t "\\end" && !has t "\\left" && !has t "\\right"
+    -- A control symbol (`\;`) has no letter; a control word has.
+    let hasSymbol (t : String) : Bool := t.any Char.isAlpha
+    let anySymbol := Id.run do
+      let mut d := 0
+      let mut any := false
+      for p in parts do
+        if let .inl t := p then
+          if standsAlone t d && hasSymbol t then any := true
+          d := TeX.braceDepth t d
+      return any
+    let links := (← read).links && !r.origin.startsWith "pack " && (← getEnv).contains r.pat.head
+    let wrap (t : String) (depth : Nat) : String :=
+      if links && standsAlone t depth && (hasSymbol t || !anySymbol) then
+        -- The spaces around go outside, but a control space (`\ `) keeps its.
+        let lead := String.ofList (t.toList.takeWhile Char.isWhitespace)
+        let trail := String.ofList (t.toList.reverse.takeWhile Char.isWhitespace).reverse
+        let core := t.trimAscii.toString
+        let (core, trail) := if core.endsWith "\\" && !trail.isEmpty then
+            (core ++ " ", (trail.drop 1).toString) else (core, trail)
+        s!"{lead}\\LeanRef\{{wrapName}}\{{core}}{trail}"
+      else t
     let mut out : Array Doc := #[]
     let mut depth := 0
     let mut holeIdx := 0
@@ -1065,7 +1111,7 @@ mutual
         if let some tw := textW then
           w := tw
           textW := some 0
-        out := out.push (.text t w)
+        out := out.push (.text (wrap t depth) w)
         depth := TeX.braceDepth t depth
       | .inr v =>
         if hidden.contains v then
@@ -1085,13 +1131,13 @@ mutual
           for (o, i) in operands.toList.drop 1 |>.zip (List.range operands.size) do
             if i > 0 then
               if r.breakBefore && depth == 0 then out := out.push .brk
-              out := out.push (.tex sep)
+              out := out.push (.text (wrap sep depth) (texWidth sep))
             out := out.push (.child need (← render o))
         else if r.flatten && !operands.isEmpty && holeIdx == 0 then
           out := out.push (.child need (← render operands[0]!))
         else if let some (_, xs) := multi.find? (·.1.toString == v) then
           for (a, i) in xs.toList.zip (List.range xs.size) do
-            if i > 0 then out := out.push (.tex r.sep)
+            if i > 0 then out := out.push (.text (wrap r.sep depth) (texWidth r.sep))
             out := out.push (.child need (← render a))
         else
           match get v with
