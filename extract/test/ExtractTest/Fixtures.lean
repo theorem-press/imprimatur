@@ -200,15 +200,19 @@ unsafe def indexTest : TestM Unit := group "index" do
     blk "Stlc.Ty" "grammar" 2 (some "gram:Ty"), blk "Stlc.Tm" "grammar" 3 (some "gram:Tm"),
     blk "Stlc.size_pos" "prose" 4 (some "thm:Stlc.size_pos"),
     blk "Provenance" "provenance" 5, blk "Notation" "vocabulary|scope=project" 6,
-    blk "Stlc.IsValue" "rules" 7 (some "fig:values"), blk "Stlc.step_app" "prose" 8] }
+    blk "Stlc.IsValue" "rules" 7 (some "fig:values"), blk "Stlc.step_app" "prose" 8,
+    blk "Untyped" "vocabulary|scope=project|types=false" 9,
+    blk "Stlc.HasType" "rules" 10 (some "fig:typing")] }
   let settings : Settings := { imports := #[f.module], stripNamespaces := f.strip, document }
   let reqs : Array Request := #[
     { key := "Conventions", views := #["conventions"] }, { key := "Vocabulary", views := #["vocabulary"] },
     { key := "Provenance", views := #["provenance"] },
     { key := "Notation", views := #["vocabulary|scope=project"] },
+    { key := "Untyped", views := #["vocabulary|scope=project|types=false"] },
     { key := "Stlc.Ty", views := #["grammar"] }, { key := "Stlc.Tm", views := #["grammar"] },
     { key := "Stlc.size_pos", views := #["prose"] },
-    { key := "Stlc.IsValue", views := #["rules"] }, { key := "Stlc.step_app", views := #["prose"] }]
+    { key := "Stlc.IsValue", views := #["rules"] }, { key := "Stlc.step_app", views := #["prose"] },
+    { key := "Stlc.HasType", views := #["rules"] }]
   let (entries, warnings) ← exportEntries env dir settings reqs
   checkEq "extract/index/no-warnings" warnings #[]
   let bundle := renderBundle entries none
@@ -225,17 +229,38 @@ unsafe def indexTest : TestM Unit := group "index" do
   check "extract/index/provenance-theorem"
     ((prov.splitOn "Thm.~\\ref{thm:Stlc.size_pos}").length > 1) prov
   check "extract/index/vocabulary-library-only" ((vocab.splitOn "Stlc").length == 1) vocab
+  -- Each constant's first row is the target of the links from its symbols
+  -- and records its type, which is also a column (docs/constant-types.md);
+  -- the rows' own formulas do not link.
+  let own := view "Notation" "vocabulary|scope=project"
+  check "extract/index/vocabulary-anchor"
+    ((own.splitOn "\\LeanIndexRow{Tm.app}{").length == 2 && (own.splitOn "\\LeanRef").length == 1) own
+  check "extract/index/vocabulary-types" ((own.splitOn "& \\LeanCode{").length > 1) own
+  -- A notation that is more than its constant applied to variables
+  -- (`lookup Γ i = some t`, an equation, listed under `lookup`) shows its
+  -- own signature, under the key its links carry (`lookup/hash`), at the
+  -- constant's row; and its links carry that key.
+  check "extract/index/vocabulary-signature"
+    ((own.splitOn "\\LeanRuleType{lookup/").length == 2 &&
+      (own.splitOn "}{Ctx → Nat → Ty → Prop}").length == 2 &&
+      (own.splitOn "\\LeanIndexRow{lookup}{").length == 2) own
+  let typing := view "Stlc.HasType" "rules"
+  check "extract/index/link-key-of-equation"
+    ((typing.splitOn "\\LeanRef{lookup/").length > 1 && (typing.splitOn "\\LeanRef{Eq").length == 1) typing
+  let untyped := view "Untyped" "vocabulary|scope=project|types=false"
+  check "extract/index/vocabulary-no-types"
+    ((untyped.splitOn "\\texttt{Tm.\\allowbreak app}").length == 2 && (untyped.splitOn "\\LeanCode{").length == 1) untyped
   -- `scope=project`: the project's notation, under the project, and not the
   -- category types the table of conventions lists.
-  let own := view "Notation" "vocabulary|scope=project"
   check "extract/index/vocabulary-project"
     ((own.splitOn "\\textit{Semantics}").length == 2 && (own.splitOn "\\textit{Lean}").length == 1 &&
-      (own.splitOn "\\texttt{Tm.app}").length > 1 && (own.splitOn "\\texttt{Ty}").length == 1) own
+      (own.splitOn "\\texttt{Tm.\\allowbreak app}").length > 1 && (own.splitOn "\\texttt{Ty}").length == 1) own
   -- A metavariable convention hides `IsValue e₂`, but not what it says
   -- (#77): the prose binds the variable in the predicate, and the table of
   -- conventions lists the metavariable, pointing to where values are shown.
   let stepApp := view "Stlc.step_app" "prose"
-  check "extract/index/convention-binds" ((stepApp.splitOn "\\val_{2} \\in \\mathit{Val}").length > 1) stepApp
+  check "extract/index/convention-binds"
+    ((stepApp.splitOn "\\val_{2} \\in \\LeanRef{IsValue}{\\mathit{Val}}").length > 1) stepApp
   check "extract/index/convention-row" ((conv.splitOn "$\\val$ & $\\mathit{Val}$").length > 1) conv
   check "extract/index/convention-shown" ((conv.splitOn "\\pageref{fig:values}").length > 1) conv
   golden "extract/index/golden" ("golden" / "Index.tex")
@@ -264,7 +289,7 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
   -- `q : Prog` and `r : Rep` are written with their types' metavariables.
   let m := math strict "Cats.lower_eq"
   check "extract/categories/strict-renames"
-    (m == "\\LeanMath{\\mathsf{lower}(P) = \\overline{P} \\implies \\mathsf{lower}(P) = \\overline{P}}") m
+    (m == "\\LeanMath{\\LeanRef{lower}{\\mathsf{lower}(}P) = \\overline{P} \\implies \\LeanRef{lower}{\\mathsf{lower}(}P) = \\overline{P}}") m
   checkEq "extract/categories/strict-clean" (problems strict "Cats.lower_eq") #[]
   -- `a b : Prog` are both $P$: an error, not a warning.
   check "extract/categories/strict-print-alike"
@@ -351,7 +376,12 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     let joins := ((entry? r.bundle "Notation.joins").bind fun e =>
       (e.getObjVal? "views" >>= (·.getObjValAs? String "math")).toOption).getD ""
     check "extract/notation/break-before-operator"
-      ((joins.splitOn "\\LeanBreak \\sqcup").length > 1) joins
+      ((joins.splitOn "\\LeanBreak \\LeanRef{join}{\\sqcup}").length > 1) joins
+    -- A symbol a hole's braces cut (`\sum_{#k}`) is wrapped before the brace.
+    let binders := ((entry? r.bundle "Notation.binderRules").bind fun e =>
+      (e.getObjVal? "views" >>= (·.getObjValAs? String "math:binders")).toOption).getD ""
+    check "extract/notation/link-before-subscript"
+      ((binders.splitOn "\\LeanRef{bigsum}{\\sum}_{k}").length > 1) binders
     checkEq "extract/notation/no-render-errors"
       (f.keys.filter fun k => ((entry? r.bundle k).bind (·.getObjVal? "errors" |>.toOption)).isSome) #[]
   | "Semantics" =>
@@ -385,7 +415,7 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       (((view "Prod" "grammar|display").splitOn "\\LeanCategory{\\tau \\in").length == 2)
       (view "Prod" "grammar|display")
     check "extract/grammar/structure-header-notation"
-      (((view "Stlc.Claim" "grammar").splitOn "\\LeanStructure{\\mathit{Claim}}").length == 2)
+      (((view "Stlc.Claim" "grammar").splitOn "\\LeanStructure{\\LeanRef{Claim}{\\mathit{Claim}}}").length == 2)
       (view "Stlc.Claim" "grammar")
     -- A field's type names the earlier fields plainly (`Fin len`), not as a
     -- projection of `self`.

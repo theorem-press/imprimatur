@@ -5,6 +5,25 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A constant's type where the reader meets it (#157, docs/constant-types.md).
+  The index of notation (the `vocabulary` view) gains a column with each
+  constant's type as Lean prints it (`types=false` leaves it out), and each
+  constant's first row is a target: the extractor wraps a notation's own
+  symbols in `\LeanRef{constant}{…}`, and `imprimatur.sty` links them, with
+  `\LeanConst` in the `lean` view and `\LeanMathConst`, to the row when
+  hyperref is loaded and the row exists. `\usepackage[tooltips]{imprimatur}`
+  also shows the type when the pointer rests on them, in Acrobat and the
+  poppler viewers (not the browsers' built-in viewers; spike S3). The
+  reader's tokenizer drops the wrappers, so nothing read back changes.
+  `latex_style links := off` writes the symbols alone. The wrapper is new
+  spliced content: `check` reports every block with notation as stale once.
+  The table with the types is the `LeanVocabulary` environment, with the
+  columns `\LeanVocabularyColumns` for a document to renew; in the table a
+  constant's name breaks after its dots. A symbol that a hole's subscript
+  or superscript follows (`\mathsf{flagged}_{#A}`) is wrapped before it. A
+  notation that is more than its constant applied to variables shows its
+  own signature, in the index and as its tooltip (`\LeanRuleType`), its
+  links keyed `constant/hash`.
 - In the `grammar` and `grammar|display` views of a structure, a field's
   type names the structure's earlier fields plainly: `plan : Fin self.n →
   Row` is set as `plan : ℕ_{<n} → Row`, where it was set with the notation

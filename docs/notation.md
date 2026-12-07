@@ -143,6 +143,7 @@ Settings of the renderer, for conventions a paper fixes once:
 | `pattern_matching` | `code` (default), `cases` | a `match`: Lean's own text, which `check` reports as not validated since the notation does not apply in it, or `\mathsf{case}\ d\ \mathsf{of}\ p \Rightarrow e \mid \dots`. Under either, a λ whose body is a `match` on its own variable with one alternative, `fun p => match p with \| (a, b) => e`, is written with the pattern for its binder, `\lambda (a, b).\, e` |
 | `lists` | `cons` (default), `literal` | a list literal: by the rules for `List.cons`, or `[a,\ b]` |
 | `categories` | `loose` (default), `unique`, `strict` | how strictly the metavariables of `latex_category` are held to their types: see [Metavariables](#metavariables) |
+| `links` | `on` (default), `off` | whether a notation's own symbols are wrapped in `\LeanRef{constant}{…}`, which links them to the constant's row in the index of notation ([blocks.md](blocks.md#links-to-the-index-of-notation)); `off` writes the symbols alone |
 
 In a pattern (a `case`'s, or an argument on the left of a definition's
 equation), a rule whose template is its bare argument (`latex_notation

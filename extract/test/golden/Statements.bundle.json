@@ -84,7 +84,7 @@
       "decl": "Statements.withInstance",
       "doc": "A theorem with instance binders.",
       "kind": "theorem",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\forall", "\\implies", "\\in", "\\leanmetasource", "\\mathbb", "\\mathsf", "\\ne", "\\wedge"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNumber", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\forall", "\\implies", "\\in", "\\leanmetasource", "\\mathbb", "\\mathsf", "\\ne", "\\wedge"],
       "sigHash": "d38ad10705da2901b16797bdff231fd4f622ae5829eb111890f613334e842e8c",
       "sorry": false,
       "source": {
@@ -102,13 +102,13 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{withInstance} (\\LeanBound{n} : \\LeanConst{Nat}) [\\LeanConst{Positive} \\LeanBound{n}] [\\LeanConst{Quiet} \\LeanBound{n}] [\\LeanConst{Loud} \\LeanBound{n}] : \\LeanBound{n} ≠ \\LeanNumber{0}}",
-        "math": "\\LeanMath{\\mathsf{pos}(n) \\wedge 0 < n \\implies n \\ne 0}",
-        "math|forall=": "\\LeanMath{\\forall n : \\mathbb{N},\\ \\mathsf{pos}(n) \\implies 0 < n \\implies n \\ne 0}",
-        "math|forall=|unfold=": "\\LeanMath{\\forall n : \\mathbb{N},\\ \\mathsf{pos}(n) \\implies 0 < n \\implies n \\ne 0}",
-        "math|unfold=": "\\LeanMath{\\mathsf{pos}(n) \\wedge 0 < n \\implies n \\ne 0}",
+        "math": "\\LeanMath{\\LeanRef{Positive}{\\mathsf{pos}(}n) \\wedge 0 < n \\implies n \\ne 0}",
+        "math|forall=": "\\LeanMath{\\forall n : \\mathbb{N},\\ \\LeanRef{Positive}{\\mathsf{pos}(}n) \\implies 0 < n \\implies n \\ne 0}",
+        "math|forall=|unfold=": "\\LeanMath{\\forall n : \\mathbb{N},\\ \\LeanRef{Positive}{\\mathsf{pos}(}n) \\implies 0 < n \\implies n \\ne 0}",
+        "math|unfold=": "\\LeanMath{\\LeanRef{Positive}{\\mathsf{pos}(}n) \\wedge 0 < n \\implies n \\ne 0}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A theorem with instance binders.}",
-        "prose": "\\LeanProse{Let $n \\in \\mathbb{N}$. Assume $\\mathsf{pos}(n)$ and $0 < n$. Then $n \\ne 0$.}",
-        "prose|unfold=": "\\LeanProse{Let $n \\in \\mathbb{N}$. Assume $\\mathsf{pos}(n)$ and $0 < n$. Then $n \\ne 0$.}"
+        "prose": "\\LeanProse{Let $n \\in \\mathbb{N}$. Assume $\\LeanRef{Positive}{\\mathsf{pos}(}n)$ and $0 < n$. Then $n \\ne 0$.}",
+        "prose|unfold=": "\\LeanProse{Let $n \\in \\mathbb{N}$. Assume $\\LeanRef{Positive}{\\mathsf{pos}(}n)$ and $0 < n$. Then $n \\ne 0$.}"
       }
     }
   },

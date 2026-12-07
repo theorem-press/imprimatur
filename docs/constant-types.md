@@ -1,7 +1,9 @@
 # A constant's type where the reader meets it
 
-*Design for #157. Status: proposed, 2026-12-07; nothing implemented. The
-viewer experiment behind it is [spike S3](spikes/S3-pdf-tooltips.md).*
+*Design for #157, written 2026-12-07 and implemented the same day, with the
+differences recorded at the end. The viewer experiment behind it is
+[spike S3](spikes/S3-pdf-tooltips.md); what was built is documented in
+[blocks.md](blocks.md#links-to-the-index-of-notation).*
 
 ## The request
 
@@ -229,3 +231,73 @@ the parser. `docs/trust.md` gets a line for each.
 
 Each step is a pull request on its own; the first changes no theorem, the
 second a trusted function by one case, the third the style alone.
+
+## What was built, and where it differs
+
+All three steps, in one pull request, each a commit. The differences from
+the proposal above, each for a reason found in the code:
+
+- **The wrapper goes on a notation's symbols, not around the whole
+  formula.** pdfTeX forbids a link inside a link, and a wrapper around a
+  rule's output would nest for `IsValue v ⟶ e`; a link around a formula
+  that breaks across lines fails too. So `\LeanRef{constant}{…}` wraps each
+  literal part of a template that stands alone (balanced, outside another
+  part's braces) and carries a letter or a control word; a notation of
+  punctuation alone has every part wrapped. Arguments and punctuation are
+  outside it, which also keeps the TeX shorter: `$\neg (\val
+  \LeanRef{Step}{\longrightarrow} e)$`. A part that cannot go into a
+  macro's argument is left alone: one with an alignment (`&`, `\\`), an
+  environment, or one of a `\left`…`\right` pair; so is spacing (`\;`),
+  and a control space keeps its space. A part that a hole's braces cut,
+  `\mathsf{flagged}_{` of `\mathsf{flagged}_{#A}(#g, #ts, #s)`, is not
+  balanced, and at first the link went on the one part of that rule that
+  was, its closing parenthesis; now the text before a subscript's or a
+  superscript's brace is wrapped when it stands alone:
+  `\LeanRef{flagged}{\mathsf{flagged}}_{`. A control word's own argument
+  (`\frac{#a}{#b}`) is not cut from it: `\LeanRef{..}{\frac}{a}{b}` would
+  leave `\frac` without its arguments.
+- **A notation that is more than its constant applied to variables shows
+  its own signature.** The paper's `flagged_S(G, ts, σ)` stands for
+  `Flags.any (readBackWith S G ts σ).2`, and the type of `Flags.any`,
+  `Flags → Bool`, said nothing about the notation's holes; a reader took it
+  for the notation's type. The index now records the pattern's type as a
+  function of its variables, `SortAlgebra → Grammar → Array String → String
+  → Bool`, computed by elaborating the pattern with its variables as
+  metavariables (`Pat.signature?`), when every type is determined and the
+  pattern binds no variable (`∃ x, p` is better told by `Exists`'s type
+  than by `Prop → Prop`; `List.cons a l` has `?α` left open). Such a
+  notation's links carry the key `constant/hash` (`\LeanRef{Flags.any/3f9a1c}{…}`,
+  the hash of the template), under which the row writes
+  `\LeanRuleType{key}{signature}` to the aux file; the style links the key
+  to the constant's row and shows the signature as the tooltip, or the
+  constant's type when none was recorded. The type column of the row shows
+  the signature too. A rule headed by the library's constant but listed
+  under the project's (`Γ(x) = τ`, an equation) is keyed by the constant it
+  is listed under, so that its links find the row.
+- **Names are the paper's, not Lean's full names**, escaped as the `lean`
+  view escapes them, so that `\LeanRef`, `\LeanIndexRow` and `\LeanConst`
+  agree without an optional argument. Two constants that strip to one name
+  share a target; hyperref warns of the duplicate.
+- **No wrapper for a notation pack's rule, or for a form that is no
+  constant** (the arrow): the index lists packs only on request, and a link
+  to no row is noise in the source.
+- **The switch is `latex_style links := off`** in the notation module, where
+  the renderer's other conventions are, rather than a key of
+  `imprimatur.toml`.
+- **The index's type column is on by default** (`types=false` leaves it
+  out), since every expected output was regenerated anyway.
+- **The table's columns are a command of the style.** Four columns did not
+  fit the paper about imprimatur, whose constants have long names: the
+  table with the types is the `LeanVocabulary` environment, whose columns
+  are `\LeanVocabularyColumns`, and in the table a constant's name breaks
+  after its dots, in its own column and in a type, so a document renews
+  the command with those columns `p` columns. (A command is not expanded
+  in a `longtable` preamble; the environment expands it first.)
+- **The tokenizer strips the wrappers in a pass of its own** (`stripRefs`,
+  total, in the shared `ReadBack` module), before the tokens are made; the
+  model's theorems take the tokens as given and are untouched.
+- **The tooltip's type text travels through the aux file** from
+  `\LeanIndexRow`, as proposed; pdfcomment's `\pdftooltip` keeps a symbol's
+  spacing in maths, so no overlay was needed. Under lualatex it needs the
+  `luatex85` package, which a minimal TeX Live lacks.
+

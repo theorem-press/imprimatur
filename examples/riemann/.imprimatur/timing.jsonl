@@ -1,0 +1,355 @@
+{"at": "splice", "phase": "scan", "ms": 4}
+{"at":"extract","ms":5708,"phase":"load","what":"notation"}
+{"at":"extract","key":"Complex.Gamma","ms":1351,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Complex.Gamma","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"Complex.Gamma","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Complex.Gamma","ms":2,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Complex.Gamma","ms":1358,"phase":"entry"}
+{"at":"extract","key":"Complex.GammaIntegral","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Complex.GammaIntegral","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":142,"key":"Complex.GammaIntegral","ms":142,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":55,"tex":"\\Gamma^{\\!\\int}(s)","tokens":9,"view":"math|def="}
+{"at":"extract","denote_ms":11,"key":"Complex.GammaIntegral","ms":21,"parse_ms":10,"phase":"formula","readings":1,"render_ms":1,"steps":1462,"tex":"\\int_{(0, \\infty)} \\exp(-x) \\cdot x^{s - 1} \\,\\mathrm{d}x","tokens":28,"view":"math|def="}
+{"at":"extract","key":"Complex.GammaIntegral","ms":178,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"Complex.GammaIntegral","ms":179,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Complex.GammaIntegral","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Complex.GammaIntegral","ms":188,"phase":"entry"}
+{"at":"extract","key":"Complex.Gamma_add_one","ms":709,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Complex.Gamma_add_one","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":4,"key":"Complex.Gamma_add_one","ms":5,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":546,"tex":"\\Gamma(s + 1) = s \\cdot \\Gamma(s)","tokens":13,"view":"math"}
+{"at":"extract","denote_ms":2,"key":"Complex.Gamma_add_one","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":119,"tex":"s \\ne 0","tokens":3,"view":"math"}
+{"at":"extract","key":"Complex.Gamma_add_one","ms":12,"phase":"view","problems":0,"setup_ms":2,"view":"math"}
+{"at":"extract","key":"Complex.Gamma_add_one","ms":13,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Complex.Gamma_add_one","ms":16,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Complex.Gamma_add_one","ms":744,"phase":"entry"}
+{"at":"extract","key":"Complex.Gamma_eq_integral","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Complex.Gamma_eq_integral","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"Complex.Gamma_eq_integral","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":193,"tex":"\\Gamma(s) = \\Gamma^{\\!\\int}(s)","tokens":14,"view":"math"}
+{"at":"extract","denote_ms":2,"key":"Complex.Gamma_eq_integral","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":185,"tex":"0 < \\Re s","tokens":4,"view":"math"}
+{"at":"extract","key":"Complex.Gamma_eq_integral","ms":11,"phase":"view","problems":0,"setup_ms":2,"view":"math"}
+{"at":"extract","key":"Complex.Gamma_eq_integral","ms":11,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Complex.Gamma_eq_integral","ms":13,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Complex.Gamma_eq_integral","ms":29,"phase":"entry"}
+{"at":"extract","key":"Complex.Gammaℝ","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Complex.Gammaℝ","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":5,"key":"Complex.Gammaℝ","ms":5,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":57,"tex":"\\Gamma_{\\mathbb{R}}(s)","tokens":11,"view":"math|def="}
+{"at":"extract","denote_ms":10,"key":"Complex.Gammaℝ","ms":14,"parse_ms":4,"phase":"formula","readings":1,"render_ms":0,"steps":928,"tex":"\\pi^{-s / 2} \\cdot \\Gamma(s / 2)","tokens":15,"view":"math|def="}
+{"at":"extract","key":"Complex.Gammaℝ","ms":29,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"Complex.Gammaℝ","ms":29,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Complex.Gammaℝ","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Complex.Gammaℝ","ms":35,"phase":"entry"}
+{"at":"extract","key":"DirichletCharacter","ms":3,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"DirichletCharacter","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"DirichletCharacter","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"DirichletCharacter","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"DirichletCharacter","ms":12,"phase":"entry"}
+{"at":"extract","key":"DirichletCharacter.FactorsThrough","ms":7,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"DirichletCharacter.FactorsThrough","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"DirichletCharacter.FactorsThrough","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":44,"tex":"\\chi \\text{ factors through } d","tokens":19,"view":"math|def="}
+{"at":"extract","denote_ms":5,"key":"DirichletCharacter.FactorsThrough","ms":7,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":484,"tex":"\\exists h,\\ \\exists \\chi_{0},\\ \\chi = \\mathrm{lift}\\,\\chi_{0}","tokens":27,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.FactorsThrough","ms":26,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.FactorsThrough","ms":26,"phase":"stage","stage":"views"}
+{"at":"extract","key":"DirichletCharacter.FactorsThrough","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"DirichletCharacter.FactorsThrough","ms":43,"phase":"entry"}
+{"at":"extract","key":"DirichletCharacter.IsPrimitive","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"DirichletCharacter.IsPrimitive","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"DirichletCharacter.IsPrimitive","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":35,"tex":"\\chi \\text{ is primitive}","tokens":15,"view":"math|def="}
+{"at":"extract","denote_ms":3,"key":"DirichletCharacter.IsPrimitive","ms":5,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":165,"tex":"\\mathfrak{f}(\\chi) = n","tokens":9,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.IsPrimitive","ms":15,"phase":"view","problems":0,"setup_ms":4,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.IsPrimitive","ms":16,"phase":"stage","stage":"views"}
+{"at":"extract","key":"DirichletCharacter.IsPrimitive","ms":6,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"DirichletCharacter.IsPrimitive","ms":26,"phase":"entry"}
+{"at":"extract","key":"DirichletCharacter.LFunction","ms":911,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"DirichletCharacter.LFunction","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"DirichletCharacter.LFunction","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"DirichletCharacter.LFunction","ms":15,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"DirichletCharacter.LFunction","ms":932,"phase":"entry"}
+{"at":"extract","key":"DirichletCharacter.changeLevel","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"DirichletCharacter.changeLevel","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"DirichletCharacter.changeLevel","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"DirichletCharacter.changeLevel","ms":28,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"DirichletCharacter.changeLevel","ms":33,"phase":"entry"}
+{"at":"extract","key":"DirichletCharacter.conductor","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"DirichletCharacter.conductor","ms":10,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"DirichletCharacter.conductor","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":32,"tex":"\\mathfrak{f}(\\chi)","tokens":7,"view":"math|def="}
+{"at":"extract","denote_ms":4,"key":"DirichletCharacter.conductor","ms":4,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":47,"tex":"\\inf \\mathcal{F}(\\chi)","tokens":8,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.conductor","ms":20,"phase":"view","problems":0,"setup_ms":5,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.conductor","ms":20,"phase":"stage","stage":"views"}
+{"at":"extract","key":"DirichletCharacter.conductor","ms":10,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"DirichletCharacter.conductor","ms":41,"phase":"entry"}
+{"at":"extract","key":"DirichletCharacter.conductorSet","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"DirichletCharacter.conductorSet","ms":7,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"DirichletCharacter.conductorSet","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":27,"tex":"\\mathcal{F}(\\chi)","tokens":7,"view":"math|def="}
+{"at":"extract","denote_ms":3,"key":"DirichletCharacter.conductorSet","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":244,"tex":"\\{d \\mid \\chi \\text{ factors through } d\\}","tokens":23,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.conductorSet","ms":19,"phase":"view","problems":0,"setup_ms":5,"view":"math|def="}
+{"at":"extract","key":"DirichletCharacter.conductorSet","ms":19,"phase":"stage","stage":"views"}
+{"at":"extract","key":"DirichletCharacter.conductorSet","ms":7,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"DirichletCharacter.conductorSet","ms":33,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaEven","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaEven","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"HurwitzZeta.completedHurwitzZetaEven","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":139,"tex":"\\Lambda^{+}_{a}(s)","tokens":12,"view":"math|def="}
+{"at":"extract","denote_ms":7,"key":"HurwitzZeta.completedHurwitzZetaEven","ms":9,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":591,"tex":"\\Lambda_{\\mathcal{P}^{+}_{a}}(s / 2) / 2","tokens":23,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaEven","ms":17,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaEven","ms":17,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaEven","ms":6,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaEven","ms":26,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaOdd","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaOdd","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"HurwitzZeta.completedHurwitzZetaOdd","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":139,"tex":"\\Lambda^{-}_{a}(s)","tokens":12,"view":"math|def="}
+{"at":"extract","denote_ms":7,"key":"HurwitzZeta.completedHurwitzZetaOdd","ms":10,"parse_ms":3,"phase":"formula","readings":1,"render_ms":0,"steps":961,"tex":"\\Lambda_{\\mathcal{P}^{-}_{a}}((s + 1) / 2) / 2","tokens":27,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaOdd","ms":19,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaOdd","ms":19,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaOdd","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.completedHurwitzZetaOdd","ms":26,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.cosKernel_def","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.cosKernel_def","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":424,"key":"HurwitzZeta.cosKernel_def","ms":426,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":546,"tex":"K^{\\cos}_{a}(x) = \\theta(a, \\mathrm{i} \\cdot x)","tokens":24,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.cosKernel_def","ms":430,"phase":"view","problems":0,"setup_ms":2,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.cosKernel_def","ms":431,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.cosKernel_def","ms":26,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.cosKernel_def","ms":462,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.evenKernel_def","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.evenKernel_def","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":682,"key":"HurwitzZeta.evenKernel_def","ms":695,"parse_ms":13,"phase":"formula","readings":1,"render_ms":1,"steps":4636,"tex":"K^{+}_{a}(x) = e^{-\\pi \\cdot a^{2} \\cdot x} \\cdot \\theta(a \\cdot \\mathrm{i} \\cdot x, \\mathrm{i} \\cdot x)","tokens":46,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.evenKernel_def","ms":710,"phase":"view","problems":0,"setup_ms":2,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.evenKernel_def","ms":710,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.evenKernel_def","ms":34,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.evenKernel_def","ms":751,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.hurwitzEvenFEPair","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.hurwitzEvenFEPair","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"HurwitzZeta.hurwitzEvenFEPair","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.hurwitzEvenFEPair","ms":9,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.hurwitzEvenFEPair","ms":14,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.hurwitzOddFEPair","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.hurwitzOddFEPair","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"HurwitzZeta.hurwitzOddFEPair","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.hurwitzOddFEPair","ms":9,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.hurwitzOddFEPair","ms":12,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZeta","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZeta","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"HurwitzZeta.hurwitzZeta","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":73,"tex":"\\zeta_{a}(s)","tokens":8,"view":"math|def="}
+{"at":"extract","denote_ms":8,"key":"HurwitzZeta.hurwitzZeta","ms":12,"parse_ms":4,"phase":"formula","readings":1,"render_ms":1,"steps":779,"tex":"\\zeta^{+}_{a}(s) + \\zeta^{-}_{a}(s)","tokens":25,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.hurwitzZeta","ms":25,"phase":"view","problems":0,"setup_ms":3,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.hurwitzZeta","ms":25,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZeta","ms":17,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZeta","ms":45,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaEven","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaEven","ms":13,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":4,"key":"HurwitzZeta.hurwitzZetaEven","ms":6,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":305,"tex":"\\zeta^{+}_{a}","tokens":9,"view":"math|def="}
+{"at":"extract","denote_ms":22,"key":"HurwitzZeta.hurwitzZetaEven","ms":38,"parse_ms":16,"phase":"formula","readings":1,"render_ms":1,"steps":2835,"tex":"(\\lambda s.\\,\\Lambda^{+}_{a}(s) / \\Gamma_{\\mathbb{R}}(s))[0 \\mapsto (-1 / 2 \\text{ if } a = 0\\text{, else } 0)]","tokens":57,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaEven","ms":55,"phase":"view","problems":0,"setup_ms":4,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaEven","ms":55,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaEven","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaEven","ms":74,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaOdd","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaOdd","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"HurwitzZeta.hurwitzZetaOdd","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":141,"tex":"\\zeta^{-}_{a}(s)","tokens":12,"view":"math|def="}
+{"at":"extract","denote_ms":5,"key":"HurwitzZeta.hurwitzZetaOdd","ms":8,"parse_ms":3,"phase":"formula","readings":1,"render_ms":0,"steps":809,"tex":"\\Lambda^{-}_{a}(s) / \\Gamma_{\\mathbb{R}}(s + 1)","tokens":26,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaOdd","ms":15,"phase":"view","problems":0,"setup_ms":1,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaOdd","ms":16,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaOdd","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.hurwitzZetaOdd","ms":22,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.jacobiTheta₂''","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.jacobiTheta₂''","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"HurwitzZeta.jacobiTheta₂''","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":76,"tex":"\\theta''(z, \\tau)","tokens":8,"view":"math|def="}
+{"at":"extract","denote_ms":284,"key":"HurwitzZeta.jacobiTheta₂''","ms":306,"parse_ms":22,"phase":"formula","readings":1,"render_ms":1,"steps":6936,"tex":"e^{\\pi \\cdot \\mathrm{i} \\cdot z^{2} \\cdot \\tau} \\cdot (\\theta'(z \\cdot \\tau, \\tau) / (2 \\cdot \\pi \\cdot \\mathrm{i}) + z ","tokens":52,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.jacobiTheta₂''","ms":322,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"HurwitzZeta.jacobiTheta₂''","ms":323,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.jacobiTheta₂''","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.jacobiTheta₂''","ms":329,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.oddKernel_def","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.oddKernel_def","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":412,"key":"HurwitzZeta.oddKernel_def","ms":414,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":627,"tex":"K^{-}_{a}(x) = \\theta''(a, \\mathrm{i} \\cdot x)","tokens":26,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.oddKernel_def","ms":418,"phase":"view","problems":0,"setup_ms":2,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.oddKernel_def","ms":418,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.oddKernel_def","ms":17,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.oddKernel_def","ms":441,"phase":"entry"}
+{"at":"extract","key":"HurwitzZeta.sinKernel_def","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"HurwitzZeta.sinKernel_def","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":405,"key":"HurwitzZeta.sinKernel_def","ms":412,"parse_ms":7,"phase":"formula","readings":1,"render_ms":0,"steps":1989,"tex":"K^{\\sin}_{a}(x) = \\theta'(a, \\mathrm{i} \\cdot x) / (-2 \\cdot \\pi)","tokens":32,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.sinKernel_def","ms":421,"phase":"view","problems":0,"setup_ms":2,"view":"math"}
+{"at":"extract","key":"HurwitzZeta.sinKernel_def","ms":421,"phase":"stage","stage":"views"}
+{"at":"extract","key":"HurwitzZeta.sinKernel_def","ms":52,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"HurwitzZeta.sinKernel_def","ms":479,"phase":"entry"}
+{"at":"extract","key":"MulChar","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"MulChar","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"MulChar","ms":1,"phase":"stage","stage":"views"}
+{"at":"extract","key":"MulChar","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"MulChar","ms":9,"phase":"entry"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":12,"tex":"N","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{N}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":7,"tex":"\\chi","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_eq_zero_re","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":35,"tex":"\\mathrm{Char}(N)","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":19,"tex":"s","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{C}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_eq_zero_re","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":145,"tex":"N \\ne 0","tokens":3,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":185,"tex":"0 < \\Re s","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":174,"tex":"\\Re s < 1","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_eq_zero_re","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":157,"tex":"L(\\chi, s) = 0","tokens":8,"view":"prose"}
+{"at":"extract","denote_ms":4,"key":"Riemann.LFunction_eq_zero_re","ms":5,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":180,"tex":"\\Re s = \\tfrac{1}{2}","tokens":10,"view":"prose"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re","ms":43,"phase":"view","problems":0,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re","ms":43,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re","ms":44,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re","ms":94,"phase":"entry"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":12,"tex":"N","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{N}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":7,"tex":"\\chi","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":35,"tex":"\\mathrm{Char}(N)","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":19,"tex":"s","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{C}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":145,"tex":"N \\ne 0","tokens":3,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":35,"tex":"\\chi \\text{ is primitive}","tokens":15,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":185,"tex":"0 < \\Re s","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":174,"tex":"\\Re s < 1","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":157,"tex":"L(\\chi, s) = 0","tokens":8,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":180,"tex":"\\Re s = \\tfrac{1}{2}","tokens":10,"view":"prose"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":46,"phase":"view","problems":0,"setup_ms":3,"view":"prose"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":46,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":33,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Riemann.LFunction_eq_zero_re_of_isPrimitive","ms":87,"phase":"entry"}
+{"at":"extract","key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":1,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":12,"tex":"N","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{N}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":7,"tex":"\\chi","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":35,"tex":"\\mathrm{Char}(N)","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":19,"tex":"s","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{C}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":145,"tex":"N \\ne 0","tokens":3,"view":"prose"}
+{"at":"extract","denote_ms":4,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":4,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":180,"tex":"\\tfrac{1}{2} < \\Re s","tokens":10,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":336,"tex":"\\chi \\ne 1 \\vee s \\ne 1","tokens":7,"view":"prose"}
+{"at":"extract","denote_ms":3,"key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":157,"tex":"L(\\chi, s) \\ne 0","tokens":8,"view":"prose"}
+{"at":"extract","key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":38,"phase":"view","problems":0,"setup_ms":1,"view":"prose"}
+{"at":"extract","key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":39,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":39,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Riemann.LFunction_ne_zero_of_half_lt_re","ms":85,"phase":"entry"}
+{"at":"extract","key":"Riemann.riemannHypothesis","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Riemann.riemannHypothesis","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"Riemann.riemannHypothesis","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":19,"tex":"s","tokens":1,"view":"prose|unfold="}
+{"at":"extract","denote_ms":2,"key":"Riemann.riemannHypothesis","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{C}","tokens":4,"view":"prose|unfold="}
+{"at":"extract","denote_ms":2,"key":"Riemann.riemannHypothesis","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":148,"tex":"\\zeta(s) = 0","tokens":6,"view":"prose|unfold="}
+{"at":"extract","denote_ms":3,"key":"Riemann.riemannHypothesis","ms":5,"parse_ms":2,"phase":"formula","readings":1,"render_ms":1,"steps":647,"tex":"s \\ne -2(n + 1) \\text{ for every } n \\in \\mathbb{N}","tokens":26,"view":"prose|unfold="}
+{"at":"extract","denote_ms":3,"key":"Riemann.riemannHypothesis","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":119,"tex":"s \\ne 1","tokens":3,"view":"prose|unfold="}
+{"at":"extract","denote_ms":3,"key":"Riemann.riemannHypothesis","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":180,"tex":"\\Re s = \\tfrac{1}{2}","tokens":10,"view":"prose|unfold="}
+{"at":"extract","key":"Riemann.riemannHypothesis","ms":28,"phase":"view","problems":1,"setup_ms":2,"view":"prose|unfold="}
+{"at":"extract","key":"Riemann.riemannHypothesis","ms":29,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Riemann.riemannHypothesis","ms":2,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Riemann.riemannHypothesis","ms":34,"phase":"entry"}
+{"at":"extract","key":"Riemann.riemannZeta_eq_zero_re","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"Riemann.riemannZeta_eq_zero_re","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"Riemann.riemannZeta_eq_zero_re","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":19,"tex":"s","tokens":1,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"Riemann.riemannZeta_eq_zero_re","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":10,"tex":"\\mathbb{C}","tokens":4,"view":"prose"}
+{"at":"extract","denote_ms":2,"key":"Riemann.riemannZeta_eq_zero_re","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":148,"tex":"\\zeta(s) = 0","tokens":6,"view":"prose"}
+{"at":"extract","denote_ms":5,"key":"Riemann.riemannZeta_eq_zero_re","ms":7,"parse_ms":2,"phase":"formula","readings":1,"render_ms":0,"steps":647,"tex":"s \\ne -2(n + 1) \\text{ for every } n \\in \\mathbb{N}","tokens":26,"view":"prose"}
+{"at":"extract","denote_ms":1,"key":"Riemann.riemannZeta_eq_zero_re","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":119,"tex":"s \\ne 1","tokens":3,"view":"prose"}
+{"at":"extract","denote_ms":4,"key":"Riemann.riemannZeta_eq_zero_re","ms":5,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":180,"tex":"\\Re s = \\tfrac{1}{2}","tokens":10,"view":"prose"}
+{"at":"extract","key":"Riemann.riemannZeta_eq_zero_re","ms":31,"phase":"view","problems":1,"setup_ms":2,"view":"prose"}
+{"at":"extract","key":"Riemann.riemannZeta_eq_zero_re","ms":31,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Riemann.riemannZeta_eq_zero_re","ms":35,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Riemann.riemannZeta_eq_zero_re","ms":72,"phase":"entry"}
+{"at":"extract","key":"WeakFEPair","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"WeakFEPair","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"WeakFEPair","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"WeakFEPair","ms":5,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"WeakFEPair","ms":8,"phase":"entry"}
+{"at":"extract","key":"WeakFEPair.f_modif","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"WeakFEPair.f_modif","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"WeakFEPair.f_modif","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":50,"tex":"\\tilde{f}_{P}","tokens":8,"view":"math|def="}
+{"at":"extract","denote_ms":49,"key":"WeakFEPair.f_modif","ms":119,"parse_ms":70,"phase":"formula","readings":1,"render_ms":1,"steps":15001,"tex":"\\mathbf{1}_{(1, \\infty)}\\,(\\lambda x.\\,f_{P}\\,x - f^{0}_{P}) + \\mathbf{1}_{(0, 1)}\\,(\\lambda x.\\,f_{P}\\,x - (\\varepsilon","tokens":92,"view":"math|def="}
+{"at":"extract","key":"WeakFEPair.f_modif","ms":134,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"WeakFEPair.f_modif","ms":134,"phase":"stage","stage":"views"}
+{"at":"extract","key":"WeakFEPair.f_modif","ms":13,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"WeakFEPair.f_modif","ms":152,"phase":"entry"}
+{"at":"extract","key":"WeakFEPair.Λ","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"WeakFEPair.Λ","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"WeakFEPair.Λ","ms":3,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":47,"tex":"\\Lambda_{P}(s)","tokens":8,"view":"math|def="}
+{"at":"extract","denote_ms":229,"key":"WeakFEPair.Λ","ms":245,"parse_ms":16,"phase":"formula","readings":1,"render_ms":1,"steps":4920,"tex":"\\Lambda^{0}_{P}(s) - (1 / s) \\bullet f^{0}_{P} - (\\varepsilon_{P} / (k_{P} - s)) \\bullet g^{0}_{P}","tokens":56,"view":"math|def="}
+{"at":"extract","key":"WeakFEPair.Λ","ms":255,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"WeakFEPair.Λ","ms":256,"phase":"stage","stage":"views"}
+{"at":"extract","key":"WeakFEPair.Λ","ms":9,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"WeakFEPair.Λ","ms":271,"phase":"entry"}
+{"at":"extract","key":"WeakFEPair.Λ₀","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"WeakFEPair.Λ₀","ms":5,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"WeakFEPair.Λ₀","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":110,"tex":"\\Lambda^{0}_{P}","tokens":9,"view":"math|def="}
+{"at":"extract","denote_ms":2,"key":"WeakFEPair.Λ₀","ms":3,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":105,"tex":"\\mathcal{M}(\\tilde{f}_{P})","tokens":14,"view":"math|def="}
+{"at":"extract","key":"WeakFEPair.Λ₀","ms":10,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"WeakFEPair.Λ₀","ms":10,"phase":"stage","stage":"views"}
+{"at":"extract","key":"WeakFEPair.Λ₀","ms":8,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"WeakFEPair.Λ₀","ms":23,"phase":"entry"}
+{"at":"extract","key":"ZMod.LFunction","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"ZMod.LFunction","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"ZMod.LFunction","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":89,"tex":"\\mathcal{L}(\\Phi, s)","tokens":9,"view":"math|def="}
+{"at":"extract","denote_ms":13,"key":"ZMod.LFunction","ms":20,"parse_ms":7,"phase":"formula","readings":2,"render_ms":1,"steps":1627,"tex":"N^{-s} \\cdot (\\sum_{j} \\Phi\\,j \\cdot \\zeta_{\\iota\\,j}(s))","tokens":28,"view":"math|def="}
+{"at":"extract","key":"ZMod.LFunction","ms":33,"phase":"view","problems":0,"setup_ms":3,"view":"math|def="}
+{"at":"extract","key":"ZMod.LFunction","ms":33,"phase":"stage","stage":"views"}
+{"at":"extract","key":"ZMod.LFunction","ms":10,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"ZMod.LFunction","ms":47,"phase":"entry"}
+{"at":"extract","key":"ZMod.toAddCircle","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"ZMod.toAddCircle","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","key":"ZMod.toAddCircle","ms":0,"phase":"stage","stage":"views"}
+{"at":"extract","key":"ZMod.toAddCircle","ms":26,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"ZMod.toAddCircle","ms":30,"phase":"entry"}
+{"at":"extract","key":"jacobiTheta₂","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"jacobiTheta₂","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"jacobiTheta₂","ms":2,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":69,"tex":"\\theta(z, \\tau)","tokens":6,"view":"math|def="}
+{"at":"extract","denote_ms":5,"key":"jacobiTheta₂","ms":6,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":404,"tex":"\\sum_{n}^{\\infty} \\theta_{n}(z, \\tau)","tokens":19,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂","ms":14,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂","ms":14,"phase":"stage","stage":"views"}
+{"at":"extract","key":"jacobiTheta₂","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"jacobiTheta₂","ms":20,"phase":"entry"}
+{"at":"extract","key":"jacobiTheta₂'","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"jacobiTheta₂'","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"jacobiTheta₂'","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":75,"tex":"\\theta'(z, \\tau)","tokens":7,"view":"math|def="}
+{"at":"extract","denote_ms":5,"key":"jacobiTheta₂'","ms":6,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":413,"tex":"\\sum_{n}^{\\infty} \\theta'_{n}(z, \\tau)","tokens":20,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂'","ms":18,"phase":"view","problems":0,"setup_ms":3,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂'","ms":18,"phase":"stage","stage":"views"}
+{"at":"extract","key":"jacobiTheta₂'","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"jacobiTheta₂'","ms":26,"phase":"entry"}
+{"at":"extract","key":"jacobiTheta₂'_term","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"jacobiTheta₂'_term","ms":3,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":3,"key":"jacobiTheta₂'_term","ms":4,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":91,"tex":"\\theta'_{n}(z, \\tau)","tokens":11,"view":"math|def="}
+{"at":"extract","denote_ms":218,"key":"jacobiTheta₂'_term","ms":222,"parse_ms":4,"phase":"formula","readings":1,"render_ms":1,"steps":1028,"tex":"2 \\cdot \\pi \\cdot \\mathrm{i} \\cdot n \\cdot \\theta_{n}(z, \\tau)","tokens":21,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂'_term","ms":235,"phase":"view","problems":0,"setup_ms":3,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂'_term","ms":236,"phase":"stage","stage":"views"}
+{"at":"extract","key":"jacobiTheta₂'_term","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"jacobiTheta₂'_term","ms":245,"phase":"entry"}
+{"at":"extract","key":"jacobiTheta₂_term","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"jacobiTheta₂_term","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"jacobiTheta₂_term","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":82,"tex":"\\theta_{n}(z, \\tau)","tokens":10,"view":"math|def="}
+{"at":"extract","denote_ms":312,"key":"jacobiTheta₂_term","ms":327,"parse_ms":15,"phase":"formula","readings":1,"render_ms":0,"steps":4975,"tex":"e^{2 \\cdot \\pi \\cdot \\mathrm{i} \\cdot n \\cdot z + \\pi \\cdot \\mathrm{i} \\cdot n^{2} \\cdot \\tau}","tokens":31,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂_term","ms":343,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"jacobiTheta₂_term","ms":343,"phase":"stage","stage":"views"}
+{"at":"extract","key":"jacobiTheta₂_term","ms":3,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"jacobiTheta₂_term","ms":352,"phase":"entry"}
+{"at":"extract","key":"mellin","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"mellin","ms":4,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":2,"key":"mellin","ms":2,"parse_ms":0,"phase":"formula","readings":1,"render_ms":1,"steps":91,"tex":"\\mathcal{M}(f)(s)","tokens":10,"view":"math|def="}
+{"at":"extract","denote_ms":6,"key":"mellin","ms":23,"parse_ms":17,"phase":"formula","readings":1,"render_ms":0,"steps":1652,"tex":"\\int_{(0, \\infty)} t^{s - 1} \\bullet f\\,t \\,\\mathrm{d}t","tokens":26,"view":"math|def="}
+{"at":"extract","key":"mellin","ms":39,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"mellin","ms":39,"phase":"stage","stage":"views"}
+{"at":"extract","key":"mellin","ms":13,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"mellin","ms":57,"phase":"entry"}
+{"at":"extract","key":"riemannZeta","ms":0,"phase":"stage","stage":"axioms"}
+{"at":"extract","key":"riemannZeta","ms":2,"phase":"stage","stage":"lean view"}
+{"at":"extract","denote_ms":1,"key":"riemannZeta","ms":1,"parse_ms":0,"phase":"formula","readings":1,"render_ms":0,"steps":36,"tex":"\\zeta","tokens":1,"view":"math|def="}
+{"at":"extract","denote_ms":9,"key":"riemannZeta","ms":10,"parse_ms":1,"phase":"formula","readings":1,"render_ms":0,"steps":305,"tex":"\\zeta^{+}_{0}","tokens":9,"view":"math|def="}
+{"at":"extract","key":"riemannZeta","ms":16,"phase":"view","problems":0,"setup_ms":2,"view":"math|def="}
+{"at":"extract","key":"riemannZeta","ms":16,"phase":"stage","stage":"views"}
+{"at":"extract","key":"riemannZeta","ms":4,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"riemannZeta","ms":22,"phase":"entry"}
+{"at":"extract","key":"Notation","ms":509,"phase":"view","problems":0,"setup_ms":2,"view":"vocabulary|scope=all"}
+{"at":"extract","key":"Notation","ms":509,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Notation","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Notation","ms":510,"phase":"entry"}
+{"at":"extract","key":"Provenance","ms":17,"phase":"view","problems":0,"setup_ms":2,"view":"provenance"}
+{"at":"extract","key":"Provenance","ms":17,"phase":"stage","stage":"views"}
+{"at":"extract","key":"Provenance","ms":0,"phase":"stage","stage":"cone"}
+{"at":"extract","key":"Provenance","ms":17,"phase":"entry"}
+{"at":"extract","count":44,"ms":8322,"phase":"entries"}
+{"at":"extract","entries":44,"ms":3,"phase":"write"}
+{"at":"extract","ms":14033,"phase":"extractor"}
+{"at": "splice", "phase": "export", "ms": 15031}
+{"at": "splice", "phase": "apply", "ms": 88}

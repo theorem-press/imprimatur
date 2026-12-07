@@ -392,7 +392,7 @@ resulting `Syntax`, to avoid exposing instance arguments
 |---|---|---|
 | `lean` | the declaration's signature, pretty-printed by Lean (delaborator and `ppSignature`, with `open_scoped` active). Tokens are wrapped in semantic macros (`\LeanKeyword`, `\LeanConst`, `\LeanBound`, `\LeanSort`, …, in the manner of `agda.sty`) defined in `imprimatur.sty`. There are no verbatim environments, so the output works inside macro arguments | none |
 | `meta` | source location (§11), axioms used, `sorry` status, docstring | none |
-| `math` | the statement as a formula (§7.2) | notation |
+| `math` | the statement as a formula (§7.2). A notation's own symbols are wrapped in `\LeanRef{constant}{…}`, which `imprimatur.sty` links to the constant's row in the index of notation, and shows the constant's type as a tooltip under the `tooltips` option (docs/constant-types.md); `latex_style links := off` writes the symbols alone | notation |
 | `prose` | "Let …. Assume …, (h₂) …. Then …": explicit Prop binders become hypotheses, labelled with their names where the paper refers to them (`\leanhypref{key}{h}`, M5), and the conclusion is split at `∧` | notation |
 | `rules` | each constructor of an inductive predicate becomes a mathpartir `\inferrule`; premises are its Prop-typed binders, in order, after premise conventions are applied (§7.6) | notation, groups |
 | `grammar` | inductive types become BNF alternatives, and structures become field lists. Constructors can be grouped into productions on one line or on separate lines, with a comment column (as in Ott). Each comment is an author-owned slot (§9.5), and the constructor's docstring supplies its default text | notation, groups |
@@ -1064,6 +1064,16 @@ project's constants in the `vocabulary` table and around the location in
 template with the commit filled in and `\LeanSrcPath` and `\LeanSrcLine`
 for `{path}` and `{line}`, from which `imprimatur.sty` completes each link.
 `srcbase=` follows the commit, and is removed, like `src=`.
+
+Links inward, from a notation to the index of notation, are the extractor's
+and the style's alone, with no profile: the `vocabulary` view writes
+`\LeanIndexRow{constant}{type}` at a constant's first row, the target of
+the `\LeanRef{constant}{…}` wrappers around the constant's symbols in every
+formula, of `\LeanConst` in the `lean` view and of `\LeanMathConst`.
+`imprimatur.sty` links when hyperref is loaded and the row is known from
+the previous run's aux file, and sets the text alone otherwise. The reader's
+tokenizer drops the wrappers before a formula is read back (§18.4), so the
+links change nothing in what is checked (docs/constant-types.md).
 
 Separately from the profile:
 

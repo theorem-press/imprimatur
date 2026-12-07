@@ -427,7 +427,9 @@ def proseView (c : ConstantInfo) (width : Nat) : RenderM String := do
   let pr ← gatherProse c
   if let some problems := (← read).problems then
     unless pr.plain do
-      let dollars := ((proseFormulas pr).filter (·.contains '$') |>.map String.ofList).eraseDups
+      -- Reported without the links' wrappers, as the reader sees the formula.
+      let dollars := ((proseFormulas pr).filter (·.contains '$')
+        |>.map fun f => String.ofList (Validate.stripRefs f)).eraseDups
       let what := if dollars.isEmpty then
           "a name holds a comma-space or a group's names \\in, a group has no name, a conjunction no conjunct, or a label a closing brace"
         else s!"{", ".intercalate (dollars.map fun f => s!"${f}$")} {if dollars.length == 1 then "holds" else "hold"} a dollar"

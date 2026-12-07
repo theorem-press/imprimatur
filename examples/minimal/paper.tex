@@ -7,26 +7,35 @@
 
 \section{A tiny formalisation}
 
-We define \leaninline{Minimal.double}{} and prove that it distributes over
-addition; the proof is at \leanref{Minimal.double_add}{}.
+We define \leaninline[sum=KesAorWDx0]{Minimal.double}{\LeanCode{%
+\LeanKeyword{def} \LeanConst{double} (\LeanBound{n} : \LeanConst{Nat}) : \LeanConst{Nat}}} and prove that it distributes over
+addition; the proof is at \leanref{Minimal.double_add}{Minimal/Basic.lean:9}.
 
-\begin{leantheorem}[label=thm:add]{Minimal.double_add}{Distributivity}
+\begin{leantheorem}[label=thm:add, sum=G-gZR8ivWY]{Minimal.double_add}{Distributivity}
+\LeanCode{%
+\LeanKeyword{theorem} \LeanConst{double\_add} (\LeanBound{m} \LeanBound{n} : \LeanConst{Nat}) : \LeanConst{double} (\LeanBound{m} + \LeanBound{n}) = \LeanConst{double} \LeanBound{m} + \LeanConst{double} \LeanBound{n}}
 \end{leantheorem}
 
 Theorem~\ref{thm:add} has an injective companion:
-\begin{leanblock}[view=lean]{Minimal.double_injective}{Injectivity}
+\begin{leanblock}[view=lean, sum=JqxfkWqw5B]{Minimal.double_injective}{Injectivity}
+\LeanCode{%
+\LeanKeyword{theorem} \LeanConst{double\_injective} \{\LeanBound{m} \LeanBound{n} : \LeanConst{Nat}\} (\LeanBound{h} : \LeanConst{double} \LeanBound{m} = \LeanConst{double} \LeanBound{n}) : \LeanBound{m} = \LeanBound{n}}
 \end{leanblock}
 
-\begin{leanblock}[view=meta]{Minimal.double_injective}{Provenance}
+\begin{leanblock}[view=meta, sum=ceeOUnoXBZ]{Minimal.double_injective}{Provenance}
+\LeanMeta{\leanmetasource{Minimal/Basic.lean:15}}{Quot.sound, propext}{\LeanSorryFree}{Doubling is injective, for all \LeanCodeInline{m} and \LeanCodeInline{n}: if \LeanCodeInline{double m = double n} then
+\LeanCodeInline{m = n}.}
 \end{leanblock}
 
 \section{The same results as mathematics}
 
 With the notation $2n$ for doubling, distributivity reads
-\begin{leanblock}[view=math]{Minimal.double_add}{Distributivity}
+\begin{leanblock}[view=math, sum=1l-rFNoCA7]{Minimal.double_add}{Distributivity}
+\LeanMath{\LeanRef{double}{2}(m + n) = \LeanRef{double}{2}m + \LeanRef{double}{2}n}
 \end{leanblock}
 and injectivity, in words:
-\begin{leanblock}[view=prose]{Minimal.double_injective}{Injectivity}
+\begin{leanblock}[view=prose, sum=E0H25hLCk4]{Minimal.double_injective}{Injectivity}
+\LeanProse{Let $m, n \in \mathbb{N}$. Assume $\LeanRef{double}{2}m = \LeanRef{double}{2}n$. Then $m = n$.}
 \end{leanblock}
 
 Both results are checked \leancheck{Minimal.double_add, Minimal.double_injective}

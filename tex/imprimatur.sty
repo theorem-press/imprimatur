@@ -10,12 +10,19 @@
 \NeedsTeXFormat{LaTeX2e}[2020/10/01]
 \ProvidesPackage{imprimatur}[2026/10/17 v0.0.0 Lean declarations in LaTeX]
 
-% Options: colour (or color) colours the tokens of the lean view (below).
+% Options: colour (or color) colours the tokens of the lean view (below);
+% tooltips shows a constant's type when the pointer rests on its notation, in
+% the viewers that show form-field tooltips (docs/constant-types.md). The
+% tooltips option loads pdfcomment, which loads hyperref: a document that
+% gives hyperref options loads it before this package.
 \newif\ifimprimatur@colour
+\newif\ifimprimatur@tooltips
 \DeclareOption{colour}{\imprimatur@colourtrue}
 \DeclareOption{color}{\imprimatur@colourtrue}
+\DeclareOption{tooltips}{\imprimatur@tooltipstrue}
 \DeclareOption*{\PackageWarning{imprimatur}{Unknown option `\CurrentOption'}}
 \ProcessOptions\relax
+\ifimprimatur@tooltips\RequirePackage{pdfcomment}\fi
 
 \RequirePackage{amsmath}
 % amssymb's symbols, unless a math font package (newtxmath, as acmart loads)
@@ -197,6 +204,87 @@
 \ExplSyntaxOff
 
 % ---------------------------------------------------------------------------
+% Links to the index of notation, and tooltips (docs/constant-types.md). The
+% extractor wraps a notation's own symbols in \LeanRef{constant}{symbols},
+% and the index of notation (the vocabulary view) writes
+% \LeanIndexRow{constant}{type} at the constant's first row. When hyperref
+% is loaded and the row exists (known from the previous run, through the aux
+% file, as a \ref is), the symbols link to the row, as do \LeanConst in the
+% lean view and \LeanMathConst; otherwise they are set as they are. Under the
+% tooltips option, the type is also their tooltip (pdfcomment's \pdftooltip,
+% which in maths keeps the symbols' spacing). The type text is Lean's own
+% pretty-printing, not read back (docs/trust.md).
+% \LeanTypeDef{key}{type}, in the aux file, records a row's type. A key is
+% a constant, or constant/hash for a notation that is more than the
+% constant applied to variables (flagged_S(G, ts, s) for
+% Flags.any (readBackWith S G ts s).2): the index writes the constant's own
+% type at its row (\LeanIndexRow) and the notation's signature under the
+% longer key (\LeanRuleType), and the links of such a notation carry the
+% longer key: their target is the constant's row, their tooltip the
+% signature.
+\newcommand\LeanTypeDef[2]{%
+  \expandafter\gdef\csname imprimatur@type@\detokenize{#1}\endcsname{#2}}
+\newcommand\LeanIndexRow[2]{%
+  \ifimprimatur@hyper\Hy@raisedlink{\hypertarget{lean:\detokenize{#1}}{}}\fi
+  \protected@write\@auxout{}{\string\LeanTypeDef{\detokenize{#1}}{#2}}}
+\newcommand\LeanRuleType[2]{%
+  \protected@write\@auxout{}{\string\LeanTypeDef{\detokenize{#1}}{#2}}}
+% \LeanRef{key}{symbols}: the symbols, linked to the constant's row.
+\newcommand\LeanRef[2]{\imprimatur@linked{#1}{#2}}
+% The constant of a key: the text before its slash, if any.
+\let\imprimatur@nil\relax
+\def\imprimatur@base#1/#2\imprimatur@nil{#1}
+% The conditionals close before the text is set, so that text with an
+% alignment or a line break in it is safe.
+\newcommand\imprimatur@linked[2]{%
+  \ifimprimatur@hyper
+    \expandafter\imprimatur@linked@hyper
+  \else
+    \expandafter\@secondoftwo
+  \fi{#1}{#2}}
+\newcommand\imprimatur@linked@hyper[2]{%
+  \edef\imprimatur@key{\detokenize{#1}}%
+  \edef\imprimatur@target{\expandafter\imprimatur@base\imprimatur@key/\imprimatur@nil}%
+  \ifcsname imprimatur@type@\imprimatur@target\endcsname
+    \expandafter\imprimatur@link
+  \else
+    \expandafter\@secondoftwo
+  \fi{#1}{#2}}
+\newcommand\imprimatur@link[2]{\imprimatur@tip{#1}{\hyperlink{lean:\imprimatur@target}{#2}}}
+\ifimprimatur@tooltips
+  % The tooltip: the key's type if the index recorded one, else the constant's.
+  \newcommand\imprimatur@tip[2]{%
+    \ifcsname imprimatur@type@\imprimatur@key\endcsname
+      \expandafter\let\expandafter\imprimatur@tiptext\csname imprimatur@type@\imprimatur@key\endcsname
+    \else
+      \expandafter\let\expandafter\imprimatur@tiptext\csname imprimatur@type@\imprimatur@target\endcsname
+    \fi
+    \pdftooltip{#2}{\imprimatur@tiptext}}
+\else
+  \newcommand\imprimatur@tip[2]{#2}
+\fi
+% The index of notation with its type column is a longtable whose columns,
+% the notation, the constant, its type and its description, are
+% \LeanVocabularyColumns. A document whose constants have long names renews
+% it, say with the constant's column a p column: the view breaks a name
+% after its dots.
+\newcommand\LeanVocabularyColumns{@{}l@{\quad}l@{\quad}>{\raggedright\arraybackslash}p{.27\linewidth}@{\quad}p{.3\linewidth}@{}}
+% In the table, a constant's name in a type (\LeanConst) breaks after its
+% dots too; elsewhere a name is one word.
+\newcommand\imprimatur@name[1]{#1}
+\ExplSyntaxOn
+\newcommand\imprimatur@breakablename[1]
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl { . } { .\allowbreak }
+    \tl_use:N \l_tmpa_tl
+  }
+\ExplSyntaxOff
+\newenvironment{LeanVocabulary}{%
+  \let\imprimatur@name\imprimatur@breakablename
+  \expandafter\longtable\expandafter{\LeanVocabularyColumns}}{\endlongtable}
+
+% ---------------------------------------------------------------------------
 % The lean view (DESIGN 7.3): semantic macros for tokens, in the manner of
 % agda.sty. Redefine any of them to change the style.
 % \LeanCode works inline (in \leaninline) and in blocks; \LeanNewline breaks
@@ -214,7 +302,7 @@
 \newcommand\LeanSpace[1]{\hspace*{#1\fontcharwd\font`m}}
 \newcommand\LeanKeyword[1]{\textbf{#1}}
 \newcommand\LeanSort[1]{\textbf{#1}}
-\newcommand\LeanConst[1]{#1}
+\newcommand\LeanConst[1]{\imprimatur@linked{#1}{\imprimatur@name{#1}}}
 \newcommand\LeanBound[1]{\textsl{#1}}
 \newcommand\LeanNumber[1]{#1}
 \newcommand\LeanString[1]{#1}
@@ -234,7 +322,7 @@
   \definecolor{leanstring}{HTML}{A31515}
   \renewcommand\LeanKeyword[1]{\textcolor{leankeyword}{\textbf{#1}}}
   \renewcommand\LeanSort[1]{\textcolor{leansort}{\textbf{#1}}}
-  \renewcommand\LeanConst[1]{\textcolor{leanconst}{#1}}
+  \renewcommand\LeanConst[1]{\imprimatur@linked{#1}{\textcolor{leanconst}{\imprimatur@name{#1}}}}
   \renewcommand\LeanBound[1]{\textcolor{leanbound}{\textsl{#1}}}
   \renewcommand\LeanNumber[1]{\textcolor{leannumber}{#1}}
   \renewcommand\LeanString[1]{\textcolor{leanstring}{#1}}
@@ -253,7 +341,7 @@
 \newcommand\LeanMath[1]{\ensuremath{\begin{array}[t]{@{}l@{}}#1\end{array}}}
 \newcommand\LeanBreak{\\\quad}
 % A constant with no notation, and Lean's own rendering of what has none.
-\newcommand\LeanMathConst[1]{\mathsf{#1}}
+\newcommand\LeanMathConst[1]{\imprimatur@linked{#1}{\mathsf{#1}}}
 \newcommand\LeanMathCode[1]{\text{\LeanCode{#1}}}
 % Prose, and the label of a hypothesis in it.
 \newcommand\LeanProse[1]{#1}

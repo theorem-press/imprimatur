@@ -6,6 +6,7 @@ import Imprimatur.Render
 import Imprimatur.TeX
 import Imprimatur.Compat
 import Imprimatur.Bundle
+import Imprimatur.Views.Lean
 
 /-!
 # Views that index the document
@@ -160,15 +161,6 @@ def ruleTeX (r : NotationRule) : RenderM String := do
   let vs := r.pat.vars.qsort (·.toString.length > ·.toString.length)
   return vs.foldl (fun t v => t.replace s!"#{v}" (varTeX ms v)) r.template
 
-/-- The constants a pattern mentions. -/
-partial def _root_.Imprimatur.Pat.consts : Pat → Array Name
-  | .app h args => #[h] ++ args.foldl (· ++ ·.consts) #[]
-  | .constrained p cs => p.consts ++ cs.foldl (· ++ ·.2.consts) #[]
-  | .lam _ b => b.consts
-  | .pi _ d b => d.consts ++ b.consts
-  | .arrow d c => d.consts ++ c.consts
-  | _ => #[]
-
 /-- A row's link to its Lean, `\LeanSourceRef{path}{line}{text}`, with the
 package first when the declaration is a dependency's (DESIGN §11). -/
 def sourceRef (s : Source) (text : String) : String :=
@@ -181,13 +173,35 @@ def packageOf (mod : Name) : String :=
   | "Init" | "Std" | "Lean" => "Lean"
   | r => r
 
+/-- A constant's type as the `lean` view prints it: in `\LeanCode{…}`, on one
+line (the table's column breaks it at its spaces), and as plain text for a
+tooltip (docs/constant-types.md). The type is Lean's own text, not the
+paper's notation, and is not read back. -/
+def typeCodeOf (ty : Expr) (levelParams : Array String) : RenderM (String × String) := do
+  let strip := (← read).strip
+  let openDecls := strip.toList.map (OpenDecl.simple · [])
+  let fmt ← (withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ty) : MetaM _)
+  let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
+  let bound := boundNames ty levelParams
+  let ctx : LeanCtx := { env := ← getEnv, openDecls, bound }
+  return (renderLines ctx line "" "", TeX.escape line)
+
+/-- A constant's type, as `typeCodeOf` sets one. -/
+def typeCode (n : Name) : RenderM (String × String) := do
+  let ci ← getConstInfo n
+  typeCodeOf ci.type (ci.levelParams.toArray.map (·.toString))
+
 /-- The notation that the document uses, grouped by package, with a gloss for
 each: the library's (`scope=library`, the default), the project's
 (`scope=project`), or both (`scope=all`). Notation packs (logic and the like)
-are left out unless the block asks for them (`packs=true`). -/
+are left out unless the block asks for them (`packs=true`). Each constant's
+type is a column unless `types=false`, and its first row carries
+`\LeanIndexRow{constant}{type}`, the target of the links from its symbols
+in the formulas and the source of their tooltips (docs/constant-types.md). -/
 def vocabularyView (srcOf : Name → MetaM (Option Source))
     (opts : Array (String × String)) : RenderM String := do
   let env ← getEnv
+  let types := !opts.any (· == ("types", "false"))
   let roots := (← read).imports.map (·.getRoot)
   let modOf (n : Name) : Option Name := do
     let idx ← env.getModuleIdxFor? n
@@ -215,9 +229,7 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     if own.isSome && r.pat.consts.size == 1 && cats.any (·.1 == head) then continue
     -- A project's rule headed by the library's constant (`Γ(x) = τ` is an
     -- equation) is listed under the project's constant it mentions.
-    let head := match own, (modOf head).any (roots.contains ·.getRoot) with
-      | some (_, n), false => n
-      | _, _ => head
+    let head ← indexHead r
     if seen.contains (head, r.template) then continue
     seen := seen.push (head, r.template)
     -- The project's notation is grouped under the project, though its head
@@ -226,7 +238,10 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
   let sorted := rows.qsort fun a b =>
     a.1 < b.1 || (a.1 == b.1 && (a.2.1.toString < b.2.1.toString ||
       (a.2.1 == b.2.1 && a.2.2.template < b.2.2.template)))
-  let mut out := "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}p{.45\\linewidth}@{}}\n"
+  -- With the types, the columns are the style's `\LeanVocabularyColumns`,
+  -- which a document renews.
+  let mut out := if types then "\\begin{LeanVocabulary}\n"
+    else "\\begin{longtable}{@{}l@{\\quad}l@{\\quad}p{.45\\linewidth}@{}}\n"
   let mut group : Option String := none
   let mut n := 0
   let mut prev : Name := .anonymous
@@ -239,7 +254,8 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     -- The project's constants as the paper names them, without the
     -- namespaces it strips.
     let shown := Views.stripName (← read).strip head
-    let name := s!"\\texttt\{{TeX.escape shown.toString}}"
+    -- The name breaks after its dots, in a column that wraps.
+    let name := s!"\\texttt\{{".\\allowbreak ".intercalate ((shown.toString.splitOn ".").map TeX.escape)}}"
     -- The project's constants link to their Lean, and a dependency's into
     -- its package (DESIGN §11).
     let name ← match ← srcOf head with
@@ -247,8 +263,22 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
         if s.package.isSome || (modOf head).any (roots.contains ·.getRoot) then pure (sourceRef s name)
         else pure name
       | none => pure name
-    out := out ++ s!"${← ruleTeX r}$ & {name} & \\leanslot\{{head}/{n}}\{{← docSentence head}}\\\\\n"
-  out := out ++ "\\end{longtable}\n"
+    -- The constant's first row is the target of the links from its symbols
+    -- (`\LeanRef`, named as the symbols are) and records its type.
+    let (code, plain) ← typeCode head
+    let anchor := if n == 0 then s!"\\LeanIndexRow\{{TeX.escape shown.toString}}\{{plain}}" else ""
+    -- A notation that is more than the constant applied to variables shows
+    -- its own signature, which its links' tooltip gives, under the key the
+    -- links use.
+    let (code, ruleType) ← if !r.pat.ownSignature then pure (code, "") else
+      match ← r.pat.signature? with
+      | some sig =>
+        let (c, p) ← typeCodeOf sig #[]
+        pure (c, s!"\\LeanRuleType\{{r.refKey (TeX.escape shown.toString)}}\{{p}}")
+      | none => pure (code, "")
+    let typeCol := if types then s!" & {code}" else ""
+    out := out ++ s!"{anchor}{ruleType}${← ruleTeX r}$ & {name}{typeCol} & \\leanslot\{{head}/{n}}\{{← docSentence head}}\\\\\n"
+  out := out ++ (if types then "\\end{LeanVocabulary}\n" else "\\end{longtable}\n")
   return out
 
 /-- The axioms every result is allowed: those of classical mathematics in Lean. -/

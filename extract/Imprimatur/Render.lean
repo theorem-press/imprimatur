@@ -10,6 +10,7 @@ import Imprimatur.Trust
 import Imprimatur.TeX
 import Imprimatur.Notation
 import Imprimatur.Commands
+import Imprimatur.Compat
 import Imprimatur.Views.Lean
 import Imprimatur.Requests
 import Imprimatur.Validate
@@ -111,6 +112,11 @@ structure Ctx where
   /-- Rendering a `case`'s patterns: a constructor a rule writes as its bare
   argument (`Sum.inl i` as `i`) is shown, since it is what the case tests. -/
   inPattern : Bool := false
+  /-- Whether a rule's own text is wrapped in `\LeanRef{constant}{…}`, which
+  `imprimatur.sty` links to the constant's row in the index of notation
+  (docs/constant-types.md). Off under `latex_style links := off`, and for
+  the views that index the document, whose rows are the targets. -/
+  links : Bool := true
   /-- The document's blocks and labels, for views that index it. -/
   document : DocumentInfo := {}
   /-- The key being rendered, as the document writes it. -/
@@ -815,6 +821,24 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       unless (← problems.get).contains p do problems.modify (·.push p)
     unless seen.any (·.1 == f) do seen := seen.push (f, t)
 
+/-- The constant the index of notation lists a rule under, and so the target
+of its links: its head, or, for a project's rule headed by the library's
+constant (`Γ(x) = τ`, an equation), the project's constant the pattern
+mentions first. -/
+def indexHead (r : NotationRule) : RenderM Name := do
+  let env ← getEnv
+  let roots := (← read).imports.map (·.getRoot)
+  let modOf (n : Name) : Option Name := do
+    let idx ← env.getModuleIdxFor? n
+    Compat.moduleName? env idx
+  let head := r.pat.head
+  let own := r.pat.consts.findSome? fun n => match modOf n with
+    | some m => if roots.contains m.getRoot then some n else none
+    | none => none
+  return match own, (modOf head).any (roots.contains ·.getRoot) with
+    | some n, false => n
+    | _, _ => head
+
 mutual
 
   /-- Render an expression. A formula a view renders (not a part of one) is
@@ -1050,6 +1074,98 @@ mutual
         | .inr _ => out := out.push d
       return out
     let topCount := (topHoles.filter (· == 0)).size
+    -- The rule's own text links to the constant's row in the index of
+    -- notation (docs/constant-types.md): each literal part that stands
+    -- alone (balanced, outside the braces of another part) is wrapped in
+    -- `\LeanRef{constant}{…}`, its surrounding spaces left outside. The
+    -- parts with a letter or a control word are the notation's symbols; a
+    -- notation of punctuation alone (`|#x|`) has them all wrapped, so that
+    -- its symbols still link, and a notation with both leaves its
+    -- punctuation (`(#a, #b)`'s parentheses and comma, `#e \; #e'`'s space)
+    -- alone. A part that a hole's subscript or superscript cuts
+    -- (`\mathsf{flagged}_{` of `\mathsf{flagged}_{#A}(#g)`) has the text
+    -- before the `_` or `^` wrapped, when that stands alone:
+    -- `\LeanRef{flagged}{\mathsf{flagged}}_{`; a control word's own
+    -- argument (`\frac{#a}{#b}`) is not cut from it. A pack's rule is not
+    -- wrapped, as the index lists packs only on request, nor a rule for a
+    -- form that is no constant (the arrow).
+    -- The key: the constant the index lists the rule under, with a hash of
+    -- the template when the pattern is more than the constant applied to
+    -- variables.
+    let indexed ← indexHead r
+    let wrapName := r.refKey (TeX.escape (Views.stripName (← read).strip indexed).toString)
+    -- A part of an alignment (`&`, `\\`), of an environment or of a
+    -- `\left`…`\right` pair cannot go into a macro's argument; spacing
+    -- (`\;`) is nothing to link.
+    let has (t sub : String) : Bool := (t.splitOn sub).length > 1
+    let spacing (t : String) : Bool :=
+      t.toList.all (fun (c : Char) => c.isWhitespace || "\\,;:!".toList.contains c)
+    let standsAlone (t : String) (depth : Nat) : Bool :=
+      depth == 0 && TeX.balanced t && !t.trimAscii.isEmpty && !spacing t && !t.contains '&' &&
+        !has t "\\\\" && !has t "\\begin" && !has t "\\end" && !has t "\\left" && !has t "\\right"
+    -- A control symbol (`\;`) has no letter; a control word has.
+    let hasSymbol (t : String) : Bool := t.any Char.isAlpha
+    -- The index of the first brace a part leaves open, for a part that ends
+    -- inside it.
+    let unmatchedOpen (t : String) : Option Nat := Id.run do
+      let mut d := 0
+      let mut esc := false
+      let mut opened : Option Nat := none
+      let mut i := 0
+      for c in t.toList do
+        if esc then esc := false
+        else if c == '\\' then esc := true
+        else if c == '{' then
+          if d == 0 then opened := some i
+          d := d + 1
+        else if c == '}' then
+          d := d - 1
+          if d == 0 then opened := none
+        i := i + 1
+      return if d > 0 then opened else none
+    -- What a part has to wrap, as the text before it, the text wrapped and
+    -- the text after: a part that stands alone, less the spaces around it
+    -- (a control space, `\ `, keeps its); else the text before the brace a
+    -- part at depth 0 leaves open, less a trailing `_` or `^`, when that
+    -- stands alone.
+    let toWrap (t : String) (depth : Nat) : Option (String × String × String) :=
+      if standsAlone t depth then
+        let lead := String.ofList (t.toList.takeWhile Char.isWhitespace)
+        let trail := String.ofList (t.toList.reverse.takeWhile Char.isWhitespace).reverse
+        let core := t.trimAscii.toString
+        let (core, trail) := if core.endsWith "\\" && !trail.isEmpty then
+            (core ++ " ", (trail.drop 1).toString) else (core, trail)
+        some (lead, core, trail)
+      else if depth == 0 then
+        match unmatchedOpen t with
+        | some i =>
+          -- Only the brace of a subscript or a superscript: a control word's
+          -- own argument (`\frac{`) stays with it.
+          let pre := (t.toList.take i).reverse.dropWhile Char.isWhitespace
+          if pre.head? == some '_' || pre.head? == some '^' then
+            let pre := (pre.tail.dropWhile Char.isWhitespace).reverse
+            let lead := String.ofList (pre.takeWhile Char.isWhitespace)
+            let core := String.ofList (pre.drop lead.length)
+            let rest := String.ofList (t.toList.drop pre.length)
+            if standsAlone core 0 then some (lead, core, rest) else none
+          else none
+        | none => none
+      else none
+    let anySymbol := Id.run do
+      let mut d := 0
+      let mut any := false
+      for p in parts do
+        if let .inl t := p then
+          if let some (_, core, _) := toWrap t d then
+            if hasSymbol core then any := true
+          d := TeX.braceDepth t d
+      return any
+    let links := (← read).links && !r.origin.startsWith "pack " && (← getEnv).contains indexed
+    let wrap (t : String) (depth : Nat) : String :=
+      match (if links then toWrap t depth else none) with
+      | some (lead, core, rest) =>
+        if hasSymbol core || !anySymbol then s!"{lead}\\LeanRef\{{wrapName}}\{{core}}{rest}" else t
+      | none => t
     let mut out : Array Doc := #[]
     let mut depth := 0
     let mut holeIdx := 0
@@ -1065,7 +1181,7 @@ mutual
         if let some tw := textW then
           w := tw
           textW := some 0
-        out := out.push (.text t w)
+        out := out.push (.text (wrap t depth) w)
         depth := TeX.braceDepth t depth
       | .inr v =>
         if hidden.contains v then
@@ -1085,13 +1201,13 @@ mutual
           for (o, i) in operands.toList.drop 1 |>.zip (List.range operands.size) do
             if i > 0 then
               if r.breakBefore && depth == 0 then out := out.push .brk
-              out := out.push (.tex sep)
+              out := out.push (.text (wrap sep depth) (texWidth sep))
             out := out.push (.child need (← render o))
         else if r.flatten && !operands.isEmpty && holeIdx == 0 then
           out := out.push (.child need (← render operands[0]!))
         else if let some (_, xs) := multi.find? (·.1.toString == v) then
           for (a, i) in xs.toList.zip (List.range xs.size) do
-            if i > 0 then out := out.push (.tex r.sep)
+            if i > 0 then out := out.push (.text (wrap r.sep depth) (texWidth r.sep))
             out := out.push (.child need (← render a))
         else
           match get v with

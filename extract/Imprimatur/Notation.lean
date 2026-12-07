@@ -97,6 +97,15 @@ partial def Pat.binderVars : Pat → Array Name
   | .arrow d c => d.binderVars ++ c.binderVars
   | _ => #[]
 
+/-- The constants a pattern mentions. -/
+partial def Pat.consts : Pat → Array Name
+  | .app h args => #[h] ++ args.foldl (· ++ ·.consts) #[]
+  | .constrained p cs => p.consts ++ cs.foldl (· ++ ·.2.consts) #[]
+  | .lam _ b => b.consts
+  | .pi _ d b => d.consts ++ b.consts
+  | .arrow d c => d.consts ++ c.consts
+  | _ => #[]
+
 /-- The head a rule is indexed by: `_forall`, `_arrow` and `_lam` stand for
 the binders. -/
 def Pat.head : Pat → Name
@@ -105,6 +114,18 @@ def Pat.head : Pat → Name
   | .arrow .. => `_arrow
   | .lam .. => `_lam
   | _ => .anonymous
+
+/-- Whether a pattern is its constant applied to variables alone (`Step e
+e'`, `IsValue`), so that the constant's type is the notation's own. -/
+def Pat.bare : Pat → Bool
+  | .app _ args => args.all fun | .var _ => true | _ => false
+  | _ => false
+
+/-- Whether a notation has a signature of its own to show: its pattern is
+more than the constant applied to variables, and binds no variable (a
+binder's notation, `∃ x, p`, is better told by its constant's type than by
+`Prop → Prop`). -/
+def Pat.ownSignature (p : Pat) : Bool := !p.bare && p.binderVars.isEmpty
 
 /-- A notation rule. -/
 structure NotationRule where
@@ -143,6 +164,16 @@ structure NotationRule where
   /-- Where the rule came from, for messages: a module or a pack. -/
   origin : String := ""
   deriving Inhabited
+
+/-- The key of the rule's links (`\LeanRef{key}{…}`): the constant, as the
+document names it; with a hash of the template when the notation has a
+signature of its own (`Pat.ownSignature`), under which the index of
+notation records it (`Pat.signature?`, when it is determined) for the
+tooltip, the link going to the constant's row either way. -/
+def NotationRule.refKey (r : NotationRule) (shown : String) : String :=
+  if r.pat.ownSignature then
+    shown ++ "/" ++ String.ofList (Nat.toDigits 16 ((hash r.template).toNat % 16777216))
+  else shown
 
 /-- The sort of an expression of type `t`, as the validator compares sorts
 (DESIGN §18.3):
@@ -412,6 +443,75 @@ def splitAfterExplicit (e : Expr) (k : Nat) : MetaM (Option (Expr × Array Expr)
 def Pat.arity : Pat → Nat
   | .app _ args | .constrained (.app _ args) _ => args.size
   | _ => 0
+
+/-- The signature of a pattern: the type of the term it matches, as a
+function of its variables, so of what the notation denotes. For
+`Flags.any (Prod.snd (readBackWith A g ts s))` it is `SortAlgebra → Grammar
+→ Array String → String → Bool`, where the constant's own type is `Flags →
+Bool`. `none` when a type is left open (`List.cons a l` has `?α → List ?α →
+List ?α`) or the pattern does not elaborate. -/
+partial def Pat.signature? (p : Pat) : MetaM (Option Expr) := do
+  try
+    let bound := p.binderVars
+    let vars := p.vars.filter (!bound.contains ·)
+    let mvars ← vars.mapM fun _ => mkFreshExprMVar none
+    let e ← toExpr (vars.zip mvars) p
+    let ty ← inferType e
+    let sig ← abstract #[] (vars.zip mvars).toList ty
+    return if sig.hasMVar then none else some sig
+  catch _ => return none
+where
+  /-- The pattern as a term, its variables the expressions `env` gives. -/
+  toExpr (env : Array (Name × Expr)) : Pat → MetaM Expr
+    | .var n => match env.find? (·.1 == n) with
+      | some (_, e) => pure e
+      | none => mkFreshExprMVar none
+    | .wild => mkFreshExprMVar none
+    | .lit e => pure e
+    | .app h args => do appM h (← args.mapM (toExpr env))
+    | .constrained q cs => do
+      let e ← toExpr env q
+      let as := e.getAppArgs
+      for (i, c) in cs do
+        if h : i < as.size then
+          unless ← isDefEq as[i] (← toExpr env c) do throwError "a constraint does not unify"
+      pure e
+    | .lam x b => do
+      withLocalDeclD x (← mkFreshTypeMVar) fun fx => do
+        mkLambdaFVars #[fx] (← toExpr (env.push (x, fx)) b)
+    | .pi x d b => do
+      withLocalDeclD x (← toExpr env d) fun fx => do
+        mkForallFVars #[fx] (← toExpr (env.push (x, fx)) b)
+    | .arrow d c => do mkArrow (← toExpr env d) (← toExpr env c)
+  /-- The constant applied to its explicit arguments, the implicit ones
+  metavariables; the arguments' types unify with the binders', so that a
+  variable's type is found (`mkAppM` keeps a metavariable's type as it is). -/
+  appM (h : Name) (args : Array Expr) : MetaM Expr := do
+    let mut e ← mkConstWithFreshMVarLevels h
+    let mut ty ← inferType e
+    let mut i := 0
+    while i < args.size do
+      ty ← whnf ty
+      let .forallE _ d b bi := ty | throwError "too many arguments"
+      let a ← if bi.isExplicit then do
+          let a := args[i]!
+          i := i + 1
+          unless ← isDefEq (← inferType a) d do throwError "an argument's type does not unify"
+          pure a
+        else mkFreshExprMVar d
+      e := mkApp e a
+      ty := b.instantiate1 a
+    return e
+  /-- `∀ vars, ty`, each variable's metavariable a bound variable of the type
+  it was given. -/
+  abstract (subst : Array (Expr × Expr)) : List (Name × Expr) → Expr → MetaM Expr
+    | [], ty => do pure (replaceAll subst (← instantiateMVars ty))
+    | (n, m) :: rest, ty => do
+      let mty := replaceAll subst (← instantiateMVars (← inferType m))
+      withLocalDeclD n mty fun x => do
+        mkForallFVars #[x] (← abstract (subst.push (m, x)) rest ty)
+  replaceAll (subst : Array (Expr × Expr)) (e : Expr) : Expr :=
+    e.replace fun t => (subst.find? (·.1 == t)).map (·.2)
 
 /-- The local context with each pattern variable `xs[i]` named as the
 alternative `alt` names its `i`th binder, unless that name is inaccessible,
