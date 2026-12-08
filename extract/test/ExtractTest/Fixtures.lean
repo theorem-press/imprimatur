@@ -240,11 +240,17 @@ unsafe def indexTest : TestM Unit := group "index" do
   -- (`lookup Γ i = some t`, an equation, listed under `lookup`) shows its
   -- own signature, under the key its links carry (`lookup/hash`), at the
   -- constant's row; and its links carry that key.
+  -- A type the notation writes as one word is named by it in a tooltip's
+  -- text, with Lean's name in brackets: on a variable, and in a row's type.
+  check "extract/index/type-word"
+    ((own.splitOn "\\LeanIndexRow{HasType}{Context (Ctx) → Tm → Ty → Prop}").length == 2) own
   check "extract/index/vocabulary-signature"
     ((own.splitOn "\\LeanRuleType{lookup/").length == 2 &&
-      (own.splitOn "}{Ctx → Nat → Ty → Prop}").length == 2 &&
+      (own.splitOn "}{Context (Ctx) → Nat → Ty → Prop}").length == 2 &&
       (own.splitOn "\\LeanIndexRow{lookup}{").length == 2) own
   let typing := view "Stlc.HasType" "rules"
+  check "extract/notation/variable-type-word"
+    ((typing.splitOn "\\LeanVar{Context (Ctx)}{\\Gamma}").length > 1) typing
   check "extract/index/link-key-of-equation"
     ((typing.splitOn "\\LeanRef{lookup/").length > 1 && (typing.splitOn "\\LeanRef{Eq").length == 1) typing
   let untyped := view "Untyped" "vocabulary|scope=project|types=false"
@@ -417,17 +423,21 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       ((typedOne.splitOn "\\LeanClause").length == 7 && (typedOne.splitOn "}{for $").length == 2) typedOne
     let grammar := view "Types and terms" "grammar|display"
     check "extract/display/grammar"
-      ((grammar.splitOn "\\LeanCategory{\\tau \\in").length == 2 &&
-        (grammar.splitOn "\\LeanCategory{e \\in").length == 2 &&
+      ((grammar.splitOn "\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in").length == 2 &&
+        (grammar.splitOn "\\LeanCategory{\\LeanVar{Tm}{e} \\in").length == 2 &&
         (grammar.splitOn "\\leanslot{Stlc.Tm.app}").length == 2) grammar
     check "extract/display/title-names-declaration"
-      (((view "Prod" "grammar|display").splitOn "\\LeanCategory{\\tau \\in").length == 2)
+      (((view "Prod" "grammar|display").splitOn "\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in").length == 2)
       (view "Prod" "grammar|display")
     check "extract/grammar/structure-header-notation"
       (((view "Stlc.Claim" "grammar").splitOn "\\LeanStructure{\\LeanRef{Claim}{\\mathit{Claim}}}").length == 2)
       (view "Stlc.Claim" "grammar")
     -- A field's type names the earlier fields plainly (`Fin len`), not as a
     -- projection of `self`.
+    -- A grammar's category letter carries its type (docs/variable-types.md).
+    check "extract/grammar/category-tooltip"
+      (((view "Stlc.Ty" "grammar").splitOn "\\LeanProduction{\\LeanVar{Ty}{\\tau}}").length == 2)
+      (view "Stlc.Ty" "grammar")
     check "extract/grammar/structure-fields-named"
       (let g := view "Stlc.Run" "grammar"
        (g.splitOn "self").length == 1 && (g.splitOn "\\LeanField{step}{").length == 2 &&

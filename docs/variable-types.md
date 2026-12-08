@@ -185,3 +185,13 @@ reason found in the code:
   name beside its type is not.
 - **The `Patterns` fixture turns it off**, so the goldens show both forms,
   and `latex_style variable_types := off` has a test.
+- **The paper's word, with Lean's name.** A type the notation writes as
+  one word (`Ctx` as `\mathit{Context}`) is named by that word in a
+  tooltip's text, with Lean's name in brackets: `Γ : Context (Ctx)`, and
+  `Context (Ctx) → Term (Tm) → Type (Ty) → Prop` for `HasType`'s row. A
+  type whose notation is real mathematics (`\mathbb{C}`) keeps Lean's
+  text, since a tooltip is a plain string (`Render.withWords`).
+- **A grammar's category letter is wrapped too** (a follow-up the first
+  build missed): the `τ` and `e` on the left of `::=` in a `grammar` view,
+  and the `M ∈ Term` of a `grammar|display` header, stand for their types,
+  so `\LeanVar{Ty}{\tau}` shows `Ty` on hover.

@@ -233,7 +233,7 @@
         "grammar": []
       },
       "views": {
-        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{e}{terms, with names}{\\LeanVar{Atom}{x}}{\\leanslot{Stlc.Tm.var}{a variable}}\n\\LeanAlternative{\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{x}{:}\\LeanVar{Ty}{\\tau}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{an abstraction, binding $x$ in $e$}}\n\\LeanAlternative{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{an application}}\n\\LeanAlternative{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{the unit value}}\n\\end{LeanGrammar}",
+        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Tm}{e}}{terms, with names}{\\LeanVar{Atom}{x}}{\\leanslot{Stlc.Tm.var}{a variable}}\n\\LeanAlternative{\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{x}{:}\\LeanVar{Ty}{\\tau}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{an abstraction, binding $x$ in $e$}}\n\\LeanAlternative{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{an application}}\n\\LeanAlternative{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{the unit value}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Tm} : \\LeanSort{Type}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{terms, with names}"
       }
@@ -310,7 +310,7 @@
         "grammar": []
       },
       "views": {
-        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\tau}{types}{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{the base type}}\n\\LeanAlternative{\\LeanVar{Ty}{\\tau_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{\\tau_{2}}}{\\leanslot{Stlc.Ty.arrow}{functions}}\n\\end{LeanGrammar}",
+        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Ty}{\\tau}}{types}{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{the base type}}\n\\LeanAlternative{\\LeanVar{Ty}{\\tau_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{\\tau_{2}}}{\\leanslot{Stlc.Ty.arrow}{functions}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Ty} : \\LeanSort{Type}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{types}"
       }
@@ -664,6 +664,29 @@
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_untypable} : ¬∃ \\LeanBound{t}, \\LeanConst{HasType} [] (Tm.unit.app \\LeanConst{Tm.unit}) \\LeanBound{t}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Not every term has a type: the unit value is no function, so applying\nit is ill typed.}",
         "prose": "\\LeanProse{$\\LeanRef{Not}{\\neg} (\\exists \\LeanVar{Ty}{\\tau},\\ \\LeanRef{HasType/36bcf0}{\\vdash} \\LeanRef{Tm.unit}{()}\\; \\LeanRef{Tm.unit}{()} : \\LeanVar{Ty}{\\tau})$.}"
+      }
+    },
+    "Stlc.lookup": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 6,
+        "untrusted": []
+      },
+      "decl": "Stlc.lookup",
+      "doc": "The type of a name in a context.",
+      "kind": "definition",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanSorryFree", "\\leanmetasource"],
+      "sigHash": "11d959b761c2abe8845b2721bb457f436600b05a347de3b2dd68b48925b773eb",
+      "sorry": false,
+      "source": {
+        "line": 128,
+        "path": "Stlc/Lang.lean"
+      },
+      "stmtHash": "59422a69afcd031576a59b2c28cfa2f046406adbabd8a4a0dd3bee31d472adfd",
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{lookup} (\\LeanBound{Γ} : \\LeanConst{Ctx}) (\\LeanBound{x} : \\LeanConst{Atom}) : \\LeanConst{Option} \\LeanConst{Ty}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The type of a name in a context.}"
       }
     },
     "Stlc.step_app": {

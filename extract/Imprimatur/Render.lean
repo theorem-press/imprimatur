@@ -252,13 +252,57 @@ def varNameT (n : Name) (ty : Expr) : RenderM String := do
       return m ++ nameDecorations n
   varName n
 
+/-- The word a notation template is, when it is one: `\mathit{Context}`,
+`\mathsf{Name}`, `\textit{Term}`, or a bare word. -/
+def templateWord (t : String) : Option String := Id.run do
+  let t := t.trimAscii.toString
+  let isWord (w : String) : Bool := !w.isEmpty && w.all fun c => c.isAlphanum || c == ' '
+  if isWord t then return some t
+  for m in ["\\mathit{", "\\mathrm{", "\\mathsf{", "\\mathbf{", "\\textit{", "\\texttt{", "\\operatorname{"] do
+    if t.startsWith m && t.endsWith "}" then
+      let w := (t.drop m.length).dropEnd 1 |>.toString
+      if isWord w then return some w
+  return none
+
+/-- The types the notation writes as one word (`Ctx` as `\mathit{Context}`):
+each constant as the document names it, with its word. A tooltip's text is
+plain, so it can say the paper's word where the type is one. -/
+def wordNotations : RenderM (Array (String × String)) := do
+  let strip := (← read).strip
+  return (← read).rules.filterMap fun r =>
+    match r.pat with
+    | .app c #[] => (templateWord r.template).map fun w => ((Views.stripName strip c).toString, w)
+    | _ => none
+
+/-- Lean's text with each name the notation writes as one word given that
+word, and the name in brackets: `Context (Ctx) → Term (Tm) → Prop`. A name
+is a maximal run of identifier characters, so `Ty.base` is not `Ty`. -/
+def withWords (line : String) (words : Array (String × String)) : String := Id.run do
+  if words.isEmpty then return line
+  let isId (c : Char) : Bool := c.isAlphanum || c == '_' || c == '.' || c == '\'' || c == '?' || c == '!' ||
+    c == '₀' || c == '₁' || c == '₂' || c == '₃' || c == '₄' || c == '₅' || c == '₆' || c == '₇' || c == '₈' || c == '₉'
+  let mut out := ""
+  let mut run := ""
+  for c in line.toList ++ [' '] do
+    if isId c then run := run.push c
+    else
+      unless run.isEmpty do
+        out := out ++ match words.find? (·.1 == run) with
+          | some (n, w) => s!"{w} ({n})"
+          | none => run
+        run := ""
+      out := out.push c
+  return (out.dropEnd 1).toString
+
 /-- A type as text for a tooltip: Lean's pretty-printing on one line, with
-the document's namespaces stripped, escaped for TeX. -/
+the document's namespaces stripped, the paper's word for a type the
+notation writes as one (`withWords`), escaped for TeX. -/
 def typeText (ty : Expr) : RenderM String := do
   let strip := (← read).strip
   let openDecls := strip.toList.map (OpenDecl.simple · [])
   let fmt ← (withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ty) : MetaM _)
-  return TeX.escape (" ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString)))
+  let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
+  return TeX.escape (withWords line (← wordNotations))
 
 /-- A variable's name with its type, `\LeanVar{type}{name}`, under
 `variable_types` (docs/variable-types.md); the name alone otherwise. -/
