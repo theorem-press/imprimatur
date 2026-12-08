@@ -41,10 +41,10 @@ def zeroish : Nat := 0
 
 /-- Arithmetic: every operator of the core pack; division of naturals rounds
 down, `⌊(c · 2)/1⌋` with the fraction stacked, and of integers is written plainly. -/
-theorem arith (a b c : Nat) (i : Int) (spec : Nat) :
+theorem arith (a b c : Nat) (i : Int) (spec : Nat) (xs : Array Nat) :
     a + b - c * 2 / 1 % 3 = b ^ 2 ∧ -i ≠ i / 2 ∧ a < b ∧ a ≤ b ∧ b > a ∧ b ≥ a ∧
       Nat.succ a = a + 1 ∧ (id ∘ id) a = a ∧ (a, b) = (a, b) ∧ (spec : Int) = Int.cast i ∧
-      (⟨a, rfl⟩ : {x : Nat // x = a}).val = a := by
+      (⟨a, rfl⟩ : {x : Nat // x = a}).val = a ∧ xs[a]? = some b := by
   sorry
 
 /-- Logic: every connective of the logic pack. -/

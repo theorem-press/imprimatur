@@ -313,7 +313,7 @@ def groupEntry (s : Settings) (r : Request) (g : Option RuleGroup) (used : IO.Re
       | .error msg => errors := errors.push (v, msg)
     else if let (some ds, "grammar") := (disp, spec.base) then
       -- A display of grammars (`latex_display`, `grammar|display`).
-      let (res, ps) ← run (Views.displayGrammarView ds).run
+      let (res, ps) ← run (Views.displayGrammarView ds (spec.opt "include") (spec.opt "exclude")).run
       validation := validation.push (v, ps)
       match res with
       | .ok t => views := views.push (v, t)
@@ -415,14 +415,15 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
           | .error msg => errors := errors.push (other, msg)
       else if base == "clauses" || (base == "grammar" && spec.opts.any (·.1 == "display")) then
         -- One definition, or one type, in display form.
-        let act := if base == "clauses" then Views.clausesView #[c.name] spec.types else Views.displayGrammarView #[c.name]
+        let act := if base == "clauses" then Views.clausesView #[c.name] spec.types
+          else Views.displayGrammarView #[c.name] (spec.opt "include") (spec.opt "exclude")
         let (res, ps) ← run act.run
         validation := validation.push (other, ps)
         match res with
         | .ok v => views := views.push (other, v)
         | .error msg => errors := errors.push (other, msg)
       else if base == "grammar" then
-        let (res, ps) ← run (Views.grammarView c).run
+        let (res, ps) ← run (Views.grammarView c (spec.opt "include") (spec.opt "exclude")).run
         validation := validation.push (other, ps)
         match res with
         | .ok v => views := views.push (other, v)

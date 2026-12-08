@@ -73,7 +73,8 @@ def fixtures : Array Fixture := #[
       "Stlc.size", "Stlc.step_app", "Preservation", "Stlc.size_pos"],
     views := #["rules", "rules|include=beta,app_right", "rules|exclude=beta", "grammar",
       "math|rule=", "math|forall=", "math|def=", "math|names=full", "fixture.rulelist",
-      "clauses", "clauses|types=", "clauses|types=size", "grammar|display"] },
+      "clauses", "clauses|types=", "clauses|types=size", "grammar|display",
+      "grammar|display|exclude=len", "grammar|exclude=unit"] },
   { dir := "Patterns", module := `Patterns, strip := #[`Patterns],
     keys := #["Patterns.three", "Patterns.nested", "Patterns.side", "Patterns.safeHead",
       "Patterns.konst", "Patterns.ident", "Patterns.Tagged", "Patterns.Side"],
@@ -443,6 +444,16 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
        (g.splitOn "self").length == 1 && (g.splitOn "\\LeanField{step}{").length == 2 &&
          (g.splitOn "\\,\\LeanVar{Nat}{len} \\to").length == 2)
       (view "Stlc.Run" "grammar")
+    -- `include=` and `exclude=` on a grammar or display: a field or a
+    -- constructor left out, by its last name.
+    check "extract/display/exclude-field"
+      (let d := view "Run" "grammar|display|exclude=len"
+       (d.splitOn "\\LeanEntry{\\mathit{len}").length == 1 && (d.splitOn "\\LeanEntry{\\mathit{step}").length == 2)
+      (view "Run" "grammar|display|exclude=len")
+    check "extract/grammar/exclude-constructor"
+      (let g := view "Stlc.Tm" "grammar|exclude=unit"
+       (g.splitOn "Stlc.Tm.unit").length == 1 && (g.splitOn "Stlc.Tm.app").length == 2)
+      (view "Stlc.Tm" "grammar|exclude=unit")
     check "extract/display/structure-fields-named"
       (let d := view "Run" "grammar|display"
        (d.splitOn "self").length == 1 && (d.splitOn "\\LeanEntry{\\mathit{step} : ").length == 2 &&

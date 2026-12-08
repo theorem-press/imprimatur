@@ -11,6 +11,8 @@
       "errors": {
         "grammar": "Stlc.lookup is not an inductive type",
         "grammar|display": "Stlc.lookup is not an inductive type",
+        "grammar|display|exclude=len": "Stlc.lookup is not an inductive type",
+        "grammar|exclude=unit": "Stlc.lookup is not an inductive type",
         "math|def=": "Lookup and size names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|def=",
         "math|forall=": "Lookup and size names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|forall=",
         "math|names=full": "Lookup and size names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|names=full",
@@ -29,12 +31,14 @@
         "clauses|types=size": [],
         "fixture.rulelist": [],
         "grammar": [],
-        "grammar|display": []
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": []
       },
       "views": {
-        "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanMathConst{GetElem?.getElem?}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
-        "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\in \\LeanMathConst{Option}\\,\\LeanMathConst{Ty}}{for $\\LeanVar{Context (Ctx)}{\\Gamma} \\in \\LeanRef{Ctx}{\\mathit{Context}}$, $\\LeanVar{Nat}{i} \\in \\mathbb{N}$}\\\\\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanMathConst{GetElem?.getElem?}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
-        "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanMathConst{GetElem?.getElem?}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
+        "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
+        "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\in \\LeanMathConst{Option}\\,\\LeanMathConst{Ty}}{for $\\LeanVar{Context (Ctx)}{\\Gamma} \\in \\LeanRef{Ctx}{\\mathit{Context}}$, $\\LeanVar{Nat}{i} \\in \\mathbb{N}$}\\\\\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
+        "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
         "fixture.rulelist": "\\textsf{Lookup and size}"
       }
     },
@@ -53,6 +57,8 @@
         "clauses|types=size": "Stlc.step_app has no equations: the clauses view shows definitions",
         "grammar": "the grammar view needs an inductive type",
         "grammar|display": "Stlc.step_app is not an inductive type",
+        "grammar|display|exclude=len": "Stlc.step_app is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
         "rules": "the rules view needs an inductive predicate or a constructor",
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
@@ -73,6 +79,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -118,12 +126,16 @@
         "clauses|types=size": [],
         "fixture.rulelist": [],
         "grammar": [],
-        "grammar|display": []
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": []
       },
       "views": {
         "fixture.rulelist": "\\textsf{Prod}",
         "grammar": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\n\\end{LeanDisplay}",
-        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\n\\end{LeanDisplay}"
+        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\n\\end{LeanDisplay}"
       }
     },
     "Run": {
@@ -156,12 +168,16 @@
         "clauses|types=size": [],
         "fixture.rulelist": [],
         "grammar": [],
-        "grammar|display": []
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": []
       },
       "views": {
         "fixture.rulelist": "\\textsf{Run}",
         "grammar": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
-        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}"
+        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}"
       }
     },
     "Stlc.Claim": {
@@ -194,6 +210,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -206,6 +224,8 @@
         "fixture.rulelist": "\\textsf{Stlc.Claim}: mk",
         "grammar": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanRef{Claim}{\\mathit{Claim}}}{A typing claim.}\n\\LeanField{tm}{\\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\n\\LeanField{ty}{\\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanGrammar}",
         "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanRef{Claim}{\\mathit{Claim}}}{\\leanslot{Stlc.Claim}{A typing claim}}\\\\\n\\LeanEntry{\\mathit{tm} : \\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\\\\\n\\LeanEntry{\\mathit{ty} : \\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanRef{Claim}{\\mathit{Claim}}}{\\leanslot{Stlc.Claim}{A typing claim}}\\\\\n\\LeanEntry{\\mathit{tm} : \\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\\\\\n\\LeanEntry{\\mathit{ty} : \\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanRef{Claim}{\\mathit{Claim}}}{A typing claim.}\n\\LeanField{tm}{\\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\n\\LeanField{ty}{\\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{structure} \\LeanConst{Claim} : \\LeanSort{Type}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Claim} : \\mathrm{Type}}",
         "math|forall=": "\\LeanMath{\\mathrm{Type}}",
@@ -230,7 +250,8 @@
         "clauses": "Stlc.HasType has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.HasType has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.HasType has no equations: the clauses view shows definitions",
-        "grammar": "Stlc.HasType is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types"
+        "grammar": "Stlc.HasType is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types",
+        "grammar|exclude=unit": "Stlc.HasType is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types"
       },
       "kind": "inductive",
       "macros": ["\\Gamma", "\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\leanslot", "\\mathit", "\\mathrm", "\\mathsf", "\\tau", "\\textsf", "\\to", "\\vdash"],
@@ -248,6 +269,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -259,6 +282,7 @@
       "views": {
         "fixture.rulelist": "\\textsf{Stlc.HasType}: var, lam, app, unit",
         "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Context (Ctx)}{a} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}}{\\leanslot{Stlc.HasType}{Typing}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.var}}{\\leanslot{Stlc.HasType.var}{T-Var: a variable has its type in the context}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.lam}}{\\leanslot{Stlc.HasType.lam}{T-Abs: abstraction}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.app}}{\\leanslot{Stlc.HasType.app}{T-App: application}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.unit}}{\\leanslot{Stlc.HasType.unit}{T-Unit}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Context (Ctx)}{a} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}}{\\leanslot{Stlc.HasType}{Typing}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.var}}{\\leanslot{Stlc.HasType.var}{T-Var: a variable has its type in the context}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.lam}}{\\leanslot{Stlc.HasType.lam}{T-Abs: abstraction}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.app}}{\\leanslot{Stlc.HasType.app}{T-App: application}}\\\\\n\\LeanEntry{\\LeanMathConst{HasType.unit}}{\\leanslot{Stlc.HasType.unit}{T-Unit}}\n\\end{LeanDisplay}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{HasType} : \\LeanConst{Ctx} → \\LeanConst{Tm} → \\LeanConst{Ty} → \\LeanSort{Prop}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{HasType} : \\LeanRef{Ctx}{\\mathit{Context}} \\to \\LeanMathConst{Tm} \\to \\LeanMathConst{Ty} \\to \\mathrm{Prop}}",
         "math|forall=": "\\LeanMath{\\LeanRef{Ctx}{\\mathit{Context}} \\to \\LeanMathConst{Tm} \\to \\LeanMathConst{Ty} \\to \\mathrm{Prop}}",
@@ -300,6 +324,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -312,6 +338,8 @@
         "fixture.rulelist": "\\textsf{Stlc.Run}: mk",
         "grammar": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanMathConst{Run}}{A run: some steps, and the term at each.}\n\\LeanField{len}{\\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\n\\LeanField{step}{\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanGrammar}",
         "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanMathConst{Run}}{A run: some steps, and the term at each.}\n\\LeanField{len}{\\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\n\\LeanField{step}{\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{structure} \\LeanConst{Run} : \\LeanSort{Type}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Run} : \\mathrm{Type}}",
         "math|forall=": "\\LeanMath{\\mathrm{Type}}",
@@ -336,7 +364,8 @@
         "clauses": "Stlc.Step has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Step has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Step has no equations: the clauses view shows definitions",
-        "grammar": "Stlc.Step is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types"
+        "grammar": "Stlc.Step is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types",
+        "grammar|exclude=unit": "Stlc.Step is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types"
       },
       "kind": "inductive",
       "macros": ["\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\leanslot", "\\longrightarrow", "\\mathrm", "\\rulelabel", "\\textsf", "\\to", "\\val"],
@@ -354,6 +383,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": ["variables e and e both print as $e$, in $\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}$"],
+        "grammar|display|exclude=len": ["variables e and e both print as $e$, in $\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}$"],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -365,6 +396,7 @@
       "views": {
         "fixture.rulelist": "\\textsf{Stlc.Step}: beta, app_left, app_right",
         "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Step}{Small-step reduction}}\\\\\n\\LeanEntry{\\LeanMathConst{Step.beta}}{\\leanslot{Stlc.Step.beta}{Reduce: a β-step}}\\\\\n\\LeanEntry{\\LeanMathConst{Step.app\\_left}}{\\leanslot{Stlc.Step.app_left}{}}\\\\\n\\LeanEntry{\\LeanMathConst{Step.app\\_right}}{\\leanslot{Stlc.Step.app_right}{}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Step}{Small-step reduction}}\\\\\n\\LeanEntry{\\LeanMathConst{Step.beta}}{\\leanslot{Stlc.Step.beta}{Reduce: a β-step}}\\\\\n\\LeanEntry{\\LeanMathConst{Step.app\\_left}}{\\leanslot{Stlc.Step.app_left}{}}\\\\\n\\LeanEntry{\\LeanMathConst{Step.app\\_right}}{\\leanslot{Stlc.Step.app_right}{}}\n\\end{LeanDisplay}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Step} : \\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanSort{Prop}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Step} : \\LeanMathConst{Tm} \\to \\LeanMathConst{Tm} \\to \\mathrm{Prop}}",
         "math|forall=": "\\LeanMath{\\LeanMathConst{Tm} \\to \\LeanMathConst{Tm} \\to \\mathrm{Prop}}",
@@ -406,6 +438,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -418,6 +452,8 @@
         "fixture.rulelist": "\\textsf{Stlc.Tm}: var, lam, app, unit",
         "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Tm}{e}}{Terms, with de Bruijn variables.}{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable.}}\n\\LeanAlternative{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction.}}\n\\LeanAlternative{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application.}}\n\\LeanAlternative{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{The unit value.}}\n\\end{LeanGrammar}",
         "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}}{\\leanslot{Stlc.Tm}{Terms, with de Bruijn variables}}\\\\\n\\LeanEntry{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable}}\\\\\n\\LeanEntry{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction}}\\\\\n\\LeanEntry{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application}}\\\\\n\\LeanEntry{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{The unit value}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}}{\\leanslot{Stlc.Tm}{Terms, with de Bruijn variables}}\\\\\n\\LeanEntry{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable}}\\\\\n\\LeanEntry{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction}}\\\\\n\\LeanEntry{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application}}\\\\\n\\LeanEntry{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{The unit value}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Tm}{e}}{Terms, with de Bruijn variables.}{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable.}}\n\\LeanAlternative{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction.}}\n\\LeanAlternative{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application.}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Tm} : \\LeanSort{Type}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Tm} : \\mathrm{Type}}",
         "math|forall=": "\\LeanMath{\\mathrm{Type}}",
@@ -459,6 +495,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -471,6 +509,8 @@
         "fixture.rulelist": "\\textsf{Stlc.Ty}: base, arrow",
         "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Ty}{\\tau}}{Types.}{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type.}}\n\\LeanAlternative{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions.}}\n\\end{LeanGrammar}",
         "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Ty}{\\tau}}{Types.}{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type.}}\n\\LeanAlternative{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions.}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Ty} : \\LeanSort{Type}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Ty} : \\mathrm{Type}}",
         "math|forall=": "\\LeanMath{\\mathrm{Type}}",
@@ -494,6 +534,8 @@
       "errors": {
         "grammar": "the grammar view needs an inductive type",
         "grammar|display": "Stlc.size is not an inductive type",
+        "grammar|display|exclude=len": "Stlc.size is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
         "rules": "the rules view needs an inductive predicate or a constructor",
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
@@ -514,6 +556,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -547,6 +591,8 @@
         "clauses|types=size": "Stlc.size_pos has no equations: the clauses view shows definitions",
         "grammar": "the grammar view needs an inductive type",
         "grammar|display": "Stlc.size_pos is not an inductive type",
+        "grammar|display|exclude=len": "Stlc.size_pos is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
         "rules": "the rules view needs an inductive predicate or a constructor",
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
@@ -567,6 +613,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": ["the variable τ prints as $\\tau$, which stands for Stlc.Ty (latex_category), but has type Nat: name it differently, or change the metavariable $\\tau$"],
         "math|forall=": ["the variable τ prints as $\\tau$, which stands for Stlc.Ty (latex_category), but has type Nat: name it differently, or change the metavariable $\\tau$"],
         "math|names=full": ["the variable τ prints as $\\tau$, which stands for Stlc.Ty (latex_category), but has type Nat: name it differently, or change the metavariable $\\tau$"],
@@ -597,6 +645,8 @@
         "clauses|types=size": "Stlc.step_app has no equations: the clauses view shows definitions",
         "grammar": "the grammar view needs an inductive type",
         "grammar|display": "Stlc.step_app is not an inductive type",
+        "grammar|display|exclude=len": "Stlc.step_app is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
         "rules": "the rules view needs an inductive predicate or a constructor",
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
@@ -617,6 +667,8 @@
         "fixture.rulelist": [],
         "grammar": [],
         "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
         "math|def=": [],
         "math|forall=": [],
         "math|names=full": [],
@@ -662,12 +714,16 @@
         "clauses|types=size": [],
         "fixture.rulelist": [],
         "grammar": [],
-        "grammar|display": []
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": []
       },
       "views": {
         "fixture.rulelist": "\\textsf{Types and terms}",
         "grammar": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\\\\[.5ex]\n\\LeanCategory{\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}}{\\leanslot{Stlc.Tm}{Terms, with de Bruijn variables}}\\\\\n\\LeanEntry{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable}}\\\\\n\\LeanEntry{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction}}\\\\\n\\LeanEntry{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application}}\\\\\n\\LeanEntry{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{The unit value}}\n\\end{LeanDisplay}",
-        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\\\\[.5ex]\n\\LeanCategory{\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}}{\\leanslot{Stlc.Tm}{Terms, with de Bruijn variables}}\\\\\n\\LeanEntry{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable}}\\\\\n\\LeanEntry{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction}}\\\\\n\\LeanEntry{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application}}\\\\\n\\LeanEntry{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{The unit value}}\n\\end{LeanDisplay}"
+        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\\\\[.5ex]\n\\LeanCategory{\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}}{\\leanslot{Stlc.Tm}{Terms, with de Bruijn variables}}\\\\\n\\LeanEntry{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable}}\\\\\n\\LeanEntry{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction}}\\\\\n\\LeanEntry{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application}}\\\\\n\\LeanEntry{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{The unit value}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\\\\[.5ex]\n\\LeanCategory{\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}}{\\leanslot{Stlc.Tm}{Terms, with de Bruijn variables}}\\\\\n\\LeanEntry{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable}}\\\\\n\\LeanEntry{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction}}\\\\\n\\LeanEntry{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application}}\\\\\n\\LeanEntry{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{The unit value}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in \\LeanMathConst{Ty}}{\\leanslot{Stlc.Ty}{Types}}\\\\\n\\LeanEntry{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{The base type}}\\\\\n\\LeanEntry{\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}}{\\leanslot{Stlc.Ty.arrow}{Functions}}\\\\[.5ex]\n\\LeanCategory{\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}}{\\leanslot{Stlc.Tm}{Terms, with de Bruijn variables}}\\\\\n\\LeanEntry{\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}}{\\leanslot{Stlc.Tm.var}{A variable}}\\\\\n\\LeanEntry{\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{An abstraction}}\\\\\n\\LeanEntry{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{An application}}\n\\end{LeanDisplay}"
       }
     },
     "Typing and evaluation": {
@@ -684,6 +740,8 @@
         "clauses|types=size": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not clauses|types=size",
         "grammar": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not grammar",
         "grammar|display": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not grammar|display",
+        "grammar|display|exclude=len": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not grammar|display|exclude=len",
+        "grammar|exclude=unit": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not grammar|exclude=unit",
         "math|def=": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|def=",
         "math|forall=": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|forall=",
         "math|names=full": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|names=full",

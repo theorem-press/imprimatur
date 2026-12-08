@@ -71,8 +71,15 @@ def alternative (c : ConstantInfo) : RenderM String := do
     let e := mkAppN (mkAppN (.const c.name (c.levelParams.map .param)) params) args
     return (← render e).render 100000
 
+/-- The names a block keeps: all, less any `exclude`d, or only the
+`include`d; names match on their last component, as `rules` matches
+constructors. -/
+def selectNames (ns : Array Name) (incl excl : Array String) : Array Name :=
+  let short (c : Name) := match c with | .str _ s => s | _ => c.toString
+  ns.filter fun c => (incl.isEmpty || incl.contains (short c)) && !excl.contains (short c)
+
 /-- The `grammar` view of an inductive type or structure. -/
-def grammarView (c : ConstantInfo) : RenderM String := do
+def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderM String := do
   let env ← getEnv
   let .inductInfo i := c | throwError "the grammar view needs an inductive type"
   noteShown c.name
@@ -98,7 +105,7 @@ def grammarView (c : ConstantInfo) : RenderM String := do
     let head := if hasCat then s!"{catTeX} \\in {tyTeX}" else tyTeX
     out := out.push s!"\\LeanStructure\{{head}}\{{TeX.markdown (doc.getD "")}}"
     let nparams := match c with | .inductInfo i => i.numParams | _ => 0
-    for f in getStructureFields env c.name do
+    for f in selectNames (getStructureFields env c.name) incl excl do
       let proj := c.name ++ f
       let some pci := env.find? proj | continue
       -- A field's type keeps its own binders (`kind : Key → Kind`): only the
@@ -114,7 +121,7 @@ def grammarView (c : ConstantInfo) : RenderM String := do
       out := out.push s!"\\LeanField\{{TeX.escape f.toString}}\{{ty}}\{{slot proj fdoc}}"
   else
     let mut first := true
-    for ctor in i.ctors do
+    for ctor in selectNames i.ctors.toArray incl excl do
       let some cci := env.find? ctor | continue
       let alt ← alternative cci
       let cdoc ← findDocString? env ctor

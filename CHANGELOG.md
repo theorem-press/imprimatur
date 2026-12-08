@@ -5,6 +5,11 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- `grammar` and `grammar|display` take `include=` and `exclude=`, by a
+  constructor's or a field's last name, as `rules` does; the core pack
+  writes `xs[i]?` and `xs[i]` as `xs[i]`; `STerm.arrow`'s binders carry
+  subscripts; a tooltip's type says the paper's word alone when it is
+  Lean's name.
 - Under the `tooltips` option a constant's symbols are one annotation,
   pdfcomment's tooltip widget with a GoTo action to the index's row, and
   no link beside it: Acrobat gives a link the mouse whichever annotation

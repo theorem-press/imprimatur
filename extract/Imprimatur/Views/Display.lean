@@ -89,7 +89,7 @@ def clausesView (decls : Array Name) (types : Option (Array String) := none) : R
   return "\\begin{LeanDisplay}\n" ++ "\\\\\n".intercalate rows.toList ++ "\n\\end{LeanDisplay}"
 
 /-- The rows of grammars: the `grammar|display` view. -/
-def displayGrammarView (tys : Array Name) : RenderM String := do
+def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderM String := do
   let env ← getEnv
   let cats := projectCategories env
   let mut blocks : Array String := #[]
@@ -103,7 +103,7 @@ def displayGrammarView (tys : Array Name) : RenderM String := do
     -- The letter stands for the type: the type is its tooltip (docs/variable-types.md).
     let letter ← if hasCat then wrapVar letter (mkConst ty (i.levelParams.map Level.param)) else pure letter
     let head := s!"\\LeanCategory\{{if hasCat then s!"{letter} \\in {tyTeX}" else tyTeX}}\{\\leanslot\{{ty}}\{{← docSentence ty}}}"
-    let fieldNames := if isStructure env ty then getStructureFields env ty else #[]
+    let fieldNames := selectNames (if isStructure env ty then getStructureFields env ty else #[]) incl excl
     let documented ← fieldNames.anyM fun f => return (← findDocString? env (ty ++ f)).isSome
     let entries ← if documented then
         -- A structure whose fields are documented is set one field to a row,
@@ -120,7 +120,7 @@ def displayGrammarView (tys : Array Name) : RenderM String := do
                 return (← render body).render 100000
           return s!"\\LeanEntry\{\\mathit\{{TeX.escape f.toString}} : {fty}}\{\\leanslot\{{proj}}\{{← docSentence proj}}}"
       else if isStructure env ty then
-        i.ctors.toArray.mapM fun c => do
+        (selectNames i.ctors.toArray incl excl).mapM fun c => do
           let ci ← getConstInfo c
           forallTelescope ci.type fun xs _ => do
             let fields := xs.extract i.numParams xs.size
@@ -131,7 +131,7 @@ def displayGrammarView (tys : Array Name) : RenderM String := do
             let rows := (List.range ((parts.size + 2) / 3)).map fun k =>
               ",\\ ".intercalate (parts.extract (3 * k) (3 * k + 3)).toList
             return s!"\\LeanEntry\{\\\{{",}{}\\\\\n\\LeanEntry{\\quad ".intercalate rows}\\}}\{}"
-      else i.ctors.toArray.mapM fun c => do
+      else (selectNames i.ctors.toArray incl excl).mapM fun c => do
         return s!"\\LeanEntry\{{← alternative (← getConstInfo c)}}\{\\leanslot\{{c}}\{{← docSentence c}}}"
     blocks := blocks.push (head ++ "\\\\\n" ++ "\\\\\n".intercalate entries.toList)
   return "\\begin{LeanDisplay}\n" ++ "\\\\[.5ex]\n".intercalate blocks.toList ++ "\n\\end{LeanDisplay}"
