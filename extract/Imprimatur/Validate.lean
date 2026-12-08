@@ -205,6 +205,40 @@ def ofRule (r : NotationRule) : Option Prod := Id.run do
   let sort := if chain && r.sort.contains '?' then (r.sort.splitOn "(")[0]! else r.sort
   return some { name, sort, prec := r.prec, syms := syms.toList, coercion, chain, order }
 
+/-- Rules that print alike at compatible sorts (DESIGN §18.3, side condition
+1; docs/notation-types.md, property 4; #99): two rules, neither a synonym
+nor a coercion, that can be in scope together (of one variant, or one of
+them of every variant), whose productions have the same tokens with holes
+at the same places, and whose sorts, of the result and hole by hole, are
+compatible: every formula either prints is then ambiguous. Two rules of
+one pattern (a project's beside a pack's, for one constant) give one
+reading and are not reported. A message per pair. -/
+def alikeRules (rules : Array NotationRule) : Array String := Id.run do
+  let shape (p : Prod) : List String := p.syms.map fun
+    | .tok t => "'" ++ t
+    | .hole .. => "_"
+    | .var => "x"
+    | .list .. => "L"
+  let holes (p : Prod) : List String := p.syms.filterMap fun | .hole s _ => some s | _ => none
+  let prods := rules.filterMap fun r => (ofRule r).map (r, ·)
+  let mut out : Array String := #[]
+  for i in [0:prods.size] do
+    for j in [i + 1:prods.size] do
+      let (r, p) := prods[i]!
+      let (r', p') := prods[j]!
+      if p.coercion || p'.coercion then continue
+      -- Two rules of one pattern (a project's rule beside a pack's for the
+      -- same constant) give one reading, not two.
+      if p.name == p'.name then continue
+      unless r.variant.isNone || r'.variant.isNone || r.variant == r'.variant do continue
+      unless shape p == shape p' do continue
+      unless compat p.sort p'.sort do continue
+      unless ((holes p).zip (holes p')).all fun (a, b) => compat a b do continue
+      out := out.push s!"rules {r.head} and {r'.head} print alike, as {r.template}, at compatible sorts \
+        ({p.sort} and {p'.sort}): every formula they print is ambiguous. Mark one `synonym` if it is \
+        the other by definition, or give it its own symbol"
+  return out
+
 /-- The grammar of the notation in scope, for a notation variant: its rules
 and the built-in forms. A formula's atoms are added to it (`Grammar.extend`). -/
 def notationGrammar (rules : Array NotationRule) (variant : Option String) (call subscript : Bool)

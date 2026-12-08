@@ -53,6 +53,17 @@ def theReading (rules : Array NotationRule) (atoms : Array Prod) (tex s : String
 
 /-- All the validation tests. -/
 def tests : TestM Unit := group "validate" do
+  -- Two rules that print alike at compatible sorts are reported (#99); not
+  -- at sorts that are not compatible, nor when one is a synonym.
+  let val (c : Name) : NotationRule := mk c #[(`V, "Tm"), (`pc, "Nat")] "#V \\in \\mathit{Val}_{#pc}" "Prop" 50
+  let alike := alikeRules #[val `PSSVal, val `PSSShapeVal]
+  check "extract/lint/alike-rules"
+    (alike.size == 1 && (alike[0]!.splitOn "rules PSSVal and PSSShapeVal print alike").length == 2) (toString alike)
+  checkEq "extract/lint/alike-rules-sorts-apart"
+    (alikeRules #[mk `Finset.card #[(`s, "Finset(?α)")] "|#s|" "Nat", mk `Set.ncard #[(`s, "Set(?α)")] "|#s|" "Nat"]).size 0
+  checkEq "extract/lint/alike-rules-synonym"
+    (alikeRules #[val `PSSVal, { val `PSSShapeVal with synonym := true }]).size 0
+  checkEq "extract/lint/alike-rules-same-pattern" (alikeRules #[val `PSSVal, val `PSSVal]).size 0
   -- Readings print as the bundle records them.
   checkEq "extract/validate/text" (n "app" [n "f" [l "x", l "y"], l "b"]).text "app[f[x; y]; b]"
   -- Left-associated application reads `e\; f\; e` as `(e f) e`. Had the

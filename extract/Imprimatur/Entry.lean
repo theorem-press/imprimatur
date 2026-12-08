@@ -224,7 +224,8 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
     | none => do
       let (rs, ws) ← packRules s.notationPacks
       packCache.set (some (s.notationPacks, rs))
-      packWarnings.modify (· ++ ws)
+      -- Once per export, with the packs: the rules that print alike.
+      packWarnings.modify (· ++ ws ++ Validate.alikeRules (projectRules env ++ rs))
       pure rs
   return { rules := projectRules env ++ packs,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
