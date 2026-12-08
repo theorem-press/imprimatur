@@ -251,6 +251,15 @@ word is named by it in the tooltip's text, with Lean's name in brackets
 `latex_style variable_types := off` writes the names alone
 ([variable-types.md](variable-types.md)).
 
+**HTML.** arXiv converts submissions to HTML with LaTeXML, and
+`tex/imprimatur.sty.ltxml` is the binding that tells LaTeXML what each
+macro of the style becomes there: every link goes to the index's row, a
+variable's type is its tooltip in prose, and the tokens of a formula carry
+their links (spike [S4](spikes/S4-latexml.md); a tooltip on a token inside
+a formula waits on LaTeXML's schema). Convert with
+`latexmlc --path=tex --dest=paper.html paper.tex`, twice, as LaTeX needs
+two runs: the index's types pass through `paper.leantypes`.
+
 The wrapper costs the spliced TeX some readability, a design discussed in
 [constant-types.md](constant-types.md): `\LeanProse{… $\neg (\val
 \LeanRef{Step}{\longrightarrow} e)$ …}`. It goes on a notation's symbols,

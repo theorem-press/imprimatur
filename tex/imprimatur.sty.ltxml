@@ -1,0 +1,204 @@
+# -*- mode: Perl -*-
+# imprimatur.sty.ltxml: what imprimatur.sty's macros become under LaTeXML,
+# the converter behind arXiv's HTML (docs/spikes/S4-latexml.md).
+# Copyright (c) 2026 The imprimatur authors.
+# Released under Apache 2.0 license as described in the file LICENSE.
+package LaTeXML::Package::Pool;
+use strict;
+use warnings;
+use LaTeXML::Package;
+
+# The options are the PDF's: colour is a stylesheet's business, and every
+# wrapper carries its tooltip in HTML.
+DeclareOption('colour', undef);
+DeclareOption('color', undef);
+DeclareOption('tooltips', undef);
+ProcessOptions();
+RequirePackage('amsmath');
+RequirePackage('amssymb');
+RequirePackage('longtable');
+RequirePackage('array');
+RequirePackage('hyperref');
+
+# --- The types behind the links -------------------------------------------
+# The index of notation writes \LeanIndexRow{key}{type} and
+# \LeanRuleType{key}{type}; a link \LeanRef{key}{symbols} shows the type as
+# its tooltip. The rows come after the links, so the types are kept in
+# jobname.leantypes for the next run, as LaTeX keeps them in the aux file.
+our %lean_types = ();
+my $jobname = ToString(Expand(T_CS('\jobname')));
+my $typesfile = "$jobname.leantypes";
+if (open(my $fh, '<:encoding(UTF-8)', $typesfile)) {
+  while (my $line = <$fh>) {
+    chomp $line;
+    my ($k, $t) = split(/\t/, $line, 2);
+    $lean_types{$k} = $t if defined $t; }
+  close($fh); }
+DefPrimitive('\imprimatur@writetypes', sub {
+    if (open(my $fh, '>:encoding(UTF-8)', $typesfile)) {
+      foreach my $k (sort keys %lean_types) { print $fh "$k\t$lean_types{$k}\n"; }
+      close($fh); }
+    return; });
+RawTeX('\AtEndDocument{\imprimatur@writetypes}');
+
+sub lean_record {
+  my ($key, $type) = @_;
+  $lean_types{ToString($key)} = ToString($type);
+  return; }
+sub lean_base { my ($key) = @_; $key =~ s|/.*$||; return $key; }
+sub lean_title {
+  my ($key) = @_;
+  return $lean_types{$key} // $lean_types{lean_base($key)} // ''; }
+
+DefPrimitive('\LeanTypeDef{}{}', sub { lean_record($_[1], $_[2]); });
+DefPrimitive('\LeanRuleType{}{}', sub { lean_record($_[1], $_[2]); });
+DefConstructor('\LeanIndexRow{}{}', "<ltx:anchor xml:id='#id'/>",
+  afterDigest => sub { lean_record($_[1]->getArg(1), $_[1]->getArg(2)); },
+  properties => sub { (id => CleanID('lean:' . ToString($_[1]))); });
+# \LeanRef{key}{symbols}: the symbols, linked to the constant's row, the
+# type their tooltip. \LeanVar{type}{name}: the name, its type the tooltip,
+# no link. In a formula the wrapper is a piece of the mathematics with the
+# link and the tooltip as its attributes, which MathML carries.
+DefConstructor('\LeanRef@t{}{}', "<ltx:ref idref='#id' title='#title' class='ltx_lean_ref'>#2</ltx:ref>",
+  properties => sub {
+    my $k = ToString($_[1]);
+    (id => CleanID('lean:' . lean_base($k)), title => lean_title($k)); });
+# MathML carries a link and a tooltip on a token, not on a group, so each
+# token of the symbols gets them.
+sub lean_math_wrapped {
+  my ($doc, $sym, $class, %attr) = @_;
+  my $wrap = $doc->openElement('ltx:XMWrap', class => $class);
+  $doc->absorb($sym);
+  foreach my $tok ($doc->findnodes('descendant-or-self::ltx:XMTok', $wrap)) {
+    foreach my $a (keys %attr) { $tok->setAttribute($a => $attr{$a}) if defined $attr{$a} && $attr{$a} ne ''; } }
+  $doc->closeElement('ltx:XMWrap');
+  return; }
+DefConstructor('\LeanRef@m{}{}', sub {
+    my ($doc, $key, $sym, %props) = @_;
+    lean_math_wrapped($doc, $sym, 'ltx_lean_ref', href => $props{href}, title => $props{title}); },
+  requireMath => 1, reversion => '#2',
+  properties => sub {
+    my $k = ToString($_[1]);
+    (href => '#' . CleanID('lean:' . lean_base($k)), title => lean_title($k)); });
+DefConstructor('\LeanVar@t{}{}', "<ltx:ref title='#title' class='ltx_lean_var'>#2</ltx:ref>",
+  properties => sub { (title => ToString($_[1])); });
+DefConstructor('\LeanVar@m{}{}', sub {
+    my ($doc, $type, $sym, %props) = @_;
+    lean_math_wrapped($doc, $sym, 'ltx_lean_var', title => $props{title}); },
+  requireMath => 1, reversion => '#2',
+  properties => sub { (title => ToString($_[1])); });
+sub lean_wrapped {
+  my ($cs, $a, $b) = @_;
+  my $m = LookupValue('IN_MATH') ? "$cs\@m" : "$cs\@t";
+  return (T_CS($m), T_BEGIN, $a->unlist, T_END, T_BEGIN, $b->unlist, T_END); }
+DefMacro('\LeanRef{}{}', sub { lean_wrapped('\LeanRef', $_[1], $_[2]); });
+DefMacro('\LeanVar{}{}', sub { lean_wrapped('\LeanVar', $_[1], $_[2]); });
+
+# --- Blocks ------------------------------------------------------------------
+# \begin{leanblock}[options]{key}{title}: with wrap=ENV the content is set in
+# \begin{ENV}[title]; label=L adds \label{L}; the other options (sum, dflt,
+# src, srcbase) are the splicer's and the PDF's.
+our @lean_wraps = ();
+sub lean_options {
+  my ($text) = @_;
+  my %o = ();
+  foreach my $pair (split(/\s*,\s*/, $text // '')) {
+    if ($pair =~ /^\s*([a-z]+)\s*=\s*\{?(.*?)\}?\s*$/) { $o{$1} = $2; } }
+  return %o; }
+DefMacroI('\begin{leanblock}', 'OptionalUndigested {}{}', sub {
+    my ($gullet, $opts, $key, $title) = @_;
+    my %o = lean_options(defined $opts ? ToString($opts) : '');
+    my $wrap = $o{wrap} // '';
+    push(@lean_wraps, $wrap);
+    my $tex = '\par ';
+    if ($wrap ne '') {
+      $tex .= "\\begin{$wrap}";
+      $tex .= '[' . UnTeX($title) . ']' if ToString($title) =~ /\S/; }
+    $tex .= '\label{' . $o{label} . '}' if defined $o{label};
+    return Tokenize($tex)->unlist; });
+DefMacroI('\end{leanblock}', undef, sub {
+    my $wrap = pop(@lean_wraps) // '';
+    return Tokenize($wrap ne '' ? "\\end{$wrap}\\par " : '\par ')->unlist; });
+# \leanblockalias{NAME}{WRAP}: environment NAME is a leanblock wrapped in WRAP.
+DefPrimitive('\leanblockalias{}{}', sub {
+    my ($stomach, $name, $wrap) = @_;
+    my $n = ToString($name);
+    my $w = ToString($wrap);
+    DefMacroI(T_CS("\\begin{$n}"), 'OptionalUndigested {}{}',
+      sub {
+        my ($gullet, $opts, $key, $title) = @_;
+        my $o = defined $opts ? ToString($opts) : '';
+        $o = ($w ne '' ? "wrap={$w}" : '') . ($o ne '' && $w ne '' ? ',' : '') . $o;
+        return (T_CS('\begin{leanblock}'), T_OTHER('['), Tokenize($o)->unlist, T_OTHER(']'),
+          T_BEGIN, $key->unlist, T_END, T_BEGIN, $title->unlist, T_END); });
+    DefMacroI(T_CS("\\end{$n}"), undef, T_CS('\end{leanblock}'));
+    return; });
+
+# --- Inline items ----------------------------------------------------------
+DefMacro('\leaninline OptionalUndigested {}{}', '#3');
+DefMacro('\leanref OptionalUndigested {}{}', '#3');
+DefMacro('\leancheck OptionalUndigested {}', '');
+DefMacro('\LeanSourceRef OptionalUndigested {}{}{}', '#4');
+DefMacro('\leanindex', '');
+DefMacro('\leanslot{}{}', '#2');
+DefMacro('\leanmetasource{}', sub {
+    my ($gullet, $loc) = @_;
+    return ToString($loc) =~ /\S/ ? Tokenize('Lean: ' . UnTeX($loc) . '. ')->unlist : (); });
+DefMacro('\LeanSourceMarkText', '\ensuremath{\nearrow}');
+DefMacro('\LeanSourceMark{}', '\textsuperscript{\href{#1}{\LeanSourceMarkText}}');
+DefMacro('\LeanSourceTitle{}{}', '\href{#1}{#2}');
+DefMacro('\LeanSourceLine{}', '\par\LeanSourceMark{#1}\par');
+
+# --- The lean view --------------------------------------------------------
+DefMacro('\LeanCodeFont', '');
+DefMacro('\LeanCodeSpecials', '');
+DefMacro('\LeanCode{}', '\texttt{#1}');
+DefMacro('\LeanNewline', '\\\\');
+DefMacro('\LeanIndent{}', '\hspace{#1ex}');
+DefMacro('\LeanSpace{}', '\hspace{#1ex}');
+DefMacro('\LeanKeyword{}', '\textbf{#1}');
+DefMacro('\LeanSort{}', '\textbf{#1}');
+DefMacro('\LeanConst{}', '\LeanRef{#1}{#1}');
+DefMacro('\LeanBound{}', '\textsl{#1}');
+DefMacro('\LeanNumber{}', '#1');
+DefMacro('\LeanString{}', '#1');
+DefMacro('\LeanCodeInline{}', '\texttt{#1}');
+DefMacro('\LeanSorryFree', 'sorry-free');
+DefMacro('\LeanUsesSorry', '\textbf{uses sorry}');
+DefMacro('\LeanMeta{}{}{}{}', '{\small #1Axioms: #2; #3. #4}');
+
+# --- The math and prose views ---------------------------------------------
+DefMacro('\LeanMath{}', '\ensuremath{\begin{array}[t]{@{}l@{}}#1\end{array}}');
+DefMacro('\LeanBreak', '\\\\\quad');
+DefMacro('\LeanMathConst{}', '\LeanRef{#1}{\mathsf{#1}}');
+DefMacro('\LeanMathCode{}', '\text{\texttt{#1}}');
+DefMacro('\LeanProse{}', '#1');
+DefMacro('\LeanHyp{}', '(\textup{#1})');
+DefMacro('\leanhypref{}{}', '\LeanHyp{#2}');
+
+# --- Grammars and displays -------------------------------------------------
+DefMacro('\leangrammarwidth', '.42\linewidth');
+DefMacroI('\begin{LeanGrammar}', undef, '\[\begin{array}{@{}r@{\;}c@{\;}l@{\qquad}l@{}}');
+DefMacroI('\end{LeanGrammar}', undef, '\end{array}\]');
+DefMacro('\LeanProduction{}{}{}{}', '#1 & ::= & #3 & \text{#4}\\\\');
+DefMacro('\LeanAlternative{}{}', ' & \mid & #1 & \text{#2}\\\\');
+DefMacro('\LeanStructure{}{}', '\multicolumn{4}{@{}l@{}}{#1\quad\text{#2}}\\\\');
+DefMacro('\LeanField{}{}{}', ' & & \mathit{#1} : #2 & \text{#3}\\\\');
+DefMacro('\deq', '\triangleq');
+DefMacro('\defeqq', '\mathrel{::=}');
+DefMacroI('\begin{LeanDisplay}', undef, '\par\begin{tabular}{@{}l@{\quad}l@{}}');
+DefMacroI('\end{LeanDisplay}', undef, '\end{tabular}\par');
+DefMacro('\LeanClause{}{}', '$#1$ & #2');
+DefMacro('\LeanCategory{}{}', '$#1\;\defeqq$ & #2');
+DefMacro('\LeanEntry{}{}', '\quad $#1$ & #2');
+DefMacroI('\begin{LeanDisplayBox}', 'OptionalUndigested', '\par\textbf{#1}\par');
+DefMacroI('\end{LeanDisplayBox}', undef, '\par');
+DefMacroI('\begin{LeanRulesBox}', 'OptionalUndigested', '\par\textbf{#1}\par');
+DefMacroI('\end{LeanRulesBox}', undef, '\par');
+
+# --- The index of notation ------------------------------------------------
+DefMacro('\LeanVocabularyColumns', 'llll');
+DefMacroI('\begin{LeanVocabulary}', undef, '\begin{longtable}{@{}l@{\quad}l@{\quad}l@{\quad}l@{}}');
+DefMacroI('\end{LeanVocabulary}', undef, '\end{longtable}');
+
+1;
