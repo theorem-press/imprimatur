@@ -1,6 +1,7 @@
 # One signature per notation rule
 
-*Design for #160, written 2026-12-07. It follows
+*Design for #160, written 2026-12-07; built 2026-12-08, with the
+differences recorded at the end. It follows
 [constant-types.md](constant-types.md) (#157, #159), whose tooltips showed
 that imprimatur types a notation in three places that do not agree.*
 
@@ -185,3 +186,59 @@ gets a line for each check.
 
 Each is a pull request; the first changes no theorem and the fourth changes
 no output.
+
+## What was built, and where it differs
+
+Steps 1 to 4, in one pull request. The differences from the proposal
+above, each for a reason found in the code:
+
+- **One computation, two readers.** `Pat.withSignature` (`Notation.lean`)
+  elaborates a pattern once, its free variables locals of the types the
+  pattern gives them, and runs a continuation on them and the result type.
+  `Pat.sorts` reads the validator's sorts off it, and `latex_notation`
+  (`elabPatternSorted`) takes them from there; `Pat.signature` closes it
+  for the index and the tooltip. Every golden bundle and every example's
+  expected output was byte-identical after the change but for the keys
+  below, which is the exit test the proposal asked for.
+- **The hash key stays.** One constant can carry several notations
+  (`Prod.fst` under `readings` and under a pair's projection), so a key
+  that names the rule, not the constant, is still needed where the
+  signature is the rule's own. `ownSignature` is now simply "not bare": a
+  bare pattern's signature is its constant's type by construction (the
+  constant applied to variables has the type the constant states), so its
+  key is the constant and its tooltip the constant's row. A binder's rule
+  now has a signature of its own, so `∃ x, p` is keyed `Exists/hash` and
+  its tooltip reads `{α : Sort u} → (α → Prop) → Prop`, the body's binder a
+  function of the bound variable, as proposed.
+- **The result's universe.** The old rule kept a result sort of `Sort` only
+  when the head constant had no universe parameters. The new one keeps it
+  when the universe is fixed (`Type`, not `Type u`), which is what that rule
+  approximated; no fixture or example told them apart.
+- **Pack sorts fill what the pack leaves unknown.** A pack's hand-written
+  sort stays as its author's word (`!`, a datum, which Lean's types do not
+  express), a `*` is replaced by Lean's, and each stated sort that Lean's
+  type contradicts is a warning of `imprimatur build` (`imprimatur-export:
+  warning: pack core: …`). None fires on the core packs, on the Mathlib
+  stubs of the `MathlibPack` fixture, or on the examples. The sorts are
+  derived once per export (`Entry.packRules`), not once per entry.
+- **Hidden variables stay in the signature.** A variable a rule hides
+  (`hide ρ := Fin.elim0`) is a binder of the signature, since it is an
+  argument of what the notation denotes, though the notation does not show
+  it.
+
+- **The checks are a measurement first** (#163). With
+  `IMPRIMATUR_CHECK_SIGNATURES` set, each rule that fires is checked
+  against its signature (property 1, `Pat.signatureMismatch`: the match's
+  types unify with the signature's) and against its sorts (property 2: each
+  filler's sort against its hole's under the type variables bound so far,
+  and the result's against the rule's), as warnings of the export. Nothing
+  fails on the examples, 330 firings on `semantics` among them, so neither
+  is a diagnostic of `check` yet.
+- **The laws proved are those of the cut** (#164, `SpliceModel.Sorts`):
+  the two truncation laws, the cut below the sort, and compatibility
+  monotone under the order. What passes through text stays tested: that a
+  sort parses back, and the laws of `bind` and `expected`.
+- **The lint skips rules of one pattern** (#165, `Validate.alikeRules`):
+  a project's rule beside a pack's for the same constant gives one
+  reading, not two. Pairs alike only through hidden coercions, which #99
+  also asks for, are not covered.
