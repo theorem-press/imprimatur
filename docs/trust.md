@@ -183,10 +183,12 @@ of `imprimatur.sty` shows it where the constant's notation is
 Lean's own pretty-printing of the type, as the `lean` view is, not the
 paper's notation: it is not read back, and the validation theorems say
 nothing of it. What they cover is unchanged by the links: the wrapper
-`\LeanRef{constant}{…}` the extractor puts around a notation's symbols is
-dropped by the reader's tokenizer before a formula is read back
+`\LeanRef{constant}{…}` the extractor puts around a notation's symbols, and
+`\LeanVar{type}{name}` around a variable's name (docs/variable-types.md),
+are dropped by the reader's tokenizer before a formula is read back
 (`stripRefs` in the shared `ReadBack` module), so a formula reads as it is
-written without the links.
+written without the links. The type text a `\LeanVar` carries is Lean's
+pretty-printing, not read back, as a constant's type in the index is not.
 
 ## In CI
 

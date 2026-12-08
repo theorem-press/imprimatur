@@ -117,6 +117,10 @@ structure Ctx where
   (docs/constant-types.md). Off under `latex_style links := off`, and for
   the views that index the document, whose rows are the targets. -/
   links : Bool := true
+  /-- Whether a variable's name is wrapped in `\LeanVar{type}{name}`, its
+  type the tooltip (docs/variable-types.md). Off under `latex_style
+  variable_types := off`, and with `links`. -/
+  variableTypes : Bool := true
   /-- The document's index of notation lists the packs' rules too
   (`packs=true`), so a pack rule's symbols have a row to link to. -/
   packLinks : Bool := false
@@ -247,6 +251,25 @@ def varNameT (n : Name) (ty : Expr) : RenderM String := do
     if let some m ← categoryLetter? ty then
       return m ++ nameDecorations n
   varName n
+
+/-- A type as text for a tooltip: Lean's pretty-printing on one line, with
+the document's namespaces stripped, escaped for TeX. -/
+def typeText (ty : Expr) : RenderM String := do
+  let strip := (← read).strip
+  let openDecls := strip.toList.map (OpenDecl.simple · [])
+  let fmt ← (withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ty) : MetaM _)
+  return TeX.escape (" ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString)))
+
+/-- A variable's name with its type, `\LeanVar{type}{name}`, under
+`variable_types` (docs/variable-types.md); the name alone otherwise. -/
+def wrapVar (t : String) (ty : Expr) : RenderM String := do
+  unless (← read).variableTypes do return t
+  return s!"\\LeanVar\{{← typeText ty}}\{{t}}"
+
+/-- A variable's name as a document, wrapped (`wrapVar`), at the width of
+the name: the wrapper and the type set nothing. -/
+def varDoc (t : String) (ty : Expr) : RenderM Doc := do
+  return .text (← wrapVar t ty) (texWidth t)
 
 /-- The TeX of a constant without notation. -/
 def constTeX (strip : Array Name) (n : Name) : String :=
@@ -961,7 +984,7 @@ mutual
         | none => do varNameT (← f.getUserName) (← f.getType)
       logAtom t (← sortOf e) (fvar := some f) (name := (← f.getUserName).eraseMacroScopes.toString)
         (expr := some e)
-      return .tex t
+      varDoc t (← f.getType)
     | .sort .zero => logAtom "\\mathrm{Prop}" "Sort" (expr := some e); return .tex "\\mathrm{Prop}"
     | .sort _ => logAtom "\\mathrm{Type}" "Sort" (expr := some e); return .tex "\\mathrm{Type}"
     | .lit (.natVal n) => logAtom (toString n) "Nat" (expr := some e); return .tex (toString n)
@@ -996,7 +1019,7 @@ mutual
         let body ← render e'
         logAtom (← varNameT n t) "*" (isVar := true)
         let v ← varNameT n t
-        return .node 0 #[.tex s!"\\lambda {v}.\\,", .child 0 body]
+        return .node 0 #[.text s!"\\lambda {← wrapVar v t}.\\," (texWidth s!"\\lambda {v}.\\,"), .child 0 body]
     | .const h _ =>
       let t := constTeX (← read).strip h
       logAtom t (← sortOf e) (expr := some e)
@@ -1280,9 +1303,10 @@ mutual
         if mem.isAppOfArity ``Membership.mem 5 && mem.appArg! == x then
           let s ← render mem.appFn!.appArg!
           let p ← render body.appArg!
-          return some (.node 0 #[.tex s!"\\exists {v} \\in ", .child 50 s, .tex ",\\ ", .brk, .child 0 p])
+          return some (.node 0 #[.text s!"\\exists {← wrapVar v t} \\in " (texWidth s!"\\exists {v} \\in "),
+            .child 50 s, .tex ",\\ ", .brk, .child 0 p])
       let p ← render body
-      return some (.node 0 #[.tex s!"\\exists {v},\\ ", .brk, .child 0 p])
+      return some (.node 0 #[.text s!"\\exists {← wrapVar v t},\\ " (texWidth s!"\\exists {v},\\ "), .brk, .child 0 p])
 
   /-- `∀` and implication. -/
   partial def renderForall (e : Expr) : RenderM Doc := do
@@ -1311,9 +1335,11 @@ mutual
       if let .forallE _ dom rest _ := body then
         if !rest.hasLooseBVars && dom.isAppOfArity ``Membership.mem 5 && dom.appArg! == x then
           let s ← render dom.appFn!.appArg!
-          return .node 0 #[.tex s!"\\forall {v} \\in ", .child 50 s, .tex ",\\ ", .brk, .child 0 (← render rest)]
+          return .node 0 #[.text s!"\\forall {← wrapVar v t} \\in " (texWidth s!"\\forall {v} \\in "),
+            .child 50 s, .tex ",\\ ", .brk, .child 0 (← render rest)]
       let ty ← render t
-      return .node 0 #[.tex s!"\\forall {v} : ", .child 1 ty, .tex ",\\ ", .brk, .child 0 (← render body)]
+      return .node 0 #[.text s!"\\forall {← wrapVar v t} : " (texWidth s!"\\forall {v} : "),
+        .child 1 ty, .tex ",\\ ", .brk, .child 0 (← render body)]
 
   /-- A `match` as a case analysis: `\mathsf{case}\ d\ \mathsf{of}\ p_1
   \Rightarrow e_1 \mid \dots`, a branch for each equation of the matcher,

@@ -260,7 +260,7 @@ unsafe def indexTest : TestM Unit := group "index" do
   -- conventions lists the metavariable, pointing to where values are shown.
   let stepApp := view "Stlc.step_app" "prose"
   check "extract/index/convention-binds"
-    ((stepApp.splitOn "\\val_{2} \\in \\LeanRef{IsValue}{\\mathit{Val}}").length > 1) stepApp
+    ((stepApp.splitOn "\\LeanVar{Tm}{\\val_{2}} \\in \\LeanRef{IsValue}{\\mathit{Val}}").length > 1) stepApp
   check "extract/index/convention-row" ((conv.splitOn "$\\val$ & $\\mathit{Val}$").length > 1) conv
   check "extract/index/convention-shown" ((conv.splitOn "\\pageref{fig:values}").length > 1) conv
   golden "extract/index/golden" ("golden" / "Index.tex")
@@ -289,7 +289,7 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
   -- `q : Prog` and `r : Rep` are written with their types' metavariables.
   let m := math strict "Cats.lower_eq"
   check "extract/categories/strict-renames"
-    (m == "\\LeanMath{\\LeanRef{lower}{\\mathsf{lower}(}P) = \\overline{P} \\implies \\LeanRef{lower}{\\mathsf{lower}(}P) = \\overline{P}}") m
+    (m == "\\LeanMath{\\LeanRef{lower}{\\mathsf{lower}(}\\LeanVar{Prog}{P}) = \\LeanVar{Rep}{\\overline{P}} \\implies \\LeanRef{lower}{\\mathsf{lower}(}\\LeanVar{Prog}{P}) = \\LeanVar{Rep}{\\overline{P}}}") m
   checkEq "extract/categories/strict-clean" (problems strict "Cats.lower_eq") #[]
   -- `a b : Prog` are both $P$: an error, not a warning.
   check "extract/categories/strict-print-alike"
@@ -386,8 +386,11 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     let binders := ((entry? r.bundle "Notation.binderRules").bind fun e =>
       (e.getObjVal? "views" >>= (·.getObjValAs? String "math:binders")).toOption).getD ""
     check "extract/notation/link-before-subscript"
-      ((binders.splitOn "\\LeanRef{bigsum/6d727d}{\\sum}_{k}").length > 1 &&
-        (binders.splitOn "\\LeanRef{bigsum}{\\sum} f").length > 1) binders
+      ((binders.splitOn "\\LeanRef{bigsum/6d727d}{\\sum}_{\\LeanVar{Nat}{k}}").length > 1 &&
+        (binders.splitOn "\\LeanRef{bigsum}{\\sum} \\LeanVar{Nat → Nat}{f}").length > 1) binders
+    -- A variable's name carries its type (docs/variable-types.md).
+    check "extract/notation/variable-types"
+      ((binders.splitOn "\\LeanVar{Nat → Nat}{f}").length > 1 && (binders.splitOn "\\LeanVar{Prop}{p}").length > 1) binders
     checkEq "extract/notation/no-render-errors"
       (f.keys.filter fun k => ((entry? r.bundle k).bind (·.getObjVal? "errors" |>.toOption)).isSome) #[]
   | "Semantics" =>
@@ -428,12 +431,12 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     check "extract/grammar/structure-fields-named"
       (let g := view "Stlc.Run" "grammar"
        (g.splitOn "self").length == 1 && (g.splitOn "\\LeanField{step}{").length == 2 &&
-         (g.splitOn "\\,len \\to").length == 2)
+         (g.splitOn "\\,\\LeanVar{Nat}{len} \\to").length == 2)
       (view "Stlc.Run" "grammar")
     check "extract/display/structure-fields-named"
       (let d := view "Run" "grammar|display"
        (d.splitOn "self").length == 1 && (d.splitOn "\\LeanEntry{\\mathit{step} : ").length == 2 &&
-         (d.splitOn "\\,len \\to").length == 2)
+         (d.splitOn "\\,\\LeanVar{Nat}{len} \\to").length == 2)
       (view "Run" "grammar|display")
     -- Each display was read back and found clean: a verdict, the empty list.
     checkEq "extract/display/validated"
@@ -442,6 +445,8 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
           (v.getObj?.toOption.map fun kvs => kvs.toArray.all fun (_, ps) => ps == Json.arr #[]).getD false).getD false)
       #[]
   | "Patterns" =>
+    -- `latex_style variable_types := off`: no variable carries its type.
+    check "extract/notation/variable-types-off" ((r.bundle.splitOn "\\LeanVar").length == 1) ""
     -- A constant applied only to implicit arguments is no misread (`id`): the
     -- view was read back, and its verdict is the empty list.
     checkEq "extract/validate/implicit-only-application"

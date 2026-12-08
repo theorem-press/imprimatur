@@ -1,4 +1,4 @@
 == Preservation (prose)
-\LeanProse{Let $e, e' \in \LeanRef{Tm}{\mathit{Term}}$, $\Gamma \in \LeanRef{Ctx}{\mathit{Context}}$ and $\tau \in \LeanRef{Ty}{\mathit{Type}}$. Assume $e \LeanRef{Step}{\longrightarrow} e'$ and $\Gamma \LeanRef{HasType}{\vdash} e : \tau$. Then $\Gamma \LeanRef{HasType}{\vdash} e' : \tau$.}
+\LeanProse{Let $\LeanVar{Tm}{e}, \LeanVar{Tm}{e'} \in \LeanRef{Tm}{\mathit{Term}}$, $\LeanVar{Ctx}{\Gamma} \in \LeanRef{Ctx}{\mathit{Context}}$ and $\LeanVar{Ty}{\tau} \in \LeanRef{Ty}{\mathit{Type}}$. Assume $\LeanVar{Tm}{e} \LeanRef{Step}{\longrightarrow} \LeanVar{Tm}{e'}$ and $\LeanVar{Ctx}{\Gamma} \LeanRef{HasType}{\vdash} \LeanVar{Tm}{e} : \LeanVar{Ty}{\tau}$. Then $\LeanVar{Ctx}{\Gamma} \LeanRef{HasType}{\vdash} \LeanVar{Tm}{e'} : \LeanVar{Ty}{\tau}$.}
 axioms: Classical.choice, Quot.sound, propext
 show: 1 view, 0 problems

@@ -242,6 +242,12 @@ an index of notation) is set as it is, and so is everything without
 hyperref. The rows are known from the previous LaTeX run, through
 the aux file, as a `\ref` is, so a new index links on the run after it.
 
+A variable's name is wrapped too, `\LeanVar{ℂ}{s}`, with its type inline
+as Lean prints it, since a variable's type is local to its statement and no
+row of the index stands for it: the type is its tooltip under the
+`tooltips` option, and there is no link. `latex_style variable_types :=
+off` writes the names alone ([variable-types.md](variable-types.md)).
+
 The wrapper costs the spliced TeX some readability, a design discussed in
 [constant-types.md](constant-types.md): `\LeanProse{… $\neg (\val
 \LeanRef{Step}{\longrightarrow} e)$ …}`. It goes on a notation's symbols,

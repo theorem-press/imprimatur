@@ -144,6 +144,7 @@ Settings of the renderer, for conventions a paper fixes once:
 | `lists` | `cons` (default), `literal` | a list literal: by the rules for `List.cons`, or `[a,\ b]` |
 | `categories` | `loose` (default), `unique`, `strict` | how strictly the metavariables of `latex_category` are held to their types: see [Metavariables](#metavariables) |
 | `links` | `on` (default), `off` | whether a notation's own symbols are wrapped in `\LeanRef{constant}{…}`, which links them to the constant's row in the index of notation ([blocks.md](blocks.md#links-to-the-index-of-notation)); `off` writes the symbols alone |
+| `variable_types` | `on` (default), `off` | whether a variable's name is wrapped in `\LeanVar{type}{name}`, its type the tooltip under `\usepackage[tooltips]{imprimatur}` ([variable-types.md](variable-types.md)); `off` writes the name alone, and so does `links := off` |
 
 In a pattern (a `case`'s, or an argument on the left of a definition's
 equation), a rule whose template is its bare argument (`latex_notation

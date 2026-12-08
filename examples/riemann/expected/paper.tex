@@ -72,29 +72,29 @@ Jacobi's theta function is a series over the integers, and its derivative
 in the first variable is the series of the derivatives of the terms. A
 variant of the derivative, $\theta''$, is what the odd kernel below needs.
 
-\begin{leandefinition}[def, sum=-JGaJuxaVT]{jacobiTheta₂_term}{The terms of the theta function}
+\begin{leandefinition}[def, sum=MXPnAWGCVN]{jacobiTheta₂_term}{The terms of the theta function}
 \label{def:jacobiThetau2082_term}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau) &= \LeanRef{exp}{e}^{2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} n \LeanRef{HMul.hMul}{\cdot} z \LeanRef{HAdd.hAdd}{+} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} n^{2} \LeanRef{HMul.hMul}{\cdot} \tau}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂\_term}{\theta}_{\LeanVar{ℤ}{n}}(\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau}) &= \LeanRef{exp}{e}^{2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℤ}{n} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℂ}{z} \LeanRef{HAdd.hAdd}{+} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℤ}{n}^{2} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℂ}{\tau}}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=_gRBOzOTeI]{jacobiTheta₂}{Jacobi's theta function}
+\begin{leandefinition}[def, sum=uG1zHpt2f6]{jacobiTheta₂}{Jacobi's theta function}
 \label{def:jacobiThetau2082}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂}{\theta(}z, \tau) &= \LeanRef{tsum/f73f86}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂}{\theta(}\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau}) &= \LeanRef{tsum/f73f86}{\sum}_{\LeanVar{ℤ}{n} \in \mathbb{Z}} \LeanRef{jacobiTheta₂\_term}{\theta}_{\LeanVar{ℤ}{n}}(\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=470uFekFVZ]{jacobiTheta₂'_term}{The terms of its derivative}
+\begin{leandefinition}[def, sum=jsozbgPKn0]{jacobiTheta₂'_term}{The terms of its derivative}
 \label{def:jacobiThetau2082'_term}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'\_term}{\theta'}_{n}(z, \tau) &= 2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} n \LeanRef{HMul.hMul}{\cdot} \LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'\_term}{\theta'}_{\LeanVar{ℤ}{n}}(\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau}) &= 2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℤ}{n} \LeanRef{HMul.hMul}{\cdot} \LeanRef{jacobiTheta₂\_term}{\theta}_{\LeanVar{ℤ}{n}}(\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=lfMArZpBts]{jacobiTheta₂'}{The derivative of the theta function}
+\begin{leandefinition}[def, sum=Zi7iQ9zfE-]{jacobiTheta₂'}{The derivative of the theta function}
 \label{def:jacobiThetau2082'}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'}{\theta'(}z, \tau) &= \LeanRef{tsum/f73f86}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂'\_term}{\theta'}_{n}(z, \tau)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'}{\theta'(}\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau}) &= \LeanRef{tsum/f73f86}{\sum}_{\LeanVar{ℤ}{n} \in \mathbb{Z}} \LeanRef{jacobiTheta₂'\_term}{\theta'}_{\LeanVar{ℤ}{n}}(\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=Qs6AEPjEod]{HurwitzZeta.jacobiTheta₂''}{A variant of the derivative}
+\begin{leandefinition}[def, sum=LztUYbbCo8]{HurwitzZeta.jacobiTheta₂''}{A variant of the derivative}
 \label{def:HurwitzZeta.jacobiThetau2082''}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂''}{\theta''(}z, \tau) &= \LeanRef{exp}{e}^{\LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} z^{2} \LeanRef{HMul.hMul}{\cdot} \tau} \LeanRef{HMul.hMul}{\cdot} (\LeanRef{jacobiTheta₂'}{\theta'(}z \LeanRef{HMul.hMul}{\cdot} \tau, \tau) \LeanRef{HDiv.hDiv}{/} (2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}}) \LeanRef{HAdd.hAdd}{+} z \LeanRef{HMul.hMul}{\cdot} \LeanRef{jacobiTheta₂}{\theta(}z \LeanRef{HMul.hMul}{\cdot} \tau, \tau))\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂''}{\theta''(}\LeanVar{ℂ}{z}, \LeanVar{ℂ}{\tau}) &= \LeanRef{exp}{e}^{\LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℂ}{z}^{2} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℂ}{\tau}} \LeanRef{HMul.hMul}{\cdot} (\LeanRef{jacobiTheta₂'}{\theta'(}\LeanVar{ℂ}{z} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℂ}{\tau}, \LeanVar{ℂ}{\tau}) \LeanRef{HDiv.hDiv}{/} (2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}}) \LeanRef{HAdd.hAdd}{+} \LeanVar{ℂ}{z} \LeanRef{HMul.hMul}{\cdot} \LeanRef{jacobiTheta₂}{\theta(}\LeanVar{ℂ}{z} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℂ}{\tau}, \LeanVar{ℂ}{\tau}))\end{aligned}}\]
 \end{leandefinition}
 
 Four kernels on $(0, \infty)$, indexed by a point $a$ of the circle
@@ -103,24 +103,24 @@ the even and odd parts of the Hurwitz zeta function. They are Mathlib's
 irreducible definitions, characterised by the following facts, in which $a$
 and $x$ are real and the kernel is taken at the image of $a$ on the circle.
 
-\begin{leanfact}[sum=KQ9KwMiWJN]{HurwitzZeta.evenKernel_def}{The even kernel}
+\begin{leanfact}[sum=0Brr8M1rMN]{HurwitzZeta.evenKernel_def}{The even kernel}
 \label{fact:HurwitzZeta.evenKernel_def}
-\[\LeanMath{\LeanRef{evenKernel}{K^{+}}_{a}(x) \LeanRef{Eq}{=} \LeanRef{exp}{e}^{\LeanRef{Neg.neg}{-}\LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} a^{2} \LeanRef{HMul.hMul}{\cdot} x} \LeanRef{HMul.hMul}{\cdot} \LeanRef{jacobiTheta₂}{\theta(}a \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} x, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} x)}\]
+\[\LeanMath{\LeanRef{evenKernel}{K^{+}}_{\LeanVar{ℝ}{a}}(\LeanVar{ℝ}{x}) \LeanRef{Eq}{=} \LeanRef{exp}{e}^{\LeanRef{Neg.neg}{-}\LeanRef{ofReal/387f4}{\pi} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{a}^{2} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x}} \LeanRef{HMul.hMul}{\cdot} \LeanRef{jacobiTheta₂}{\theta(}\LeanVar{ℝ}{a} \LeanRef{HMul.hMul}{\cdot} \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x}, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x})}\]
 \end{leanfact}
 
-\begin{leanfact}[sum=ZDxHvGAemJ]{HurwitzZeta.cosKernel_def}{The cosine kernel}
+\begin{leanfact}[sum=HaGPOlnwZW]{HurwitzZeta.cosKernel_def}{The cosine kernel}
 \label{fact:HurwitzZeta.cosKernel_def}
-\[\LeanMath{\LeanRef{cosKernel}{K^{\cos}}_{a}(x) \LeanRef{Eq}{=} \LeanRef{jacobiTheta₂}{\theta(}a, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} x)}\]
+\[\LeanMath{\LeanRef{cosKernel}{K^{\cos}}_{\LeanVar{ℝ}{a}}(\LeanVar{ℝ}{x}) \LeanRef{Eq}{=} \LeanRef{jacobiTheta₂}{\theta(}\LeanVar{ℝ}{a}, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x})}\]
 \end{leanfact}
 
-\begin{leanfact}[sum=a-UgzRswV2]{HurwitzZeta.oddKernel_def}{The odd kernel}
+\begin{leanfact}[sum=LgEEWjHXWM]{HurwitzZeta.oddKernel_def}{The odd kernel}
 \label{fact:HurwitzZeta.oddKernel_def}
-\[\LeanMath{\LeanRef{oddKernel}{K^{-}}_{a}(x) \LeanRef{Eq}{=} \LeanRef{jacobiTheta₂''}{\theta''(}a, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} x)}\]
+\[\LeanMath{\LeanRef{oddKernel}{K^{-}}_{\LeanVar{ℝ}{a}}(\LeanVar{ℝ}{x}) \LeanRef{Eq}{=} \LeanRef{jacobiTheta₂''}{\theta''(}\LeanVar{ℝ}{a}, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x})}\]
 \end{leanfact}
 
-\begin{leanfact}[sum=pdXGKB-Zwq]{HurwitzZeta.sinKernel_def}{The sine kernel}
+\begin{leanfact}[sum=YE6AtYWZDp]{HurwitzZeta.sinKernel_def}{The sine kernel}
 \label{fact:HurwitzZeta.sinKernel_def}
-\[\LeanMath{\LeanRef{sinKernel}{K^{\sin}}_{a}(x) \LeanRef{Eq}{=} \LeanRef{jacobiTheta₂'}{\theta'(}a, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} x) \LeanRef{HDiv.hDiv}{/} (\LeanRef{Neg.neg}{-}2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi})}\]
+\[\LeanMath{\LeanRef{sinKernel}{K^{\sin}}_{\LeanVar{ℝ}{a}}(\LeanVar{ℝ}{x}) \LeanRef{Eq}{=} \LeanRef{jacobiTheta₂'}{\theta'(}\LeanVar{ℝ}{a}, \LeanRef{I}{\mathrm{i}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x}) \LeanRef{HDiv.hDiv}{/} (\LeanRef{Neg.neg}{-}2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{ofReal/387f4}{\pi})}\]
 \end{leanfact}
 
 The Mellin transform of a function $f$ on $(0, \infty)$ with values in a
@@ -129,9 +129,9 @@ is the product of a complex number $z$ and a vector $v$ of $E$, Lean's
 scalar multiplication, written apart from the product of two numbers since
 a complex number times a complex number is both.
 
-\begin{leandefinition}[def, sum=yfZJ32atqZ]{mellin}{The Mellin transform}
+\begin{leandefinition}[def, sum=FyRJ8dw85-]{mellin}{The Mellin transform}
 \label{def:mellin}
-\[\LeanMath{\begin{aligned}\LeanRef{mellin}{\mathcal{M}(}f)(s) &= \LeanRef{MeasureTheory.integral/9e402d}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} t^{s \LeanRef{HSub.hSub}{-} 1} \LeanRef{HSMul.hSMul}{\bullet} f\,t \LeanRef{MeasureTheory.integral/9e402d}{\,\mathrm{d}}t\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{mellin}{\mathcal{M}(}\LeanVar{ℝ → E}{f})(\LeanVar{ℂ}{s}) &= \LeanRef{MeasureTheory.integral/9e402d}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} \LeanVar{ℝ}{t}^{\LeanVar{ℂ}{s} \LeanRef{HSub.hSub}{-} 1} \LeanRef{HSMul.hSMul}{\bullet} \LeanVar{ℝ → E}{f}\,\LeanVar{ℝ}{t} \LeanRef{MeasureTheory.integral/9e402d}{\,\mathrm{d}}\LeanVar{ℝ}{t}\end{aligned}}\]
 \end{leandefinition}
 
 A pair $P$ of functions related by a functional equation under
@@ -143,19 +143,19 @@ transform $\Lambda_P$ is the Mellin transform of $f_P$ with its constant
 terms at $0$ and $\infty$ removed, so that the integral converges, and the
 two poles this introduces put back.
 
-\begin{leandefinition}[def, sum=XPRyjil1Pw]{WeakFEPair.f_modif}{The first function with its constant terms removed}
+\begin{leandefinition}[def, sum=dYzxV8qg2S]{WeakFEPair.f_modif}{The first function with its constant terms removed}
 \label{def:WeakFEPair.f_modif}
-\[\LeanMath{\begin{aligned}\LeanRef{f\_modif}{\tilde{f}}_{P} &= \LeanRef{Set.indicator}{\mathbf{1}}_{(1\LeanRef{Set.Ioi}{, \infty)}}\,(\lambda x.\,\LeanRef{f}{f}_{P}\,x \LeanRef{HSub.hSub}{-} \LeanRef{f₀}{f^{0}}_{P}) \LeanRef{HAdd.hAdd}{+} \LeanRef{Set.indicator}{\mathbf{1}}_{\LeanRef{Set.Ioo}{(}0, 1\LeanRef{Set.Ioo}{)}}\,(\lambda x.\,\LeanRef{f}{f}_{P}\,x \LeanRef{HSub.hSub}{-} (\LeanRef{ε}{\varepsilon}_{P} \LeanRef{HMul.hMul}{\cdot} x^{\LeanRef{Neg.neg}{-}\LeanRef{k}{k}_{P}}) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{g₀}{g^{0}}_{P})\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{f\_modif}{\tilde{f}}_{\LeanVar{WeakFEPair E}{P}} &= \LeanRef{Set.indicator}{\mathbf{1}}_{(1\LeanRef{Set.Ioi}{, \infty)}}\,(\lambda \LeanVar{ℝ}{x}.\,\LeanRef{f}{f}_{\LeanVar{WeakFEPair E}{P}}\,\LeanVar{ℝ}{x} \LeanRef{HSub.hSub}{-} \LeanRef{f₀}{f^{0}}_{\LeanVar{WeakFEPair E}{P}}) \LeanRef{HAdd.hAdd}{+} \LeanRef{Set.indicator}{\mathbf{1}}_{\LeanRef{Set.Ioo}{(}0, 1\LeanRef{Set.Ioo}{)}}\,(\lambda \LeanVar{ℝ}{x}.\,\LeanRef{f}{f}_{\LeanVar{WeakFEPair E}{P}}\,\LeanVar{ℝ}{x} \LeanRef{HSub.hSub}{-} (\LeanRef{ε}{\varepsilon}_{\LeanVar{WeakFEPair E}{P}} \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x}^{\LeanRef{Neg.neg}{-}\LeanRef{k}{k}_{\LeanVar{WeakFEPair E}{P}}}) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{g₀}{g^{0}}_{\LeanVar{WeakFEPair E}{P}})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=oFVyhlgkRr]{WeakFEPair.Λ₀}{The entire part of the transform}
+\begin{leandefinition}[def, sum=mwiIYQMUkf]{WeakFEPair.Λ₀}{The entire part of the transform}
 \label{def:WeakFEPair.u39bu2080}
-\[\LeanMath{\begin{aligned}\LeanRef{Λ₀}{\Lambda^{0}}_{P} &= \LeanRef{mellin}{\mathcal{M}(}\LeanRef{f\_modif}{\tilde{f}}_{P})\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{Λ₀}{\Lambda^{0}}_{\LeanVar{WeakFEPair E}{P}} &= \LeanRef{mellin}{\mathcal{M}(}\LeanRef{f\_modif}{\tilde{f}}_{\LeanVar{WeakFEPair E}{P}})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=omH_W0fINd]{WeakFEPair.Λ}{The completed transform of a pair}
+\begin{leandefinition}[def, sum=WFRW5w9Gja]{WeakFEPair.Λ}{The completed transform of a pair}
 \label{def:WeakFEPair.u39b}
-\[\LeanMath{\begin{aligned}\LeanRef{Λ}{\Lambda}_{P}(s) &= \LeanRef{Λ₀}{\Lambda^{0}}_{P}(s) \LeanRef{HSub.hSub}{-} (1 \LeanRef{HDiv.hDiv}{/} s) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{f₀}{f^{0}}_{P} \LeanRef{HSub.hSub}{-} (\LeanRef{ε}{\varepsilon}_{P} \LeanRef{HDiv.hDiv}{/} (\LeanRef{k}{k}_{P} \LeanRef{HSub.hSub}{-} s)) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{g₀}{g^{0}}_{P}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{Λ}{\Lambda}_{\LeanVar{WeakFEPair E}{P}}(\LeanVar{ℂ}{s}) &= \LeanRef{Λ₀}{\Lambda^{0}}_{\LeanVar{WeakFEPair E}{P}}(\LeanVar{ℂ}{s}) \LeanRef{HSub.hSub}{-} (1 \LeanRef{HDiv.hDiv}{/} \LeanVar{ℂ}{s}) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{f₀}{f^{0}}_{\LeanVar{WeakFEPair E}{P}} \LeanRef{HSub.hSub}{-} (\LeanRef{ε}{\varepsilon}_{\LeanVar{WeakFEPair E}{P}} \LeanRef{HDiv.hDiv}{/} (\LeanRef{k}{k}_{\LeanVar{WeakFEPair E}{P}} \LeanRef{HSub.hSub}{-} \LeanVar{ℂ}{s})) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{g₀}{g^{0}}_{\LeanVar{WeakFEPair E}{P}}\end{aligned}}\]
 \end{leandefinition}
 
 Two such pairs are built from the kernels. The even pair at $a$,
@@ -176,24 +176,24 @@ interesting; the two facts are what it proves of the result
 \leancheck[stmt=b784ef196790, sig=ced18950cb7b]{Complex.Gamma}. Deligne's $\Gamma_{\mathbb{R}}$ is the Gamma
 factor of the functional equation.
 
-\begin{leandefinition}[def, sum=oc9R-QnZdV]{Complex.GammaIntegral}{Euler's integral}
+\begin{leandefinition}[def, sum=Td8TabVN9e]{Complex.GammaIntegral}{Euler's integral}
 \label{def:Complex.GammaIntegral}
-\[\LeanMath{\begin{aligned}\LeanRef{GammaIntegral}{\Gamma^{\!\int}(}s) &= \LeanRef{MeasureTheory.integral/9e402d}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} \LeanRef{Real.exp}{\exp(}\LeanRef{Neg.neg}{-}x) \LeanRef{HMul.hMul}{\cdot} x^{s \LeanRef{HSub.hSub}{-} 1} \LeanRef{MeasureTheory.integral/9e402d}{\,\mathrm{d}}x\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{GammaIntegral}{\Gamma^{\!\int}(}\LeanVar{ℂ}{s}) &= \LeanRef{MeasureTheory.integral/9e402d}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} \LeanRef{Real.exp}{\exp(}\LeanRef{Neg.neg}{-}\LeanVar{ℝ}{x}) \LeanRef{HMul.hMul}{\cdot} \LeanVar{ℝ}{x}^{\LeanVar{ℂ}{s} \LeanRef{HSub.hSub}{-} 1} \LeanRef{MeasureTheory.integral/9e402d}{\,\mathrm{d}}\LeanVar{ℝ}{x}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leanfact}[sum=okylX_3RlI]{Complex.Gamma_eq_integral}{The Gamma function, where the integral converges}
+\begin{leanfact}[sum=7v1Fwe0uxC]{Complex.Gamma_eq_integral}{The Gamma function, where the integral converges}
 \label{fact:Complex.Gamma_eq_integral}
-\[\LeanMath{0 \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}s) \implies \LeanRef{Gamma}{\Gamma(}s) \LeanRef{Eq}{=} \LeanRef{GammaIntegral}{\Gamma^{\!\int}(}s)}\]
+\[\LeanMath{0 \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s}) \implies \LeanRef{Gamma}{\Gamma(}\LeanVar{ℂ}{s}) \LeanRef{Eq}{=} \LeanRef{GammaIntegral}{\Gamma^{\!\int}(}\LeanVar{ℂ}{s})}\]
 \end{leanfact}
 
-\begin{leanfact}[sum=eKibRLBCqN]{Complex.Gamma_add_one}{The Gamma function, elsewhere}
+\begin{leanfact}[sum=-8o-dzQlO-]{Complex.Gamma_add_one}{The Gamma function, elsewhere}
 \label{fact:Complex.Gamma_add_one}
-\[\LeanMath{s \LeanRef{Ne}{\ne} 0 \implies \LeanRef{Gamma}{\Gamma(}s \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{Eq}{=} s \LeanRef{HMul.hMul}{\cdot} \LeanRef{Gamma}{\Gamma(}s)}\]
+\[\LeanMath{\LeanVar{ℂ}{s} \LeanRef{Ne}{\ne} 0 \implies \LeanRef{Gamma}{\Gamma(}\LeanVar{ℂ}{s} \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{Eq}{=} \LeanVar{ℂ}{s} \LeanRef{HMul.hMul}{\cdot} \LeanRef{Gamma}{\Gamma(}\LeanVar{ℂ}{s})}\]
 \end{leanfact}
 
-\begin{leandefinition}[def, sum=sUdXPvanms]{Complex.Gammaℝ}{Deligne's Gamma factor}
+\begin{leandefinition}[def, sum=GexIQOyXCK]{Complex.Gammaℝ}{Deligne's Gamma factor}
 \label{def:Complex.Gammau211d}
-\[\LeanMath{\begin{aligned}\LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}s) &= \LeanRef{ofReal/387f4}{\pi}^{\LeanRef{Neg.neg}{-}s \LeanRef{HDiv.hDiv}{/} 2} \LeanRef{HMul.hMul}{\cdot} \LeanRef{Gamma}{\Gamma(}s \LeanRef{HDiv.hDiv}{/} 2)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}\LeanVar{ℂ}{s}) &= \LeanRef{ofReal/387f4}{\pi}^{\LeanRef{Neg.neg}{-}\LeanVar{ℂ}{s} \LeanRef{HDiv.hDiv}{/} 2} \LeanRef{HMul.hMul}{\cdot} \LeanRef{Gamma}{\Gamma(}\LeanVar{ℂ}{s} \LeanRef{HDiv.hDiv}{/} 2)\end{aligned}}\]
 \end{leandefinition}
 
 \subsection{The Hurwitz zeta functions and $\zeta$}
@@ -205,24 +205,24 @@ part is set by hand at $s = 0$, where both the completed function and
 $\Gamma_{\mathbb{R}}$ vanish: $f[a \mapsto b]$ is the function $f$ with its
 value at $a$ replaced by $b$.
 
-\begin{leandefinition}[def, sum=UTtC4nivaw]{HurwitzZeta.completedHurwitzZetaEven}{The completed even Hurwitz zeta function}
+\begin{leandefinition}[def, sum=nlUmTCUQ71]{HurwitzZeta.completedHurwitzZetaEven}{The completed even Hurwitz zeta function}
 \label{def:HurwitzZeta.completedHurwitzZetaEven}
-\[\LeanMath{\begin{aligned}\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{a}(s) &= \LeanRef{Λ}{\Lambda}_{\LeanRef{hurwitzEvenFEPair}{\mathcal{P}^{+}}_{a}}(s \LeanRef{HDiv.hDiv}{/} 2) \LeanRef{HDiv.hDiv}{/} 2\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) &= \LeanRef{Λ}{\Lambda}_{\LeanRef{hurwitzEvenFEPair}{\mathcal{P}^{+}}_{\LeanVar{UnitAddCircle}{a}}}(\LeanVar{ℂ}{s} \LeanRef{HDiv.hDiv}{/} 2) \LeanRef{HDiv.hDiv}{/} 2\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=TgatfcaTIQ]{HurwitzZeta.completedHurwitzZetaOdd}{The completed odd Hurwitz zeta function}
+\begin{leandefinition}[def, sum=zRZWB0LHzT]{HurwitzZeta.completedHurwitzZetaOdd}{The completed odd Hurwitz zeta function}
 \label{def:HurwitzZeta.completedHurwitzZetaOdd}
-\[\LeanMath{\begin{aligned}\LeanRef{completedHurwitzZetaOdd}{\Lambda^{-}}_{a}(s) &= \LeanRef{Λ}{\Lambda}_{\LeanRef{hurwitzOddFEPair}{\mathcal{P}^{-}}_{a}}((s \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HDiv.hDiv}{/} 2) \LeanRef{HDiv.hDiv}{/} 2\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{completedHurwitzZetaOdd}{\Lambda^{-}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) &= \LeanRef{Λ}{\Lambda}_{\LeanRef{hurwitzOddFEPair}{\mathcal{P}^{-}}_{\LeanVar{UnitAddCircle}{a}}}((\LeanVar{ℂ}{s} \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HDiv.hDiv}{/} 2) \LeanRef{HDiv.hDiv}{/} 2\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=VOcCU0toow]{HurwitzZeta.hurwitzZetaEven}{The even part of the Hurwitz zeta function}
+\begin{leandefinition}[def, sum=ZQi7Vwnr24]{HurwitzZeta.hurwitzZetaEven}{The even part of the Hurwitz zeta function}
 \label{def:HurwitzZeta.hurwitzZetaEven}
-\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaEven}{\zeta^{+}}_{a} &= (\lambda s.\,\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{a}(s) \LeanRef{HDiv.hDiv}{/} \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}s))[0 \LeanRef{Function.update}{\mapsto} (\LeanRef{Neg.neg}{-}1 \LeanRef{HDiv.hDiv}{/} 2 \LeanRef{ite/96eaf9}{\text{ if }} a \LeanRef{Eq}{=} 0\LeanRef{ite/96eaf9}{\text{, else }} 0)]\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaEven}{\zeta^{+}}_{\LeanVar{UnitAddCircle}{a}} &= (\lambda \LeanVar{ℂ}{s}.\,\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) \LeanRef{HDiv.hDiv}{/} \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}\LeanVar{ℂ}{s}))[0 \LeanRef{Function.update}{\mapsto} (\LeanRef{Neg.neg}{-}1 \LeanRef{HDiv.hDiv}{/} 2 \LeanRef{ite/96eaf9}{\text{ if }} \LeanVar{UnitAddCircle}{a} \LeanRef{Eq}{=} 0\LeanRef{ite/96eaf9}{\text{, else }} 0)]\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=hGyEZPwxOk]{HurwitzZeta.hurwitzZetaOdd}{The odd part}
+\begin{leandefinition}[def, sum=_MeD8izA-x]{HurwitzZeta.hurwitzZetaOdd}{The odd part}
 \label{def:HurwitzZeta.hurwitzZetaOdd}
-\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaOdd}{\zeta^{-}}_{a}(s) &= \LeanRef{completedHurwitzZetaOdd}{\Lambda^{-}}_{a}(s) \LeanRef{HDiv.hDiv}{/} \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}s \LeanRef{HAdd.hAdd}{+} 1)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaOdd}{\zeta^{-}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) &= \LeanRef{completedHurwitzZetaOdd}{\Lambda^{-}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) \LeanRef{HDiv.hDiv}{/} \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}\LeanVar{ℂ}{s} \LeanRef{HAdd.hAdd}{+} 1)\end{aligned}}\]
 \end{leandefinition}
 
 The Hurwitz zeta function is the sum of the two parts, and the zeta
@@ -230,9 +230,9 @@ function is the even part at the point $0$ of the circle. For
 $\operatorname{Re}(s) > 1$ these agree with the series $\sum_{n \ge 0} (n + a)^{-s}$ and
 $\sum_{n \ge 1} n^{-s}$, which Mathlib proves and this note does not need.
 
-\begin{leandefinition}[def, sum=CqK2goaxMq]{HurwitzZeta.hurwitzZeta}{The Hurwitz zeta function}
+\begin{leandefinition}[def, sum=MPVUimEQ86]{HurwitzZeta.hurwitzZeta}{The Hurwitz zeta function}
 \label{def:HurwitzZeta.hurwitzZeta}
-\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZeta}{\zeta}_{a}(s) &= \LeanRef{hurwitzZetaEven}{\zeta^{+}}_{a}(s) \LeanRef{HAdd.hAdd}{+} \LeanRef{hurwitzZetaOdd}{\zeta^{-}}_{a}(s)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZeta}{\zeta}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) &= \LeanRef{hurwitzZetaEven}{\zeta^{+}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) \LeanRef{HAdd.hAdd}{+} \LeanRef{hurwitzZetaOdd}{\zeta^{-}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s})\end{aligned}}\]
 \end{leandefinition}
 
 \begin{leandefinition}[def, sum=CdgENAt0dw]{riemannZeta}{The zeta function}
@@ -252,9 +252,9 @@ $N$ to $j/N$ modulo $1$ \leancheck[stmt=b1778ad3a2b7, sig=0955de50df4e]{ZMod.toA
 $L(\chi, s)$ of a character is $\mathcal{L}(\chi, s)$, with $\chi$ as a
 function on $\mathbb{Z}/N\mathbb{Z}$ \leancheck[stmt=34750d56cd8e, sig=4223ae2262f5]{DirichletCharacter.LFunction}.
 
-\begin{leandefinition}[def, sum=iVtidZOPi_]{ZMod.LFunction}{The $L$-function of a function on $\mathbb{Z}/N\mathbb{Z}$}
+\begin{leandefinition}[def, sum=NU-gzRpbyE]{ZMod.LFunction}{The $L$-function of a function on $\mathbb{Z}/N\mathbb{Z}$}
 \label{def:ZMod.LFunction}
-\[\LeanMath{\begin{aligned}\LeanRef{ZMod.LFunction}{\mathcal{L}(}\Phi, s) &= N^{-s} \LeanRef{HMul.hMul}{\cdot} (\LeanRef{Finset.sum/e488b}{\sum}_{j} \Phi\,j \LeanRef{HMul.hMul}{\cdot} \LeanRef{hurwitzZeta}{\zeta}_{\LeanRef{ZMod.toAddCircle}{\iota}\,j}(s))\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{ZMod.LFunction}{\mathcal{L}(}\LeanVar{ZMod N → ℂ}{\Phi}, \LeanVar{ℂ}{s}) &= \LeanVar{ℕ}{N}^{-\LeanVar{ℂ}{s}} \LeanRef{HMul.hMul}{\cdot} (\LeanRef{Finset.sum/e488b}{\sum}_{\LeanVar{ZMod N}{j}} \LeanVar{ZMod N → ℂ}{\Phi}\,\LeanVar{ZMod N}{j} \LeanRef{HMul.hMul}{\cdot} \LeanRef{hurwitzZeta}{\zeta}_{\LeanRef{ZMod.toAddCircle}{\iota}\,\LeanVar{ZMod N}{j}}(\LeanVar{ℂ}{s}))\end{aligned}}\]
 \end{leandefinition}
 
 Lastly, primitivity. A character $\chi$ modulo $N$ factors through a
@@ -266,24 +266,24 @@ $\mathbb{Z}/N\mathbb{Z} \to \mathbb{Z}/d\mathbb{Z}$
 modulus it factors through, and it is primitive when the conductor is $N$
 itself.
 
-\begin{leandefinition}[def, sum=w1FS-rcilk]{DirichletCharacter.FactorsThrough}{Factoring through a modulus}
+\begin{leandefinition}[def, sum=xyIwTF3Dpv]{DirichletCharacter.FactorsThrough}{Factoring through a modulus}
 \label{def:DirichletCharacter.FactorsThrough}
-\[\LeanMath{\begin{aligned}\chi \LeanRef{FactorsThrough}{\text{ factors through }} d &= \exists h,\ \exists \chi_{0},\ \chi \LeanRef{Eq}{=} \LeanRef{changeLevel}{\mathrm{lift}}\,\chi_{0}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanVar{DirichletCharacter R n}{\chi} \LeanRef{FactorsThrough}{\text{ factors through }} \LeanVar{ℕ}{d} &= \exists \LeanVar{d ∣ n}{h},\ \exists \LeanVar{DirichletCharacter R d}{\chi_{0}},\ \LeanVar{DirichletCharacter R n}{\chi} \LeanRef{Eq}{=} \LeanRef{changeLevel}{\mathrm{lift}}\,\LeanVar{DirichletCharacter R d}{\chi_{0}}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=_w4lgghw3h]{DirichletCharacter.conductorSet}{The moduli a character factors through}
+\begin{leandefinition}[def, sum=fhAVxFVoCj]{DirichletCharacter.conductorSet}{The moduli a character factors through}
 \label{def:DirichletCharacter.conductorSet}
-\[\LeanMath{\begin{aligned}\LeanRef{conductorSet}{\mathcal{F}(}\chi) &= \{d \LeanRef{Set.ofPred/574935}{\mid} \chi \LeanRef{FactorsThrough}{\text{ factors through }} d\}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{conductorSet}{\mathcal{F}(}\LeanVar{DirichletCharacter R n}{\chi}) &= \{\LeanVar{ℕ}{d} \LeanRef{Set.ofPred/574935}{\mid} \LeanVar{DirichletCharacter R n}{\chi} \LeanRef{FactorsThrough}{\text{ factors through }} \LeanVar{ℕ}{d}\}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=qemzl_FN9B]{DirichletCharacter.conductor}{The conductor}
+\begin{leandefinition}[def, sum=A1b6bidL9T]{DirichletCharacter.conductor}{The conductor}
 \label{def:DirichletCharacter.conductor}
-\[\LeanMath{\begin{aligned}\LeanRef{conductor}{\mathfrak{f}(}\chi) &= \LeanRef{InfSet.sInf}{\inf} \LeanRef{conductorSet}{\mathcal{F}(}\chi)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{conductor}{\mathfrak{f}(}\LeanVar{DirichletCharacter R n}{\chi}) &= \LeanRef{InfSet.sInf}{\inf} \LeanRef{conductorSet}{\mathcal{F}(}\LeanVar{DirichletCharacter R n}{\chi})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=tESsfE0e8X]{DirichletCharacter.IsPrimitive}{Primitive characters}
+\begin{leandefinition}[def, sum=AUQJNMfusj]{DirichletCharacter.IsPrimitive}{Primitive characters}
 \label{def:DirichletCharacter.IsPrimitive}
-\[\LeanMath{\begin{aligned}\chi \LeanRef{IsPrimitive}{\text{ is primitive}} &= \LeanRef{conductor}{\mathfrak{f}(}\chi) \LeanRef{Eq}{=} n\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanVar{DirichletCharacter R n}{\chi} \LeanRef{IsPrimitive}{\text{ is primitive}} &= \LeanRef{conductor}{\mathfrak{f}(}\LeanVar{DirichletCharacter R n}{\chi}) \LeanRef{Eq}{=} \LeanVar{ℕ}{n}\end{aligned}}\]
 \end{leandefinition}
 
 \section{The Riemann Hypothesis}
@@ -293,9 +293,9 @@ headline theorem proves that proposition. The claim is stated here with the
 definition unfolded: a zero of $\zeta$ that is not one of the trivial zeros,
 and is not the point $1$, has real part one half.
 
-\begin{leanclaim}[claim, unfold, sum=Ol6pZw72eG]{Riemann.riemannHypothesis}{The Riemann Hypothesis}
+\begin{leanclaim}[claim, unfold, sum=jb4HjNp2VH]{Riemann.riemannHypothesis}{The Riemann Hypothesis}
 \label{claim:Riemann.riemannHypothesis}
-\LeanProse{Let $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}s) \LeanRef{Eq}{=} 0$, $s \LeanRef{Not/452e43}{\ne -2(}n \LeanRef{Not/452e43}{+ 1) \text{ for every }} n \LeanRef{Not/452e43}{\in \mathbb{N}}$ and $s \LeanRef{Ne}{\ne} 1$. Then $\LeanRef{re}{\operatorname{Re}(}s) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
+\LeanProse{Let $\LeanVar{ℂ}{s} \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}\LeanVar{ℂ}{s}) \LeanRef{Eq}{=} 0$, $\LeanVar{ℂ}{s} \LeanRef{Not/452e43}{\ne -2(}\LeanVar{ℕ}{n} \LeanRef{Not/452e43}{+ 1) \text{ for every }} \LeanVar{ℕ}{n} \LeanRef{Not/452e43}{\in \mathbb{N}}$ and $\LeanVar{ℂ}{s} \LeanRef{Ne}{\ne} 1$. Then $\LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s}) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
 \end{leanclaim}
 
 Two clauses deserve a word. The trivial zeros are the negative even integers,
@@ -307,9 +307,9 @@ point aside \leancheck[claim, stmt=401b40ce3499, sig=e59b7dfe9392]{Riemann.riema
 written with its hypotheses as an implication rather than inside Mathlib's
 definition, reads the same:
 
-\begin{leanclaim}[claim, sum=tMjDo0gQzN]{Riemann.riemannZeta_eq_zero_re}{The Riemann Hypothesis, restated}
+\begin{leanclaim}[claim, sum=MN1kiq6sUd]{Riemann.riemannZeta_eq_zero_re}{The Riemann Hypothesis, restated}
 \label{claim:Riemann.riemannZeta_eq_zero_re}
-\LeanProse{Let $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}s) \LeanRef{Eq}{=} 0$, $s \LeanRef{Not/452e43}{\ne -2(}n \LeanRef{Not/452e43}{+ 1) \text{ for every }} n \LeanRef{Not/452e43}{\in \mathbb{N}}$ and $s \LeanRef{Ne}{\ne} 1$. Then $\LeanRef{re}{\operatorname{Re}(}s) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
+\LeanProse{Let $\LeanVar{ℂ}{s} \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}\LeanVar{ℂ}{s}) \LeanRef{Eq}{=} 0$, $\LeanVar{ℂ}{s} \LeanRef{Not/452e43}{\ne -2(}\LeanVar{ℕ}{n} \LeanRef{Not/452e43}{+ 1) \text{ for every }} \LeanVar{ℕ}{n} \LeanRef{Not/452e43}{\in \mathbb{N}}$ and $\LeanVar{ℂ}{s} \LeanRef{Ne}{\ne} 1$. Then $\LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s}) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
 \end{leanclaim}
 
 \section{Dirichlet $L$-functions}
@@ -323,9 +323,9 @@ the right of the critical line. Its one exception is the trivial character at
 $s = 1$, where $L(1, s)$ is $\zeta(s)$ and has its pole, which Mathlib again
 gives an arbitrary value \leancheck[claim, stmt=97439b15f555, sig=b0831cea47a5]{Riemann.LFunction_ne_zero_of_half_lt_re}.
 
-\begin{leanclaim}[claim, sum=n1vJIfgUnO]{Riemann.LFunction_ne_zero_of_half_lt_re}{No zeros right of the line}
+\begin{leanclaim}[claim, sum=izQESstdRh]{Riemann.LFunction_ne_zero_of_half_lt_re}{No zeros right of the line}
 \label{claim:Riemann.LFunction_ne_zero_of_half_lt_re}
-\LeanProse{Let $N \in \LeanRef{Nat}{\mathbb{N}}$, $\chi \in \LeanRef{DirichletCharacter/ca76ce}{\mathrm{Char}(}N)$ and $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $N \LeanRef{Ne}{\ne} 0$, $\LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}} \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}s)$ and $\chi \LeanRef{Ne}{\ne} 1 \LeanRef{Or}{\vee} s \LeanRef{Ne}{\ne} 1$. Then $\LeanRef{LFunction}{L(}\chi, s) \LeanRef{Ne}{\ne} 0$.}
+\LeanProse{Let $\LeanVar{ℕ}{N} \in \LeanRef{Nat}{\mathbb{N}}$, $\LeanVar{DirichletCharacter ℂ N}{\chi} \in \LeanRef{DirichletCharacter/ca76ce}{\mathrm{Char}(}\LeanVar{ℕ}{N})$ and $\LeanVar{ℂ}{s} \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanVar{ℕ}{N} \LeanRef{Ne}{\ne} 0$, $\LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}} \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s})$ and $\LeanVar{DirichletCharacter ℂ N}{\chi} \LeanRef{Ne}{\ne} 1 \LeanRef{Or}{\vee} \LeanVar{ℂ}{s} \LeanRef{Ne}{\ne} 1$. Then $\LeanRef{LFunction}{L(}\LeanVar{DirichletCharacter ℂ N}{\chi}, \LeanVar{ℂ}{s}) \LeanRef{Ne}{\ne} 0$.}
 \end{leanclaim}
 
 The Generalized Riemann Hypothesis itself is the next claim: every zero of an
@@ -333,9 +333,9 @@ $L$-function in the critical strip lies on the critical line. Mathlib's
 characters are indexed by a modulus $N \in \mathbb{N}$ that must not be zero,
 a hypothesis Lean keeps in an instance binder and the claim states in words.
 
-\begin{leanclaim}[claim, sum=VgVNQd1sVQ]{Riemann.LFunction_eq_zero_re}{The Generalized Riemann Hypothesis}
+\begin{leanclaim}[claim, sum=a_3ZRZFYc0]{Riemann.LFunction_eq_zero_re}{The Generalized Riemann Hypothesis}
 \label{claim:Riemann.LFunction_eq_zero_re}
-\LeanProse{Let $N \in \LeanRef{Nat}{\mathbb{N}}$, $\chi \in \LeanRef{DirichletCharacter/ca76ce}{\mathrm{Char}(}N)$ and $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $N \LeanRef{Ne}{\ne} 0$, $0 \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}s)$, $\LeanRef{re}{\operatorname{Re}(}s) \LeanRef{LT.lt}{<} 1$ and $\LeanRef{LFunction}{L(}\chi, s) \LeanRef{Eq}{=} 0$. Then $\LeanRef{re}{\operatorname{Re}(}s) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
+\LeanProse{Let $\LeanVar{ℕ}{N} \in \LeanRef{Nat}{\mathbb{N}}$, $\LeanVar{DirichletCharacter ℂ N}{\chi} \in \LeanRef{DirichletCharacter/ca76ce}{\mathrm{Char}(}\LeanVar{ℕ}{N})$ and $\LeanVar{ℂ}{s} \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanVar{ℕ}{N} \LeanRef{Ne}{\ne} 0$, $0 \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s})$, $\LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s}) \LeanRef{LT.lt}{<} 1$ and $\LeanRef{LFunction}{L(}\LeanVar{DirichletCharacter ℂ N}{\chi}, \LeanVar{ℂ}{s}) \LeanRef{Eq}{=} 0$. Then $\LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s}) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
 \end{leanclaim}
 
 A character is primitive when it is not induced from a character of a smaller
@@ -345,9 +345,9 @@ differs from that of the primitive character inducing it by finitely many
 Euler factors, none of which vanishes in the strip
 \leancheck[claim, stmt=1f55c6cd1260, sig=144e037ec313]{Riemann.LFunction_eq_zero_re_of_isPrimitive, Riemann.LFunction_eq_zero_re}.
 
-\begin{leanclaim}[claim, sum=VFzgkIpXTK]{Riemann.LFunction_eq_zero_re_of_isPrimitive}{The hypothesis for primitive characters}
+\begin{leanclaim}[claim, sum=4QTVmt3SPP]{Riemann.LFunction_eq_zero_re_of_isPrimitive}{The hypothesis for primitive characters}
 \label{claim:Riemann.LFunction_eq_zero_re_of_isPrimitive}
-\LeanProse{Let $N \in \LeanRef{Nat}{\mathbb{N}}$, $\chi \in \LeanRef{DirichletCharacter/ca76ce}{\mathrm{Char}(}N)$ and $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $N \LeanRef{Ne}{\ne} 0$, $\chi \LeanRef{IsPrimitive}{\text{ is primitive}}$, $0 \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}s)$, $\LeanRef{re}{\operatorname{Re}(}s) \LeanRef{LT.lt}{<} 1$ and $\LeanRef{LFunction}{L(}\chi, s) \LeanRef{Eq}{=} 0$. Then $\LeanRef{re}{\operatorname{Re}(}s) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
+\LeanProse{Let $\LeanVar{ℕ}{N} \in \LeanRef{Nat}{\mathbb{N}}$, $\LeanVar{DirichletCharacter ℂ N}{\chi} \in \LeanRef{DirichletCharacter/ca76ce}{\mathrm{Char}(}\LeanVar{ℕ}{N})$ and $\LeanVar{ℂ}{s} \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanVar{ℕ}{N} \LeanRef{Ne}{\ne} 0$, $\LeanVar{DirichletCharacter ℂ N}{\chi} \LeanRef{IsPrimitive}{\text{ is primitive}}$, $0 \LeanRef{LT.lt}{<} \LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s})$, $\LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s}) \LeanRef{LT.lt}{<} 1$ and $\LeanRef{LFunction}{L(}\LeanVar{DirichletCharacter ℂ N}{\chi}, \LeanVar{ℂ}{s}) \LeanRef{Eq}{=} 0$. Then $\LeanRef{re}{\operatorname{Re}(}\LeanVar{ℂ}{s}) \LeanRef{Eq}{=} \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
 \end{leanclaim}
 
 \section{What is checked, and what is not}

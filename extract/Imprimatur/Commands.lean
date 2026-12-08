@@ -412,7 +412,8 @@ syntax (name := latexStyle) "latex_style " ident " := " ident : command
   let known : List (String × List String) :=
     [("names", ["italic", "raw"]), ("applied_variables", ["juxtaposed", "call", "subscript"]),
      ("pattern_matching", ["code", "cases"]), ("lists", ["cons", "literal"]),
-     ("categories", ["loose", "unique", "strict"]), ("links", ["on", "off"])]
+     ("categories", ["loose", "unique", "strict"]), ("links", ["on", "off"]),
+     ("variable_types", ["on", "off"])]
   let some (_, values) := known.find? (·.1 == key)
     | throwErrorAt stx[1] "unknown style {key}; the styles are {", ".intercalate (known.map (·.1))}"
   unless values.contains value do
