@@ -832,8 +832,9 @@ arguments `Option(Label)`, have parts. -/
 inductive STerm where
   /-- A sort without parts. -/
   | atom (s : String)
-  /-- A function sort. -/
-  | arrow (a b : STerm)
+  /-- A function sort. Its binders carry subscripts so that a grammar view
+  of sorts, under a category letter, tells them apart. -/
+  | arrow (a₁ a₂ : STerm)
   /-- A type constant applied to types. -/
   | app (head : String) (args : List STerm)
   deriving Inhabited, BEq, Repr
