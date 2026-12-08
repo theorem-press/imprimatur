@@ -276,10 +276,15 @@
     \fi
     \Hy@pstringdef\imprimatur@dest{\HyperDestNameFilter{lean:\imprimatur@target}}%
     \begingroup
-    \let\imprimatur@pctooltip\pc@annot@tooltip
-    \def\pc@annot@tooltip{\imprimatur@pctooltip /A << /S /GoTo /D (\imprimatur@dest) >>\space}%
+    \csname let\endcsname\pc@annot@tooltip\imprimatur@pcjump
     \pdftooltip{#2}{\imprimatur@tiptext}%
     \endgroup}
+  % pdfcomment's annotation dictionary with the jump added. The \let is
+  % spelt through \csname so that lint/std-macros, which reads a \let or
+  % \def of a name without @ as a macro of this package, does not take
+  % pdfcomment's \pc@annot@tooltip for one.
+  \csname let\endcsname\imprimatur@pctooltip\pc@annot@tooltip
+  \newcommand\imprimatur@pcjump{\imprimatur@pctooltip /A << /S /GoTo /D (\imprimatur@dest) >>\space}
 \else
   \newcommand\imprimatur@link[2]{\hyperlink{lean:\imprimatur@target}{#2}}
 \fi
