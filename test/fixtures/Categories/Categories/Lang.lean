@@ -15,6 +15,11 @@ inductive Prog where
 inductive Rep where
   | mk (n : Nat)
 
+/-- Programs bundled: two lists of a category in one constructor, and a
+binder `n` that takes the first index letter. -/
+inductive Bundle where
+  | mk (n : String) (progs : List Prog) (reps : List Rep)
+
 /-- A program, as represented. -/
 def lower : Prog → Rep
   | .mk n => .mk n

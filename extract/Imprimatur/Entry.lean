@@ -215,6 +215,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let subscriptVars := style "applied_variables" "subscript"
   let casesMatch := style "pattern_matching" "cases"
   let listLiterals := style "lists" "literal"
+  let grammarLists := ((projectStyles env).find? (·.1 == "grammar_lists")).map (·.2) |>.getD "dots"
   let links := !style "links" "off"
   let variableTypes := links && !style "variable_types" "off"
   -- A pack rule's symbols link when an index of the document lists the packs.
@@ -235,7 +236,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let checkSignatures := (← IO.getEnv "IMPRIMATUR_CHECK_SIGNATURES").isSome
   return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
-           callVars, subscriptVars, casesMatch, listLiterals, links, document := s.document, key,
+           callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links, document := s.document, key,
            root, imports := s.imports }
 
 /-- Run a view that renders mathematics. The formulas it renders are read
