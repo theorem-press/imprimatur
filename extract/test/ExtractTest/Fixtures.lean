@@ -240,11 +240,17 @@ unsafe def indexTest : TestM Unit := group "index" do
   -- (`lookup Γ i = some t`, an equation, listed under `lookup`) shows its
   -- own signature, under the key its links carry (`lookup/hash`), at the
   -- constant's row; and its links carry that key.
+  -- A type the notation writes as one word is named by it in a tooltip's
+  -- text, with Lean's name in brackets: on a variable, and in a row's type.
+  check "extract/index/type-word"
+    ((own.splitOn "\\LeanIndexRow{HasType}{Context (Ctx) → Tm → Ty → Prop}").length == 2) own
   check "extract/index/vocabulary-signature"
     ((own.splitOn "\\LeanRuleType{lookup/").length == 2 &&
-      (own.splitOn "}{Ctx → Nat → Ty → Prop}").length == 2 &&
+      (own.splitOn "}{Context (Ctx) → Nat → Ty → Prop}").length == 2 &&
       (own.splitOn "\\LeanIndexRow{lookup}{").length == 2) own
   let typing := view "Stlc.HasType" "rules"
+  check "extract/notation/variable-type-word"
+    ((typing.splitOn "\\LeanVar{Context (Ctx)}{\\Gamma}").length > 1) typing
   check "extract/index/link-key-of-equation"
     ((typing.splitOn "\\LeanRef{lookup/").length > 1 && (typing.splitOn "\\LeanRef{Eq").length == 1) typing
   let untyped := view "Untyped" "vocabulary|scope=project|types=false"

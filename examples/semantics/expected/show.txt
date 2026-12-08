@@ -1,4 +1,4 @@
 == Preservation (prose)
-\LeanProse{Let $\LeanVar{Tm}{e}, \LeanVar{Tm}{e'} \in \LeanRef{Tm}{\mathit{Term}}$, $\LeanVar{Ctx}{\Gamma} \in \LeanRef{Ctx}{\mathit{Context}}$ and $\LeanVar{Ty}{\tau} \in \LeanRef{Ty}{\mathit{Type}}$. Assume $\LeanVar{Tm}{e} \LeanRef{Step}{\longrightarrow} \LeanVar{Tm}{e'}$ and $\LeanVar{Ctx}{\Gamma} \LeanRef{HasType}{\vdash} \LeanVar{Tm}{e} : \LeanVar{Ty}{\tau}$. Then $\LeanVar{Ctx}{\Gamma} \LeanRef{HasType}{\vdash} \LeanVar{Tm}{e'} : \LeanVar{Ty}{\tau}$.}
+\LeanProse{Let $\LeanVar{Term (Tm)}{e}, \LeanVar{Term (Tm)}{e'} \in \LeanRef{Tm}{\mathit{Term}}$, $\LeanVar{Context (Ctx)}{\Gamma} \in \LeanRef{Ctx}{\mathit{Context}}$ and $\LeanVar{Type (Ty)}{\tau} \in \LeanRef{Ty}{\mathit{Type}}$. Assume $\LeanVar{Term (Tm)}{e} \LeanRef{Step}{\longrightarrow} \LeanVar{Term (Tm)}{e'}$ and $\LeanVar{Context (Ctx)}{\Gamma} \LeanRef{HasType}{\vdash} \LeanVar{Term (Tm)}{e} : \LeanVar{Type (Ty)}{\tau}$. Then $\LeanVar{Context (Ctx)}{\Gamma} \LeanRef{HasType}{\vdash} \LeanVar{Term (Tm)}{e'} : \LeanVar{Type (Ty)}{\tau}$.}
 axioms: Classical.choice, Quot.sound, propext
 show: 1 view, 0 problems

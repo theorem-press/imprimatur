@@ -184,7 +184,9 @@ def typeCodeOf (ty : Expr) (levelParams : Array String) : RenderM (String × Str
   let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
   let bound := boundNames ty levelParams
   let ctx : LeanCtx := { env := ← getEnv, openDecls, bound }
-  return (renderLines ctx line "" "", TeX.escape line)
+  -- The tooltip's text says the paper's word for a type the notation
+  -- writes as one, with Lean's name in brackets (`Render.withWords`).
+  return (renderLines ctx line "" "", TeX.escape (withWords line (← wordNotations)))
 
 /-- A constant's type, as `typeCodeOf` sets one. -/
 def typeCode (n : Name) : RenderM (String × String) := do

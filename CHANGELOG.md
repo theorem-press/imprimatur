@@ -15,6 +15,9 @@ All notable changes to imprimatur are recorded here. Versions follow
   variable_types := off` writes the names alone, and so does `links := off`.
   A grammar's category letter, on the left of `::=` and in a display's
   header, carries its type the same way.
+  A type the notation writes as one word is named by that word in a
+  tooltip's text, with Lean's name in brackets (`Context (Ctx)`), on
+  variables and in the index's rows alike.
 - A notation pack's symbols link to the index of notation, and show their
   type as a tooltip, when an index of the document lists the packs
   (`vocabulary|…|packs=true`); the examples' indexes do, and every example

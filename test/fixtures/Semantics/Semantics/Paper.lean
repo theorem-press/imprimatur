@@ -19,6 +19,8 @@ latex_notation Tm.unit => r"()"
 latex_notation Claim => r"\mathit{Claim}"
 latex_notation Ty.base => r"\mathsf{b}"
 latex_notation Ty.arrow a b => r"#a \to #b" prec := 25
+-- A type the notation writes as one word: a tooltip says `Context (Ctx)`.
+latex_notation Ctx => r"\mathit{Context}"
 latex_notation List.cons t Γ => r"#Γ, #t" prec := 20
 latex_notation lookup Γ i = some t => r"#Γ(#i) = #t" prec := 50
 latex_notation subst e v => r"#e[#v]"
