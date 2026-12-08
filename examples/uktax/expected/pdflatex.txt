@@ -185,7 +185,7 @@ rate begins.
 Theorem 8 (The 60 % band). Let y ∈ Z. Assume 100000 ≤ y and y + 2 ≤
 125140. Then T(£(y + 2)) − T(£y) = 1200000.
 Theorem 9 (Pound by pound). Let y ∈ Z. Assume 100000 ≤ y and y + 1 ≤
-125140. Then T(£(y + 1)) − T(£y) = 400000 ∨ T(£(y + 1)) − T(£y) = 800000.
+125140. Then T(£(y +1))−T(£y) = 400000∨T(£(y +1))−T(£y) = 800000.
 Theorem 10 (Below the taper). Let y ∈ Z. Assume 50270 ≤ y and y + 1 ≤
 100000. Then T(£(y + 1)) − T(£y) = 400000.
 Theorem 11 (Above the taper). Let y ∈ Z. Assume 125140 ≤ y. Then
@@ -205,8 +205,8 @@ Theorem 14 (Class 1 above the upper earnings limit). Let y ∈ Z. Assume
 50270 ≤ y. Then NI (y + 1) − NI (y) = 20000.
 Theorem 15 (62 %). Let y ∈ Z. Assume 100000 ≤ y and y + 2 ≤ 125140.
 Then T(£(y + 2)) + NI (y + 2) − (T(£y) + NI (y)) = 1240000.
-Theorem 16 (42 % and 47 %). Let y ∈ Z. Then (1) 50270 ≤ y =⇒ y +
-1 ≤ 100000 =⇒ T(£(y + 1)) + NI (y + 1) − (T(£y) + NI (y)) = 420000 and
+Theorem 16 (42 % and 47 %). Let y ∈ Z. Then (1) 50270 ≤ y =⇒ y + 1 ≤
+100000 =⇒ T(£(y + 1)) + NI (y + 1) − (T(£y) + NI (y)) = 420000 and
 (2) 125140 ≤ y =⇒ T(£(y + 1)) + NI (y + 1) − (T(£y) + NI (y)) = 470000.
 6 The high income child benefit charge
 The charge never exceeds the child benefit it claws back, and never falls as
@@ -595,6 +595,15 @@ A Index of notation
 The notation of the note, each entry with the Lean constant it stands for,
 grouped by where the constant is defined: the model’s own (UkTax) and Lean’s.
 Lean
+a ∧ b And Prop  Prop 
+Prop
+And a b, or a ∧ b,
+is the conjunction
+of propositions
+a = b Eq {α : Sort u_1}
+ α  α  Prop
+The equality rela-
+tion
 N<n Fin Nat  Type Natural numbers
 less than some
 upper bound
@@ -602,20 +611,119 @@ j Fin.val {n : Nat}  Fin
 n  Nat
 The number that is
 strictly less than n
+a + b HAdd.hAdd {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HAdd α
+β γ]  α  β 
+γ
+a + b computes the
+sum of a and b
 a + b HAdd.hAdd Int  Int  Int a + b computes the
 sum of a and b
-£y HMul.hMul Int  Int The amount y
+a/b HDiv.hDiv {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HDiv α
+β γ]  α  β 
+γ
+a / b computes the
+result of dividing a
+by b
+a mod b HMod.hMod {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HMod α
+β γ]  α  β 
+γ
+a % b computes the
+remainder upon di-
+viding a by b
+a · b HMul.hMul {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HMul α
+β γ]  α  β 
+γ
+The amount y
 pounds in pence,
 100 · y, as the
 theorems write it
+£y HMul.hMul Int  Int a * b computes the
+product of a and b
+a − b HSub.hSub {α : Type u} 
+{β : Type v} 
+{γ : outParam
+(Type w)} 
+[self : HSub α
+β γ]  α  β 
+γ
+a - b computes the
+difference of a and b
 a − b HSub.hSub Int  Int  Int a - b computes the
 difference of a and b
+Z Int Type The integers
+a ≤ b LE.le {α : Type u} 
+[self : LE α]
+ α  α  Prop
+The less-equal
+relation: x ≤
+y Conventions
+for notations in
+identifiers: * The
+recommended
+spelling of ≤ in
+identifiers is le
+a < b LT.lt {α : Type u} 
+[self : LT α]
+ α  α  Prop
+The less-than
+relation: x < y
+Conventions for
+notations in iden-
+tifiers: * The
+recommended
+spelling of < in
+identifiers is lt
 [a, . . . , a]n List.replicate {α : Type u} 
 Nat  α  List
 α
 Creates a list that
 contains n copies of
 a
+max(a, b) Max.max {α : Type u} 
+[self : Max α]
+ α  α  α
+Returns the greater
+of its two argu-
+ments
+b ∈ a Membership.mem {α : outParam
+(Type u)}  {γ
+: Type v} 
+[self :
+Membership α
+γ]  γ  α 
+Prop
+The membership
+relation a ∈ s :
+Prop where a : α,
+s : γ
+min(a, b) Min.min {α : Type u} 
+[self : Min α]
+ α  α  α
+Returns the lesser
+of its two argu-
+ments
+a Nat.cast {R : Type u} 
+[NatCast R] 
+Nat  R
+The canonical ho-
+momorphism Nat 
+R
  a
 b
 
@@ -627,6 +735,22 @@ Type u_3}  β
 -a computes the
 negative or oppo-
 site of a
+a OfNat.ofNat {α : Type u} 
+(x : Nat) 
+[self : OfNat
+α x]  α
+The OfNat.ofNat
+function is auto-
+matically inserted
+by the parser when
+the user writes a
+numeric literal like
+1 : α
+a ∨ b Or Prop  Prop 
+Prop
+Or a b, or a ∨ b,
+is the disjunction of
+propositions
 (
 a c
 b else

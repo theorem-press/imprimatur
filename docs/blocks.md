@@ -236,9 +236,10 @@ variables (`flagged_S(G, ts, σ)` for `Flags.any (readBackWith S G ts σ).2`)
 has its own signature, `SortAlgebra → Grammar → Array String → String →
 Bool`, in the index and as its tooltip, where the constant's type, `Flags
 → Bool`, would mislead; its links are keyed `constant/hash`. A link needs hyperref, loaded by the paper, and a row
-to go to: a notation whose constant has no row (a notation pack's, or a
-paper without an index of notation) is set as it is, and so is everything
-without hyperref. The rows are known from the previous LaTeX run, through
+to go to: a notation whose constant has no row (a notation pack's, unless
+an index of the paper lists the packs with `packs=true`; or a paper without
+an index of notation) is set as it is, and so is everything without
+hyperref. The rows are known from the previous LaTeX run, through
 the aux file, as a `\ref` is, so a new index links on the run after it.
 
 The wrapper costs the spliced TeX some readability, a design discussed in

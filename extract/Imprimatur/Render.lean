@@ -117,6 +117,9 @@ structure Ctx where
   (docs/constant-types.md). Off under `latex_style links := off`, and for
   the views that index the document, whose rows are the targets. -/
   links : Bool := true
+  /-- The document's index of notation lists the packs' rules too
+  (`packs=true`), so a pack rule's symbols have a row to link to. -/
+  packLinks : Bool := false
   /-- The document's blocks and labels, for views that index it. -/
   document : DocumentInfo := {}
   /-- The key being rendered, as the document writes it. -/
@@ -1191,7 +1194,8 @@ mutual
             if hasSymbol core then any := true
           d := TeX.braceDepth t d
       return any
-    let links := (← read).links && !r.origin.startsWith "pack " && (← getEnv).contains indexed
+    let links := (← read).links && (!r.origin.startsWith "pack " || (← read).packLinks) &&
+      (← getEnv).contains indexed
     let wrap (t : String) (depth : Nat) : String :=
       match (if links then toWrap t depth else none) with
       | some (lead, core, rest) =>

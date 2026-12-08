@@ -200,8 +200,7 @@ Definition 18 (The L-function of a function on Z/NZ).
 L(Φ, s) = N−s
 · (
 X
-j
-Φ j · ζι j(s))
+jΦ j · ζι j(s))
 Lastly, primitivity. A character χ modulo N factors through a modulus d
 when d divides N, which is what the first existential below ranges over, and χ is
 the lift lift χ0 of a character χ0 modulo d along the projection Z/NZ → Z/dZ.
@@ -320,12 +319,44 @@ Lean it stands for. The entries are where the words of this note meet Mathlib’
 definitions; in particular, ζ is Mathlib’s riemannZeta, whose value at 1 is the
 reason for the clause s ̸= 1 above.
 Lean
+a = b Eq {α : Sort u_1}  α 
+α  Prop
+The equality relation
+a + b HAdd.hAdd {α : Type u}  {β :
+Type v}  {γ :
+outParam (Type w)} 
+[self : HAdd α β γ] 
+α  β  γ
+a + b computes the s
+of a and b
+a/b HDiv.hDiv {α : Type u}  {β :
+Type v}  {γ :
+outParam (Type w)} 
+[self : HDiv α β γ] 
+α  β  γ
+a / b computes the
+sult of dividing a by
 1
 2 HDiv.hDiv R a / b computes the
 sult of dividing a by
+a · b HMul.hMul {α : Type u}  {β :
+Type v}  {γ :
+outParam (Type w)} 
+[self : HMul α β γ] 
+α  β  γ
+a * b computes
+product of a and b
 N−s
 HPow.hPow {α : Type u}  N  α
  C
+a ^ b computes a to
+power of b
+ab
+HPow.hPow {α : Type u}  {β :
+Type v}  {γ :
+outParam (Type w)} 
+[self : HPow α β γ] 
+α  β  γ
 a ^ b computes a to
 power of b
 a • b HSMul.hSMul {α : Type u}  {β :
@@ -335,8 +366,53 @@ outParam (Type w)} 
  α  β  γ
 a  b computes
 product of a and b
+a − b HSub.hSub {α : Type u}  {β :
+Type v}  {γ :
+outParam (Type w)} 
+[self : HSub α β γ] 
+α  β  γ
+a - b computes the
+ference of a and b
+a Int.cast {R : Type u} 
+[IntCast R]  Z  R
+The canonical ho
+morphism Int  R
+a < b LT.lt {α : Type u}  [self
+: LT α]  α  α 
+Prop
+The less-than relat
+x < y Conventions
+notations in identifi
+* The recommen
+spelling of < in ide
+fiers is lt
+N Nat Type The natural numb
+starting at zero
+a ̸= b Ne {α : Sort u}  α  α
+ Prop
+a ̸= b, or Ne a b is
+fined as ¬ (a = b) o
+= b  False, and ass
+that a and b are
+equal
+−a Neg.neg {α : Type u}  [self
+: Neg α]  α  α
+-a computes the ne
+tive or opposite of a
 s ̸= −2(n + 1) for every n ∈ N Not C  Prop Not p, or ¬p, is the ne
 tion of p
+a OfNat.ofNat {α : Type u}  (x :
+N)  [self : OfNat α
+x]  α
+The OfNat.ofNat fu
+tion is automatically
+serted by the pa
+when the user write
+numeric literal like
+α
+a ∨ b Or Prop  Prop  Prop Or a b, or a ∨ b, is
+disjunction of prop
+tions
 (a if c, else b) ite Prop  C  C  C if c then t else e is
 tation for ite c t e,
 then-else”, which
@@ -362,6 +438,7 @@ exp (-x) * x ^ (s - 1
 ΓR(s) GammaR C  C Deligne’s archimed
 Gamma factor for a
 infinite place
+i I C The imaginary unit
 ez
 exp C  C The complex expon
 tial function, defi
@@ -372,6 +449,16 @@ the complex number
 π ofReal C The natural inclusio
 the real numbers
 the complex number
+Re(a) re C  R The real part of a c
+plex number
+a DFunLike.coe {F : Sort u_1}  {α :
+outParam (Sort u_2)}
+ {β : outParam (α 
+Sort u_3)}  [self :
+DFunLike F α β]  F 
+(a : α)  β a
+The coercion from F
+a function
 Char(N) DirichletCharacter N  Type The type of Diric
 characters of level n
 χ factors through d FactorsThrough {R : Type u_1} 
@@ -436,6 +523,15 @@ The set of natural nu
 bers d such that χ
 tors through a chara
 of level d
+P
+i f Finset.sum {ι : Type u_1}  {α :
+Type u_2}  (ι  α) 
+α
+P
+x ∈ s, f x is the s
+of f x as x ranges o
+the elements of the
+nite set s
 f[a 7→ b] Function.update {α : Sort u}  {β :
 α  Sort v} 
 [DecidableEq α]  ((a
@@ -567,6 +663,11 @@ Type u_3}  [Zero M]
 α  M
 Set.indicator s f a
 a if a ∈ s, 0 otherwis
+{x | p} Set.ofPred {α : Type u}  (α 
+Prop)  Set α
+Turn a predicate p
+ Prop into a set,
+written as {x | p x}
 fP f {E : Type u_1} 
 [inst :
 NormedAddCommGroup E]

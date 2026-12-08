@@ -2,7 +2,6 @@
 \usepackage{amsthm}
 \usepackage{amssymb}
 \usepackage{url}
-\usepackage{imprimatur}
 % The typed layer's pound sign (Section 11): the same glyph as \pounds, under
 % another name, so that reading back tells the two developments apart.
 \newcommand{\tpounds}{\textup{\pounds}}
@@ -11,6 +10,9 @@
 \definecolor{leansource}{RGB}{43,91,140}
 \definecolor{crossref}{RGB}{55,65,85}
 \usepackage[colorlinks,urlcolor=leansource,linkcolor=crossref,citecolor=crossref]{hyperref}
+% After hyperref, which gets its options above: the tooltips option loads
+% pdfcomment, which loads hyperref too.
+\usepackage[tooltips]{imprimatur}
 % Sentences with formulas that cannot break inside them: let a line stretch
 % rather than run into the margin.
 \setlength{\emergencystretch}{3em}
@@ -84,24 +86,24 @@ the part of $[0, t]$ above $\mathit{lo}$. Ceiling division
 $\lceil a / b \rceil$ is $-\lfloor -a / b \rfloor$, since Lean's integer
 division rounds towards $-\infty$, and the model writes it that way.
 
-\begin{leandefinition}[def, sum=vVSv8iVd9N]{UkTax.pos}{The positive part}
+\begin{leandefinition}[def, sum=WC7L0GozFm]{UkTax.pos}{The positive part}
 \label{def:UkTax.pos}
-\[\LeanMath{\begin{aligned}x\LeanRef{pos}{^{+}} &= \max(0, x)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}x\LeanRef{pos}{^{+}} &= \LeanRef{Max.max}{\max(}0, x)\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=ckDP_4yDEW]{UkTax.overlap}{The part of an interval inside another}
+\begin{leandefinition}[def, sum=1RSpAG3Wds]{UkTax.overlap}{The part of an interval inside another}
 \label{def:UkTax.overlap}
-\[\LeanMath{\begin{aligned}\left|[a, b\LeanRef{overlap}{] \cap [}\mathit{lo}, \mathit{hi}]\right| &= (\min(b, \mathit{hi}) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \max(a, \mathit{lo}))\LeanRef{pos}{^{+}}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\left|[a, b\LeanRef{overlap}{] \cap [}\mathit{lo}, \mathit{hi}]\right| &= (\LeanRef{Min.min}{\min(}b, \mathit{hi}) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{Max.max}{\max(}a, \mathit{lo}))\LeanRef{pos}{^{+}}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=krSFDjHVcc]{UkTax.above}{The part of an interval above a point}
+\begin{leandefinition}[def, sum=oP-i-pDoCU]{UkTax.above}{The part of an interval above a point}
 \label{def:UkTax.above}
-\[\LeanMath{\begin{aligned}\left|[a, b\LeanRef{above}{] \cap [}\mathit{lo}, \infty)\right| &= (b \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \max(a, \mathit{lo}))\LeanRef{pos}{^{+}}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\left|[a, b\LeanRef{above}{] \cap [}\mathit{lo}, \infty)\right| &= (b \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{Max.max}{\max(}a, \mathit{lo}))\LeanRef{pos}{^{+}}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=hvJfWYYbtN]{UkTax.ticksToPence}{Ticks to pence}
+\begin{leandefinition}[def, sum=9oGGQEDNnB]{UkTax.ticksToPence}{Ticks to pence}
 \label{def:UkTax.ticksToPence}
-\[\LeanMath{\begin{aligned}\LeanRef{ticksToPence}{\mathrm{pence}(}t) &= t / 10000\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{ticksToPence}{\mathrm{pence}(}t) &= t \LeanRef{HDiv.hDiv}{/} 10000\end{aligned}}\]
 \end{leandefinition}
 
 The personal allowance of ITA~2007 s.~35 is \pounds12,570, ``reduced by
@@ -110,9 +112,9 @@ one-half of the excess'' of adjusted net income over \pounds100,000, and
 model writes it for any year's parameters $p$, with $A_p$ the allowance and
 $L_p$ the income limit, in pounds, from adjusted net income $a$ in pence:
 
-\begin{leandefinition}[def, sum=gP4Ohr0jZj]{UkTax.personalAllowance}{The personal allowance, s.~35}
+\begin{leandefinition}[def, sum=wnKp827qa3]{UkTax.personalAllowance}{The personal allowance, s.~35}
 \label{def:UkTax.personalAllowance}
-\[\LeanMath{\begin{aligned}\LeanRef{personalAllowance}{\mathit{PA}}_{p}(a) &= \left\lceil \frac{2 \cdot \LeanRef{gbp}{\pounds} \LeanRef{personalAllowance}{A}_{p} \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (a \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{gbp}{\pounds} \LeanRef{paIncomeLimit}{L}_{p})\LeanRef{pos}{^{+}}}{200} \right\rceil\LeanRef{pos}{^{+}}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{personalAllowance}{\mathit{PA}}_{p}(a) &= \left\lceil \frac{2 \LeanRef{HMul.hMul}{\cdot} \LeanRef{gbp}{\pounds} \LeanRef{personalAllowance}{A}_{p} \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (a \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{gbp}{\pounds} \LeanRef{paIncomeLimit}{L}_{p})\LeanRef{pos}{^{+}}}{200} \right\rceil\LeanRef{pos}{^{+}}\end{aligned}}\]
 \end{leandefinition}
 
 The Step~3 income of a non-savings earner is the income less the allowance,
@@ -126,9 +128,9 @@ $\mathit{BRL}_p$ and the higher rate limit $\mathit{HRL}_p$, in ticks:
 \[\LeanMath{\begin{aligned}\LeanRef{nsStep3}{S}_{p}(N) &= (N \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{gbp}{\pounds} \LeanRef{personalAllowance}{\mathit{PA}}_{p}(N))\LeanRef{pos}{^{+}}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=FMjvqvYa6o]{UkTax.nsTax}{The Step~5 tax on it}
+\begin{leandefinition}[def, sum=AaLzZpWlYI]{UkTax.nsTax}{The Step~5 tax on it}
 \label{def:UkTax.nsTax}
-\[\LeanMath{\begin{aligned}\LeanRef{nsTax}{T}_{p}(N) &= \LeanRef{basicRate}{\rho^{\mathrm{b}}}_{p} \cdot \LeanRef{overlap/aa55b8}{\|}\LeanRef{nsStep3}{S}_{p}(N)\LeanRef{overlap/aa55b8}{\|}_{0}^{\LeanRef{gbp}{\pounds} \LeanRef{basicRateLimit}{\mathit{BRL}}_{p}} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{higherRate}{\rho^{\mathrm{h}}}_{p} \cdot \LeanRef{overlap/aa55b8}{\|}\LeanRef{nsStep3}{S}_{p}(N)\LeanRef{overlap/aa55b8}{\|}_{\LeanRef{gbp}{\pounds} \LeanRef{basicRateLimit}{\mathit{BRL}}_{p}}^{\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p}} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{additionalRate}{\rho^{\mathrm{a}}}_{p} \cdot \LeanRef{above/1cfbb2}{\|}\LeanRef{nsStep3}{S}_{p}(N)\LeanRef{above/1cfbb2}{\|}_{\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p}}^{\infty}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{nsTax}{T}_{p}(N) &= \LeanRef{basicRate}{\rho^{\mathrm{b}}}_{p} \LeanRef{HMul.hMul}{\cdot} \LeanRef{overlap/aa55b8}{\|}\LeanRef{nsStep3}{S}_{p}(N)\LeanRef{overlap/aa55b8}{\|}_{0}^{\LeanRef{gbp}{\pounds} \LeanRef{basicRateLimit}{\mathit{BRL}}_{p}} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{higherRate}{\rho^{\mathrm{h}}}_{p} \LeanRef{HMul.hMul}{\cdot} \LeanRef{overlap/aa55b8}{\|}\LeanRef{nsStep3}{S}_{p}(N)\LeanRef{overlap/aa55b8}{\|}_{\LeanRef{gbp}{\pounds} \LeanRef{basicRateLimit}{\mathit{BRL}}_{p}}^{\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p}} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{additionalRate}{\rho^{\mathrm{a}}}_{p} \LeanRef{HMul.hMul}{\cdot} \LeanRef{above/1cfbb2}{\|}\LeanRef{nsStep3}{S}_{p}(N)\LeanRef{above/1cfbb2}{\|}_{\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p}}^{\infty}\end{aligned}}\]
 \end{leandefinition}
 
 With the figures of 2025-26 (allowance \pounds12,570 and income limit
@@ -143,14 +145,14 @@ true by definition.
 \[\LeanMath{\begin{aligned}\LeanRef{step3}{S(}N) &= (N \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{HMul.hMul/8ba6a5}{\pounds} (\left\lceil \frac{2514000 \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (N \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} 10000000)\LeanRef{pos}{^{+}}}{200} \right\rceil\LeanRef{pos}{^{+}}))\LeanRef{pos}{^{+}}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=FdTLPdvU2d]{UkTax.bandTax}{Tax by band, 2025-26}
+\begin{leandefinition}[def, sum=LiZB0rf-iV]{UkTax.bandTax}{Tax by band, 2025-26}
 \label{def:UkTax.bandTax}
-\[\LeanMath{\begin{aligned}\LeanRef{bandTax}{B(}t) &= 2000 \cdot \LeanRef{overlap/aa55b8}{\|}t\LeanRef{overlap/aa55b8}{\|}_{0}^{3770000} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 4000 \cdot \LeanRef{overlap/aa55b8}{\|}t\LeanRef{overlap/aa55b8}{\|}_{3770000}^{12514000} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 4500 \cdot \LeanRef{above/1cfbb2}{\|}t\LeanRef{above/1cfbb2}{\|}_{12514000}^{\infty}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{bandTax}{B(}t) &= 2000 \LeanRef{HMul.hMul}{\cdot} \LeanRef{overlap/aa55b8}{\|}t\LeanRef{overlap/aa55b8}{\|}_{0}^{3770000} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 4000 \LeanRef{HMul.hMul}{\cdot} \LeanRef{overlap/aa55b8}{\|}t\LeanRef{overlap/aa55b8}{\|}_{3770000}^{12514000} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 4500 \LeanRef{HMul.hMul}{\cdot} \LeanRef{above/1cfbb2}{\|}t\LeanRef{above/1cfbb2}{\|}_{12514000}^{\infty}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leantheorem}[sum=CHNwpG4XMp]{UkTax.nsTax_2025}{The closed form}
+\begin{leantheorem}[sum=ckzruEd_vk]{UkTax.nsTax_2025}{The closed form}
 \label{thm:UkTax.nsTax_2025}
-\LeanProse{Let $N \in \mathbb{Z}$. Then $\LeanRef{nsTax/981d67}{T(}N) = \LeanRef{bandTax}{B(}\LeanRef{step3}{S(}N))$.}
+\LeanProse{Let $N \in \LeanRef{Int}{\mathbb{Z}}$. Then $\LeanRef{nsTax/981d67}{T(}N) \LeanRef{Eq}{=} \LeanRef{bandTax}{B(}\LeanRef{step3}{S(}N))$.}
 \end{leantheorem}
 
 The three bands partition the Step~3 income\leancheck[stmt=c2ae5c690889, sig=43b49b42468c]{UkTax.bands_sum}, and
@@ -166,14 +168,14 @@ benefit for each \pounds200 ($\sigma_p$) of income over \pounds60,000
 ($\theta_p$), the total, the percentage and the charge each ``rounded
 down to the nearest whole number'', in pence.
 
-\begin{leandefinition}[def, sum=Z7vA6S-MjC]{UkTax.class1Of}{Class~1 contributions, 2025-26}
+\begin{leandefinition}[def, sum=vMBraCUFpE]{UkTax.class1Of}{Class~1 contributions, 2025-26}
 \label{def:UkTax.class1Of}
-\[\LeanMath{\begin{aligned}\LeanRef{class1Of}{\mathit{NI}(}y) &= 800 \cdot \LeanRef{overlap/aa55b8}{\|}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y\LeanRef{overlap/aa55b8}{\|}_{1257000}^{5027000} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \cdot \LeanRef{above/1cfbb2}{\|}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y\LeanRef{above/1cfbb2}{\|}_{5027000}^{\infty}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{class1Of}{\mathit{NI}(}y) &= 800 \LeanRef{HMul.hMul}{\cdot} \LeanRef{overlap/aa55b8}{\|}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y\LeanRef{overlap/aa55b8}{\|}_{1257000}^{5027000} \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \LeanRef{HMul.hMul}{\cdot} \LeanRef{above/1cfbb2}{\|}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y\LeanRef{above/1cfbb2}{\|}_{5027000}^{\infty}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=BzEyZnwF2c]{UkTax.hicbc}{The high income child benefit charge, s.~681C}
+\begin{leandefinition}[def, sum=ZJOXKWPOWA]{UkTax.hicbc}{The high income child benefit charge, s.~681C}
 \label{def:UkTax.hicbc}
-\[\LeanMath{\begin{aligned}\LeanRef{hicbc}{\mathit{HICBC}}_{p}(a, \mathit{cb}) &= \begin{cases} 0 & a \le \LeanRef{gbp}{\pounds} \LeanRef{hicbcThreshold}{\theta}_{p} \\ \LeanRef{gbp}{\pounds} (\min(100, (a \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{gbp}{\pounds} \LeanRef{hicbcThreshold}{\theta}_{p}) / \LeanRef{gbp}{\pounds} \LeanRef{hicbcStep}{\sigma}_{p}) \cdot (\mathit{cb} / 100) / 100) & \text{else} \end{cases}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hicbc}{\mathit{HICBC}}_{p}(a, \mathit{cb}) &= \begin{cases} 0 & a \LeanRef{LE.le}{\le} \LeanRef{gbp}{\pounds} \LeanRef{hicbcThreshold}{\theta}_{p} \\ \LeanRef{gbp}{\pounds} (\LeanRef{Min.min}{\min(}100, (a \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{gbp}{\pounds} \LeanRef{hicbcThreshold}{\theta}_{p}) \LeanRef{HDiv.hDiv}{/} \LeanRef{gbp}{\pounds} \LeanRef{hicbcStep}{\sigma}_{p}) \LeanRef{HMul.hMul}{\cdot} (\mathit{cb} \LeanRef{HDiv.hDiv}{/} 100) \LeanRef{HDiv.hDiv}{/} 100) & \text{else} \end{cases}\end{aligned}}\]
 \end{leandefinition}
 
 \section{The bridge to the model}
@@ -194,14 +196,14 @@ interest, dividends, gains, gifts or pension contributions, is not blind and
 is not a Scottish taxpayer. Class~1
 contributions depend on the reading and the elections not at all.
 
-\begin{leantheorem}[sum=zNAI0fKsHp]{UkTax.liability_nsOnly}{The bridge}
+\begin{leantheorem}[sum=rQzSvTGcx6]{UkTax.liability_nsOnly}{The bridge}
 \label{thm:UkTax.liability_nsOnly}
-\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$ and $x \in \LeanRef{Person}{\mathit{Person}}$. Assume $\LeanRef{NsOnly}{\mathit{NS}(}x)$. Then $\LeanRef{liability/4ce895}{\mathit{IT}}^{r}(x) = \LeanRef{nsTax/981d67}{T(}\LeanRef{Person.nonSavings}{N(}x)\LeanRef{pos}{^{+}})$.}
+\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$ and $x \in \LeanRef{Person}{\mathit{Person}}$. Assume $\LeanRef{NsOnly}{\mathit{NS}(}x)$. Then $\LeanRef{liability/4ce895}{\mathit{IT}}^{r}(x) \LeanRef{Eq}{=} \LeanRef{nsTax/981d67}{T(}\LeanRef{Person.nonSavings}{N(}x)\LeanRef{pos}{^{+}})$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=HfuNLjAQbW]{UkTax.class1_eq}{Class~1 contributions in the model}
+\begin{leantheorem}[sum=9DwMqOIGlA]{UkTax.class1_eq}{Class~1 contributions in the model}
 \label{thm:UkTax.class1_eq}
-\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$, $x \in \LeanRef{Person}{\mathit{Person}}$ and $e \in \LeanRef{Elections}{\mathit{Elections}}$. Then $\LeanRef{class1/7bc18d}{\mathit{Class1}}^{r}(x) = \begin{cases} \LeanRef{class1Of}{\mathit{NI}(}\LeanRef{Person.employment}{\mathit{wages}(}x)\LeanRef{pos}{^{+}}) & \LeanRef{Person.age}{\mathit{age}(}x) < 66 \\ 0 & \text{else} \end{cases}$.}
+\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$, $x \in \LeanRef{Person}{\mathit{Person}}$ and $e \in \LeanRef{Elections}{\mathit{Elections}}$. Then $\LeanRef{class1/7bc18d}{\mathit{Class1}}^{r}(x) \LeanRef{Eq}{=} \begin{cases} \LeanRef{class1Of}{\mathit{NI}(}\LeanRef{Person.employment}{\mathit{wages}(}x)\LeanRef{pos}{^{+}}) & \LeanRef{Person.age}{\mathit{age}(}x) \LeanRef{LT.lt}{<} 66 \\ 0 & \text{else} \end{cases}$.}
 \end{leantheorem}
 
 \section{Monotonicity and bounds}
@@ -211,24 +213,24 @@ the bridge, for the model. Nor are there notches: one more pound of income
 costs at most 80p of income tax, the 80p being every second pound of the
 taper band below, and the tax never exceeds 45\,\% of the income.
 
-\begin{leantheorem}[sum=mTdmJkc0x4]{UkTax.nsTax_mono}{Income tax is non-decreasing}
+\begin{leantheorem}[sum=1pG9FR7HaI]{UkTax.nsTax_mono}{Income tax is non-decreasing}
 \label{thm:UkTax.nsTax_mono}
-\LeanProse{Let $N, N' \in \mathbb{Z}$. Assume $N \le N'$. Then $\LeanRef{nsTax/981d67}{T(}N) \le \LeanRef{nsTax/981d67}{T(}N')$.}
+\LeanProse{Let $N, N' \in \LeanRef{Int}{\mathbb{Z}}$. Assume $N \LeanRef{LE.le}{\le} N'$. Then $\LeanRef{nsTax/981d67}{T(}N) \LeanRef{LE.le}{\le} \LeanRef{nsTax/981d67}{T(}N')$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=MRswuH7EwA]{UkTax.liability_mono_nsOnly}{The same, on the model}
+\begin{leantheorem}[sum=bqT59cARxd]{UkTax.liability_mono_nsOnly}{The same, on the model}
 \label{thm:UkTax.liability_mono_nsOnly}
-\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$ and $x, x' \in \LeanRef{Person}{\mathit{Person}}$. Assume $\LeanRef{NsOnly}{\mathit{NS}(}x)$, $\LeanRef{NsOnly}{\mathit{NS}(}x')$ and $\LeanRef{Person.nonSavings}{N(}x) \le \LeanRef{Person.nonSavings}{N(}x')$. Then $\LeanRef{liability/4ce895}{\mathit{IT}}^{r}(x) \le \LeanRef{liability/4ce895}{\mathit{IT}}^{r}(x')$.}
+\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$ and $x, x' \in \LeanRef{Person}{\mathit{Person}}$. Assume $\LeanRef{NsOnly}{\mathit{NS}(}x)$, $\LeanRef{NsOnly}{\mathit{NS}(}x')$ and $\LeanRef{Person.nonSavings}{N(}x) \LeanRef{LE.le}{\le} \LeanRef{Person.nonSavings}{N(}x')$. Then $\LeanRef{liability/4ce895}{\mathit{IT}}^{r}(x) \LeanRef{LE.le}{\le} \LeanRef{liability/4ce895}{\mathit{IT}}^{r}(x')$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=7lMXkwofuS]{UkTax.nsTax_step_le_80p}{No notches}
+\begin{leantheorem}[sum=5P-WdCGV1p]{UkTax.nsTax_step_le_80p}{No notches}
 \label{thm:UkTax.nsTax_step_le_80p}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $0 \le y$. Then (1)~$0 \le \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y)$ and (2)~$\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \le 800000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $0 \LeanRef{LE.le}{\le} y$. Then (1)~$0 \LeanRef{LE.le}{\le} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y)$ and (2)~$\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{LE.le}{\le} 800000$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=KjiUlxYyTb]{UkTax.nsTax_le_45pct}{Never more than 45\,\%}
+\begin{leantheorem}[sum=Uohiv8WZjg]{UkTax.nsTax_le_45pct}{Never more than 45\,\%}
 \label{thm:UkTax.nsTax_le_45pct}
-\LeanProse{Let $N \in \mathbb{Z}$. Assume $0 \le N$. Then $\LeanRef{nsTax/981d67}{T(}N) \le 4500 \cdot N$.}
+\LeanProse{Let $N \in \LeanRef{Int}{\mathbb{Z}}$. Assume $0 \LeanRef{LE.le}{\le} N$. Then $\LeanRef{nsTax/981d67}{T(}N) \LeanRef{LE.le}{\le} 4500 \LeanRef{HMul.hMul}{\cdot} N$.}
 \end{leantheorem}
 
 \section{The taper}
@@ -244,34 +246,34 @@ why: s.~10(5A) fixes the higher rate limit as twice the allowance plus the
 income limit, and for any year written that way the allowance runs out
 exactly where the additional rate begins.
 
-\begin{leantheorem}[sum=aghjX0MyBN]{UkTax.taper_60}{The 60\,\% band}
+\begin{leantheorem}[sum=NIMP_6z-_7]{UkTax.taper_60}{The 60\,\% band}
 \label{thm:UkTax.taper_60}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $100000 \le y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2 \le 125140$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) = 1200000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $100000 \LeanRef{LE.le}{\le} y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2 \LeanRef{LE.le}{\le} 125140$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{Eq}{=} 1200000$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=84XSTSztbN]{UkTax.taper_one_pound}{Pound by pound}
+\begin{leantheorem}[sum=XxEMz4W8AS]{UkTax.taper_one_pound}{Pound by pound}
 \label{thm:UkTax.taper_one_pound}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $100000 \le y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1 \le 125140$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) = 400000 \vee \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) = 800000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $100000 \LeanRef{LE.le}{\le} y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1 \LeanRef{LE.le}{\le} 125140$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{Eq}{=} 400000 \LeanRef{Or}{\vee} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{Eq}{=} 800000$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=u1aXenrLgB]{UkTax.below_taper_40}{Below the taper}
+\begin{leantheorem}[sum=MPa8C8s3jm]{UkTax.below_taper_40}{Below the taper}
 \label{thm:UkTax.below_taper_40}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $50270 \le y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1 \le 100000$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) = 400000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $50270 \LeanRef{LE.le}{\le} y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1 \LeanRef{LE.le}{\le} 100000$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{Eq}{=} 400000$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=4Ys7SaIDiX]{UkTax.above_taper_45}{Above the taper}
+\begin{leantheorem}[sum=-WEKPSXtxz]{UkTax.above_taper_45}{Above the taper}
 \label{thm:UkTax.above_taper_45}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $125140 \le y$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) = 450000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $125140 \LeanRef{LE.le}{\le} y$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{Eq}{=} 450000$.}
 \end{leantheorem}
 
-\begin{leandisplay}[sum=BcSR8uiEWH]{UkTax.taper_band_exact}{The band, exactly}
+\begin{leandisplay}[sum=HBh979s3Uq]{UkTax.taper_band_exact}{The band, exactly}
 \label{thm:UkTax.taper_band_exact}
-\[\LeanMath{\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 100000) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 99998) = 800000 \wedge \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125142) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125140) = 900000 \LeanBreak \wedge \LeanRef{personalAllowance/5387da}{\mathit{PA}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 100000) = 12570 \wedge \LeanRef{personalAllowance/5387da}{\mathit{PA}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125140) = 0 \wedge \LeanRef{personalAllowance/5387da}{\mathit{PA}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125138) = 1}\]
+\[\LeanMath{\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 100000) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 99998) \LeanRef{Eq}{=} 800000 \LeanRef{And}{\wedge} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125142) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125140) \LeanRef{Eq}{=} 900000 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{personalAllowance/5387da}{\mathit{PA}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 100000) \LeanRef{Eq}{=} 12570 \LeanRef{And}{\wedge} \LeanRef{personalAllowance/5387da}{\mathit{PA}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125140) \LeanRef{Eq}{=} 0 \LeanRef{And}{\wedge} \LeanRef{personalAllowance/5387da}{\mathit{PA}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 125138) \LeanRef{Eq}{=} 1}\]
 \end{leandisplay}
 
-\begin{leantheorem}[sum=0Th-6mnKNE]{UkTax.hrl_is_taper_end}{Where the additional rate starts}
+\begin{leantheorem}[sum=yjQM4WKBtR]{UkTax.hrl_is_taper_end}{Where the additional rate starts}
 \label{thm:UkTax.hrl_is_taper_end}
-\LeanProse{Let $p \in \LeanRef{Params}{\mathit{Params}}$. Assume $p \LeanRef{hrlOverride/6500a6}{\text{ uses the s.\,10(5A) formula}}$, $0 < \LeanRef{personalAllowance}{A}_{p}$ and $0 \le \LeanRef{paIncomeLimit}{L}_{p}$. Then (1)~$\LeanRef{personalAllowance}{\mathit{PA}}_{p}(\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p}) = 0$ and (2)~$\LeanRef{personalAllowance}{\mathit{PA}}_{p}(\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p} \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} 200) = 1$.}
+\LeanProse{Let $p \in \LeanRef{Params}{\mathit{Params}}$. Assume $p \LeanRef{hrlOverride/6500a6}{\text{ uses the s.\,10(5A) formula}}$, $0 \LeanRef{LT.lt}{<} \LeanRef{personalAllowance}{A}_{p}$ and $0 \LeanRef{LE.le}{\le} \LeanRef{paIncomeLimit}{L}_{p}$. Then (1)~$\LeanRef{personalAllowance}{\mathit{PA}}_{p}(\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p}) \LeanRef{Eq}{=} 0$ and (2)~$\LeanRef{personalAllowance}{\mathit{PA}}_{p}(\LeanRef{gbp}{\pounds} \LeanRef{higherRateLimit}{\mathit{HRL}}_{p} \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} 200) \LeanRef{Eq}{=} 1$.}
 \end{leantheorem}
 
 \section{With National Insurance}
@@ -281,19 +283,19 @@ Class~1 on every pound (20,000 ticks is 2p). Income tax and Class~1 together
 take 42p of a pound between \pounds50,270 and \pounds100,000, \pounds1.24 of
 every \pounds2 in the taper band, and 47p of a pound from \pounds125,140.
 
-\begin{leantheorem}[sum=oHwA-EHs6k]{UkTax.class1Of_step}{Class~1 above the upper earnings limit}
+\begin{leantheorem}[sum=wY00jP61zm]{UkTax.class1Of_step}{Class~1 above the upper earnings limit}
 \label{thm:UkTax.class1Of_step}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $50270 \le y$. Then $\LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{class1Of}{\mathit{NI}(}y) = 20000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $50270 \LeanRef{LE.le}{\le} y$. Then $\LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{class1Of}{\mathit{NI}(}y) \LeanRef{Eq}{=} 20000$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=u9zBK43BuX]{UkTax.taper_62_with_ni}{62\,\%}
+\begin{leantheorem}[sum=SwUxt3DRuj]{UkTax.taper_62_with_ni}{62\,\%}
 \label{thm:UkTax.taper_62_with_ni}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $100000 \le y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2 \le 125140$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) = 1240000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $100000 \LeanRef{LE.le}{\le} y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2 \LeanRef{LE.le}{\le} 125140$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 2) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) \LeanRef{Eq}{=} 1240000$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=Po70FzmZZ1]{UkTax.combined_42_47}{42\,\% and 47\,\%}
+\begin{leantheorem}[sum=vZNAUkLMxK]{UkTax.combined_42_47}{42\,\% and 47\,\%}
 \label{thm:UkTax.combined_42_47}
-\LeanProse{Let $y \in \mathbb{Z}$. Then (1)~$50270 \le y \implies y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1 \le 100000 \implies \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) = 420000$ and (2)~$125140 \le y \implies \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) = 470000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Then (1)~$50270 \LeanRef{LE.le}{\le} y \implies y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1 \LeanRef{LE.le}{\le} 100000 \implies \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) \LeanRef{Eq}{=} 420000$ and (2)~$125140 \LeanRef{LE.le}{\le} y \implies \LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) \LeanRef{Eq}{=} 470000$.}
 \end{leantheorem}
 
 \section{The high income child benefit charge}
@@ -304,19 +306,19 @@ adjusted net income rises. Child benefit for 2025-26 is 52 weeks of
 \pounds1,354.60 for one child and \pounds4,045.60 for four; the lists are the
 children's ages, which decide only that they count.
 
-\begin{leantheorem}[sum=xq5td-LmFs]{UkTax.hicbc_le_cb}{The charge never exceeds the benefit}
+\begin{leantheorem}[sum=_xMu9JhJ9B]{UkTax.hicbc_le_cb}{The charge never exceeds the benefit}
 \label{thm:UkTax.hicbc_le_cb}
-\LeanProse{Let $a, \mathit{cb} \in \mathbb{Z}$. Assume $0 \le \mathit{cb}$. Then $\LeanRef{hicbc/f97012}{\mathit{HICBC}(}a, \mathit{cb}) \le \mathit{cb}$.}
+\LeanProse{Let $a, \mathit{cb} \in \LeanRef{Int}{\mathbb{Z}}$. Assume $0 \LeanRef{LE.le}{\le} \mathit{cb}$. Then $\LeanRef{hicbc/f97012}{\mathit{HICBC}(}a, \mathit{cb}) \LeanRef{LE.le}{\le} \mathit{cb}$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=k8kuilNBlT]{UkTax.hicbc_mono}{The charge never falls}
+\begin{leantheorem}[sum=16410C0Xbp]{UkTax.hicbc_mono}{The charge never falls}
 \label{thm:UkTax.hicbc_mono}
-\LeanProse{Let $a, a', \mathit{cb} \in \mathbb{Z}$. Assume $0 \le \mathit{cb}$ and $a \le a'$. Then $\LeanRef{hicbc/f97012}{\mathit{HICBC}(}a, \mathit{cb}) \le \LeanRef{hicbc/f97012}{\mathit{HICBC}(}a', \mathit{cb})$.}
+\LeanProse{Let $a, a', \mathit{cb} \in \LeanRef{Int}{\mathbb{Z}}$. Assume $0 \LeanRef{LE.le}{\le} \mathit{cb}$ and $a \LeanRef{LE.le}{\le} a'$. Then $\LeanRef{hicbc/f97012}{\mathit{HICBC}(}a, \mathit{cb}) \LeanRef{LE.le}{\le} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}a', \mathit{cb})$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=1zdCri9NXI]{UkTax.child_benefit_k}{Child benefit for one to four children}
+\begin{leantheorem}[sum=up-CA71Kn0]{UkTax.child_benefit_k}{Child benefit for one to four children}
 \label{thm:UkTax.child_benefit_k}
-\LeanProse{(1)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5]) = 135460$, (2)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5,\ 3]) = 225160$, (3)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5,\ 3,\ 1]) = 314860$ and (4)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5,\ 3,\ 1,\ 0]) = 404560$.}
+\LeanProse{(1)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5]) \LeanRef{Eq}{=} 135460$, (2)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5,\ 3]) \LeanRef{Eq}{=} 225160$, (3)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5,\ 3,\ 1]) \LeanRef{Eq}{=} 314860$ and (4)~$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[5,\ 3,\ 1,\ 0]) \LeanRef{Eq}{=} 404560$.}
 \end{leantheorem}
 
 Because each figure is rounded down, the charge rises in steps: at each
@@ -327,28 +329,28 @@ income $\pounds60{,}000 + \pounds200\,j$ on child benefit $\mathit{cb}$ in
 pence, so the steps are \pounds13 or \pounds14 for one child and \pounds40
 or \pounds41 for four, and the larger step occurs in each case.
 
-\begin{leandefinition}[def, sum=EOE5DsONDx]{UkTax.hicbcAt}{The charge at the $j$th step}
+\begin{leandefinition}[def, sum=HLM9oJF1CF]{UkTax.hicbcAt}{The charge at the $j$th step}
 \label{def:UkTax.hicbcAt}
-\[\LeanMath{\begin{aligned}\LeanRef{hicbcAt}{\mathit{HICBC}}_{\mathit{cb}}(j) &= \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (60000 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \cdot j), \mathit{cb}) / 100\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hicbcAt}{\mathit{HICBC}}_{\mathit{cb}}(j) &= \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (60000 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \LeanRef{HMul.hMul}{\cdot} j), \mathit{cb}) \LeanRef{HDiv.hDiv}{/} 100\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandisplay}[sum=Xzj3Seim9H]{UkTax.hicbc_steps}{The steps of the charge}
+\begin{leandisplay}[sum=pGt38is8ND]{UkTax.hicbc_steps}{The steps of the charge}
 \label{thm:UkTax.hicbc_steps}
-\[\LeanMath{(\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j) \in [13,\ 14]) \LeanBreak \wedge (\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j) \in [22,\ 23]) \LeanBreak \wedge (\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j) \in [31,\ 32]) \LeanBreak \wedge (\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j) \in [40,\ 41]) \LeanBreak \wedge \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(100) = 1354 \wedge \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(100) = 4045 \wedge \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(0) \LeanBreak = 0}\]
+\[\LeanMath{(\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j) \LeanRef{Membership.mem}{\in} [13,\ 14]) \LeanBreak \LeanRef{And}{\wedge} (\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j) \LeanRef{Membership.mem}{\in} [22,\ 23]) \LeanBreak \LeanRef{And}{\wedge} (\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j) \LeanRef{Membership.mem}{\in} [31,\ 32]) \LeanBreak \LeanRef{And}{\wedge} (\forall j : \LeanRef{Fin}{\mathbb{N}}_{<100},\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j) \LeanRef{Membership.mem}{\in} [40,\ 41]) \LeanBreak \LeanRef{And}{\wedge} \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(100) \LeanRef{Eq}{=} 1354 \LeanRef{And}{\wedge} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(100) \LeanRef{Eq}{=} 4045 \LeanRef{And}{\wedge} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(0) \LeanBreak \LeanRef{Eq}{=} 0}\]
 \end{leandisplay}
 
-\begin{leandisplay}[sum=MDMM1Ft--4]{UkTax.hicbc_max_steps}{The larger step occurs}
+\begin{leandisplay}[sum=WG0HvvN5QJ]{UkTax.hicbc_max_steps}{The larger step occurs}
 \label{thm:UkTax.hicbc_max_steps}
-\[\LeanMath{(\exists j,\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j) = 14) \wedge (\exists j, \LeanBreak \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j) = 23) \wedge (\exists j,\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j + 1) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j) = 32) \wedge (\exists j,\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j) \LeanBreak = 41)}\]
+\[\LeanMath{(\exists j,\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{135460}(j) \LeanRef{Eq}{=} 14) \LeanRef{And}{\wedge} (\exists j, \LeanBreak \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{225160}(j) \LeanRef{Eq}{=} 23) \LeanRef{And}{\wedge} (\exists j,\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{314860}(j) \LeanRef{Eq}{=} 32) \LeanRef{And}{\wedge} (\exists j,\ \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j) \LeanBreak \LeanRef{Eq}{=} 41)}\]
 \end{leandisplay}
 
 The steps are notches: the pound that takes one child's claimant from
 \pounds60,199 to \pounds60,200 of adjusted net income costs \pounds13 of
 charge, and the pound to \pounds80,000 costs a family of four \pounds41.
 
-\begin{leandisplay}[sum=z5HLwV3ArI]{UkTax.hicbc_notches}{The notches of the charge}
+\begin{leandisplay}[sum=--3T3p_cuv]{UkTax.hicbc_notches}{The notches of the charge}
 \label{thm:UkTax.hicbc_notches}
-\[\LeanMath{\LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 60199, 135460) = 0 \wedge \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 60200, 135460) = 1300 \LeanBreak \wedge \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 79999, 404560) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 79998, 404560) = 0 \LeanBreak \wedge \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 80000, 404560) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 79999, 404560) = 4100}\]
+\[\LeanMath{\LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 60199, 135460) \LeanRef{Eq}{=} 0 \LeanRef{And}{\wedge} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 60200, 135460) \LeanRef{Eq}{=} 1300 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 79999, 404560) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 79998, 404560) \LeanRef{Eq}{=} 0 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 80000, 404560) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} 79999, 404560) \LeanRef{Eq}{=} 4100}\]
 \end{leandisplay}
 
 Averaged over \pounds200, income tax and Class~1 take \pounds84 (42\,\%) in
@@ -356,14 +358,14 @@ the charge's band and \pounds124 (62\,\%) in the taper band. Adding the
 charge's largest step, a family with four children faces \pounds125 per
 \pounds200, 62.5\,\%, the steepest band an employee family meets.
 
-\begin{leantheorem}[sum=S-TExD2YvM]{UkTax.it_ni_200_in_hicbc_band}{Income tax and Class~1 over \pounds200 in the charge's band}
+\begin{leantheorem}[sum=Sq9Meg-lXc]{UkTax.it_ni_200_in_hicbc_band}{Income tax and Class~1 over \pounds200 in the charge's band}
 \label{thm:UkTax.it_ni_200_in_hicbc_band}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $60000 \le y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \le 80000$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) = 84000000$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $60000 \LeanRef{LE.le}{\le} y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \LeanRef{LE.le}{\le} 80000$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) \LeanRef{Eq}{=} 84000000$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=G4unysyMRS]{UkTax.highest_marginal_four_children}{The steepest band}
+\begin{leantheorem}[sum=8gFOJmEoNO]{UkTax.highest_marginal_four_children}{The steepest band}
 \label{thm:UkTax.highest_marginal_four_children}
-\LeanProse{Let $y \in \mathbb{Z}$. Assume $100000 \le y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \le 125140$. Then (1)~$\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) = 124000000$ and (2)~$\exists j,\ 84 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} (\LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j + 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j)) = 125$.}
+\LeanProse{Let $y \in \LeanRef{Int}{\mathbb{Z}}$. Assume $100000 \LeanRef{LE.le}{\le} y$ and $y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200 \LeanRef{LE.le}{\le} 125140$. Then (1)~$\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} (y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200)) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} 200) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} (\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y)) \LeanRef{Eq}{=} 124000000$ and (2)~$\exists j,\ 84 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} (\LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{hicbcAt}{\mathit{HICBC}}_{404560}(j)) \LeanRef{Eq}{=} 125$.}
 \end{leantheorem}
 
 \section{Tax never exceeds income, and when it does}
@@ -375,19 +377,19 @@ charge of s.~424: someone with no income who gives \pounds800 under Gift Aid
 is treated as having had \pounds200 of tax deducted, and is charged the
 \pounds200.
 
-\begin{leantheorem}[sum=4WFeVlotqb]{UkTax.burden_le_wages}{Never more than the wages}
+\begin{leantheorem}[sum=4LTeyEQU_t]{UkTax.burden_le_wages}{Never more than the wages}
 \label{thm:UkTax.burden_le_wages}
-\LeanProse{Let $y, \mathit{cb} \in \mathbb{Z}$. Assume $0 \le y$, $0 \le \mathit{cb}$ and $\mathit{cb} \le 2800000$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) / 10000 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y) / 10000 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y, \mathit{cb}) \le \LeanRef{HMul.hMul/8ba6a5}{\pounds} y$.}
+\LeanProse{Let $y, \mathit{cb} \in \LeanRef{Int}{\mathbb{Z}}$. Assume $0 \LeanRef{LE.le}{\le} y$, $0 \LeanRef{LE.le}{\le} \mathit{cb}$ and $\mathit{cb} \LeanRef{LE.le}{\le} 2800000$. Then $\LeanRef{nsTax/981d67}{T(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y) \LeanRef{HDiv.hDiv}{/} 10000 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{class1Of}{\mathit{NI}(}y) \LeanRef{HDiv.hDiv}{/} 10000 \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{hicbc/f97012}{\mathit{HICBC}(}\LeanRef{HMul.hMul/8ba6a5}{\pounds} y, \mathit{cb}) \LeanRef{LE.le}{\le} \LeanRef{HMul.hMul/8ba6a5}{\pounds} y$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=RaqYW5Shw6]{UkTax.cb_30_children}{Thirty children}
+\begin{leantheorem}[sum=nM_M8VHD-b]{UkTax.cb_30_children}{Thirty children}
 \label{thm:UkTax.cb_30_children}
-\LeanProse{$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[3\LeanRef{List.replicate}{, \dots,} 3]_{30}) = 2736760$.}
+\LeanProse{$\LeanRef{childBenefit/5a85f8}{\mathit{CB}(}[3\LeanRef{List.replicate}{, \dots,} 3]_{30}) \LeanRef{Eq}{=} 2736760$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=VweCaC7XfN]{UkTax.giftaid_charge_exceeds_income}{Tax above income}
+\begin{leantheorem}[sum=GEsbScZQzy]{UkTax.giftaid_charge_exceeds_income}{Tax above income}
 \label{thm:UkTax.giftaid_charge_exceeds_income}
-\LeanProse{(1)~$\LeanRef{totalIncome/316d4c}{\mathit{income}(}\LeanRef{Person.mk/88f031}{\langle \mathrm{gift}\ \pounds} 800 \LeanRef{Person.mk/88f031}{\rangle}) = 0$ and (2)~$\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/88f031}{\langle \mathrm{gift}\ \pounds} 800 \LeanRef{Person.mk/88f031}{\rangle})) = 20000$.}
+\LeanProse{(1)~$\LeanRef{totalIncome/316d4c}{\mathit{income}(}\LeanRef{Person.mk/88f031}{\langle \mathrm{gift}\ \pounds} 800 \LeanRef{Person.mk/88f031}{\rangle}) \LeanRef{Eq}{=} 0$ and (2)~$\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/88f031}{\langle \mathrm{gift}\ \pounds} 800 \LeanRef{Person.mk/88f031}{\rangle})) \LeanRef{Eq}{=} 20000$.}
 \end{leantheorem}
 
 \section{Cliffs}
@@ -406,19 +408,19 @@ s.~55B is lost when the recipient is charged at the higher rate on a single
 pound: the couple's income tax (in pence, for the household) rises by
 \pounds252.40.
 
-\begin{leandisplay}[sum=aaygArHHtb]{UkTax.psa_cliff}{The savings allowance cliff}
+\begin{leandisplay}[sum=xsOn8DuEV-]{UkTax.psa_cliff}{The savings allowance cliff}
 \label{thm:UkTax.psa_cliff}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 49271\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 49270\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) = 10020}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 49271\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 49270\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanRef{Eq}{=} 10020}\]
 \end{leandisplay}
 
-\begin{leandisplay}[sum=XegzQxds8c]{UkTax.psa_cliff_additional}{The second savings allowance cliff}
+\begin{leandisplay}[sum=VeimkYS8Yu]{UkTax.psa_cliff_additional}{The second savings allowance cliff}
 \label{thm:UkTax.psa_cliff_additional}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 124141\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 124140\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) = 20045}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 124141\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 124140\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 1000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanRef{Eq}{=} 20045}\]
 \end{leandisplay}
 
-\begin{leandisplay}[sum=1hctCiKeQn]{UkTax.ma_cliff}{The marriage allowance cliff}
+\begin{leandisplay}[sum=i4_B7Zdrh6]{UkTax.ma_cliff}{The marriage allowance cliff}
 \label{thm:UkTax.ma_cliff}
-\[\LeanMath{\LeanRef{incomeTax/7b0203}{\mathit{IT}(}\LeanRef{Household.mk/309462}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 50271 \LeanRef{Adult.mk/7ee83c}{\rangle},\ \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 0 \LeanRef{Adult.mk/7ee83c}{\rangle}])) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{incomeTax/7b0203}{\mathit{IT}(}\LeanRef{Household.mk/309462}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 50270 \LeanRef{Adult.mk/7ee83c}{\rangle},\ \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 0 \LeanRef{Adult.mk/7ee83c}{\rangle}])) = 25240}\]
+\[\LeanMath{\LeanRef{incomeTax/7b0203}{\mathit{IT}(}\LeanRef{Household.mk/309462}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 50271 \LeanRef{Adult.mk/7ee83c}{\rangle},\ \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 0 \LeanRef{Adult.mk/7ee83c}{\rangle}])) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{incomeTax/7b0203}{\mathit{IT}(}\LeanRef{Household.mk/309462}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 50270 \LeanRef{Adult.mk/7ee83c}{\rangle},\ \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 0 \LeanRef{Adult.mk/7ee83c}{\rangle}])) \LeanRef{Eq}{=} 25240}\]
 \end{leandisplay}
 
 Gains interact with income through the unused basic rate band (TCGA~1992
@@ -432,9 +434,9 @@ contributions in all. The Class~4 theorem, and the one on the s.~192(4)
 cliff in the next section, have operands wider than a line, and are shown as
 Lean prints them, with the person's record as Lean writes it.
 
-\begin{leandisplay}[sum=N4DdsiwTKE]{UkTax.cgt_income_26}{Gains and income}
+\begin{leandisplay}[sum=_GXZeFuC0C]{UkTax.cgt_income_26}{Gains and income}
 \label{thm:UkTax.cgt_income_26}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30001\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle}) \LeanBreak \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{cgt/bd37e3}{\mathit{CGT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30001\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle})) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30000\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle}) \LeanBreak \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{cgt/bd37e3}{\mathit{CGT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30000\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle})) = 26}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30001\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle}) \LeanBreak \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{cgt/bd37e3}{\mathit{CGT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30001\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle})) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30000\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle}) \LeanBreak \LeanRef{HAdd.hAdd/cbbc31}{\mathbin{+}} \LeanRef{cgt/bd37e3}{\mathit{CGT}(}\LeanRef{Person.mk/479be8}{\langle \mathrm{wages}\ \pounds} 30000\LeanRef{Person.mk/479be8}{,\ \mathrm{gains}\ \pounds} 33000 \LeanRef{Person.mk/479be8}{\rangle})) \LeanRef{Eq}{=} 26}\]
 \end{leandisplay}
 
 \begin{leancode}[sum=ahJAhPJZzr]{UkTax.reg100_cap}{The Class~4 annual maximum}
@@ -467,9 +469,9 @@ savings never cost anyone the \pounds1,000 allowance. HMRC counts them. For
 \pounds45,000 of wages and \pounds10,000 of interest the two readings give
 \pounds9,232 with a \pounds500 allowance and \pounds9,032 with \pounds1,000.
 
-\begin{leandisplay}[sum=DQ-nYW9l5A]{UkTax.f1_psa_literal}{F1: s.~12B(8) by its words}
+\begin{leandisplay}[sum=flMoj8DhcG]{UkTax.f1_psa_literal}{F1: s.~12B(8) by its words}
 \label{thm:UkTax.f1_psa_literal}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle})) = 923200 \LeanBreak \wedge \LeanRef{psa/b5ab6a}{\mathit{PSA}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle}) = 50000 \LeanBreak \wedge \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/f4b1bc}{\mathrm{lit}_{12B}}}(\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle})) = 903200 \LeanBreak \wedge \LeanRef{psa/a23911}{\mathit{PSA}}^{\LeanRef{Reading.mk/f4b1bc}{\mathrm{lit}_{12B}}}(\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle}) = 100000}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanRef{Eq}{=} 923200 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{psa/b5ab6a}{\mathit{PSA}(}\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle}) \LeanRef{Eq}{=} 50000 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/f4b1bc}{\mathrm{lit}_{12B}}}(\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle})) \LeanRef{Eq}{=} 903200 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{psa/a23911}{\mathit{PSA}}^{\LeanRef{Reading.mk/f4b1bc}{\mathrm{lit}_{12B}}}(\LeanRef{Person.mk/e5f509}{\langle \mathrm{wages}\ \pounds} 45000\LeanRef{Person.mk/e5f509}{,\ \mathrm{interest}\ \pounds} 10000 \LeanRef{Person.mk/e5f509}{\rangle}) \LeanRef{Eq}{=} 100000}\]
 \end{leandisplay}
 
 FA~2004 s.~192(4) extends the rate limits by a relief-at-source pension
@@ -481,14 +483,14 @@ contribution, since only dividends lie above the basic rate limit:
 not monotone: one more pound of wages reaches the higher rate, the extension
 switches on, and the tax falls.
 
-\begin{leandisplay}[sum=hfTxJt41Eg]{UkTax.f2_ras_literal}{F2: s.~192(4) by its words}
+\begin{leandisplay}[sum=xTiAjUs5jh]{UkTax.f2_ras_literal}{F2: s.~192(4) by its words}
 \label{thm:UkTax.f2_ras_literal}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50000\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle})) \LeanBreak = 831725 \LeanBreak \wedge \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/3319ca}{\mathrm{lit}_{192}}}(\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50000\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle})) \LeanBreak = 1065512}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50000\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle})) \LeanBreak \LeanRef{Eq}{=} 831725 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/3319ca}{\mathrm{lit}_{192}}}(\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50000\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle})) \LeanBreak \LeanRef{Eq}{=} 1065512}\]
 \end{leandisplay}
 
-\begin{leandisplay}[sum=o6rHElOIjj]{UkTax.f2_literal_not_monotone}{Under the words, not monotone}
+\begin{leandisplay}[sum=cty0HpHuV0]{UkTax.f2_literal_not_monotone}{Under the words, not monotone}
 \label{thm:UkTax.f2_literal_not_monotone}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/3319ca}{\mathrm{lit}_{192}}}(\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50271\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle})) \LeanBreak < \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/3319ca}{\mathrm{lit}_{192}}}(\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50270\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle}))}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/3319ca}{\mathrm{lit}_{192}}}(\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50271\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle})) \LeanBreak \LeanRef{LT.lt}{<} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/4ce895}{\mathit{IT}}^{\LeanRef{Reading.mk/3319ca}{\mathrm{lit}_{192}}}(\LeanRef{Person.mk/958988}{\langle \mathrm{wages}\ \pounds} 50270\LeanRef{Person.mk/958988}{,\ \mathrm{dividends}\ \pounds} 10000\LeanRef{Person.mk/958988}{,\ \mathrm{pension}\ \pounds} 10000 \LeanRef{Person.mk/958988}{\rangle}))}\]
 \end{leandisplay}
 
 Even on the generous reading the condition is a cliff. With \pounds30,000 of
@@ -528,9 +530,9 @@ the interest in the starting rate band: \pounds606.37 of tax, where the usual
 order, written out as the charge on the slices $(0, 0, 1243000)$ against the
 limits $\langle 3770000, 12514000 \rangle$ in pence, gives \pounds1,043.87.
 
-\begin{leandisplay}[sum=E0AoeMUPCV]{UkTax.s25_allowance_against_dividends}{s.~25(2) matters}
+\begin{leandisplay}[sum=U0GZFL0WT1]{UkTax.s25_allowance_against_dividends}{s.~25(2) matters}
 \label{thm:UkTax.s25_allowance_against_dividends}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/6636aa}{\langle \mathrm{interest}\ \pounds} 5000\LeanRef{Person.mk/6636aa}{,\ \mathrm{dividends}\ \pounds} 20000 \LeanRef{Person.mk/6636aa}{\rangle})) = 60637 \LeanBreak \wedge \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{tax/cdb}{\mathit{tax}}_{\LeanRef{Limits.mk}{\langle} 3770000, 12514000 \LeanRef{Limits.mk}{\rangle}}(0, 0, 1243000)) = 104387}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/6636aa}{\langle \mathrm{interest}\ \pounds} 5000\LeanRef{Person.mk/6636aa}{,\ \mathrm{dividends}\ \pounds} 20000 \LeanRef{Person.mk/6636aa}{\rangle})) \LeanRef{Eq}{=} 60637 \LeanBreak \LeanRef{And}{\wedge} \LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{tax/cdb}{\mathit{tax}}_{\LeanRef{Limits.mk}{\langle} 3770000, 12514000 \LeanRef{Limits.mk}{\rangle}}(0, 0, 1243000)) \LeanRef{Eq}{=} 104387}\]
 \end{leandisplay}
 
 The marriage allowance transfers a fixed \pounds1,260\leancheck[stmt=26ab3fcd0382, sig=226bd55bd9f4]{UkTax.ma_transferable_2025}
@@ -540,9 +542,9 @@ transferor has \pounds1,603 of wages and whose joint dividends are
 \pounds24,437, the election pays \pounds141.75 under the statute and nothing
 under PolicyEngine's rule.
 
-\begin{leandisplay}[sum=2vTQT_tYKO]{UkTax.f3_ma_full_transfer}{F3: the full transfer}
+\begin{leandisplay}[sum=_H3-GRL6gu]{UkTax.f3_ma_full_transfer}{F3: the full transfer}
 \label{thm:UkTax.f3_ma_full_transfer}
-\[\LeanMath{\LeanRef{incomeTax/7b0203}{\mathit{IT}(}\LeanRef{Household.mk/a5980f}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 1603 \LeanRef{Adult.mk/7ee83c}{\rangle},\ \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 6155 \LeanRef{Adult.mk/7ee83c}{\rangle}]\LeanRef{Household.mk/a5980f}{,\ \mathrm{dividends}\ \pounds} 24437)) \LeanBreak = 38806 \wedge \LeanRef{incomeTax/219596}{\mathit{IT}}^{\LeanRef{Reading.mk/d6b280}{\mathrm{PE}_{\mathit{MA}}}}(\LeanRef{Household.mk/a5980f}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 1603 \LeanRef{Adult.mk/7ee83c}{\rangle}, \LeanBreak \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 6155 \LeanRef{Adult.mk/7ee83c}{\rangle}]\LeanRef{Household.mk/a5980f}{,\ \mathrm{dividends}\ \pounds} 24437)) = 52981}\]
+\[\LeanMath{\LeanRef{incomeTax/7b0203}{\mathit{IT}(}\LeanRef{Household.mk/a5980f}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 1603 \LeanRef{Adult.mk/7ee83c}{\rangle},\ \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 6155 \LeanRef{Adult.mk/7ee83c}{\rangle}]\LeanRef{Household.mk/a5980f}{,\ \mathrm{dividends}\ \pounds} 24437)) \LeanBreak \LeanRef{Eq}{=} 38806 \LeanRef{And}{\wedge} \LeanRef{incomeTax/219596}{\mathit{IT}}^{\LeanRef{Reading.mk/d6b280}{\mathrm{PE}_{\mathit{MA}}}}(\LeanRef{Household.mk/a5980f}{\mathsf{couple}(}[\LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 1603 \LeanRef{Adult.mk/7ee83c}{\rangle}, \LeanBreak \LeanRef{Adult.mk/7ee83c}{\langle \mathrm{wages}\ \pounds} 6155 \LeanRef{Adult.mk/7ee83c}{\rangle}]\LeanRef{Household.mk/a5980f}{,\ \mathrm{dividends}\ \pounds} 24437)) \LeanRef{Eq}{=} 52981}\]
 \end{leandisplay}
 
 Lastly HMRC's own rates table leaves the pound from \pounds125,140 to
@@ -550,9 +552,9 @@ Lastly HMRC's own rates table leaves the pound from \pounds125,140 to
 the additional rate starting ``over \pounds125,141''. The statute charges it
 at 45\,\%.
 
-\begin{leandisplay}[sum=sXj2ZTyHqr]{UkTax.f6_pound_125141}{F6: the 125,141st pound}
+\begin{leandisplay}[sum=Nw6QC02QFb]{UkTax.f6_pound_125141}{F6: the 125,141st pound}
 \label{thm:UkTax.f6_pound_125141}
-\[\LeanMath{\LeanRef{bandTax}{B(}12514100) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{bandTax}{B(}12514000) = 450000}\]
+\[\LeanMath{\LeanRef{bandTax}{B(}12514100) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{bandTax}{B(}12514000) \LeanRef{Eq}{=} 450000}\]
 \end{leandisplay}
 
 \section{Scottish taxpayers}
@@ -567,14 +569,14 @@ Scotland 28, 29, 50, 44, 47, 139 and 50 against 28, 28, 28, 42, 42, 124 and
 while Class~1 is still 8\,\%, between \pounds43,663 and \pounds50,270; the
 139 per \pounds2 is 69.5\,\% in the taper band.
 
-\begin{leandisplay}[sum=b6YzZhCDFe]{UkTax.scot_50000}{A Scottish taxpayer on \pounds50,000}
+\begin{leandisplay}[sum=ShnquaQRmB]{UkTax.scot_50000}{A Scottish taxpayer on \pounds50,000}
 \label{thm:UkTax.scot_50000}
-\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/8e67f3}{\mathsf{Scot}\langle \mathrm{wages}\ \pounds} 50000 \LeanRef{Person.mk/8e67f3}{\rangle})) = 901380}\]
+\[\LeanMath{\LeanRef{ticksToPence}{\mathrm{pence}(}\LeanRef{liability/b7b715}{\mathit{IT}(}\LeanRef{Person.mk/8e67f3}{\mathsf{Scot}\langle \mathrm{wages}\ \pounds} 50000 \LeanRef{Person.mk/8e67f3}{\rangle})) \LeanRef{Eq}{=} 901380}\]
 \end{leandisplay}
 
-\begin{leandisplay}[sum=I9TG-a0kVN]{UkTax.scot_vs_ruk_marginal}{Scotland against the rest of the UK}
+\begin{leandisplay}[sum=pc0vY_ZdXp]{UkTax.scot_vs_ruk_marginal}{Scotland against the rest of the UK}
 \label{thm:UkTax.scot_vs_ruk_marginal}
-\[\LeanMath{[\LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}20000) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}19999),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}40001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}40000),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}45001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}45000), \LeanBreak \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}60001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}60000),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}80001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}80000),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}110002) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}110000), \LeanBreak \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}130001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}130000)] = [28,\ 29,\ 50,\ 44,\ 47,\ 139, \LeanBreak 50] \wedge [\LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}20000) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}19999),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}40001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}40000),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}45001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}45000), \LeanBreak \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}60001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}60000),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}80001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}80000),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}110002) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}110000), \LeanBreak \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}130001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}130000)] = [28,\ 28,\ 28,\ 42,\ 42,\ 124, \LeanBreak 47]}\]
+\[\LeanMath{[\LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}20000) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}19999),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}40001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}40000),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}45001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}45000), \LeanBreak \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}60001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}60000),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}80001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}80000),\ \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}110002) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}110000), \LeanBreak \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}130001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/fe504f}{\mathit{burden}_{\mathrm{Scot}}(}130000)] \LeanRef{Eq}{=} [28,\ 29,\ 50,\ 44,\ 47,\ 139, \LeanBreak 50] \LeanRef{And}{\wedge} [\LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}20000) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}19999),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}40001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}40000),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}45001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}45000), \LeanBreak \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}60001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}60000),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}80001) \LeanBreak \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}80000),\ \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}110002) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}110000), \LeanBreak \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}130001) \LeanRef{HSub.hSub/99fe64}{\mathbin{-}} \LeanRef{burdenPence/26ca24}{\mathit{burden}_{\mathrm{rUK}}(}130000)] \LeanRef{Eq}{=} [28,\ 28,\ 28,\ 42,\ 42,\ 124, \LeanBreak 47]}\]
 \end{leandisplay}
 
 \section{The same theorems, with the units in the types}
@@ -603,32 +605,32 @@ on non-savings income now says, in its type, that it takes pence and
 returns ticks, and each band's contribution is a rate times an amount in
 pence:
 
-\begin{leandefinition}[def, sum=4-PX15ng7_]{UkTax.Typed.nsTax}{The Step 5 tax, in ticks}
+\begin{leandefinition}[def, sum=2plWIvGppj]{UkTax.Typed.nsTax}{The Step 5 tax, in ticks}
 \label{def:UkTax.Typed.nsTax}
-\[\LeanMath{\begin{aligned}\LeanRef{nsTax}{\mathsf{T}}_{p}(N) &= \LeanRef{rateBasic}{\varrho^{\mathrm{b}}}_{p} \cdot \LeanRef{overlap/b49fa8}{\lVert} \LeanRef{nsStep3}{\mathsf{S}}_{p}(N) \LeanRef{overlap/b49fa8}{\rVert}_{0}^{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{brl}{\mathsf{BRL}}_{p}} + \LeanRef{rateHigher}{\varrho^{\mathrm{h}}}_{p} \cdot \LeanRef{overlap/b49fa8}{\lVert} \LeanRef{nsStep3}{\mathsf{S}}_{p}(N) \LeanRef{overlap/b49fa8}{\rVert}_{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{brl}{\mathsf{BRL}}_{p}}^{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p}} + \LeanRef{rateAdditional}{\varrho^{\mathrm{a}}}_{p} \cdot \LeanRef{above/8ff589}{\lVert} \LeanRef{nsStep3}{\mathsf{S}}_{p}(N) \LeanRef{above/8ff589}{\rVert}_{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p}}^{\infty}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{nsTax}{\mathsf{T}}_{p}(N) &= \LeanRef{rateBasic}{\varrho^{\mathrm{b}}}_{p} \LeanRef{HMul.hMul}{\cdot} \LeanRef{overlap/b49fa8}{\lVert} \LeanRef{nsStep3}{\mathsf{S}}_{p}(N) \LeanRef{overlap/b49fa8}{\rVert}_{0}^{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{brl}{\mathsf{BRL}}_{p}} \LeanRef{HAdd.hAdd}{+} \LeanRef{rateHigher}{\varrho^{\mathrm{h}}}_{p} \LeanRef{HMul.hMul}{\cdot} \LeanRef{overlap/b49fa8}{\lVert} \LeanRef{nsStep3}{\mathsf{S}}_{p}(N) \LeanRef{overlap/b49fa8}{\rVert}_{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{brl}{\mathsf{BRL}}_{p}}^{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p}} \LeanRef{HAdd.hAdd}{+} \LeanRef{rateAdditional}{\varrho^{\mathrm{a}}}_{p} \LeanRef{HMul.hMul}{\cdot} \LeanRef{above/8ff589}{\lVert} \LeanRef{nsStep3}{\mathsf{S}}_{p}(N) \LeanRef{above/8ff589}{\rVert}_{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p}}^{\infty}\end{aligned}}\]
 \end{leandefinition}
 
 The charge of s.~681C takes two amounts in pence and returns pence. The
 percentage is a number, the ratio of two amounts of pence; it is applied to
 the benefit in whole pounds and the result returned to pence:
 
-\begin{leandefinition}[def, sum=ZAh2PKuZ7Y]{UkTax.Typed.hicbc}{The child benefit charge, in pence}
+\begin{leandefinition}[def, sum=HvUDQIfy8m]{UkTax.Typed.hicbc}{The child benefit charge, in pence}
 \label{def:UkTax.Typed.hicbc}
-\[\LeanMath{\begin{aligned}\LeanRef{hicbc}{\mathsf{HICBC}}_{p}(a, \mathit{cb}) &= \begin{cases} 0 & a \le \LeanRef{Pounds.pence}{\tpounds} \LeanRef{hicbcL}{\vartheta}_{p} \\ \LeanRef{Pounds.pence}{\tpounds} \LeanRef{percent}{\lfloor} \min(100, \frac{a - \LeanRef{Pounds.pence}{\tpounds} \LeanRef{hicbcL}{\vartheta}_{p}}{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hicbcX}{\varsigma}_{p}})\LeanRef{percent}{\,\% \text{ of }} \LeanRef{poundsFloor}{\lfloor} \mathit{cb} \LeanRef{poundsFloor}{\rfloor_{\tpounds}} \LeanRef{percent}{\rfloor} & \text{otherwise} \end{cases}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hicbc}{\mathsf{HICBC}}_{p}(a, \mathit{cb}) &= \begin{cases} 0 & a \LeanRef{LE.le}{\le} \LeanRef{Pounds.pence}{\tpounds} \LeanRef{hicbcL}{\vartheta}_{p} \\ \LeanRef{Pounds.pence}{\tpounds} \LeanRef{percent}{\lfloor} \LeanRef{Min.min}{\min(}100, \frac{a \LeanRef{HSub.hSub}{-} \LeanRef{Pounds.pence}{\tpounds} \LeanRef{hicbcL}{\vartheta}_{p}}{\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hicbcX}{\varsigma}_{p}})\LeanRef{percent}{\,\% \text{ of }} \LeanRef{poundsFloor}{\lfloor} \mathit{cb} \LeanRef{poundsFloor}{\rfloor_{\tpounds}} \LeanRef{percent}{\rfloor} & \text{otherwise} \end{cases}\end{aligned}}\]
 \end{leandefinition}
 
 Each typed definition computes the same integer as the model's, where
 $\underline{x}$ is the number inside an amount. These equations are what
 makes the units of the model's definitions checked rather than asserted:
 
-\begin{leandisplay}[sum=8Ad43EOobd]{UkTax.Typed.nsTax_val}{The typed tax is the model's}
+\begin{leandisplay}[sum=3sgfyhcFrW]{UkTax.Typed.nsTax_val}{The typed tax is the model's}
 \label{thm:UkTax.Typed.nsTax_val}
-\[\LeanMath{\underline{\LeanRef{nsTax}{\mathsf{T}}_{p}(N)} = \LeanRef{nsTax}{T}_{p}(\underline{N})}\]
+\[\LeanMath{\underline{\LeanRef{nsTax}{\mathsf{T}}_{p}(N)} \LeanRef{Eq}{=} \LeanRef{nsTax}{T}_{p}(\underline{N})}\]
 \end{leandisplay}
 
-\begin{leandisplay}[sum=z2qB43V458]{UkTax.Typed.hicbc_val}{The typed charge is the model's}
+\begin{leandisplay}[sum=b6z8HjMPxy]{UkTax.Typed.hicbc_val}{The typed charge is the model's}
 \label{thm:UkTax.Typed.hicbc_val}
-\[\LeanMath{\underline{\LeanRef{hicbc}{\mathsf{HICBC}}_{p}(a, \mathit{cb})} = \LeanRef{hicbc}{\mathit{HICBC}}_{p}(\underline{a}, \underline{\mathit{cb}})}\]
+\[\LeanMath{\underline{\LeanRef{hicbc}{\mathsf{HICBC}}_{p}(a, \mathit{cb})} \LeanRef{Eq}{=} \LeanRef{hicbc}{\mathit{HICBC}}_{p}(\underline{a}, \underline{\mathit{cb}})}\]
 \end{leandisplay}
 
 Every theorem of this note is then transported, each by one line that
@@ -639,9 +641,9 @@ in 120 pence rather than 1,200,000 ticks, and the bound on an employee's
 burden says in its types that two taxes in ticks are rounded to pence before
 being added to a charge that is in pence already:
 
-\begin{leantheorem}[sum=2yPSYk2bcE]{UkTax.Typed.taper_60}{The 60\,\% band, in pence}
+\begin{leantheorem}[sum=jXUhr41Xi4]{UkTax.Typed.taper_60}{The 60\,\% band, in pence}
 \label{thm:UkTax.Typed.taper_60}
-\LeanProse{Let $y \in \LeanRef{Pounds}{\mathit{Pounds}}$. Assume $100000 \le y$ and $y + 2 \le 125140$. Then $\LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} (y + 2)) - \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} y) = 120\LeanRef{ticks}{\mathrm{p}}$.}
+\LeanProse{Let $y \in \LeanRef{Pounds}{\mathit{Pounds}}$. Assume $100000 \LeanRef{LE.le}{\le} y$ and $y \LeanRef{HAdd.hAdd}{+} 2 \LeanRef{LE.le}{\le} 125140$. Then $\LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} (y \LeanRef{HAdd.hAdd}{+} 2)) \LeanRef{HSub.hSub}{-} \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} y) \LeanRef{Eq}{=} 120\LeanRef{ticks}{\mathrm{p}}$.}
 \end{leantheorem}
 
 Pound by pound the band is 40p and 80p in turn, and the typed layer says
@@ -652,19 +654,19 @@ pound costs 40p, from an odd one 80p. The model's own statement
 (Theorem~\ref{thm:UkTax.taper_one_pound}) is the disjunction; this one is
 proved from the closed form in the same way, with the parity carried through:
 
-\begin{leandisplay}[sum=dTdsz4L-s0]{UkTax.Typed.taper_parity}{Pound by pound, in pence}
+\begin{leandisplay}[sum=kwHjB4NQoM]{UkTax.Typed.taper_parity}{Pound by pound, in pence}
 \label{thm:UkTax.Typed.taper_parity}
-\[\LeanMath{100000 \le y \wedge y + 1 \le 125140 \implies \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} (y + 1)) - \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} y) = \begin{cases} 40\LeanRef{ticks}{\mathrm{p}} & \text{if } \underline{y} \bmod 2 \LeanBreak = 0 \\ 80\LeanRef{ticks}{\mathrm{p}} & \text{otherwise} \end{cases}}\]
+\[\LeanMath{100000 \LeanRef{LE.le}{\le} y \wedge y \LeanRef{HAdd.hAdd}{+} 1 \LeanRef{LE.le}{\le} 125140 \implies \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} (y \LeanRef{HAdd.hAdd}{+} 1)) \LeanRef{HSub.hSub}{-} \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} y) \LeanRef{Eq}{=} \begin{cases} 40\LeanRef{ticks}{\mathrm{p}} & \text{if } \underline{y} \LeanRef{HMod.hMod}{\bmod} 2 \LeanBreak \LeanRef{Eq}{=} 0 \\ 80\LeanRef{ticks}{\mathrm{p}} & \text{otherwise} \end{cases}}\]
 \end{leandisplay}
 
-\begin{leantheorem}[sum=cczacJRJS2]{UkTax.Typed.burden_le_wages}{Never more than the wages, in pence}
+\begin{leantheorem}[sum=Y3RQinzIX-]{UkTax.Typed.burden_le_wages}{Never more than the wages, in pence}
 \label{thm:UkTax.Typed.burden_le_wages}
-\LeanProse{Let $y \in \LeanRef{Pounds}{\mathit{Pounds}}$ and $\mathit{cb} \in \LeanRef{Pence}{\mathit{Pence}}$. Assume $0 \le y$, $0 \le \mathit{cb}$ and $\mathit{cb} \le 2800000$. Then $\LeanRef{pence}{\mathsf{pence}(}\LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} y)) + \LeanRef{pence}{\mathsf{pence}(}\LeanRef{class1Of}{\mathsf{NI}(}y)) + \LeanRef{hicbc/44ca48}{\mathsf{HICBC}(}\LeanRef{Pounds.pence}{\tpounds} y, \mathit{cb}) \le \LeanRef{Pounds.pence}{\tpounds} y$.}
+\LeanProse{Let $y \in \LeanRef{Pounds}{\mathit{Pounds}}$ and $\mathit{cb} \in \LeanRef{Pence}{\mathit{Pence}}$. Assume $0 \LeanRef{LE.le}{\le} y$, $0 \LeanRef{LE.le}{\le} \mathit{cb}$ and $\mathit{cb} \LeanRef{LE.le}{\le} 2800000$. Then $\LeanRef{pence}{\mathsf{pence}(}\LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} y)) \LeanRef{HAdd.hAdd}{+} \LeanRef{pence}{\mathsf{pence}(}\LeanRef{class1Of}{\mathsf{NI}(}y)) \LeanRef{HAdd.hAdd}{+} \LeanRef{hicbc/44ca48}{\mathsf{HICBC}(}\LeanRef{Pounds.pence}{\tpounds} y, \mathit{cb}) \LeanRef{LE.le}{\le} \LeanRef{Pounds.pence}{\tpounds} y$.}
 \end{leantheorem}
 
-\begin{leandisplay}[sum=KknUnaEkw9]{UkTax.Typed.taper_band_exact}{The band's ends, in pence and pounds}
+\begin{leandisplay}[sum=gqkuxp2nSx]{UkTax.Typed.taper_band_exact}{The band's ends, in pence and pounds}
 \label{thm:UkTax.Typed.taper_band_exact}
-\[\LeanMath{\LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 100000) - \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 99998) = 80\LeanRef{ticks}{\mathrm{p}} \wedge \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 125142) - \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 125140) = 90\LeanRef{ticks}{\mathrm{p}} \LeanBreak \wedge \LeanRef{personalAllowance/6c9cf5}{\mathsf{PA}(}\LeanRef{Pounds.pence}{\tpounds} 100000) = 12570 \wedge \LeanRef{personalAllowance/6c9cf5}{\mathsf{PA}(}\LeanRef{Pounds.pence}{\tpounds} 125140) = 0 \wedge \LeanRef{personalAllowance/6c9cf5}{\mathsf{PA}(}\LeanRef{Pounds.pence}{\tpounds} 125138) = 1}\]
+\[\LeanMath{\LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 100000) \LeanRef{HSub.hSub}{-} \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 99998) \LeanRef{Eq}{=} 80\LeanRef{ticks}{\mathrm{p}} \LeanRef{And}{\wedge} \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 125142) \LeanRef{HSub.hSub}{-} \LeanRef{nsTax/d2d12d}{\mathsf{T}(}\LeanRef{Pounds.pence}{\tpounds} 125140) \LeanRef{Eq}{=} 90\LeanRef{ticks}{\mathrm{p}} \LeanBreak \LeanRef{And}{\wedge} \LeanRef{personalAllowance/6c9cf5}{\mathsf{PA}(}\LeanRef{Pounds.pence}{\tpounds} 100000) \LeanRef{Eq}{=} 12570 \LeanRef{And}{\wedge} \LeanRef{personalAllowance/6c9cf5}{\mathsf{PA}(}\LeanRef{Pounds.pence}{\tpounds} 125140) \LeanRef{Eq}{=} 0 \LeanRef{And}{\wedge} \LeanRef{personalAllowance/6c9cf5}{\mathsf{PA}(}\LeanRef{Pounds.pence}{\tpounds} 125138) \LeanRef{Eq}{=} 1}\]
 \end{leandisplay}
 
 The types also record what the untyped signatures hide. The personal
@@ -673,14 +675,14 @@ per \pounds200 step is in pounds; Class~1 takes wages in pounds and returns
 ticks; and the model's own result on an individual is in ticks for the taxes
 and in pence for the allowances and the income:
 
-\begin{leantheorem}[sum=w8aAQxfXpR]{UkTax.Typed.hrl_is_taper_end}{Where the allowance ends, with units}
+\begin{leantheorem}[sum=GU3TYFFZuC]{UkTax.Typed.hrl_is_taper_end}{Where the allowance ends, with units}
 \label{thm:UkTax.Typed.hrl_is_taper_end}
-\LeanProse{Let $p \in \LeanRef{Params}{\mathit{Params}}$. Assume $p \LeanRef{hrlOverride/6500a6}{\text{ uses the s.\,10(5A) formula}}$, $0 < \LeanRef{pa}{\mathsf{A}}_{p}$ and $0 \le \LeanRef{paLimit}{\mathsf{L}}_{p}$. Then (1)~$\LeanRef{personalAllowance}{\mathsf{PA}}_{p}(\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p}) = 0$ and (2)~$\LeanRef{personalAllowance}{\mathsf{PA}}_{p}(\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p} - 200) = 1$.}
+\LeanProse{Let $p \in \LeanRef{Params}{\mathit{Params}}$. Assume $p \LeanRef{hrlOverride/6500a6}{\text{ uses the s.\,10(5A) formula}}$, $0 \LeanRef{LT.lt}{<} \LeanRef{pa}{\mathsf{A}}_{p}$ and $0 \LeanRef{LE.le}{\le} \LeanRef{paLimit}{\mathsf{L}}_{p}$. Then (1)~$\LeanRef{personalAllowance}{\mathsf{PA}}_{p}(\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p}) \LeanRef{Eq}{=} 0$ and (2)~$\LeanRef{personalAllowance}{\mathsf{PA}}_{p}(\LeanRef{Pounds.pence}{\tpounds} \LeanRef{hrl}{\mathsf{HRL}}_{p} \LeanRef{HSub.hSub}{-} 200) \LeanRef{Eq}{=} 1$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=W-x3taSuA3]{UkTax.Typed.class1_eq}{Class 1 on the model, with units}
+\begin{leantheorem}[sum=DbAumVOUIy]{UkTax.Typed.class1_eq}{Class 1 on the model, with units}
 \label{thm:UkTax.Typed.class1_eq}
-\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$ and $x \in \LeanRef{Person}{\mathit{Person}}$. Then $\LeanRef{class1}{\mathsf{Class1}}^{r}(x) = \begin{cases} \LeanRef{class1Of}{\mathsf{NI}(}\LeanRef{mk}{\langle} \LeanRef{Person.employment}{\mathit{wages}(}x) \LeanRef{mk}{\rangle}\LeanRef{pos}{^{\mathsf{+}}}) & \text{if } \LeanRef{Person.age}{\mathit{age}(}x) < 66 \\ 0 & \text{otherwise} \end{cases}$.}
+\LeanProse{Let $r \in \LeanRef{Reading}{\mathit{Reading}}$ and $x \in \LeanRef{Person}{\mathit{Person}}$. Then $\LeanRef{class1}{\mathsf{Class1}}^{r}(x) \LeanRef{Eq}{=} \begin{cases} \LeanRef{class1Of}{\mathsf{NI}(}\LeanRef{mk}{\langle} \LeanRef{Person.employment}{\mathit{wages}(}x) \LeanRef{mk}{\rangle}\LeanRef{pos}{^{\mathsf{+}}}) & \text{if } \LeanRef{Person.age}{\mathit{age}(}x) \LeanRef{LT.lt}{<} 66 \\ 0 & \text{otherwise} \end{cases}$.}
 \end{leantheorem}
 
 The individuals, households and parameters themselves are left as the model
@@ -770,24 +772,56 @@ The notation of the note, each entry with the Lean constant it stands for,
 grouped by where the constant is defined: the model's own (\textit{UkTax})
 and Lean's.
 
-\begin{leannotation}[sum=68cFRYEviy, dflt=tFZhqYzV1c]{Notation}{The notation of the note}
+\begin{leannotation}[sum=S47EdHiqPW, dflt=D0bBiqhrwf]{Notation}{The notation of the note}
 {\footnotesize\setlength{\linewidth}{.7\linewidth}
 \begin{LeanVocabulary}
 \multicolumn{3}{@{}l}{\textit{Lean}}\\
+\LeanIndexRow{And}{Prop → Prop → Prop}$a \wedge b$ & \texttt{And} & \LeanCode{%
+\LeanSort{Prop} → \LeanSort{Prop} → \LeanSort{Prop}} & \leanslot{And/0}{\LeanCodeInline{And a b}, or \LeanCodeInline{a ∧ b}, is the conjunction of propositions}\\
+\LeanIndexRow{Eq}{\{α : Sort u\_1\} → α → α → Prop}$a = b$ & \texttt{Eq} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Sort} \LeanBound{u\_1}\} → \LeanBound{α} → \LeanBound{α} → \LeanSort{Prop}} & \leanslot{Eq/0}{The equality relation}\\
 \LeanIndexRow{Fin}{Nat → Type}$\mathbb{N}_{<n}$ & \texttt{Fin} & \LeanCode{%
 \LeanConst{Nat} → \LeanSort{Type}} & \leanslot{Fin/0}{Natural numbers less than some upper bound}\\
 \LeanIndexRow{Fin.val}{\{n : Nat\} → Fin n → Nat}$j$ & \texttt{Fin.\allowbreak val} & \LeanCode{%
 \{\LeanBound{n} : \LeanConst{Nat}\} → \LeanConst{Fin} \LeanBound{n} → \LeanConst{Nat}} & \leanslot{Fin.val/0}{The number that is strictly less than \LeanCodeInline{n}}\\
-\LeanIndexRow{HAdd.hAdd}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HAdd α β γ] → α → β → γ}\LeanRuleType{HAdd.hAdd/cbbc31}{Int → Int → Int}$a \mathbin{+} b$ & \texttt{HAdd.\allowbreak hAdd} & \LeanCode{%
-\LeanConst{Int} → \LeanConst{Int} → \LeanConst{Int}} & \leanslot{HAdd.hAdd/0}{\LeanCodeInline{a + b} computes the sum of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
-\LeanIndexRow{HMul.hMul}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HMul α β γ] → α → β → γ}\LeanRuleType{HMul.hMul/8ba6a5}{Int → Int}$\pounds y$ & \texttt{HMul.\allowbreak hMul} & \LeanCode{%
-\LeanConst{Int} → \LeanConst{Int}} & \leanslot{HMul.hMul/0}{The amount $y$ pounds in pence, $100 \cdot y$, as the theorems write it}\\
-\LeanIndexRow{HSub.hSub}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HSub α β γ] → α → β → γ}\LeanRuleType{HSub.hSub/99fe64}{Int → Int → Int}$a \mathbin{-} b$ & \texttt{HSub.\allowbreak hSub} & \LeanCode{%
-\LeanConst{Int} → \LeanConst{Int} → \LeanConst{Int}} & \leanslot{HSub.hSub/0}{\LeanCodeInline{a - b} computes the difference of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
+\LeanIndexRow{HAdd.hAdd}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HAdd α β γ] → α → β → γ}$a + b$ & \texttt{HAdd.\allowbreak hAdd} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HAdd} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HAdd.hAdd/0}{\LeanCodeInline{a + b} computes the sum of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
+\LeanRuleType{HAdd.hAdd/cbbc31}{Int → Int → Int}$a \mathbin{+} b$ & \texttt{HAdd.\allowbreak hAdd} & \LeanCode{%
+\LeanConst{Int} → \LeanConst{Int} → \LeanConst{Int}} & \leanslot{HAdd.hAdd/1}{\LeanCodeInline{a + b} computes the sum of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
+\LeanIndexRow{HDiv.hDiv}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HDiv α β γ] → α → β → γ}$a / b$ & \texttt{HDiv.\allowbreak hDiv} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HDiv} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HDiv.hDiv/0}{\LeanCodeInline{a / b} computes the result of dividing \LeanCodeInline{a} by \LeanCodeInline{b}}\\
+\LeanIndexRow{HMod.hMod}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HMod α β γ] → α → β → γ}$a \bmod b$ & \texttt{HMod.\allowbreak hMod} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HMod} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HMod.hMod/0}{\LeanCodeInline{a \% b} computes the remainder upon dividing \LeanCodeInline{a} by \LeanCodeInline{b}}\\
+\LeanIndexRow{HMul.hMul}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HMul α β γ] → α → β → γ}$a \cdot b$ & \texttt{HMul.\allowbreak hMul} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HMul} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HMul.hMul/0}{The amount $y$ pounds in pence, $100 \cdot y$, as the theorems write it}\\
+\LeanRuleType{HMul.hMul/8ba6a5}{Int → Int}$\pounds y$ & \texttt{HMul.\allowbreak hMul} & \LeanCode{%
+\LeanConst{Int} → \LeanConst{Int}} & \leanslot{HMul.hMul/1}{\LeanCodeInline{a * b} computes the product of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
+\LeanIndexRow{HSub.hSub}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HSub α β γ] → α → β → γ}$a - b$ & \texttt{HSub.\allowbreak hSub} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HSub} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HSub.hSub/0}{\LeanCodeInline{a - b} computes the difference of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
+\LeanRuleType{HSub.hSub/99fe64}{Int → Int → Int}$a \mathbin{-} b$ & \texttt{HSub.\allowbreak hSub} & \LeanCode{%
+\LeanConst{Int} → \LeanConst{Int} → \LeanConst{Int}} & \leanslot{HSub.hSub/1}{\LeanCodeInline{a - b} computes the difference of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
+\LeanIndexRow{Int}{Type}$\mathbb{Z}$ & \texttt{Int} & \LeanCode{%
+\LeanSort{Type}} & \leanslot{Int/0}{The integers}\\
+\LeanIndexRow{LE.le}{\{α : Type u\} → [self : LE α] → α → α → Prop}$a \le b$ & \texttt{LE.\allowbreak le} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → [\LeanBound{self} : \LeanConst{LE} \LeanBound{α}] → \LeanBound{α} → \LeanBound{α} → \LeanSort{Prop}} & \leanslot{LE.le/0}{The less-equal relation: \LeanCodeInline{x ≤ y}   Conventions for notations in identifiers:   * The recommended spelling of \LeanCodeInline{≤} in identifiers is \LeanCodeInline{le}}\\
+\LeanIndexRow{LT.lt}{\{α : Type u\} → [self : LT α] → α → α → Prop}$a < b$ & \texttt{LT.\allowbreak lt} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → [\LeanBound{self} : \LeanConst{LT} \LeanBound{α}] → \LeanBound{α} → \LeanBound{α} → \LeanSort{Prop}} & \leanslot{LT.lt/0}{The less-than relation: \LeanCodeInline{x < y}   Conventions for notations in identifiers:   * The recommended spelling of \LeanCodeInline{<} in identifiers is \LeanCodeInline{lt}}\\
 \LeanIndexRow{List.replicate}{\{α : Type u\} → Nat → α → List α}$[a, \dots, a]_{n}$ & \texttt{List.\allowbreak replicate} & \LeanCode{%
 \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \LeanConst{Nat} → \LeanBound{α} → \LeanConst{List} \LeanBound{α}} & \leanslot{List.replicate/0}{Creates a list that contains \LeanCodeInline{n} copies of \LeanCodeInline{a}}\\
+\LeanIndexRow{Max.max}{\{α : Type u\} → [self : Max α] → α → α → α}$\max(a, b)$ & \texttt{Max.\allowbreak max} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → [\LeanBound{self} : \LeanConst{Max} \LeanBound{α}] → \LeanBound{α} → \LeanBound{α} → \LeanBound{α}} & \leanslot{Max.max/0}{Returns the greater of its two arguments}\\
+\LeanIndexRow{Membership.mem}{\{α : outParam (Type u)\} → \{γ : Type v\} → [self : Membership α γ] → γ → α → Prop}$b \in a$ & \texttt{Membership.\allowbreak mem} & \LeanCode{%
+\{\LeanBound{α} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{u})\} → \{\LeanBound{γ} : \LeanSort{Type} \LeanBound{v}\} → [\LeanBound{self} : \LeanConst{Membership} \LeanBound{α} \LeanBound{γ}] → \LeanBound{γ} → \LeanBound{α} → \LeanSort{Prop}} & \leanslot{Membership.mem/0}{The membership relation \LeanCodeInline{a ∈ s : Prop} where \LeanCodeInline{a : α}, \LeanCodeInline{s : γ}}\\
+\LeanIndexRow{Min.min}{\{α : Type u\} → [self : Min α] → α → α → α}$\min(a, b)$ & \texttt{Min.\allowbreak min} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → [\LeanBound{self} : \LeanConst{Min} \LeanBound{α}] → \LeanBound{α} → \LeanBound{α} → \LeanBound{α}} & \leanslot{Min.min/0}{Returns the lesser of its two arguments}\\
+\LeanIndexRow{Nat.cast}{\{R : Type u\} → [NatCast R] → Nat → R}$a$ & \texttt{Nat.\allowbreak cast} & \LeanCode{%
+\{\LeanBound{R} : \LeanSort{Type} \LeanBound{u}\} → [\LeanConst{NatCast} \LeanBound{R}] → \LeanConst{Nat} → \LeanBound{R}} & \leanslot{Nat.cast/0}{The canonical homomorphism \LeanCodeInline{Nat → R}}\\
 \LeanIndexRow{Neg.neg}{\{α : Type u\} → [self : Neg α] → α → α}\LeanRuleType{Neg.neg/c105f4}{\{β : Type u\_1\} → \{γ : Type u\_2\} → \{α : Type u\_3\} → β → γ → α}$\left\lceil \frac{a}{b} \right\rceil$ & \texttt{Neg.\allowbreak neg} & \LeanCode{%
 \{\LeanBound{β} : \LeanSort{Type} \LeanBound{u\_1}\} → \{\LeanBound{γ} : \LeanSort{Type} \LeanBound{u\_2}\} → \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u\_3}\} → \LeanBound{β} → \LeanBound{γ} → \LeanBound{α}} & \leanslot{Neg.neg/0}{\LeanCodeInline{-a} computes the negative or opposite of \LeanCodeInline{a}}\\
+\LeanIndexRow{OfNat.ofNat}{\{α : Type u\} → (x : Nat) → [self : OfNat α x] → α}$a$ & \texttt{OfNat.\allowbreak ofNat} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → (\LeanBound{x} : \LeanConst{Nat}) → [\LeanBound{self} : \LeanConst{OfNat} \LeanBound{α} \LeanBound{x}] → \LeanBound{α}} & \leanslot{OfNat.ofNat/0}{The \LeanCodeInline{OfNat.ofNat} function is automatically inserted by the parser when the user writes a numeric literal like \LeanCodeInline{1 : α}}\\
+\LeanIndexRow{Or}{Prop → Prop → Prop}$a \vee b$ & \texttt{Or} & \LeanCode{%
+\LeanSort{Prop} → \LeanSort{Prop} → \LeanSort{Prop}} & \leanslot{Or/0}{\LeanCodeInline{Or a b}, or \LeanCodeInline{a ∨ b}, is the disjunction of propositions}\\
 \LeanIndexRow{ite}{\{α : Sort u\} → (c : Prop) → [h : Decidable c] → α → α → α}\LeanRuleType{ite/763ef2}{Prop → Int → Int → Int}$\begin{cases} a & c \\ b & \text{else} \end{cases}$ & \texttt{ite} & \LeanCode{%
 \LeanSort{Prop} → \LeanConst{Int} → \LeanConst{Int} → \LeanConst{Int}} & \leanslot{ite/0}{\LeanCodeInline{if c then t else e} is notation for \LeanCodeInline{ite c t e}, "if-then-else", which decides to return \LeanCodeInline{t} or \LeanCodeInline{e} depending on whether \LeanCodeInline{c} is true or false}\\
 \multicolumn{3}{@{}l}{\textit{UkTax}}\\
