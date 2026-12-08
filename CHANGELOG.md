@@ -5,6 +5,14 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The laws of the sort algebra, proved (#160, docs/notation-types.md,
+  property 3): `SpliceModel.Sorts` proves of `STerm` that a sort cut at a
+  depth is below the sort and no deeper than asked, that a sort within its
+  depth is its own cut, and that compatibility is monotone under the
+  order, so a sort compatible with another stays so when either is cut.
+  `extract/test/ExtractTest/SortLaws.lean` keeps testing what passes
+  through text: that a sort parses back, and the laws of `bind` and
+  `expected`.
 - A constant's type where the reader meets it (#157, docs/constant-types.md).
   The index of notation (the `vocabulary` view) gains a column with each
   constant's type as Lean prints it (`types=false` leaves it out), and each
