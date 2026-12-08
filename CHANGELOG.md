@@ -5,6 +5,12 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- `imprimatur build` warns of two notation rules that print alike at
+  compatible sorts, neither a synonym (#99; docs/notation-types.md,
+  property 4): the same tokens with holes at the same places, and the
+  result's sort and each hole's compatible under the sort algebra, so
+  every formula either prints is ambiguous. Once per export, over the
+  project's rules and the packs' (`Validate.alikeRules`).
 - The laws of the sort algebra, proved (#160, docs/notation-types.md,
   property 3): `SpliceModel.Sorts` proves of `STerm` that a sort cut at a
   depth is below the sort and no deeper than asked, that a sort within its

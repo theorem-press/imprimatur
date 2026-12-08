@@ -251,6 +251,10 @@ paper.tex:58:1: warning[unfaithful-rendering]: Stlc.Tm.swap (math|def=): ambiguo
   by `prec := 100  assoc := none` on both application and swapping.
 - **Distinct templates.** Two constants written alike, at the same sort,
   cannot be told apart. Write them differently, or accept the pun.
+  `imprimatur build` warns of two rules that print alike at compatible
+  sorts before any formula is rendered (*rules `PSSVal` and `PSSShapeVal`
+  print alike … every formula they print is ambiguous*): mark one
+  `synonym` if it is the other by definition, or give it its own symbol.
 - **Coercions.** A template that is a bare variable (`Tm.var x => #x`) is
   invisible. Coercions in both directions between two sorts make every
   formula over them ambiguous.
