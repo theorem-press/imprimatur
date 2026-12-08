@@ -29,14 +29,14 @@
     {"key": "Progress", "env": "leantheorem", "view": "prose", "label": "thm:Progress", "order": 30},
     {"key": "Stlc.ex_stuck", "env": "leanexample", "view": "prose", "label": "ex:Stlc.ex_stuck", "order": 31},
     {"key": "Conventions", "env": "leanconventions", "view": "conventions", "order": 33},
-    {"key": "Notation", "env": "leannotation", "view": "vocabulary|scope=all", "order": 34}],
+    {"key": "Notation", "env": "leannotation", "view": "vocabulary|scope=all|packs=true", "order": 34}],
     "labels": [
     {"name": "rule:#1", "order": 1},
     {"name": "app:notation", "order": 32}]},
   "requests": {
     "Conventions": {"views": ["conventions"]},
     "Equivariance": {"views": ["prose"]},
-    "Notation": {"views": ["vocabulary|scope=all"]},
+    "Notation": {"views": ["vocabulary|scope=all|packs=true"]},
     "Preservation": {"views": ["prose"]},
     "Progress": {"views": ["prose"]},
     "Stlc.Alpha": {"views": ["rules"]},
