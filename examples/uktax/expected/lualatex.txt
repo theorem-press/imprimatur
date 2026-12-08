@@ -607,14 +607,7 @@ a + b HAdd.hAdd Int → Int →
 Int
 a + b computes the
 sum of a and b
-£y HMul.hMul {α : Type u}
-→ {β : Type
-v} → {γ :
-outParam (Type
-w)} → [self :
-HMul α β γ] →
-α → β → γ
-The amount y
+£y HMul.hMul Int → Int The amount y
 pounds in pence,
 100 · y, as the
 theorems write it
@@ -631,9 +624,11 @@ a
  a
 b
 
-Neg.neg {α : Type u}
-→ [self : Neg
-α] → α → α
+Neg.neg {β : Type u_1}
+→ {γ : Type
+u_2} → {α :
+Type u_3} → β
+→ γ → α
 -a computes the
 negative or oppo-
 site of a
@@ -651,16 +646,15 @@ or e depending on
 whether c is true
 or false
 UkTax
-hwages £wi Adult.mk Nat → Int →
-Int → Int →
-Bool → Adult
-An adult of a
+hwages £wi Adult.mk Int → Adult An adult of a
 household, with
 wages in pounds
-PSA(x) psa Charged → Int The savings al-
+PSA(x) psa Person → Int The savings al-
 lowance applied (s.
 12B), in pence
-PSAr(x) psa Charged → Int The savings al-
+PSAr(x) psa Reading →
+Person → Int
+The savings al-
 lowance applied
 under a reading
 taxl(c1, c2, t) tax Limits → Int
@@ -675,22 +669,11 @@ couple chooses
 together, as it
 touches one of
 them
-couple(as) Household.mk String → Nat
-→ List Adult
-→ Bool → List
-Nat → Int →
-Int → Int →
-Int → Int →
-Int → Bool →
+couple(as) Household.mk List Adult →
 Household
 A married couple
-couple(as, dividends £d) Household.mk String → Nat
-→ List Adult
-→ Bool → List
-Nat → Int →
-Int → Int →
-Int → Int →
-Int → Bool →
+couple(as, dividends £d) Household.mk List Adult →
+Int →
 Household
 A married couple
 with joint divi-
@@ -767,9 +750,7 @@ Pounds
 The higher rate
 limit in pounds
 (section 10(5A))
-p uses the s. 10(5A) formula hrlOverride Params →
-Option Int
-Before 2023-24 the
+p uses the s. 10(5A) formula hrlOverride Params → Prop Before 2023-24 the
 higher rate limit
 was a figure, not
 the formula
@@ -812,67 +793,31 @@ come (ITEPA 2003
 Part 2); also the
 earnings for Class 1
 contributions
-hgift £gi Person.mk Nat → Bool →
-Bool → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Person
-An individual with
+hgift £gi Person.mk Int → Person An individual with
 the named incomes
 and payments in
 pounds; every other
 field at its default
-hinterest £i, dividends £di Person.mk Nat → Bool →
-Bool → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Int →
+hinterest £i, dividends £di Person.mk Int → Int →
+Person
+The same
+hwages £e, dividends £d, pension £ci Person.mk Int → Int →
 Int → Person
 The same
-hwages £e, dividends £d, pension £ci Person.mk Nat → Bool →
-Bool → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Person
+hwages £e, gains £gi Person.mk Int → Int →
+Person
 The same
-hwages £e, gains £gi Person.mk Nat → Bool →
-Bool → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Person
+hwages £e, interest £ii Person.mk Int → Int →
+Person
 The same
-hwages £e, interest £ii Person.mk Nat → Bool →
-Bool → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Person
-The same
-Scothwages £ei Person.mk Nat → Bool →
-Bool → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Int →
-Int → Person
-A Scottish taxpayer
+Scothwages £ei Person.mk Int → Person A Scottish taxpayer
 with wages; every
 other field at its de-
 fault
 N(x) Person.nonSavings Person → Int Non-savings in-
 come (Step 1), in
 pence
-CGT(x) cgt PersonResult →
-Int
-Capital gains tax
+CGT(x) cgt Person → Int Capital gains tax
 (TCGA 1992 ss.
 1H to 1K), in ticks
 Class1r
@@ -883,20 +828,16 @@ Int
 Primary Class 1
 contributions, in
 ticks
-IT(x) liability PersonResult →
-Int
-The liability to in-
+IT(x) liability Person → Int The liability to in-
 come tax (Step 7),
 without the child
 benefit charge, in
 ticks
-ITr(x) liability PersonResult →
-Int
+ITr(x) liability Reading →
+Person → Int
 The same under a
 reading
-income(x) totalIncome PersonResult →
-Int
-Total income (Step
+income(x) totalIncome Person → Int Total income (Step
 1), in pence
 Reading Reading Type A reading of the
 statute, where its
@@ -1055,7 +996,7 @@ of [a, b] that lies
 above lo
 kbk∞
 lo above Int → Int →
-Int → Int
+Int
 Length of the part
 of [a, b] that lies
 above lo
@@ -1136,8 +1077,7 @@ in [lo, hi] (0 if
 they do not meet)
 kbkhi
 lo overlap Int → Int →
-Int → Int →
-Int
+Int → Int
 Length of the part
 of [a, b] that lies
 in [lo, hi] (0 if

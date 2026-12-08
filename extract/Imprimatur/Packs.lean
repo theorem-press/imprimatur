@@ -33,8 +33,10 @@ namespace Imprimatur.Packs
 open Lean
 
 /-- A rule over a constant's explicit arguments, named `#a`, `#b`, … in order.
-Packs are not elaborated, so the sorts the validator reads them at
-(DESIGN §18.3) are given: what the rule renders, and its arguments. -/
+Packs are not elaborated here, so the sorts the validator reads them at
+(DESIGN §18.3) may be given: what the rule renders, and its arguments. What
+is left unknown (`*`) comes from Lean's type of the constant in the
+project's environment (`Entry.packRules`, docs/notation-types.md). -/
 def rule (pack : String) (head : Name) (arity : Nat) (template : String)
     (prec : Nat := 1024) (assoc : String := "left") (breakBefore : Bool := false)
     (sort : String := "*") (holes : String := "*") : NotationRule :=

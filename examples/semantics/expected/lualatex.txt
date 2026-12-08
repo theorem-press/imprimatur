@@ -174,15 +174,19 @@ The notation, grouped by where it is defined: the paper’s own (Stlc) and
 Lean’s. Each is written as the paper writes it, with the Lean constant it stands
 for.
 Lean
-Γ, x:τ List.cons {α : Type u} → α →
-List α → List α
+Γ, x:τ List.cons {α : Type u_1} → {β
+: Type u_2} → α → β
+→ List (α × β) →
+List (α × β)
 The list whose first ele-
 ment is head, where tail
 is the rest of the list
 Stlc
 e =α e0
 Alpha Tm → Tm → Prop α-equivalence
-x:τ Atom Type Names of variables
+x:τ Atom Atom → Ty → List
+(Atom × Ty)
+Names of variables
 Name Atom Type Names of variables
 Context Ctx Type Contexts: names with
 their types, the most re-
@@ -194,9 +198,7 @@ a context
 Γ ` e : τ HasType Ctx → Tm → Ty →
 Prop
 Typing
-` e : τ HasType Ctx → Tm → Ty →
-Prop
-Typing
+` e : τ HasType Tm → Ty → Prop Typing
 v ∈ Val IsValue Tm → Prop Values
 v /
 ∈ Val IsValue Tm → Prop Values
