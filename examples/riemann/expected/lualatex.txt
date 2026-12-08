@@ -321,19 +321,11 @@ definitions; in particular, ζ is Mathlib’s riemannZeta, whose value at 1 is t
 reason for the clause s 6= 1 above.
 Lean
 1
-2 HDiv.hDiv {α : Type u} → {β :
-Type v} → {γ :
-outParam (Type w)} →
-[self : HDiv α β γ]
-→ α → β → γ
-a / b computes the
+2 HDiv.hDiv R a / b computes the
 sult of dividing a by
 N−s
-HPow.hPow {α : Type u} → {β :
-Type v} → {γ :
-outParam (Type w)} →
-[self : HPow α β γ]
-→ α → β → γ
+HPow.hPow {α : Type u} → N →
+α → C
 a ˆ b computes a to
 power of b
 a • b HSMul.hSMul {α : Type u} → {β :
@@ -343,7 +335,7 @@ outParam (Type w)} →
 → α → β → γ
 a • b computes
 product of a and b
-s 6= −2(n + 1) for every n ∈ N Not Prop → Prop Not p, or ¬p, is the ne
+s 6= −2(n + 1) for every n ∈ N Not C → Prop Not p, or ¬p, is the ne
 tion of p
 (a if c, else b) ite Prop → C → C → C if c then t else e is
 tation for ite c t e,
@@ -566,10 +558,11 @@ MeasurableSpace α} →
 MeasureTheory.Measure
 α → (α → G) → G
 The Bochner integra
-a QuotientAddGroup.mk {α : Type u_1} →
-[inst : AddGroup α]
-→ {s : AddSubgroup
-α} → α → α / s
+a QuotientAddGroup.mk {inst : AddGroup R}
+→ {self : OfNat R 1}
+→ R → R /
+AddSubgroup.
+zmultiples 1
 The canonical m
 from an AddGroup α
 the quotient α / s
@@ -756,15 +749,8 @@ tion ζ(s)
 ζ(s) riemannZeta C → C The Riemann zeta fu
 tion ζ(s)
 P
-n∈Z f tsum {α : Type u_4} → {β
-: Type u_5} →
-[AddCommMonoid α] →
-[TopologicalSpace α]
-→ (β → α) →
-optParam
-(SummationFilter β)
-(SummationFilter.
-unconditional β) → α
+n∈Z f tsum {α : Type u} → (Z →
+α) → α
 P
 ’ i, f i is the unc
 ditional sum of f if it

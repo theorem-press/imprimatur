@@ -13,6 +13,14 @@ All notable changes to imprimatur are recorded here. Versions follow
   `extract/test/ExtractTest/SortLaws.lean` keeps testing what passes
   through text: that a sort parses back, and the laws of `bind` and
   `expected`.
+- One signature per notation rule (#160, docs/notation-types.md). A rule's
+  pattern is elaborated once (`Pat.withSignature`); the sorts the validator
+  reads it at are read off that signature, and the index of notation and
+  the tooltips show it, for a binder's rule too (`∃ x, p` has
+  `{α : Sort u} → (α → Prop) → Prop`, so its links are keyed `Exists/hash`).
+  A pack rule's sorts come from Lean's type of its constant where the pack
+  leaves them unknown, and `imprimatur build` warns of a stated sort that
+  Lean's type contradicts. Renderings and validation are unchanged.
 - A constant's type where the reader meets it (#157, docs/constant-types.md).
   The index of notation (the `vocabulary` view) gains a column with each
   constant's type as Lean prints it (`types=false` leaves it out), and each

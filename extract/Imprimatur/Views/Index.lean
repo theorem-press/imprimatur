@@ -271,9 +271,9 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     -- its own signature, which its links' tooltip gives, under the key the
     -- links use.
     let (code, ruleType) ← if !r.pat.ownSignature then pure (code, "") else
-      match ← r.pat.signature? with
-      | some sig =>
-        let (c, p) ← typeCodeOf sig #[]
+      match ← r.pat.signature with
+      | some (sig, params) =>
+        let (c, p) ← typeCodeOf sig (params.map (·.toString))
         pure (c, s!"\\LeanRuleType\{{r.refKey (TeX.escape shown.toString)}}\{{p}}")
       | none => pure (code, "")
     let typeCol := if types then s!" & {code}" else ""
