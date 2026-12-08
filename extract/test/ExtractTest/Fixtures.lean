@@ -496,11 +496,40 @@ unsafe def signatureTest : TestM Unit := group "signature" do
   check "extract/index/binder-signature-open"
     ((index.splitOn "\\LeanRuleType{Exists/ce8559}{\\{α : Sort u\\} → (α → Prop) → Prop}").length == 2) index
 
+/-- A rule's signature against a match (docs/notation-types.md, property
+1), on the `Notation` fixture's `double n` (`double : Nat → Nat`): a match
+at the right types passes, a variable at another type is reported, and so
+is a result of another type. -/
+unsafe def signatureCheckTest : TestM Unit := group "signature-check" do
+  let f := (fixtures.find? (·.dir == "Notation")).get!
+  let dir := fixturesDir / f.dir
+  let lib := dir / ".lake" / "build" / "lib" / "lean"
+  initSearchPath (← findSysroot) [lib]
+  let env ← Compat.importPrivate #[f.module]
+  let some r := (projectRules env).find? fun r => r.pat.head == `Notation.double && r.variant.isNone
+    | check "extract/signature/rule-found" false "no rule for Notation.double"
+  let run {α : Type} (x : MetaM α) : IO α := do
+    let (a, _) ← (x.run' {} {}).toIO { fileName := "<signature>", fileMap := default } { env }
+    return a
+  let (ok, wrongVar, wrongResult) ← run do
+    let two := mkNatLit 2
+    let e ← Lean.Meta.mkAppM `Notation.double #[two]
+    let ok ← r.pat.signatureMismatch #[(`n, two)] e
+    let wrongVar ← r.pat.signatureMismatch #[(`n, mkConst ``Bool.true)] e
+    let wrongResult ← r.pat.signatureMismatch #[(`n, two)] (mkConst ``Bool.true)
+    return (ok, wrongVar, wrongResult)
+  checkEq "extract/signature/match-holds" ok none
+  check "extract/signature/variable-mismatch"
+    ((wrongVar.getD "").startsWith "n is true : Bool, where the signature has Nat") (wrongVar.getD "none")
+  check "extract/signature/result-mismatch"
+    ((wrongResult.getD "").startsWith "the result is of type Bool, where the signature has Nat") (wrongResult.getD "none")
+
 /-- The fixture tests, in parts. Each imports a Lean environment, and
 environments accumulate in a process, so the driver (`ExtractTests.lean`)
 runs each part in a process of its own (`--part NAME`). -/
 unsafe def parts : Array (String × TestM Unit) :=
   #[("drift", driftTest), ("index", indexTest), ("signature", signatureTest),
+    ("signature-check", signatureCheckTest),
     ("categories", categoriesTest), ("plain", plainTest),
     ("challenges", challengeTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
 

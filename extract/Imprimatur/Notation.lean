@@ -540,6 +540,27 @@ where
       ty := b.instantiate1 a
     return e
 
+/-- What a pattern's signature says of a match that is not so
+(docs/notation-types.md, property 1): the pattern's variables at the types
+the match binds them to, a variable whose type does not unify with its
+binder's, or the result whose type does not unify with the signature's.
+`none` when the signature holds of the match, or cannot be found. The
+unification binds the types the pattern leaves open, so the variables of
+`a = b` must agree. -/
+def Pat.signatureMismatch (p : Pat) (bs : Array (Name × Expr)) (e : Expr) : MetaM (Option String) := do
+  let r ← withNewMCtxDepth do p.withSignature fun xs ty _ => do
+    for (n, x) in xs do
+      let some (_, b) := bs.find? (·.1 == n) | continue
+      let want ← inferType x
+      let have_ ← inferType b
+      unless ← isDefEq want have_ do
+        return some s!"{n} is {← ppExpr b} : {← ppExpr (← instantiateMVars have_)}, where the signature has {← ppExpr (← instantiateMVars want)}"
+    let have_ ← inferType e
+    unless ← isDefEq ty have_ do
+      return some s!"the result is of type {← ppExpr (← instantiateMVars have_)}, where the signature has {← ppExpr (← instantiateMVars ty)}"
+    return none
+  return r.getD none
+
 /-- The sorts of a pattern's holes and of its result (DESIGN §18.3), read
 off its signature by `sortKey`: a universe a hole has stays (`Sort`, a
 type; `Sort*`, a type or a proposition); the result's stays only when it
