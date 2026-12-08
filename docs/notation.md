@@ -204,7 +204,10 @@ papers use most, are shipped with imprimatur, and selected with
 names its constants rather than elaborating them, so imprimatur depends on
 no library; a rule for a constant the project's environment lacks is
 dropped before the read-back grammar is built, so an unused pack costs
-nothing.
+nothing. The sorts a pack rule is read back at come from Lean's type of
+its constant in the project's environment where the pack leaves them
+unknown; a sort the pack states stays, and one that Lean's type
+contradicts is a warning of `imprimatur build` (docs/notation-types.md).
 
 | Pack | Covers |
 |---|---|

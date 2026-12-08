@@ -75,9 +75,9 @@ variant of the derivative, $\theta''$, is what the odd kernel below needs.
 \[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau) &= \LeanRef{exp}{e}^{2 \cdot \LeanRef{ofReal/387f4}{\pi} \cdot \mathrm{i} \cdot n \cdot z + \LeanRef{ofReal/387f4}{\pi} \cdot \mathrm{i} \cdot n^{2} \cdot \tau}\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=Ig3F2xREcv]{jacobiTheta₂}{Jacobi's theta function}
+\begin{leandefinition}[def, sum=_gRBOzOTeI]{jacobiTheta₂}{Jacobi's theta function}
 \label{def:jacobiThetau2082}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂}{\theta(}z, \tau) &= \LeanRef{tsum}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂}{\theta(}z, \tau) &= \LeanRef{tsum/f73f86}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau)\end{aligned}}\]
 \end{leandefinition}
 
 \begin{leandefinition}[def, sum=Kq768O-mqY]{jacobiTheta₂'_term}{The terms of its derivative}
@@ -85,9 +85,9 @@ variant of the derivative, $\theta''$, is what the odd kernel below needs.
 \[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'\_term}{\theta'}_{n}(z, \tau) &= 2 \cdot \LeanRef{ofReal/387f4}{\pi} \cdot \mathrm{i} \cdot n \cdot \LeanRef{jacobiTheta₂\_term}{\theta}_{n}(z, \tau)\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=Dy-eQPbpEJ]{jacobiTheta₂'}{The derivative of the theta function}
+\begin{leandefinition}[def, sum=lfMArZpBts]{jacobiTheta₂'}{The derivative of the theta function}
 \label{def:jacobiThetau2082'}
-\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'}{\theta'(}z, \tau) &= \LeanRef{tsum}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂'\_term}{\theta'}_{n}(z, \tau)\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{jacobiTheta₂'}{\theta'(}z, \tau) &= \LeanRef{tsum/f73f86}{\sum}_{n \in \mathbb{Z}} \LeanRef{jacobiTheta₂'\_term}{\theta'}_{n}(z, \tau)\end{aligned}}\]
 \end{leandefinition}
 
 \begin{leandefinition}[def, sum=CSxtluMFEd]{HurwitzZeta.jacobiTheta₂''}{A variant of the derivative}
@@ -127,9 +127,9 @@ is the product of a complex number $z$ and a vector $v$ of $E$, Lean's
 scalar multiplication, written apart from the product of two numbers since
 a complex number times a complex number is both.
 
-\begin{leandefinition}[def, sum=SFPNa1NGRJ]{mellin}{The Mellin transform}
+\begin{leandefinition}[def, sum=c9zj6A_AMC]{mellin}{The Mellin transform}
 \label{def:mellin}
-\[\LeanMath{\begin{aligned}\LeanRef{mellin}{\mathcal{M}(}f)(s) &= \LeanRef{MeasureTheory.integral}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} t^{s - 1} \LeanRef{HSMul.hSMul}{\bullet} f\,t \LeanRef{MeasureTheory.integral}{\,\mathrm{d}}t\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{mellin}{\mathcal{M}(}f)(s) &= \LeanRef{MeasureTheory.integral/9e402d}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} t^{s - 1} \LeanRef{HSMul.hSMul}{\bullet} f\,t \LeanRef{MeasureTheory.integral/9e402d}{\,\mathrm{d}}t\end{aligned}}\]
 \end{leandefinition}
 
 A pair $P$ of functions related by a functional equation under
@@ -174,9 +174,9 @@ interesting; the two facts are what it proves of the result
 \leancheck[stmt=b784ef196790, sig=ced18950cb7b]{Complex.Gamma}. Deligne's $\Gamma_{\mathbb{R}}$ is the Gamma
 factor of the functional equation.
 
-\begin{leandefinition}[def, sum=PjsoRv3u3g]{Complex.GammaIntegral}{Euler's integral}
+\begin{leandefinition}[def, sum=vtHQmLmqUy]{Complex.GammaIntegral}{Euler's integral}
 \label{def:Complex.GammaIntegral}
-\[\LeanMath{\begin{aligned}\LeanRef{GammaIntegral}{\Gamma^{\!\int}(}s) &= \LeanRef{MeasureTheory.integral}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} \LeanRef{Real.exp}{\exp(}-x) \cdot x^{s - 1} \LeanRef{MeasureTheory.integral}{\,\mathrm{d}}x\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{GammaIntegral}{\Gamma^{\!\int}(}s) &= \LeanRef{MeasureTheory.integral/9e402d}{\int}_{(0\LeanRef{Set.Ioi}{, \infty)}} \LeanRef{Real.exp}{\exp(}-x) \cdot x^{s - 1} \LeanRef{MeasureTheory.integral/9e402d}{\,\mathrm{d}}x\end{aligned}}\]
 \end{leandefinition}
 
 \begin{leanfact}[sum=9lozGf97Db]{Complex.Gamma_eq_integral}{The Gamma function, where the integral converges}
@@ -291,9 +291,9 @@ headline theorem proves that proposition. The claim is stated here with the
 definition unfolded: a zero of $\zeta$ that is not one of the trivial zeros,
 and is not the point $1$, has real part one half.
 
-\begin{leanclaim}[claim, unfold, sum=UgbX6NPqFk]{Riemann.riemannHypothesis}{The Riemann Hypothesis}
+\begin{leanclaim}[claim, unfold, sum=xOyV414ker]{Riemann.riemannHypothesis}{The Riemann Hypothesis}
 \label{claim:Riemann.riemannHypothesis}
-\LeanProse{Let $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}s) = 0$, $s \LeanRef{Not}{\ne -2(}n \LeanRef{Not}{+ 1) \text{ for every }} n \LeanRef{Not}{\in \mathbb{N}}$ and $s \ne 1$. Then $\operatorname{Re}(s) = \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
+\LeanProse{Let $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}s) = 0$, $s \LeanRef{Not/452e43}{\ne -2(}n \LeanRef{Not/452e43}{+ 1) \text{ for every }} n \LeanRef{Not/452e43}{\in \mathbb{N}}$ and $s \ne 1$. Then $\operatorname{Re}(s) = \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
 \end{leanclaim}
 
 Two clauses deserve a word. The trivial zeros are the negative even integers,
@@ -305,9 +305,9 @@ point aside \leancheck[claim, stmt=401b40ce3499, sig=e59b7dfe9392]{Riemann.riema
 written with its hypotheses as an implication rather than inside Mathlib's
 definition, reads the same:
 
-\begin{leanclaim}[claim, sum=T5CuVHs6lt]{Riemann.riemannZeta_eq_zero_re}{The Riemann Hypothesis, restated}
+\begin{leanclaim}[claim, sum=-BiGWsnhu8]{Riemann.riemannZeta_eq_zero_re}{The Riemann Hypothesis, restated}
 \label{claim:Riemann.riemannZeta_eq_zero_re}
-\LeanProse{Let $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}s) = 0$, $s \LeanRef{Not}{\ne -2(}n \LeanRef{Not}{+ 1) \text{ for every }} n \LeanRef{Not}{\in \mathbb{N}}$ and $s \ne 1$. Then $\operatorname{Re}(s) = \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
+\LeanProse{Let $s \in \LeanRef{Complex}{\mathbb{C}}$. Assume $\LeanRef{riemannZeta}{\zeta(}s) = 0$, $s \LeanRef{Not/452e43}{\ne -2(}n \LeanRef{Not/452e43}{+ 1) \text{ for every }} n \LeanRef{Not/452e43}{\in \mathbb{N}}$ and $s \ne 1$. Then $\operatorname{Re}(s) = \LeanRef{HDiv.hDiv/fd9676}{\tfrac{1}{2}}$.}
 \end{leanclaim}
 
 \section{Dirichlet $L$-functions}
@@ -382,17 +382,17 @@ Mathlib's definitions; in particular, $\zeta$ is Mathlib's
 \texttt{riemannZeta}, whose value at $1$ is the reason for the clause
 $s \ne 1$ above.
 
-\begin{leannotation}[sum=MKK9ehDyB1, dflt=AEM4HE8S8F]{Notation}{Index of notation}
+\begin{leannotation}[sum=7P1gTDcz-C, dflt=AEM4HE8S8F]{Notation}{Index of notation}
 \begin{LeanVocabulary}
 \multicolumn{3}{@{}l}{\textit{Lean}}\\
-\LeanIndexRow{HDiv.hDiv}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HDiv α β γ] → α → β → γ}$\tfrac{1}{2}$ & \texttt{HDiv.\allowbreak hDiv} & \LeanCode{%
-\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HDiv} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HDiv.hDiv/0}{\LeanCodeInline{a / b} computes the result of dividing \LeanCodeInline{a} by \LeanCodeInline{b}}\\
-\LeanIndexRow{HPow.hPow}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HPow α β γ] → α → β → γ}$N^{-s}$ & \texttt{HPow.\allowbreak hPow} & \LeanCode{%
-\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HPow} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HPow.hPow/0}{\LeanCodeInline{a \textasciicircum{} b} computes \LeanCodeInline{a} to the power of \LeanCodeInline{b}}\\
+\LeanIndexRow{HDiv.hDiv}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HDiv α β γ] → α → β → γ}\LeanRuleType{HDiv.hDiv/fd9676}{ℝ}$\tfrac{1}{2}$ & \texttt{HDiv.\allowbreak hDiv} & \LeanCode{%
+ℝ} & \leanslot{HDiv.hDiv/0}{\LeanCodeInline{a / b} computes the result of dividing \LeanCodeInline{a} by \LeanCodeInline{b}}\\
+\LeanIndexRow{HPow.hPow}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HPow α β γ] → α → β → γ}\LeanRuleType{HPow.hPow/729ea8}{\{α : Type u\} → ℕ → α → ℂ}$N^{-s}$ & \texttt{HPow.\allowbreak hPow} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → ℕ → \LeanBound{α} → ℂ} & \leanslot{HPow.hPow/0}{\LeanCodeInline{a \textasciicircum{} b} computes \LeanCodeInline{a} to the power of \LeanCodeInline{b}}\\
 \LeanIndexRow{HSMul.hSMul}{\{α : Type u\} → \{β : Type v\} → \{γ : outParam (Type w)\} → [self : HSMul α β γ] → α → β → γ}$a \bullet b$ & \texttt{HSMul.\allowbreak hSMul} & \LeanCode{%
 \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{v}\} → \{\LeanBound{γ} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{w})\} → [\LeanBound{self} : \LeanConst{HSMul} \LeanBound{α} \LeanBound{β} \LeanBound{γ}] → \LeanBound{α} → \LeanBound{β} → \LeanBound{γ}} & \leanslot{HSMul.hSMul/0}{\LeanCodeInline{a • b} computes the product of \LeanCodeInline{a} and \LeanCodeInline{b}}\\
-\LeanIndexRow{Not}{Prop → Prop}$s \ne -2(n + 1) \text{ for every } n \in \mathbb{N}$ & \texttt{Not} & \LeanCode{%
-\LeanSort{Prop} → \LeanSort{Prop}} & \leanslot{Not/0}{\LeanCodeInline{Not p}, or \LeanCodeInline{¬p}, is the negation of \LeanCodeInline{p}}\\
+\LeanIndexRow{Not}{Prop → Prop}\LeanRuleType{Not/452e43}{ℂ → Prop}$s \ne -2(n + 1) \text{ for every } n \in \mathbb{N}$ & \texttt{Not} & \LeanCode{%
+ℂ → \LeanSort{Prop}} & \leanslot{Not/0}{\LeanCodeInline{Not p}, or \LeanCodeInline{¬p}, is the negation of \LeanCodeInline{p}}\\
 \LeanIndexRow{ite}{\{α : Sort u\} → (c : Prop) → [h : Decidable c] → α → α → α}\LeanRuleType{ite/96eaf9}{Prop → ℂ → ℂ → ℂ}$(a \text{ if } c\text{, else } b)$ & \texttt{ite} & \LeanCode{%
 \LeanSort{Prop} → ℂ → ℂ → ℂ} & \leanslot{ite/0}{\LeanCodeInline{if c then t else e} is notation for \LeanCodeInline{ite c t e}, "if-then-else", which decides to return \LeanCodeInline{t} or \LeanCodeInline{e} depending on whether \LeanCodeInline{c} is true or false}\\
 \multicolumn{3}{@{}l}{\textit{Mathlib}}\\
@@ -456,8 +456,8 @@ $\zeta^{+}_{a}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/Hurwit
 \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{self} : \LeanConst{InfSet} \LeanBound{α}] → \LeanConst{Set} \LeanBound{α} → \LeanBound{α}} & \leanslot{InfSet.sInf/0}{Infimum of a set}\\
 \LeanIndexRow{MeasureTheory.integral}{\{α : Type u\_6\} → \{G : Type u\_7\} → [inst : NormedAddCommGroup G] → [NormedSpace ℝ G] → \{x : MeasurableSpace α\} → MeasureTheory.Measure α → (α → G) → G}$\int_{S} f \,\mathrm{d}t$ & \LeanSourceRef[mathlib]{Mathlib/MeasureTheory/Integral/Bochner/Basic.lean}{158}{\texttt{MeasureTheory.\allowbreak integral}} & \LeanCode{%
 \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u\_6}\} → \{\LeanBound{G} : \LeanSort{Type} \LeanBound{u\_7}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{G}] → [\LeanConst{NormedSpace} ℝ \LeanBound{G}] → \{\LeanBound{x} : \LeanConst{MeasurableSpace} \LeanBound{α}\} → \LeanConst{MeasureTheory.Measure} \LeanBound{α} → (\LeanBound{α} → \LeanBound{G}) → \LeanBound{G}} & \leanslot{MeasureTheory.integral/0}{The Bochner integral}\\
-\LeanIndexRow{QuotientAddGroup.mk}{\{α : Type u\_1\} → [inst : AddGroup α] → \{s : AddSubgroup α\} → α → α ⧸ s}$a$ & \LeanSourceRef[mathlib]{Mathlib/GroupTheory/Coset/Defs.lean}{159}{\texttt{QuotientAddGroup.\allowbreak mk}} & \LeanCode{%
-\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{AddGroup} \LeanBound{α}] → \{\LeanBound{s} : \LeanConst{AddSubgroup} \LeanBound{α}\} → \LeanBound{α} → \LeanBound{α} ⧸ \LeanBound{s}} & \leanslot{QuotientAddGroup.mk/0}{The canonical map from an \LeanCodeInline{AddGroup} \LeanCodeInline{α} to the quotient \LeanCodeInline{α ⧸ s}}\\
+\LeanIndexRow{QuotientAddGroup.mk}{\{α : Type u\_1\} → [inst : AddGroup α] → \{s : AddSubgroup α\} → α → α ⧸ s}\LeanRuleType{QuotientAddGroup.mk/ad70eb}{\{inst : AddGroup ℝ\} → \{self : OfNat ℝ 1\} → ℝ → ℝ ⧸ AddSubgroup.zmultiples 1}$a$ & \LeanSourceRef[mathlib]{Mathlib/GroupTheory/Coset/Defs.lean}{159}{\texttt{QuotientAddGroup.\allowbreak mk}} & \LeanCode{%
+\{\LeanBound{inst} : \LeanConst{AddGroup} ℝ\} → \{\LeanBound{self} : \LeanConst{OfNat} ℝ \LeanNumber{1}\} → ℝ → ℝ ⧸ \LeanConst{AddSubgroup.zmultiples} \LeanNumber{1}} & \leanslot{QuotientAddGroup.mk/0}{The canonical map from an \LeanCodeInline{AddGroup} \LeanCodeInline{α} to the quotient \LeanCodeInline{α ⧸ s}}\\
 \LeanIndexRow{Real.exp}{ℝ → ℝ}$\exp(x)$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/Complex/Exponential.lean}{80}{\texttt{Real.\allowbreak exp}} & \LeanCode{%
 ℝ → ℝ} & \leanslot{Real.exp/0}{The real exponential function, defined as the real part of the complex exponential}\\
 \LeanIndexRow{Set.Ioi}{\{α : Type u\_1\} → [Preorder α] → α → Set α}$(a, \infty)$ & \LeanSourceRef[mathlib]{Mathlib/Order/Interval/Set/Defs.lean}{36}{\texttt{Set.\allowbreak Ioi}} & \LeanCode{%
@@ -504,8 +504,8 @@ $\mathcal{M}(f)(s)$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/MellinTransform.l
 ℂ → ℂ} & \leanslot{riemannZeta/0}{The Riemann zeta function \LeanCodeInline{ζ(s)}}\\
 $\zeta(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/RiemannZeta.lean}{121}{\texttt{riemannZeta}} & \LeanCode{%
 ℂ → ℂ} & \leanslot{riemannZeta/1}{The Riemann zeta function \LeanCodeInline{ζ(s)}}\\
-\LeanIndexRow{tsum}{\{α : Type u\_4\} → \{β : Type u\_5\} → [AddCommMonoid α] → [TopologicalSpace α] → (β → α) → optParam (SummationFilter β) (SummationFilter.unconditional β) → α}$\sum_{n \in \mathbb{Z}} f$ & \LeanSourceRef[mathlib]{Mathlib/Topology/Algebra/InfiniteSum/Defs.lean}{132}{\texttt{tsum}} & \LeanCode{%
-\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u\_4}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{u\_5}\} → [\LeanConst{AddCommMonoid} \LeanBound{α}] → [\LeanConst{TopologicalSpace} \LeanBound{α}] → (\LeanBound{β} → \LeanBound{α}) → \LeanConst{optParam} (\LeanConst{SummationFilter} \LeanBound{β}) (\LeanConst{SummationFilter.unconditional} \LeanBound{β}) → \LeanBound{α}} & \leanslot{tsum/0}{\LeanCodeInline{∑' i, f i} is the unconditional sum of \LeanCodeInline{f} if it exists, or 0 otherwise}\\
+\LeanIndexRow{tsum}{\{α : Type u\_4\} → \{β : Type u\_5\} → [AddCommMonoid α] → [TopologicalSpace α] → (β → α) → optParam (SummationFilter β) (SummationFilter.unconditional β) → α}\LeanRuleType{tsum/f73f86}{\{α : Type u\} → (ℤ → α) → α}$\sum_{n \in \mathbb{Z}} f$ & \LeanSourceRef[mathlib]{Mathlib/Topology/Algebra/InfiniteSum/Defs.lean}{132}{\texttt{tsum}} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → (ℤ → \LeanBound{α}) → \LeanBound{α}} & \leanslot{tsum/0}{\LeanCodeInline{∑' i, f i} is the unconditional sum of \LeanCodeInline{f} if it exists, or 0 otherwise}\\
 \end{LeanVocabulary}
 \end{leannotation}
 

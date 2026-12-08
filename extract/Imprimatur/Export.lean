@@ -57,6 +57,8 @@ def exportEntries (env : Environment) (root : System.FilePath) (s : Settings)
     Views.indexViews.contains (parseViewSpec v).base
   let reqs := reqs.filter (!isIndex ·) ++ reqs.filter isIndex
   Render.indexEvents.set #[]
+  packCache.set none
+  packWarnings.set #[]
   -- The cones' nodes and the axioms are kept across the entries of one
   -- environment, which this export's is.
   Trust.resetMemo
@@ -107,7 +109,7 @@ def exportEntries (env : Environment) (root : System.FilePath) (s : Settings)
     catch e =>
       warnings := warnings.push s!"{r.key}: {e}"
     Timing.event "entry" ((← IO.monoMsNow) - t0) [("key", Lean.toJson r.key)]
-  return (entries, warnings)
+  return (entries, warnings ++ (← packWarnings.get))
 
 /-- The text of a bundle: the file is the JSON of the type (`Imprimatur.Bundle`). -/
 def renderBundle (entries : Array (String × Entry (Image TeX) Verdict)) (project? : Option String) :

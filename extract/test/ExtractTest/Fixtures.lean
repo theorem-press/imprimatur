@@ -355,6 +355,9 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     checkEq "extract/modules/sorry-through-import-all" (usesSorry r.bundle "ModuleSys.via_all") (some true)
     checkEq "extract/modules/honest" (axioms r.bundle "ModuleSys.honest") #[]
   | "MathlibPack" =>
+    -- The sorts the packs state agree with Lean's types of their constants,
+    -- as the stubs declare them (docs/notation-types.md).
+    checkEq "extract/packs/sorts-agree" r.warnings #[]
     -- M4: every rule of the `mathlib` pack has a golden use.
     let usedRules ← used.get
     let unused := Packs.mathlib.filter fun r => !usedRules.contains s!"{r.origin}: {r.template}"
@@ -377,11 +380,14 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       (e.getObjVal? "views" >>= (·.getObjValAs? String "math")).toOption).getD ""
     check "extract/notation/break-before-operator"
       ((joins.splitOn "\\LeanBreak \\LeanRef{join}{\\sqcup}").length > 1) joins
-    -- A symbol a hole's braces cut (`\sum_{#k}`) is wrapped before the brace.
+    -- A symbol a hole's braces cut (`\sum_{#k}`) is wrapped before the brace;
+    -- a binder's rule has a signature of its own, so its key carries the
+    -- hash, where the rule over the function alone is the constant's.
     let binders := ((entry? r.bundle "Notation.binderRules").bind fun e =>
       (e.getObjVal? "views" >>= (·.getObjValAs? String "math:binders")).toOption).getD ""
     check "extract/notation/link-before-subscript"
-      ((binders.splitOn "\\LeanRef{bigsum}{\\sum}_{k}").length > 1) binders
+      ((binders.splitOn "\\LeanRef{bigsum/6d727d}{\\sum}_{k}").length > 1 &&
+        (binders.splitOn "\\LeanRef{bigsum}{\\sum} f").length > 1) binders
     checkEq "extract/notation/no-render-errors"
       (f.keys.filter fun k => ((entry? r.bundle k).bind (·.getObjVal? "errors" |>.toOption)).isSome) #[]
   | "Semantics" =>
@@ -464,11 +470,38 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       #["Trust.custom_axiom"]
   | _ => pure ()
 
+/-- The signatures of binder notations (docs/notation-types.md), on the
+`Notation` fixture's `binders` variant: the index shows a binder's rule
+with its body's binder a function of the bound variable, under the key its
+links carry. -/
+unsafe def signatureTest : TestM Unit := group "signature" do
+  let f := (fixtures.find? (·.dir == "Notation")).get!
+  let dir := fixturesDir / f.dir
+  let lib := dir / ".lake" / "build" / "lib" / "lean"
+  initSearchPath (← findSysroot) [lib]
+  let env ← Compat.importPrivate #[f.module]
+  let document : DocumentInfo := { blocks := #[
+    { key := "Index", env := "leanblock", view := "vocabulary|scope=all", order := 0 },
+    { key := "Notation.binderRules", env := "leanblock", view := "math:binders", order := 1 }] }
+  let settings : Settings := { imports := #[f.module], stripNamespaces := f.strip, document }
+  let reqs : Array Request := #[
+    { key := "Index", views := #["vocabulary|scope=all"] },
+    { key := "Notation.binderRules", views := #["math:binders"] }]
+  let (entries, _) ← exportEntries env dir settings reqs
+  let bundle := renderBundle entries none
+  let index := ((entry? bundle "Index").bind fun e =>
+    (e.getObjVal? "views" >>= (·.getObjValAs? String "vocabulary|scope=all")).toOption).getD ""
+  check "extract/index/binder-signature"
+    ((index.splitOn "\\LeanRuleType{bigsum/6d727d}{(Nat → Nat) → Nat}").length == 2) index
+  check "extract/index/binder-signature-open"
+    ((index.splitOn "\\LeanRuleType{Exists/ce8559}{\\{α : Sort u\\} → (α → Prop) → Prop}").length == 2) index
+
 /-- The fixture tests, in parts. Each imports a Lean environment, and
 environments accumulate in a process, so the driver (`ExtractTests.lean`)
 runs each part in a process of its own (`--part NAME`). -/
 unsafe def parts : Array (String × TestM Unit) :=
-  #[("drift", driftTest), ("index", indexTest), ("categories", categoriesTest), ("plain", plainTest),
+  #[("drift", driftTest), ("index", indexTest), ("signature", signatureTest),
+    ("categories", categoriesTest), ("plain", plainTest),
     ("challenges", challengeTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
 
 /-- Every fixture test, in this process. -/

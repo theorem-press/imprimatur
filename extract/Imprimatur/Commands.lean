@@ -205,31 +205,9 @@ def elabPatternSorted (patStx : Syntax) :
         | some h => throwErrorAt patStx "{h} is not a constant, so it was read as a pattern \
             variable; a pattern must have a constant at its head"
         | none => throwErrorAt patStx "a pattern must have a constant at its head, not {repr pat}"
-      -- The sorts of the variables and of the whole, for reading back. A
-      -- universe in a pattern was defaulted when it was elaborated, but the
-      -- matcher ignores universes, so it stands for any (`p → q` matches
-      -- implications and function types): its sort is unknown.
-      -- A type that mentions the pattern's own variables (`k : ι → ℕ` in
-      -- `PlanMatrix R C ι k`) stands for whatever they match: the pattern's
-      -- variables are type variables there.
-      let loose (k : String) : String := Id.run do
-        if k == "Sort" || k == "Sort*" then return "*"
-        let mut k := k
-        for (_, x) in acc do
-          k := k.replace s!"'{x.fvarId!.name}" s!"?{x.fvarId!.name}"
-        return k
-      -- But a type is known to be one when its head has no universe to
-      -- default (`Fin n`), and a variable whose type is a universe is a type
-      -- (or a proposition, which is read where a type is expected): `[n]`,
-      -- the type `Fin n`, is then not read as a list.
-      let closed ← match (← instantiateMVars e).getAppFn with
-        | .const c _ => do pure ((← getConstInfo c).levelParams.isEmpty)
-        | _ => pure false
-      let sorts ← acc.mapM fun (n, x) => do
-        let k ← sortKey (← inferType x)
-        return (n, if k == "Sort" || k == "Sort*" then k else loose k)
-      let sort ← try (fun k => if closed && k == "Sort" then k else loose k) <$> sortKey (← inferType e)
-        catch _ => pure "*"
+      -- The sorts of the variables and of the whole, for reading back, from
+      -- the pattern's signature (docs/notation-types.md).
+      let (sorts, sort) ← pat.sorts
       return (pat, sorts, sort)
   let (pat, sorts, sort) ← withVars 0 #[]
   return (pat, vars, sorts, sort)

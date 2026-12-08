@@ -164,6 +164,46 @@ def parseViewSpec (s : String) : ViewSpec :=
         | [k] => if k.isEmpty then none else some (k, "")
         | _ => none }
 
+/-- The selected packs' rules for an environment, computed once per export:
+the packs' names, and the rules. -/
+initialize packCache : IO.Ref (Option (Array String × Array NotationRule)) ← IO.mkRef none
+
+/-- What deriving the packs' sorts found to say, for the export to report. -/
+initialize packWarnings : IO.Ref (Array String) ← IO.mkRef #[]
+
+/-- The selected packs' rules for this environment. A pack names its
+constants rather than elaborating them, so the sorts it reads a rule at
+come from Lean's type of the constant here (`Pat.sorts`,
+docs/notation-types.md) wherever the pack leaves them unknown; a sort the
+pack states stays, as its author's word (`!`, a datum, which Lean's types
+do not express), and each that Lean's type contradicts is a warning. A rule
+for a constant this environment lacks never matches, and would only
+enlarge the read-back grammar: it is dropped. -/
+def packRules (packs : Array String) : MetaM (Array NotationRule × Array String) := do
+  let env ← getEnv
+  let mut rules : Array NotationRule := #[]
+  let mut warnings : Array String := #[]
+  for r in Packs.select packs do
+    let .app h _ := r.pat | rules := rules.push r; continue
+    unless env.contains h do continue
+    let (holes, sort) ← r.pat.sorts
+    let mut r' := r
+    let disagree (what stated found : String) : String :=
+      s!"{r.origin}: {h}: the pack reads {what} at sort {stated}, but Lean's type gives {found}"
+    if r.sort == "*" then r' := { r' with sort }
+    else unless Validate.compat r.sort sort do warnings := warnings.push (disagree "the result" r.sort sort)
+    let mut hs := r.holeSorts
+    for (v, found) in holes do
+      match hs.findIdx? (·.1 == v) with
+      | some i =>
+        let stated := hs[i]!.2
+        if stated == "*" then hs := hs.set! i (v, found)
+        else unless Validate.compat stated found do
+          warnings := warnings.push (disagree s!"the hole {v}" stated found)
+      | none => hs := hs.push (v, found)
+    rules := rules.push { r' with holeSorts := hs }
+  return (rules, warnings)
+
 /-- The rendering context for the notation in scope: the project's rules and
 the selected packs. `used` collects the rules that fire. -/
 def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array String))
@@ -176,13 +216,17 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let casesMatch := style "pattern_matching" "cases"
   let listLiterals := style "lists" "literal"
   let links := !style "links" "off"
-  -- A pack rule for a constant this environment lacks never matches, and
-  -- would only enlarge the read-back grammar: it is dropped here.
-  let packRules := (Packs.select s.notationPacks).filter fun r =>
-    match r.pat with
-    | .app h _ => env.contains h
-    | _ => true
-  return { rules := projectRules env ++ packRules,
+  let cached ← match ← packCache.get with
+    | some (ps, rs) => if ps == s.notationPacks then pure (some rs) else pure none
+    | none => pure none
+  let packs ← match cached with
+    | some rs => pure rs
+    | none => do
+      let (rs, ws) ← packRules s.notationPacks
+      packCache.set (some (s.notationPacks, rs))
+      packWarnings.modify (· ++ ws)
+      pure rs
+  return { rules := projectRules env ++ packs,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
            callVars, subscriptVars, casesMatch, listLiterals, links, document := s.document, key,
            root, imports := s.imports }
