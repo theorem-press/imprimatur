@@ -275,7 +275,8 @@ def wordNotations : RenderM (Array (String × String)) := do
     | _ => none
 
 /-- Lean's text with each name the notation writes as one word given that
-word, and the name in brackets: `Context (Ctx) → Term (Tm) → Prop`. A name
+word, and the name in brackets: `Context (Ctx) → Term (Tm) → Prop`, or the
+word alone when it is the name (`Bundle`, not `Bundle (Bundle)`). A name
 is a maximal run of identifier characters, so `Ty.base` is not `Ty`. -/
 def withWords (line : String) (words : Array (String × String)) : String := Id.run do
   if words.isEmpty then return line
@@ -288,7 +289,7 @@ def withWords (line : String) (words : Array (String × String)) : String := Id.
     else
       unless run.isEmpty do
         out := out ++ match words.find? (·.1 == run) with
-          | some (n, w) => s!"{w} ({n})"
+          | some (n, w) => if w == n then w else s!"{w} ({n})"
           | none => run
         run := ""
       out := out.push c
