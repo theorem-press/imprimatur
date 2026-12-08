@@ -8,6 +8,7 @@ import SpliceModel.ReadBackSound
 import SpliceModel.Pruning
 import SpliceModel.ReadBackComplete
 import SpliceModel.ReadBackChains
+import SpliceModel.Sorts
 import SpliceModel.Validator
 import SpliceModel.Summary
 import SpliceModel.Views
