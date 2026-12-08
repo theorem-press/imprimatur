@@ -27,7 +27,7 @@ with no preprocessor. The host Lean project doesn't need to change.
 You need [elan](https://github.com/leanprover/elan) (`curl -sSfL
 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh`)
 and, for the PDF, a TeX distribution with `latexmk` (Debian and Ubuntu:
-`apt install texlive-latex-extra texlive-science latexmk`). The commands
+`apt install texlive-latex-extra texlive-science texlive-plain-generic latexmk`). The commands
 below build imprimatur, then a short paper on a typed λ-calculus from the
 Lean development that proves its theorems:
 
