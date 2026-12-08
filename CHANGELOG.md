@@ -5,6 +5,14 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A variable's type where the reader meets it (#168, docs/variable-types.md).
+  The extractor wraps a variable's name in `\LeanVar{type}{name}`, the type
+  as Lean prints it, wherever it writes one: free variables, binders, the
+  folded lists of binders, pattern binders, the metavariables of rules
+  figures, and the prose view's *Let* and *there is*. `imprimatur.sty`
+  shows the type as a tooltip under the `tooltips` option and sets the
+  name alone otherwise; the readback drops the wrapper. `latex_style
+  variable_types := off` writes the names alone, and so does `links := off`.
 - A notation pack's symbols link to the index of notation, and show their
   type as a tooltip, when an index of the document lists the packs
   (`vocabulary|…|packs=true`); the examples' indexes do, and every example

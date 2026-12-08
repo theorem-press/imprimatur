@@ -216,6 +216,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let casesMatch := style "pattern_matching" "cases"
   let listLiterals := style "lists" "literal"
   let links := !style "links" "off"
+  let variableTypes := links && !style "variable_types" "off"
   -- A pack rule's symbols link when an index of the document lists the packs.
   let packLinks := s.document.blocks.any fun b =>
     let v := parseViewSpec b.view
@@ -232,7 +233,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
       packWarnings.modify (· ++ ws ++ Validate.alikeRules (projectRules env ++ rs))
       pure rs
   let checkSignatures := (← IO.getEnv "IMPRIMATUR_CHECK_SIGNATURES").isSome
-  return { rules := projectRules env ++ packs, checkSignatures, packLinks,
+  return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
            callVars, subscriptVars, casesMatch, listLiterals, links, document := s.document, key,
            root, imports := s.imports }

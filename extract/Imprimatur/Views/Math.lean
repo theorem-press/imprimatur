@@ -357,7 +357,7 @@ partial def gatherConcl (concl : Expr) : RenderM (Layout.Concl (List Char)) := d
       if (← isProp t) && !b.hasLooseBVar 0 then return ← gatherConcl (mkAnd t b)
       return ← withLocalDecl n bi t fun x => do
         let body := b.instantiate1 x
-        return .exists_ (← varNameT n t).toList (← gatherConcl body)
+        return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl body)
   let cs := conjuncts concl
   if cs.size > 1 then
     return .conjuncts (← cs.toList.mapM formulaChars)

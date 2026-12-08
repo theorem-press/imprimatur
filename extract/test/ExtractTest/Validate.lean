@@ -92,6 +92,11 @@ def tests : TestM Unit := group "validate" do
     (tokenize "e \\LeanRef{Step}{\\longrightarrow} e' \\LeanRef{Ctx.swap}{(a\\ b) \\cdot \\mathit{x\\_y}}")
     #["e", "\\longrightarrow", "e", "'", "(", "a", "\\ ", "b", ")", "\\cdot", "\\mathit", "{", "x", "\\_", "y", "}"]
   checkEq "extract/validate/tokens-ref-unclosed" (tokenize "a \\LeanRef{S}{b") #["a", "b"]
+  -- A variable's wrapper (`\LeanVar{type}{name}`, docs/variable-types.md) is
+  -- dropped like a constant's, its type argument balanced however deep.
+  checkEq "extract/validate/tokens-var"
+    (tokenize "\\LeanVar{List (Atom × Ty)}{\\Gamma} \\vdash \\LeanVar{\\{α : Type u\\} → α}{f}")
+    (tokenize "\\Gamma \\vdash f")
   -- A rule's production: its holes at the precedence the emitter needs.
   let p := (ofRule (app 100 "none")).get!
   checkEq "extract/validate/production" (repr p.syms).pretty

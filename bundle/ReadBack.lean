@@ -61,6 +61,13 @@ def refOpen : List Char := "\\LeanRef{".toList
 
 theorem refOpen_length : refOpen.length = 9 := by decide
 
+/-- The wrapper around a variable's name, `\LeanVar{type}{name}`
+(docs/variable-types.md): dropped like `\LeanRef`, its first argument the
+type, balanced, as a key is. As long as `\LeanRef{`. -/
+def varOpen : List Char := "\\LeanVar{".toList
+
+theorem varOpen_length : varOpen.length = 9 := by decide
+
 -- The lengths' lemmas serve some of the recursive calls each.
 set_option linter.unusedSimpArgs false in
 /-- The text without its `\LeanRef{constant}{…}` wrappers, which link a
@@ -71,8 +78,9 @@ symbols read as they are written without the links. -/
 def stripRefs : List Char → List Char
   | [] => []
   | c :: cs =>
-    if refOpen.isPrefixOf (c :: cs) then
-      -- Past `\LeanRef{`, then past the `}` that closes the constant.
+    if refOpen.isPrefixOf (c :: cs) || varOpen.isPrefixOf (c :: cs) then
+      -- Past `\LeanRef{` or `\LeanVar{`, then past the `}` that closes the
+      -- constant, or the type.
       let rest := (c :: cs).drop refOpen.length
       let rest := rest.drop (toClose rest 1)
       if rest.head? = some '{' then

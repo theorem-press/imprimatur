@@ -30,12 +30,12 @@ Theorem~\ref{thm:add} has an injective companion:
 \section{The same results as mathematics}
 
 With the notation $2n$ for doubling, distributivity reads
-\begin{leanblock}[view=math, sum=1l-rFNoCA7]{Minimal.double_add}{Distributivity}
-\LeanMath{\LeanRef{double}{2}(m + n) = \LeanRef{double}{2}m + \LeanRef{double}{2}n}
+\begin{leanblock}[view=math, sum=8Yl1qTpU4j]{Minimal.double_add}{Distributivity}
+\LeanMath{\LeanRef{double}{2}(\LeanVar{Nat}{m} + \LeanVar{Nat}{n}) = \LeanRef{double}{2}\LeanVar{Nat}{m} + \LeanRef{double}{2}\LeanVar{Nat}{n}}
 \end{leanblock}
 and injectivity, in words:
-\begin{leanblock}[view=prose, sum=E0H25hLCk4]{Minimal.double_injective}{Injectivity}
-\LeanProse{Let $m, n \in \mathbb{N}$. Assume $\LeanRef{double}{2}m = \LeanRef{double}{2}n$. Then $m = n$.}
+\begin{leanblock}[view=prose, sum=wiwt0EWjU_]{Minimal.double_injective}{Injectivity}
+\LeanProse{Let $\LeanVar{Nat}{m}, \LeanVar{Nat}{n} \in \mathbb{N}$. Assume $\LeanRef{double}{2}\LeanVar{Nat}{m} = \LeanRef{double}{2}\LeanVar{Nat}{n}$. Then $\LeanVar{Nat}{m} = \LeanVar{Nat}{n}$.}
 \end{leanblock}
 
 Both results are checked \leancheck{Minimal.double_add, Minimal.double_injective}

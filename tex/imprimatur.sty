@@ -231,6 +231,17 @@
   \protected@write\@auxout{}{\string\LeanTypeDef{\detokenize{#1}}{#2}}}
 % \LeanRef{key}{symbols}: the symbols, linked to the constant's row.
 \newcommand\LeanRef[2]{\imprimatur@linked{#1}{#2}}
+% \LeanVar{type}{name}: a variable's name, its type the tooltip under the
+% tooltips option (docs/variable-types.md); the name alone otherwise. The
+% type is carried inline: a variable's type is local to its statement, and
+% no row of the index stands for it, so there is no link.
+\newcommand\LeanVar[2]{%
+  \ifimprimatur@tooltips
+    \expandafter\imprimatur@vartip
+  \else
+    \expandafter\@secondoftwo
+  \fi{#1}{#2}}
+\newcommand\imprimatur@vartip[2]{\pdftooltip{#2}{#1}}
 % The constant of a key: the text before its slash, if any.
 \let\imprimatur@nil\relax
 \def\imprimatur@base#1/#2\imprimatur@nil{#1}

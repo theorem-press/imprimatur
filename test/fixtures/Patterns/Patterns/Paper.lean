@@ -11,6 +11,8 @@ open Patterns
 
 latex_style pattern_matching := cases
 latex_style lists := literal
+-- The variables are written alone, with no type behind them (docs/variable-types.md).
+latex_style variable_types := off
 
 -- An element of either side is written as it is, except in a case's
 -- patterns, where the injection is shown.

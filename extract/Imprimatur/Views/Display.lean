@@ -50,7 +50,7 @@ def signatureRow (d : Name) : RenderM String := do
       let t := decl.type
       let tTeX := (← render t).render 100000
       if ← isProp t then binders := binders.push s!"${tTeX}$"
-      else binders := binders.push s!"${← varNameT decl.userName t} \\in {tTeX}$"
+      else binders := binders.push s!"${← wrapVar (← varNameT decl.userName t) t} \\in {tTeX}$"
     let text := if binders.isEmpty then "" else "for " ++ ", ".intercalate binders.toList
     return s!"\\LeanClause\{{lhs.render 100000} \\in {res.render 100000}}\{{text}}"
 

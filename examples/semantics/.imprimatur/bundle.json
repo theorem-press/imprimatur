@@ -23,7 +23,7 @@
       "decl": "Stlc.HasType.swap",
       "doc": "Typing is equivariant: swapping two names throughout a term and its\ncontext preserves its type.",
       "kind": "theorem",
-      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\cdot", "\\in", "\\leanmetasource", "\\mathit", "\\tau", "\\vdash"],
+      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\cdot", "\\in", "\\leanmetasource", "\\mathit", "\\tau", "\\vdash"],
       "sigHash": "452e8eaffb8ebc65237c2989ac230bad8327a0aa4a812abc87d0400bc945eeeb",
       "sorry": false,
       "source": {
@@ -37,20 +37,20 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{HasType.swap} (\\LeanBound{a} \\LeanBound{b} : \\LeanConst{Atom}) \\{\\LeanBound{Γ} : \\LeanConst{Ctx}\\} \\{\\LeanBound{e} : \\LeanConst{Tm}\\} \\{\\LeanBound{t} : \\LeanConst{Ty}\\} (\\LeanBound{h} : \\LeanConst{HasType} \\LeanBound{Γ} \\LeanBound{e} \\LeanBound{t}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{HasType} (\\LeanConst{Ctx.swap} \\LeanBound{a} \\LeanBound{b} \\LeanBound{Γ}) (\\LeanConst{Tm.swap} \\LeanBound{a} \\LeanBound{b} \\LeanBound{e}) \\LeanBound{t}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{Typing is equivariant: swapping two names throughout a term and its\ncontext preserves its type.}",
-        "prose": "\\LeanProse{Let $a, b \\in \\LeanRef{Atom}{\\mathit{Name}}$, $\\Gamma \\in \\LeanRef{Ctx}{\\mathit{Context}}$, $e \\in \\LeanRef{Tm}{\\mathit{Term}}$ and $\\tau \\in \\LeanRef{Ty}{\\mathit{Type}}$. Assume $\\Gamma \\LeanRef{HasType}{\\vdash} e : \\tau$. Then $(a\\ b\\LeanRef{Ctx.swap}{) \\cdot} \\Gamma \\LeanRef{HasType}{\\vdash} (a\\ b\\LeanRef{Tm.swap}{) \\cdot} e : \\tau$.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Atom}{a}, \\LeanVar{Atom}{b} \\in \\LeanRef{Atom}{\\mathit{Name}}$, $\\LeanVar{Ctx}{\\Gamma} \\in \\LeanRef{Ctx}{\\mathit{Context}}$, $\\LeanVar{Tm}{e} \\in \\LeanRef{Tm}{\\mathit{Term}}$ and $\\LeanVar{Ty}{\\tau} \\in \\LeanRef{Ty}{\\mathit{Type}}$. Assume $\\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}$. Then $(\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Ctx.swap}{) \\cdot} \\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} (\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}$.}"
       }
     },
     "Notation": {
       "axioms": [],
       "decl": "Notation",
       "kind": "group",
-      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndexRow", "\\LeanRuleType", "\\LeanSort", "\\LeanSourceRef", "\\allowbreak", "\\alpha", "\\begin", "\\cdot", "\\end", "\\in", "\\lambda", "\\leanslot", "\\longrightarrow", "\\mathit", "\\mathrel", "\\mathsf", "\\mathtt", "\\multicolumn", "\\notin", "\\tau", "\\textit", "\\texttt", "\\to", "\\vdash"],
+      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndexRow", "\\LeanRuleType", "\\LeanSort", "\\LeanSourceRef", "\\allowbreak", "\\alpha", "\\begin", "\\cdot", "\\end", "\\in", "\\lambda", "\\leanslot", "\\longrightarrow", "\\mathit", "\\mathrel", "\\mathsf", "\\mathtt", "\\multicolumn", "\\ne", "\\neg", "\\notin", "\\tau", "\\textit", "\\texttt", "\\to", "\\vdash", "\\vee"],
       "sorry": false,
       "validation": {
-        "vocabulary|scope=all": []
+        "vocabulary|scope=all|packs=true": []
       },
       "views": {
-        "vocabulary|scope=all": "\\begin{LeanVocabulary}\n\\multicolumn{3}{@{}l}{\\textit{Lean}}\\\\\n\\LeanIndexRow{List.cons}{\\{α : Type u\\} → α → List α → List α}\\LeanRuleType{List.cons/146ec4}{\\{α : Type u\\_1\\} → \\{β : Type u\\_2\\} → α → β → List (α × β) → List (α × β)}$\\Gamma, x{:}\\tau$ & \\texttt{List.\\allowbreak cons} & \\LeanCode{%\n\\{\\LeanBound{α} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} → \\{\\LeanBound{β} : \\LeanSort{Type} \\LeanBound{u\\_2}\\} → \\LeanBound{α} → \\LeanBound{β} → \\LeanConst{List} (\\LeanBound{α} × \\LeanBound{β}) → \\LeanConst{List} (\\LeanBound{α} × \\LeanBound{β})} & \\leanslot{List.cons/0}{The list whose first element is \\LeanCodeInline{head}, where \\LeanCodeInline{tail} is the rest of the list}\\\\\n\\multicolumn{3}{@{}l}{\\textit{Stlc}}\\\\\n\\LeanIndexRow{Alpha}{Tm → Tm → Prop}$e =_{\\alpha} e'$ & \\LeanSourceRef{Stlc/Lang.lean}{89}{\\texttt{Alpha}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.Alpha/0}{α-equivalence}\\\\\n\\LeanIndexRow{Atom}{Type}\\LeanRuleType{Atom/5ecb9d}{Atom → Ty → List (Atom × Ty)}$x{:}\\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{14}{\\texttt{Atom}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Ty} → \\LeanConst{List} (\\LeanConst{Atom} × \\LeanConst{Ty})} & \\leanslot{Stlc.Atom/0}{Names of variables}\\\\\n$\\mathit{Name}$ & \\LeanSourceRef{Stlc/Lang.lean}{14}{\\texttt{Atom}} & \\LeanCode{%\n\\LeanSort{Type}} & \\leanslot{Stlc.Atom/1}{Names of variables}\\\\\n\\LeanIndexRow{Ctx}{Type}$\\mathit{Context}$ & \\LeanSourceRef{Stlc/Lang.lean}{122}{\\texttt{Ctx}} & \\LeanCode{%\n\\LeanSort{Type}} & \\leanslot{Stlc.Ctx/0}{Contexts: names with their types, the most recent first}\\\\\n\\LeanIndexRow{Ctx.swap}{Atom → Atom → Ctx → Ctx}$(a\\ b) \\cdot \\Gamma$ & \\LeanSourceRef{Stlc/Safety.lean}{82}{\\texttt{Ctx.\\allowbreak swap}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Ctx} → \\LeanConst{Ctx}} & \\leanslot{Stlc.Ctx.swap/0}{Swapping two names in a context}\\\\\n\\LeanIndexRow{HasType}{Ctx → Tm → Ty → Prop}$\\Gamma \\vdash e : \\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{131}{\\texttt{HasType}} & \\LeanCode{%\n\\LeanConst{Ctx} → \\LeanConst{Tm} → \\LeanConst{Ty} → \\LeanSort{Prop}} & \\leanslot{Stlc.HasType/0}{Typing}\\\\\n\\LeanRuleType{HasType/36bcf0}{Tm → Ty → Prop}$\\vdash e : \\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{131}{\\texttt{HasType}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Ty} → \\LeanSort{Prop}} & \\leanslot{Stlc.HasType/1}{Typing}\\\\\n\\LeanIndexRow{IsValue}{Tm → Prop}$v \\in \\mathit{Val}$ & \\LeanSourceRef{Stlc/Lang.lean}{117}{\\texttt{IsValue}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.IsValue/0}{Values}\\\\\n\\LeanRuleType{IsValue/69b22f}{Tm → Prop}$v \\notin \\mathit{Val}$ & \\LeanSourceRef{Stlc/Lang.lean}{117}{\\texttt{IsValue}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.IsValue/1}{Values}\\\\\n$\\mathit{Val}$ & \\LeanSourceRef{Stlc/Lang.lean}{117}{\\texttt{IsValue}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.IsValue/2}{Values}\\\\\n\\LeanIndexRow{Names.f}{Atom}$\\mathtt{f}$ & \\LeanSourceRef{Stlc/Examples.lean}{17}{\\texttt{Names.\\allowbreak f}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.f/0}{The name $\\mathtt{f}$}\\\\\n\\LeanIndexRow{Names.x}{Atom}$\\mathtt{x}$ & \\LeanSourceRef{Stlc/Examples.lean}{11}{\\texttt{Names.\\allowbreak x}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.x/0}{The name $\\mathtt{x}$}\\\\\n\\LeanIndexRow{Names.y}{Atom}$\\mathtt{y}$ & \\LeanSourceRef{Stlc/Examples.lean}{13}{\\texttt{Names.\\allowbreak y}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.y/0}{The name $\\mathtt{y}$}\\\\\n\\LeanIndexRow{Names.z}{Atom}$\\mathtt{z}$ & \\LeanSourceRef{Stlc/Examples.lean}{15}{\\texttt{Names.\\allowbreak z}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.z/0}{The name $\\mathtt{z}$, fresh for $\\mathtt{x}$ and $\\mathtt{y}$}\\\\\n\\LeanIndexRow{Step}{Tm → Tm → Prop}$e \\longrightarrow e'$ & \\LeanSourceRef{Stlc/Lang.lean}{143}{\\texttt{Step}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.Step/0}{Small-step reduction, call by value}\\\\\n\\LeanIndexRow{Tm.app}{Tm → Tm → Tm}$e_{1}\\; e_{2}$ & \\LeanSourceRef{Stlc/Lang.lean}{30}{\\texttt{Tm.\\allowbreak app}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.app/0}{an application}\\\\\n\\LeanIndexRow{Tm.atoms}{Tm → List Atom}\\LeanRuleType{Tm.atoms/c67f48}{Atom → Atom → Tm → Tm → Atom → Prop}$c \\mathrel{\\#} a, b, e, e'$ & \\LeanSourceRef{Stlc/Lang.lean}{49}{\\texttt{Tm.\\allowbreak atoms}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanConst{Atom} → \\LeanSort{Prop}} & \\leanslot{Stlc.Tm.atoms/0}{The names that occur in a term, bound or free}\\\\\n\\LeanIndexRow{Tm.fv}{Tm → List Atom}\\LeanRuleType{Tm.fv/dc4a63}{Tm → Atom → Prop}$a \\notin \\mathit{fv}{(e)}$ & \\LeanSourceRef{Stlc/Safety.lean}{16}{\\texttt{Tm.\\allowbreak fv}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Atom} → \\LeanSort{Prop}} & \\leanslot{Stlc.Tm.fv/0}{The free names of a term}\\\\\n$\\mathit{fv}(e)$ & \\LeanSourceRef{Stlc/Safety.lean}{16}{\\texttt{Tm.\\allowbreak fv}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{List} \\LeanConst{Atom}} & \\leanslot{Stlc.Tm.fv/1}{The free names of a term}\\\\\n\\LeanIndexRow{Tm.lam}{Atom → Ty → Tm → Tm}$\\lambda x{:}\\tau.\\, e$ & \\LeanSourceRef{Stlc/Lang.lean}{28}{\\texttt{Tm.\\allowbreak lam}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Ty} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.lam/0}{an abstraction, binding $x$ in $e$}\\\\\n\\LeanIndexRow{Tm.swap}{Atom → Atom → Tm → Tm}$(a\\ b) \\cdot e$ & \\LeanSourceRef{Stlc/Lang.lean}{42}{\\texttt{Tm.\\allowbreak swap}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.swap/0}{Swapping two names throughout a term: bound, binding and free occurrences alike}\\\\\n\\LeanIndexRow{Tm.unit}{Tm}$()$ & \\LeanSourceRef{Stlc/Lang.lean}{32}{\\texttt{Tm.\\allowbreak unit}} & \\LeanCode{%\n\\LeanConst{Tm}} & \\leanslot{Stlc.Tm.unit/0}{the unit value}\\\\\n\\LeanIndexRow{Tm.var}{Atom → Tm}$x$ & \\LeanSourceRef{Stlc/Lang.lean}{26}{\\texttt{Tm.\\allowbreak var}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.var/0}{a variable}\\\\\n\\LeanIndexRow{Ty.arrow}{Ty → Ty → Ty}$\\tau_{1} \\to \\tau_{2}$ & \\LeanSourceRef{Stlc/Lang.lean}{21}{\\texttt{Ty.\\allowbreak arrow}} & \\LeanCode{%\n\\LeanConst{Ty} → \\LeanConst{Ty} → \\LeanConst{Ty}} & \\leanslot{Stlc.Ty.arrow/0}{functions}\\\\\n\\LeanIndexRow{Ty.base}{Ty}$\\mathsf{b}$ & \\LeanSourceRef{Stlc/Lang.lean}{19}{\\texttt{Ty.\\allowbreak base}} & \\LeanCode{%\n\\LeanConst{Ty}} & \\leanslot{Stlc.Ty.base/0}{the base type}\\\\\n\\LeanIndexRow{lookup}{Ctx → Atom → Option Ty}\\LeanRuleType{lookup/31d46b}{Ctx → Atom → Ty → Prop}$\\Gamma(x) = \\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{128}{\\texttt{lookup}} & \\LeanCode{%\n\\LeanConst{Ctx} → \\LeanConst{Atom} → \\LeanConst{Ty} → \\LeanSort{Prop}} & \\leanslot{Stlc.lookup/0}{The type of a name in a context}\\\\\n\\LeanIndexRow{subst}{Atom → Tm → Tm → Tm}$e[u/x]$ & \\LeanSourceRef{Stlc/Lang.lean}{101}{\\texttt{subst}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.subst/0}{Capture-avoiding substitution of \\LeanCodeInline{u} for \\LeanCodeInline{x} in \\LeanCodeInline{e}}\\\\\n\\LeanIndexRow{swapAtom}{Atom → Atom → Atom → Atom}$(a\\ b)(c)$ & \\LeanSourceRef{Stlc/Lang.lean}{38}{\\texttt{swapAtom}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Atom}} & \\leanslot{Stlc.swapAtom/0}{Swapping two names: \\LeanCodeInline{a} becomes \\LeanCodeInline{b}, \\LeanCodeInline{b} becomes \\LeanCodeInline{a}, and other names are unchanged}\\\\\n\\end{LeanVocabulary}\n"
+        "vocabulary|scope=all|packs=true": "\\begin{LeanVocabulary}\n\\multicolumn{3}{@{}l}{\\textit{Lean}}\\\\\n\\LeanIndexRow{Eq}{\\{α : Sort u\\_1\\} → α → α → Prop}$a = b$ & \\texttt{Eq} & \\LeanCode{%\n\\{\\LeanBound{α} : \\LeanSort{Sort} \\LeanBound{u\\_1}\\} → \\LeanBound{α} → \\LeanBound{α} → \\LeanSort{Prop}} & \\leanslot{Eq/0}{The equality relation}\\\\\n\\LeanIndexRow{List.cons}{\\{α : Type u\\} → α → List α → List α}\\LeanRuleType{List.cons/146ec4}{\\{α : Type u\\_1\\} → \\{β : Type u\\_2\\} → α → β → List (α × β) → List (α × β)}$\\Gamma, x{:}\\tau$ & \\texttt{List.\\allowbreak cons} & \\LeanCode{%\n\\{\\LeanBound{α} : \\LeanSort{Type} \\LeanBound{u\\_1}\\} → \\{\\LeanBound{β} : \\LeanSort{Type} \\LeanBound{u\\_2}\\} → \\LeanBound{α} → \\LeanBound{β} → \\LeanConst{List} (\\LeanBound{α} × \\LeanBound{β}) → \\LeanConst{List} (\\LeanBound{α} × \\LeanBound{β})} & \\leanslot{List.cons/0}{The list whose first element is \\LeanCodeInline{head}, where \\LeanCodeInline{tail} is the rest of the list}\\\\\n\\LeanIndexRow{Membership.mem}{\\{α : outParam (Type u)\\} → \\{γ : Type v\\} → [self : Membership α γ] → γ → α → Prop}$b \\in a$ & \\texttt{Membership.\\allowbreak mem} & \\LeanCode{%\n\\{\\LeanBound{α} : \\LeanConst{outParam} (\\LeanSort{Type} \\LeanBound{u})\\} → \\{\\LeanBound{γ} : \\LeanSort{Type} \\LeanBound{v}\\} → [\\LeanBound{self} : \\LeanConst{Membership} \\LeanBound{α} \\LeanBound{γ}] → \\LeanBound{γ} → \\LeanBound{α} → \\LeanSort{Prop}} & \\leanslot{Membership.mem/0}{The membership relation \\LeanCodeInline{a ∈ s : Prop} where \\LeanCodeInline{a : α}, \\LeanCodeInline{s : γ}}\\\\\n\\LeanIndexRow{Ne}{\\{α : Sort u\\} → α → α → Prop}$a \\ne b$ & \\texttt{Ne} & \\LeanCode{%\n\\{\\LeanBound{α} : \\LeanSort{Sort} \\LeanBound{u}\\} → \\LeanBound{α} → \\LeanBound{α} → \\LeanSort{Prop}} & \\leanslot{Ne/0}{\\LeanCodeInline{a ≠ b}, or \\LeanCodeInline{Ne a b} is defined as \\LeanCodeInline{¬ (a = b)} or \\LeanCodeInline{a = b → False}, and asserts that \\LeanCodeInline{a} and \\LeanCodeInline{b} are not equal}\\\\\n\\LeanIndexRow{Not}{Prop → Prop}$\\neg a$ & \\texttt{Not} & \\LeanCode{%\n\\LeanSort{Prop} → \\LeanSort{Prop}} & \\leanslot{Not/0}{\\LeanCodeInline{Not p}, or \\LeanCodeInline{¬p}, is the negation of \\LeanCodeInline{p}}\\\\\n\\LeanIndexRow{Or}{Prop → Prop → Prop}$a \\vee b$ & \\texttt{Or} & \\LeanCode{%\n\\LeanSort{Prop} → \\LeanSort{Prop} → \\LeanSort{Prop}} & \\leanslot{Or/0}{\\LeanCodeInline{Or a b}, or \\LeanCodeInline{a ∨ b}, is the disjunction of propositions}\\\\\n\\multicolumn{3}{@{}l}{\\textit{Stlc}}\\\\\n\\LeanIndexRow{Alpha}{Tm → Tm → Prop}$e =_{\\alpha} e'$ & \\LeanSourceRef{Stlc/Lang.lean}{89}{\\texttt{Alpha}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.Alpha/0}{α-equivalence}\\\\\n\\LeanIndexRow{Atom}{Type}\\LeanRuleType{Atom/5ecb9d}{Atom → Ty → List (Atom × Ty)}$x{:}\\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{14}{\\texttt{Atom}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Ty} → \\LeanConst{List} (\\LeanConst{Atom} × \\LeanConst{Ty})} & \\leanslot{Stlc.Atom/0}{Names of variables}\\\\\n$\\mathit{Name}$ & \\LeanSourceRef{Stlc/Lang.lean}{14}{\\texttt{Atom}} & \\LeanCode{%\n\\LeanSort{Type}} & \\leanslot{Stlc.Atom/1}{Names of variables}\\\\\n\\LeanIndexRow{Ctx}{Type}$\\mathit{Context}$ & \\LeanSourceRef{Stlc/Lang.lean}{122}{\\texttt{Ctx}} & \\LeanCode{%\n\\LeanSort{Type}} & \\leanslot{Stlc.Ctx/0}{Contexts: names with their types, the most recent first}\\\\\n\\LeanIndexRow{Ctx.swap}{Atom → Atom → Ctx → Ctx}$(a\\ b) \\cdot \\Gamma$ & \\LeanSourceRef{Stlc/Safety.lean}{82}{\\texttt{Ctx.\\allowbreak swap}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Ctx} → \\LeanConst{Ctx}} & \\leanslot{Stlc.Ctx.swap/0}{Swapping two names in a context}\\\\\n\\LeanIndexRow{HasType}{Ctx → Tm → Ty → Prop}$\\Gamma \\vdash e : \\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{131}{\\texttt{HasType}} & \\LeanCode{%\n\\LeanConst{Ctx} → \\LeanConst{Tm} → \\LeanConst{Ty} → \\LeanSort{Prop}} & \\leanslot{Stlc.HasType/0}{Typing}\\\\\n\\LeanRuleType{HasType/36bcf0}{Tm → Ty → Prop}$\\vdash e : \\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{131}{\\texttt{HasType}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Ty} → \\LeanSort{Prop}} & \\leanslot{Stlc.HasType/1}{Typing}\\\\\n\\LeanIndexRow{IsValue}{Tm → Prop}$v \\in \\mathit{Val}$ & \\LeanSourceRef{Stlc/Lang.lean}{117}{\\texttt{IsValue}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.IsValue/0}{Values}\\\\\n\\LeanRuleType{IsValue/69b22f}{Tm → Prop}$v \\notin \\mathit{Val}$ & \\LeanSourceRef{Stlc/Lang.lean}{117}{\\texttt{IsValue}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.IsValue/1}{Values}\\\\\n$\\mathit{Val}$ & \\LeanSourceRef{Stlc/Lang.lean}{117}{\\texttt{IsValue}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.IsValue/2}{Values}\\\\\n\\LeanIndexRow{Names.f}{Atom}$\\mathtt{f}$ & \\LeanSourceRef{Stlc/Examples.lean}{17}{\\texttt{Names.\\allowbreak f}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.f/0}{The name $\\mathtt{f}$}\\\\\n\\LeanIndexRow{Names.x}{Atom}$\\mathtt{x}$ & \\LeanSourceRef{Stlc/Examples.lean}{11}{\\texttt{Names.\\allowbreak x}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.x/0}{The name $\\mathtt{x}$}\\\\\n\\LeanIndexRow{Names.y}{Atom}$\\mathtt{y}$ & \\LeanSourceRef{Stlc/Examples.lean}{13}{\\texttt{Names.\\allowbreak y}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.y/0}{The name $\\mathtt{y}$}\\\\\n\\LeanIndexRow{Names.z}{Atom}$\\mathtt{z}$ & \\LeanSourceRef{Stlc/Examples.lean}{15}{\\texttt{Names.\\allowbreak z}} & \\LeanCode{%\n\\LeanConst{Atom}} & \\leanslot{Stlc.Names.z/0}{The name $\\mathtt{z}$, fresh for $\\mathtt{x}$ and $\\mathtt{y}$}\\\\\n\\LeanIndexRow{Step}{Tm → Tm → Prop}$e \\longrightarrow e'$ & \\LeanSourceRef{Stlc/Lang.lean}{143}{\\texttt{Step}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanSort{Prop}} & \\leanslot{Stlc.Step/0}{Small-step reduction, call by value}\\\\\n\\LeanIndexRow{Tm.app}{Tm → Tm → Tm}$e_{1}\\; e_{2}$ & \\LeanSourceRef{Stlc/Lang.lean}{30}{\\texttt{Tm.\\allowbreak app}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.app/0}{an application}\\\\\n\\LeanIndexRow{Tm.atoms}{Tm → List Atom}\\LeanRuleType{Tm.atoms/c67f48}{Atom → Atom → Tm → Tm → Atom → Prop}$c \\mathrel{\\#} a, b, e, e'$ & \\LeanSourceRef{Stlc/Lang.lean}{49}{\\texttt{Tm.\\allowbreak atoms}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanConst{Atom} → \\LeanSort{Prop}} & \\leanslot{Stlc.Tm.atoms/0}{The names that occur in a term, bound or free}\\\\\n\\LeanIndexRow{Tm.fv}{Tm → List Atom}\\LeanRuleType{Tm.fv/dc4a63}{Tm → Atom → Prop}$a \\notin \\mathit{fv}{(e)}$ & \\LeanSourceRef{Stlc/Safety.lean}{16}{\\texttt{Tm.\\allowbreak fv}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{Atom} → \\LeanSort{Prop}} & \\leanslot{Stlc.Tm.fv/0}{The free names of a term}\\\\\n$\\mathit{fv}(e)$ & \\LeanSourceRef{Stlc/Safety.lean}{16}{\\texttt{Tm.\\allowbreak fv}} & \\LeanCode{%\n\\LeanConst{Tm} → \\LeanConst{List} \\LeanConst{Atom}} & \\leanslot{Stlc.Tm.fv/1}{The free names of a term}\\\\\n\\LeanIndexRow{Tm.lam}{Atom → Ty → Tm → Tm}$\\lambda x{:}\\tau.\\, e$ & \\LeanSourceRef{Stlc/Lang.lean}{28}{\\texttt{Tm.\\allowbreak lam}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Ty} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.lam/0}{an abstraction, binding $x$ in $e$}\\\\\n\\LeanIndexRow{Tm.swap}{Atom → Atom → Tm → Tm}$(a\\ b) \\cdot e$ & \\LeanSourceRef{Stlc/Lang.lean}{42}{\\texttt{Tm.\\allowbreak swap}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.swap/0}{Swapping two names throughout a term: bound, binding and free occurrences alike}\\\\\n\\LeanIndexRow{Tm.unit}{Tm}$()$ & \\LeanSourceRef{Stlc/Lang.lean}{32}{\\texttt{Tm.\\allowbreak unit}} & \\LeanCode{%\n\\LeanConst{Tm}} & \\leanslot{Stlc.Tm.unit/0}{the unit value}\\\\\n\\LeanIndexRow{Tm.var}{Atom → Tm}$x$ & \\LeanSourceRef{Stlc/Lang.lean}{26}{\\texttt{Tm.\\allowbreak var}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Tm}} & \\leanslot{Stlc.Tm.var/0}{a variable}\\\\\n\\LeanIndexRow{Ty.arrow}{Ty → Ty → Ty}$\\tau_{1} \\to \\tau_{2}$ & \\LeanSourceRef{Stlc/Lang.lean}{21}{\\texttt{Ty.\\allowbreak arrow}} & \\LeanCode{%\n\\LeanConst{Ty} → \\LeanConst{Ty} → \\LeanConst{Ty}} & \\leanslot{Stlc.Ty.arrow/0}{functions}\\\\\n\\LeanIndexRow{Ty.base}{Ty}$\\mathsf{b}$ & \\LeanSourceRef{Stlc/Lang.lean}{19}{\\texttt{Ty.\\allowbreak base}} & \\LeanCode{%\n\\LeanConst{Ty}} & \\leanslot{Stlc.Ty.base/0}{the base type}\\\\\n\\LeanIndexRow{lookup}{Ctx → Atom → Option Ty}\\LeanRuleType{lookup/31d46b}{Ctx → Atom → Ty → Prop}$\\Gamma(x) = \\tau$ & \\LeanSourceRef{Stlc/Lang.lean}{128}{\\texttt{lookup}} & \\LeanCode{%\n\\LeanConst{Ctx} → \\LeanConst{Atom} → \\LeanConst{Ty} → \\LeanSort{Prop}} & \\leanslot{Stlc.lookup/0}{The type of a name in a context}\\\\\n\\LeanIndexRow{subst}{Atom → Tm → Tm → Tm}$e[u/x]$ & \\LeanSourceRef{Stlc/Lang.lean}{101}{\\texttt{subst}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanConst{Tm}} & \\leanslot{Stlc.subst/0}{Capture-avoiding substitution of \\LeanCodeInline{u} for \\LeanCodeInline{x} in \\LeanCodeInline{e}}\\\\\n\\LeanIndexRow{swapAtom}{Atom → Atom → Atom → Atom}$(a\\ b)(c)$ & \\LeanSourceRef{Stlc/Lang.lean}{38}{\\texttt{swapAtom}} & \\LeanCode{%\n\\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Atom} → \\LeanConst{Atom}} & \\leanslot{Stlc.swapAtom/0}{Swapping two names: \\LeanCodeInline{a} becomes \\LeanCodeInline{b}, \\LeanCodeInline{b} becomes \\LeanCodeInline{a}, and other names are unchanged}\\\\\n\\end{LeanVocabulary}\n"
       }
     },
     "Preservation": {
@@ -63,7 +63,7 @@
       "decl": "Stlc.preservation",
       "doc": "**Preservation.** Reduction preserves types.",
       "kind": "theorem",
-      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\in", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\tau", "\\textbf", "\\vdash"],
+      "macros": ["\\Gamma", "\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\in", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\tau", "\\textbf", "\\vdash"],
       "sigHash": "c32234f84918c42317a08a607f8c25173426f3bde43dd51f47fdc59be3c0b4f9",
       "sorry": false,
       "source": {
@@ -77,7 +77,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{preservation} \\{\\LeanBound{e} \\LeanBound{e'} : \\LeanConst{Tm}\\} (\\LeanBound{hs} : \\LeanConst{Step} \\LeanBound{e} \\LeanBound{e'}) \\{\\LeanBound{Γ} : \\LeanConst{Ctx}\\} \\{\\LeanBound{t} : \\LeanConst{Ty}\\} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{HasType} \\LeanBound{Γ} \\LeanBound{e} \\LeanBound{t} → \\LeanConst{HasType} \\LeanBound{Γ} \\LeanBound{e'} \\LeanBound{t}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{\\textbf{Preservation.} Reduction preserves types.}",
-        "prose": "\\LeanProse{Let $e, e' \\in \\LeanRef{Tm}{\\mathit{Term}}$, $\\Gamma \\in \\LeanRef{Ctx}{\\mathit{Context}}$ and $\\tau \\in \\LeanRef{Ty}{\\mathit{Type}}$. Assume $e \\LeanRef{Step}{\\longrightarrow} e'$ and $\\Gamma \\LeanRef{HasType}{\\vdash} e : \\tau$. Then $\\Gamma \\LeanRef{HasType}{\\vdash} e' : \\tau$.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Tm}{e}, \\LeanVar{Tm}{e'} \\in \\LeanRef{Tm}{\\mathit{Term}}$, $\\LeanVar{Ctx}{\\Gamma} \\in \\LeanRef{Ctx}{\\mathit{Context}}$ and $\\LeanVar{Ty}{\\tau} \\in \\LeanRef{Ty}{\\mathit{Type}}$. Assume $\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e'}$ and $\\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}$. Then $\\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e'} : \\LeanVar{Ty}{\\tau}$.}"
       }
     },
     "Progress": {
@@ -90,7 +90,7 @@
       "decl": "Stlc.progress",
       "doc": "**Progress.** A closed, well-typed term is a value or reduces.",
       "kind": "theorem",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\exists", "\\in", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\tau", "\\textbf", "\\vdash", "\\vee"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\exists", "\\in", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\tau", "\\textbf", "\\vdash", "\\vee"],
       "sigHash": "1d5a792f58f078d0f9f1d236cebef50eb9f78c03ca68ee43c080fc208a82401a",
       "sorry": false,
       "source": {
@@ -104,7 +104,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{progress} \\{\\LeanBound{e} : \\LeanConst{Tm}\\} \\{\\LeanBound{t} : \\LeanConst{Ty}\\} (\\LeanBound{h} : \\LeanConst{HasType} [] \\LeanBound{e} \\LeanBound{t}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{IsValue} \\LeanBound{e} ∨ ∃ \\LeanBound{e'}, \\LeanConst{Step} \\LeanBound{e} \\LeanBound{e'}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{\\textbf{Progress.} A closed, well-typed term is a value or reduces.}",
-        "prose": "\\LeanProse{Let $e \\in \\LeanRef{Tm}{\\mathit{Term}}$ and $\\tau \\in \\LeanRef{Ty}{\\mathit{Type}}$. Assume $\\LeanRef{HasType/36bcf0}{\\vdash} e : \\tau$. Then $e \\LeanRef{IsValue}{\\in \\mathit{Val}} \\vee (\\exists e',\\ e \\LeanRef{Step}{\\longrightarrow} e')$.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Tm}{e} \\in \\LeanRef{Tm}{\\mathit{Term}}$ and $\\LeanVar{Ty}{\\tau} \\in \\LeanRef{Ty}{\\mathit{Type}}$. Assume $\\LeanRef{HasType/36bcf0}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}$. Then $\\LeanVar{Tm}{e} \\LeanRef{IsValue}{\\in \\mathit{Val}} \\LeanRef{Or}{\\vee} (\\exists \\LeanVar{Tm}{e'},\\ \\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e'})$.}"
       }
     },
     "Stlc.Alpha": {
@@ -117,7 +117,7 @@
       "decl": "Stlc.Alpha",
       "doc": "α-equivalence. Two abstractions are equivalent when swapping each\nbinder's name with a name `c` fresh for both makes their bodies equivalent.",
       "kind": "inductive",
-      "macros": ["\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\alpha", "\\and", "\\begin", "\\cdot", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\mathrel", "\\tau"],
+      "macros": ["\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\alpha", "\\and", "\\begin", "\\cdot", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\mathrel", "\\tau"],
       "sigHash": "44411c6276fb0b33fc110e701065e8e23642d6ac60e05bc9957f34757f32853c",
       "sorry": false,
       "source": {
@@ -131,7 +131,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Alpha} : \\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanSort{Prop}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{α-equivalence. Two abstractions are equivalent when swapping each\nbinder's name with a name \\LeanCodeInline{c} fresh for both makes their bodies equivalent.}",
-        "rules": "\\begin{mathpar}\n\n\\inferrule[($\\alpha$-Var)]\n  { }\n  { x \\LeanRef{Alpha}{=_{\\alpha}} x }\n\n\\and\n\n\\inferrule[($\\alpha$-Lam)]\n  {\n    c \\LeanRef{Tm.atoms/c67f48}{\\mathrel{\\#}} a, b, e, e' \\\\\n    (a\\ c\\LeanRef{Tm.swap}{) \\cdot} e \\LeanRef{Alpha}{=_{\\alpha}} (b\\ c\\LeanRef{Tm.swap}{) \\cdot} e'\n  }\n  { (\\LeanRef{Tm.lam}{\\lambda} a{:}\\tau.\\, e) \\LeanRef{Alpha}{=_{\\alpha}} (\\LeanRef{Tm.lam}{\\lambda} b{:}\\tau.\\, e') }\n\n\\and\n\n\\inferrule[($\\alpha$-App)]\n  {\n    e_{1} \\LeanRef{Alpha}{=_{\\alpha}} e_{1}' \\\\\n    e_{2} \\LeanRef{Alpha}{=_{\\alpha}} e_{2}'\n  }\n  { e_{1}\\; e_{2} \\LeanRef{Alpha}{=_{\\alpha}} e_{1}'\\; e_{2}' }\n\n\\and\n\n\\inferrule[($\\alpha$-Unit)]\n  { }\n  { \\LeanRef{Tm.unit}{()} \\LeanRef{Alpha}{=_{\\alpha}} \\LeanRef{Tm.unit}{()} }\n\n\\end{mathpar}"
+        "rules": "\\begin{mathpar}\n\n\\inferrule[($\\alpha$-Var)]\n  { }\n  { \\LeanVar{Atom}{x} \\LeanRef{Alpha}{=_{\\alpha}} \\LeanVar{Atom}{x} }\n\n\\and\n\n\\inferrule[($\\alpha$-Lam)]\n  {\n    \\LeanVar{Atom}{c} \\LeanRef{Tm.atoms/c67f48}{\\mathrel{\\#}} \\LeanVar{Atom}{a}, \\LeanVar{Atom}{b}, \\LeanVar{Tm}{e}, \\LeanVar{Tm}{e'} \\\\\n    (\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{c}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Tm}{e} \\LeanRef{Alpha}{=_{\\alpha}} (\\LeanVar{Atom}{b}\\ \\LeanVar{Atom}{c}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Tm}{e'}\n  }\n  { (\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{a}{:}\\LeanVar{Ty}{\\tau}.\\, \\LeanVar{Tm}{e}) \\LeanRef{Alpha}{=_{\\alpha}} (\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{b}{:}\\LeanVar{Ty}{\\tau}.\\, \\LeanVar{Tm}{e'}) }\n\n\\and\n\n\\inferrule[($\\alpha$-App)]\n  {\n    \\LeanVar{Tm}{e_{1}} \\LeanRef{Alpha}{=_{\\alpha}} \\LeanVar{Tm}{e_{1}'} \\\\\n    \\LeanVar{Tm}{e_{2}} \\LeanRef{Alpha}{=_{\\alpha}} \\LeanVar{Tm}{e_{2}'}\n  }\n  { \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Alpha}{=_{\\alpha}} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}'} }\n\n\\and\n\n\\inferrule[($\\alpha$-Unit)]\n  { }\n  { \\LeanRef{Tm.unit}{()} \\LeanRef{Alpha}{=_{\\alpha}} \\LeanRef{Tm.unit}{()} }\n\n\\end{mathpar}"
       }
     },
     "Stlc.HasType": {
@@ -144,7 +144,7 @@
       "decl": "Stlc.HasType",
       "doc": "Typing. The rules' labels are in their docstrings.",
       "kind": "inductive",
-      "macros": ["\\Gamma", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\mathsf", "\\tau", "\\to", "\\vdash"],
+      "macros": ["\\Gamma", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\mathsf", "\\tau", "\\to", "\\vdash"],
       "sigHash": "33f14f31f89139554247f6cd80a6ca6ee0c4a79654839694f6683d0704154e7d",
       "sorry": false,
       "source": {
@@ -158,7 +158,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{HasType} : \\LeanConst{Ctx} → \\LeanConst{Tm} → \\LeanConst{Ty} → \\LeanSort{Prop}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Typing. The rules' labels are in their docstrings.}",
-        "rules": "\\begin{mathpar}\n\n\\inferrule[T-Var]\n  {\n    \\Gamma\\LeanRef{lookup/31d46b}{(}x\\LeanRef{lookup/31d46b}{) =} \\tau\n  }\n  { \\Gamma \\LeanRef{HasType}{\\vdash} x : \\tau }\n\n\\and\n\n\\inferrule[T-Abs]\n  {\n    \\Gamma, x\\LeanRef{List.cons/146ec4}{{:}}\\tau_{1} \\LeanRef{HasType}{\\vdash} e : \\tau_{2}\n  }\n  { \\Gamma \\LeanRef{HasType}{\\vdash} (\\LeanRef{Tm.lam}{\\lambda} x{:}\\tau_{1}.\\, e) : \\tau_{1} \\LeanRef{Ty.arrow}{\\to} \\tau_{2} }\n\n\\and\n\n\\inferrule[T-App]\n  {\n    \\Gamma \\LeanRef{HasType}{\\vdash} e_{1} : \\tau_{1} \\LeanRef{Ty.arrow}{\\to} \\tau_{2} \\\\\n    \\Gamma \\LeanRef{HasType}{\\vdash} e_{2} : \\tau_{1}\n  }\n  { \\Gamma \\LeanRef{HasType}{\\vdash} e_{1}\\; e_{2} : \\tau_{2} }\n\n\\and\n\n\\inferrule[T-Unit]\n  { }\n  { \\Gamma \\LeanRef{HasType}{\\vdash} \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}} }\n\n\\end{mathpar}"
+        "rules": "\\begin{mathpar}\n\n\\inferrule[T-Var]\n  {\n    \\LeanVar{Ctx}{\\Gamma}\\LeanRef{lookup/31d46b}{(}\\LeanVar{Atom}{x}\\LeanRef{lookup/31d46b}{) =} \\LeanVar{Ty}{\\tau}\n  }\n  { \\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Atom}{x} : \\LeanVar{Ty}{\\tau} }\n\n\\and\n\n\\inferrule[T-Abs]\n  {\n    \\LeanVar{List (Atom × Ty)}{\\Gamma}, \\LeanVar{Atom}{x}\\LeanRef{List.cons/146ec4}{{:}}\\LeanVar{Ty}{\\tau_{1}} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau_{2}}\n  }\n  { \\LeanVar{List (Atom × Ty)}{\\Gamma} \\LeanRef{HasType}{\\vdash} (\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{x}{:}\\LeanVar{Ty}{\\tau_{1}}.\\, \\LeanVar{Tm}{e}) : \\LeanVar{Ty}{\\tau_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{\\tau_{2}} }\n\n\\and\n\n\\inferrule[T-App]\n  {\n    \\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}} : \\LeanVar{Ty}{\\tau_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{\\tau_{2}} \\\\\n    \\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{\\tau_{1}}\n  }\n  { \\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{\\tau_{2}} }\n\n\\and\n\n\\inferrule[T-Unit]\n  { }\n  { \\LeanVar{Ctx}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}} }\n\n\\end{mathpar}"
       }
     },
     "Stlc.HasType.agree": {
@@ -194,7 +194,7 @@
       "decl": "Stlc.Step",
       "doc": "Small-step reduction, call by value.",
       "kind": "inductive",
-      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\longrightarrow", "\\rulelabel", "\\tau", "\\val"],
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\longrightarrow", "\\rulelabel", "\\tau", "\\val"],
       "sigHash": "050a4fcd8fcd2b2a42d83dca4dda99586670bd274a99d9835174608c672866e6",
       "sorry": false,
       "source": {
@@ -208,7 +208,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Step} : \\LeanConst{Tm} → \\LeanConst{Tm} → \\LeanSort{Prop}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Small-step reduction, call by value.}",
-        "rules": "\\begin{mathpar}\n\n\\rulelabel{Beta}{($\\longrightarrow$-Beta)}%\n\\inferrule[($\\longrightarrow$-Beta)]\n  { }\n  { (\\LeanRef{Tm.lam}{\\lambda} x{:}\\tau.\\, e)\\; \\val \\LeanRef{Step}{\\longrightarrow} e\\LeanRef{subst}{[}\\val\\LeanRef{subst}{/}x\\LeanRef{subst}{]} }\n\n\\and\n\n\\rulelabel{AppLeft}{($\\longrightarrow$-App Left)}%\n\\inferrule[($\\longrightarrow$-App Left)]\n  {\n    e_{1} \\LeanRef{Step}{\\longrightarrow} e_{1}'\n  }\n  { e_{1}\\; e_{2} \\LeanRef{Step}{\\longrightarrow} e_{1}'\\; e_{2} }\n\n\\and\n\n\\rulelabel{AppRight}{($\\longrightarrow$-App Right)}%\n\\inferrule[($\\longrightarrow$-App Right)]\n  {\n    e_{2} \\LeanRef{Step}{\\longrightarrow} e_{2}'\n  }\n  { \\val\\; e_{2} \\LeanRef{Step}{\\longrightarrow} \\val\\; e_{2}' }\n\n\\end{mathpar}"
+        "rules": "\\begin{mathpar}\n\n\\rulelabel{Beta}{($\\longrightarrow$-Beta)}%\n\\inferrule[($\\longrightarrow$-Beta)]\n  { }\n  { (\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{x}{:}\\LeanVar{Ty}{\\tau}.\\, \\LeanVar{Tm}{e})\\; \\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}\\LeanRef{subst}{[}\\LeanVar{Tm}{\\val}\\LeanRef{subst}{/}\\LeanVar{Atom}{x}\\LeanRef{subst}{]} }\n\n\\and\n\n\\rulelabel{AppLeft}{($\\longrightarrow$-App Left)}%\n\\inferrule[($\\longrightarrow$-App Left)]\n  {\n    \\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\n  }\n  { \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}} }\n\n\\and\n\n\\rulelabel{AppRight}{($\\longrightarrow$-App Right)}%\n\\inferrule[($\\longrightarrow$-App Right)]\n  {\n    \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{2}'}\n  }\n  { \\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}'} }\n\n\\end{mathpar}"
       }
     },
     "Stlc.Tm": {
@@ -221,7 +221,7 @@
       "decl": "Stlc.Tm",
       "doc": "terms, with names",
       "kind": "inductive",
-      "macros": ["\\LeanAlternative", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\end", "\\lambda", "\\leanmetasource", "\\leanslot", "\\tau"],
+      "macros": ["\\LeanAlternative", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\begin", "\\end", "\\lambda", "\\leanmetasource", "\\leanslot", "\\tau"],
       "sigHash": "b60631772fb50b61f4c48115854a1a9c8c33b5caaee027e921640f1eb57aedc5",
       "sorry": false,
       "source": {
@@ -233,7 +233,7 @@
         "grammar": []
       },
       "views": {
-        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{e}{terms, with names}{x}{\\leanslot{Stlc.Tm.var}{a variable}}\n\\LeanAlternative{\\LeanRef{Tm.lam}{\\lambda} x{:}\\tau.\\, e}{\\leanslot{Stlc.Tm.lam}{an abstraction, binding $x$ in $e$}}\n\\LeanAlternative{e_{1}\\; e_{2}}{\\leanslot{Stlc.Tm.app}{an application}}\n\\LeanAlternative{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{the unit value}}\n\\end{LeanGrammar}",
+        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{e}{terms, with names}{\\LeanVar{Atom}{x}}{\\leanslot{Stlc.Tm.var}{a variable}}\n\\LeanAlternative{\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{x}{:}\\LeanVar{Ty}{\\tau}.\\, \\LeanVar{Tm}{e}}{\\leanslot{Stlc.Tm.lam}{an abstraction, binding $x$ in $e$}}\n\\LeanAlternative{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}}{\\leanslot{Stlc.Tm.app}{an application}}\n\\LeanAlternative{\\LeanRef{Tm.unit}{()}}{\\leanslot{Stlc.Tm.unit}{the unit value}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Tm} : \\LeanSort{Type}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{terms, with names}"
       }
@@ -271,7 +271,7 @@
       "decl": "Stlc.Tm.swap",
       "doc": "Swapping two names throughout a term: bound, binding and free\noccurrences alike.",
       "kind": "definition",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\cdot", "\\end", "\\lambda", "\\leanmetasource", "\\tau"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\begin", "\\cdot", "\\end", "\\lambda", "\\leanmetasource", "\\tau"],
       "sigHash": "8ca6a3394c996ff41dc834a0043dd18784f34a95363a236b4c7ce667d04bafd3",
       "sorry": false,
       "source": {
@@ -284,7 +284,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{Tm.swap} (\\LeanBound{a} \\LeanBound{b} : \\LeanConst{Atom}) : \\LeanConst{Tm} → \\LeanConst{Tm}}",
-        "math|def=": "\\LeanMath{\\begin{aligned}(a\\ b\\LeanRef{Tm.swap}{) \\cdot} x &= \\LeanRef{swapAtom}{(}a\\ b\\LeanRef{swapAtom}{)(}x\\LeanRef{swapAtom}{)} \\\\ (a\\ b\\LeanRef{Tm.swap}{) \\cdot} (\\LeanRef{Tm.lam}{\\lambda} x{:}\\tau.\\, e) &= \\LeanRef{Tm.lam}{\\lambda} \\LeanRef{swapAtom}{(}a\\ b\\LeanRef{swapAtom}{)(}x\\LeanRef{swapAtom}{)}{:}\\tau.\\, (a\\ b\\LeanRef{Tm.swap}{) \\cdot} e \\\\ (a\\ b\\LeanRef{Tm.swap}{) \\cdot} (e_{1}\\; e_{2}) &= ((a\\ b\\LeanRef{Tm.swap}{) \\cdot} e_{1})\\; ((a\\ b\\LeanRef{Tm.swap}{) \\cdot} e_{2}) \\\\ (a\\ b\\LeanRef{Tm.swap}{) \\cdot} \\LeanRef{Tm.unit}{()} &= \\LeanRef{Tm.unit}{()}\\end{aligned}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}(\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Atom}{x} &= \\LeanRef{swapAtom}{(}\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{swapAtom}{)(}\\LeanVar{Atom}{x}\\LeanRef{swapAtom}{)} \\\\ (\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} (\\LeanRef{Tm.lam}{\\lambda} \\LeanVar{Atom}{x}{:}\\LeanVar{Ty}{\\tau}.\\, \\LeanVar{Tm}{e}) &= \\LeanRef{Tm.lam}{\\lambda} \\LeanRef{swapAtom}{(}\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{swapAtom}{)(}\\LeanVar{Atom}{x}\\LeanRef{swapAtom}{)}{:}\\LeanVar{Ty}{\\tau}.\\, (\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Tm}{e} \\\\ (\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} (\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) &= ((\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Tm}{e_{1}})\\; ((\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Tm}{e_{2}}) \\\\ (\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} \\LeanRef{Tm.unit}{()} &= \\LeanRef{Tm.unit}{()}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Swapping two names throughout a term: bound, binding and free\noccurrences alike.}"
       }
     },
@@ -298,7 +298,7 @@
       "decl": "Stlc.Ty",
       "doc": "types",
       "kind": "inductive",
-      "macros": ["\\LeanAlternative", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\begin", "\\end", "\\leanmetasource", "\\leanslot", "\\mathsf", "\\tau", "\\to"],
+      "macros": ["\\LeanAlternative", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\begin", "\\end", "\\leanmetasource", "\\leanslot", "\\mathsf", "\\tau", "\\to"],
       "sigHash": "b134d77a3ceebfc192a39accc49f4a801d7fd4e641d376fa886a0f6586f3d26a",
       "sorry": false,
       "source": {
@@ -310,7 +310,7 @@
         "grammar": []
       },
       "views": {
-        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\tau}{types}{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{the base type}}\n\\LeanAlternative{\\tau_{1} \\LeanRef{Ty.arrow}{\\to} \\tau_{2}}{\\leanslot{Stlc.Ty.arrow}{functions}}\n\\end{LeanGrammar}",
+        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\tau}{types}{\\LeanRef{Ty.base}{\\mathsf{b}}}{\\leanslot{Stlc.Ty.base}{the base type}}\n\\LeanAlternative{\\LeanVar{Ty}{\\tau_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{\\tau_{2}}}{\\leanslot{Stlc.Ty.arrow}{functions}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Ty} : \\LeanSort{Type}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{types}"
       }
@@ -447,7 +447,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_fv} :\\LeanNewline\n\\LeanIndent{2}¬\\LeanConst{Names.x} ∈\\LeanNewline\n\\LeanIndent{8}(\\LeanConst{Tm.lam} \\LeanConst{Names.x} \\LeanConst{Ty.base} ((\\LeanConst{Tm.var} \\LeanConst{Names.x}).app (\\LeanConst{Tm.var} \\LeanConst{Names.y}))).fv ∧\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Names.y} ∈\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{Tm.lam} \\LeanConst{Names.x} \\LeanConst{Ty.base} ((\\LeanConst{Tm.var} \\LeanConst{Names.x}).app (\\LeanConst{Tm.var} \\LeanConst{Names.y}))).fv}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{In $\\lambda x{:}\\mathsf{b}.\\, x\\; y$ the name $x$ is bound and $y$ is free.}",
-        "prose": "\\LeanProse{(1)~$\\LeanRef{Names.x}{\\mathtt{x}} \\notin \\mathit{fv}{(\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Names.y}{\\mathtt{y}})}$ and (2)~$\\LeanRef{Names.y}{\\mathtt{y}} \\in \\LeanRef{Tm.fv}{\\mathit{fv}(}\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Names.y}{\\mathtt{y}})$.}"
+        "prose": "\\LeanProse{(1)~$\\LeanRef{Names.x}{\\mathtt{x}} \\notin \\mathit{fv}{(\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Names.y}{\\mathtt{y}})}$ and (2)~$\\LeanRef{Names.y}{\\mathtt{y}} \\LeanRef{Membership.mem}{\\in} \\LeanRef{Tm.fv}{\\mathit{fv}(}\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Names.y}{\\mathtt{y}})$.}"
       }
     },
     "Stlc.ex_names": {
@@ -474,7 +474,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_names} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Tm.lam} \\LeanConst{Names.x} \\LeanConst{Ty.base} (\\LeanConst{Tm.var} \\LeanConst{Names.x}) ≠\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Tm.lam} \\LeanConst{Names.y} \\LeanConst{Ty.base} (\\LeanConst{Tm.var} \\LeanConst{Names.y})}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Terms carry names, so two abstractions that differ only in the name\nthey bind are different terms.}",
-        "prose": "\\LeanProse{$(\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}}) \\ne (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.y}{\\mathtt{y}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.y}{\\mathtt{y}})$.}"
+        "prose": "\\LeanProse{$(\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}}) \\LeanRef{Ne}{\\ne} (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.y}{\\mathtt{y}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.y}{\\mathtt{y}})$.}"
       }
     },
     "Stlc.ex_preservation": {
@@ -514,7 +514,7 @@
       "decl": "Stlc.ex_stuck",
       "doc": "Progress needs a closed term: an open term can be well typed, yet\nneither a value nor able to reduce.",
       "kind": "theorem",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\forall", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\mathsf", "\\mathtt", "\\neg", "\\notin", "\\to", "\\vdash"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\forall", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\mathsf", "\\mathtt", "\\neg", "\\notin", "\\to", "\\vdash"],
       "sigHash": "c717d293efb7d7e501bbb7bed7520125e91da1467af517d78aaac4da4b757bf2",
       "sorry": false,
       "source": {
@@ -528,7 +528,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_stuck} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{HasType} [(\\LeanConst{Names.x}, Ty.base.arrow \\LeanConst{Ty.base})] ((\\LeanConst{Tm.var} \\LeanConst{Names.x}).app \\LeanConst{Tm.unit})\\LeanNewline\n\\LeanIndent{6}\\LeanConst{Ty.base} ∧\\LeanNewline\n\\LeanIndent{4}¬\\LeanConst{IsValue} ((\\LeanConst{Tm.var} \\LeanConst{Names.x}).app \\LeanConst{Tm.unit}) ∧\\LeanNewline\n\\LeanIndent{6}∀ (\\LeanBound{e} : \\LeanConst{Tm}), ¬\\LeanConst{Step} ((\\LeanConst{Tm.var} \\LeanConst{Names.x}).app \\LeanConst{Tm.unit}) \\LeanBound{e}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Progress needs a closed term: an open term can be well typed, yet\nneither a value nor able to reduce.}",
-        "prose": "\\LeanProse{(1)~$\\LeanRef{Names.x}{\\mathtt{x}}\\LeanRef{Atom/5ecb9d}{{:}}\\LeanRef{Ty.base}{\\mathsf{b}} \\LeanRef{Ty.arrow}{\\to} \\LeanRef{Ty.base}{\\mathsf{b}} \\LeanRef{HasType}{\\vdash} \\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}}$, (2)~$\\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Tm.unit}{()} \\LeanRef{IsValue/69b22f}{\\notin \\mathit{Val}}$ and (3)~$\\forall e : \\LeanRef{Tm}{\\mathit{Term}},\\ \\neg (\\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Tm.unit}{()} \\LeanRef{Step}{\\longrightarrow} e)$.}"
+        "prose": "\\LeanProse{(1)~$\\LeanRef{Names.x}{\\mathtt{x}}\\LeanRef{Atom/5ecb9d}{{:}}\\LeanRef{Ty.base}{\\mathsf{b}} \\LeanRef{Ty.arrow}{\\to} \\LeanRef{Ty.base}{\\mathsf{b}} \\LeanRef{HasType}{\\vdash} \\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}}$, (2)~$\\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Tm.unit}{()} \\LeanRef{IsValue/69b22f}{\\notin \\mathit{Val}}$ and (3)~$\\forall \\LeanVar{Tm}{e} : \\LeanRef{Tm}{\\mathit{Term}},\\ \\LeanRef{Not}{\\neg} (\\LeanRef{Names.x}{\\mathtt{x}}\\; \\LeanRef{Tm.unit}{()} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e})$.}"
       }
     },
     "Stlc.ex_subst": {
@@ -555,7 +555,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_subst} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{subst} \\LeanConst{Names.x} (\\LeanConst{Tm.var} \\LeanConst{Names.y}) (\\LeanConst{Tm.lam} \\LeanConst{Names.y} \\LeanConst{Ty.base} (\\LeanConst{Tm.var} \\LeanConst{Names.x})) =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Tm.lam} \\LeanConst{Names.z} \\LeanConst{Ty.base} (\\LeanConst{Tm.var} \\LeanConst{Names.y})}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Substitution avoids capture: substituting $y$ for $x$ under a binder\n$y$ renames the binder to the fresh name $z$.}",
-        "prose": "\\LeanProse{$(\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.y}{\\mathtt{y}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}})\\LeanRef{subst}{[}\\LeanRef{Names.y}{\\mathtt{y}}\\LeanRef{subst}{/}\\LeanRef{Names.x}{\\mathtt{x}}\\LeanRef{subst}{]} = (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.z}{\\mathtt{z}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.y}{\\mathtt{y}})$.}"
+        "prose": "\\LeanProse{$(\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.y}{\\mathtt{y}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}})\\LeanRef{subst}{[}\\LeanRef{Names.y}{\\mathtt{y}}\\LeanRef{subst}{/}\\LeanRef{Names.x}{\\mathtt{x}}\\LeanRef{subst}{]} \\LeanRef{Eq}{=} (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.z}{\\mathtt{z}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.y}{\\mathtt{y}})$.}"
       }
     },
     "Stlc.ex_swap": {
@@ -582,7 +582,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_swap} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Tm.swap} \\LeanConst{Names.x} \\LeanConst{Names.y} (\\LeanConst{Tm.lam} \\LeanConst{Names.x} \\LeanConst{Ty.base} (\\LeanConst{Tm.var} \\LeanConst{Names.y})) =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Tm.lam} \\LeanConst{Names.y} \\LeanConst{Ty.base} (\\LeanConst{Tm.var} \\LeanConst{Names.x})}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Swapping renames every occurrence of the two names, the binder\nincluded.}",
-        "prose": "\\LeanProse{$(\\LeanRef{Names.x}{\\mathtt{x}}\\ \\LeanRef{Names.y}{\\mathtt{y}}\\LeanRef{Tm.swap}{) \\cdot} (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.y}{\\mathtt{y}}) = (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.y}{\\mathtt{y}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}})$.}"
+        "prose": "\\LeanProse{$(\\LeanRef{Names.x}{\\mathtt{x}}\\ \\LeanRef{Names.y}{\\mathtt{y}}\\LeanRef{Tm.swap}{) \\cdot} (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.x}{\\mathtt{x}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.y}{\\mathtt{y}}) \\LeanRef{Eq}{=} (\\LeanRef{Tm.lam}{\\lambda} \\LeanRef{Names.y}{\\mathtt{y}}{:}\\LeanRef{Ty.base}{\\mathsf{b}}.\\, \\LeanRef{Names.x}{\\mathtt{x}})$.}"
       }
     },
     "Stlc.ex_typing": {
@@ -636,7 +636,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_unit\\_not\\_arrow} : ¬\\LeanConst{HasType} [] \\LeanConst{Tm.unit} (Ty.base.arrow \\LeanConst{Ty.base})}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The unit value has no function type.}",
-        "prose": "\\LeanProse{$\\neg (\\LeanRef{HasType/36bcf0}{\\vdash} \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}} \\LeanRef{Ty.arrow}{\\to} \\LeanRef{Ty.base}{\\mathsf{b}})$.}"
+        "prose": "\\LeanProse{$\\LeanRef{Not}{\\neg} (\\LeanRef{HasType/36bcf0}{\\vdash} \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}} \\LeanRef{Ty.arrow}{\\to} \\LeanRef{Ty.base}{\\mathsf{b}})$.}"
       }
     },
     "Stlc.ex_untypable": {
@@ -649,7 +649,7 @@
       "decl": "Stlc.ex_untypable",
       "doc": "Not every term has a type: the unit value is no function, so applying\nit is ill typed.",
       "kind": "theorem",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\exists", "\\leanmetasource", "\\neg", "\\tau", "\\vdash"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\exists", "\\leanmetasource", "\\neg", "\\tau", "\\vdash"],
       "sigHash": "35768274e9fa5a41ca86452c7c9518936c58b48832d396695f191ce6430e2730",
       "sorry": false,
       "source": {
@@ -663,7 +663,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{ex\\_untypable} : ¬∃ \\LeanBound{t}, \\LeanConst{HasType} [] (Tm.unit.app \\LeanConst{Tm.unit}) \\LeanBound{t}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Not every term has a type: the unit value is no function, so applying\nit is ill typed.}",
-        "prose": "\\LeanProse{$\\neg (\\exists \\tau,\\ \\LeanRef{HasType/36bcf0}{\\vdash} \\LeanRef{Tm.unit}{()}\\; \\LeanRef{Tm.unit}{()} : \\tau)$.}"
+        "prose": "\\LeanProse{$\\LeanRef{Not}{\\neg} (\\exists \\LeanVar{Ty}{\\tau},\\ \\LeanRef{HasType/36bcf0}{\\vdash} \\LeanRef{Tm.unit}{()}\\; \\LeanRef{Tm.unit}{()} : \\LeanVar{Ty}{\\tau})$.}"
       }
     },
     "Stlc.step_app": {
@@ -676,7 +676,7 @@
       "decl": "Stlc.step_app",
       "doc": "Reduction is a congruence on the function of an application.",
       "kind": "theorem",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\inferrule", "\\leanmetasource", "\\longrightarrow"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\inferrule", "\\leanmetasource", "\\longrightarrow"],
       "sigHash": "2cbf05e0917fe1ace0fa133fa4753147b17fc78bce4acbc7a50c4f96d242a773",
       "sorry": false,
       "source": {
@@ -689,7 +689,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{step\\_app} \\{\\LeanBound{e₁} \\LeanBound{e₁'} \\LeanBound{e₂} : \\LeanConst{Tm}\\} (\\LeanBound{h} : \\LeanConst{Step} \\LeanBound{e₁} \\LeanBound{e₁'}) : \\LeanConst{Step} (\\LeanBound{e₁}.app \\LeanBound{e₂}) (\\LeanBound{e₁'}.app \\LeanBound{e₂})}",
-        "math|rule=": "\\LeanMath{\\inferrule{e_{1} \\LeanRef{Step}{\\longrightarrow} e_{1}'}{e_{1}\\; e_{2} \\LeanRef{Step}{\\longrightarrow} e_{1}'\\; e_{2}}}",
+        "math|rule=": "\\LeanMath{\\inferrule{\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}}{\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Reduction is a congruence on the function of an application.}"
       }
     },
@@ -772,7 +772,7 @@
       "decl": "Stlc.Tm.swap_swap",
       "doc": "Swapping is its own inverse.",
       "kind": "theorem",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\cdot", "\\in", "\\leanmetasource", "\\mathit"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\cdot", "\\in", "\\leanmetasource", "\\mathit"],
       "sigHash": "bc90fdc0b664e5c76cba7968f645d98d93e62becf481a57a41ea1db7a9a23606",
       "sorry": false,
       "source": {
@@ -786,7 +786,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{Tm.swap\\_swap} (\\LeanBound{a} \\LeanBound{b} : \\LeanConst{Atom}) (\\LeanBound{e} : \\LeanConst{Tm}) : \\LeanConst{Tm.swap} \\LeanBound{a} \\LeanBound{b} (\\LeanConst{Tm.swap} \\LeanBound{a} \\LeanBound{b} \\LeanBound{e}) = \\LeanBound{e}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{propext}{\\LeanSorryFree}{Swapping is its own inverse.}",
-        "prose": "\\LeanProse{Let $a, b \\in \\LeanRef{Atom}{\\mathit{Name}}$ and $e \\in \\LeanRef{Tm}{\\mathit{Term}}$. Then $(a\\ b\\LeanRef{Tm.swap}{) \\cdot} ((a\\ b\\LeanRef{Tm.swap}{) \\cdot} e) = e$.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Atom}{a}, \\LeanVar{Atom}{b} \\in \\LeanRef{Atom}{\\mathit{Name}}$ and $\\LeanVar{Tm}{e} \\in \\LeanRef{Tm}{\\mathit{Term}}$. Then $(\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} ((\\LeanVar{Atom}{a}\\ \\LeanVar{Atom}{b}\\LeanRef{Tm.swap}{) \\cdot} \\LeanVar{Tm}{e}) \\LeanRef{Eq}{=} \\LeanVar{Tm}{e}$.}"
       }
     },
     "Values are final": {
@@ -799,7 +799,7 @@
       "decl": "Stlc.value_irreducible",
       "doc": "Values do not reduce.",
       "kind": "theorem",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\in", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\neg", "\\val"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMeta", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\in", "\\leanmetasource", "\\longrightarrow", "\\mathit", "\\neg", "\\val"],
       "sigHash": "3cd0ea9ef2906409f1c1f279f7404175c78970ffb48911f4d4e39263592452f1",
       "sorry": false,
       "source": {
@@ -813,7 +813,7 @@
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{value\\_irreducible} \\{\\LeanBound{v} \\LeanBound{e} : \\LeanConst{Tm}\\} (\\LeanBound{hv} : \\LeanConst{IsValue} \\LeanBound{v}) : ¬\\LeanConst{Step} \\LeanBound{v} \\LeanBound{e}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{Quot.sound, propext}{\\LeanSorryFree}{Values do not reduce.}",
-        "prose": "\\LeanProse{Let $\\val \\in \\LeanRef{IsValue}{\\mathit{Val}}$ and $e \\in \\LeanRef{Tm}{\\mathit{Term}}$. Then $\\neg (\\val \\LeanRef{Step}{\\longrightarrow} e)$.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Tm}{\\val} \\in \\LeanRef{IsValue}{\\mathit{Val}}$ and $\\LeanVar{Tm}{e} \\in \\LeanRef{Tm}{\\mathit{Term}}$. Then $\\LeanRef{Not}{\\neg} (\\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e})$.}"
       }
     }
   },
