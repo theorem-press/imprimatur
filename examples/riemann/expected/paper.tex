@@ -2,12 +2,14 @@
 \usepackage{amsthm}
 \usepackage{amssymb}
 \usepackage{url}
-\usepackage{imprimatur}
 % With hyperref, a block built with the public profile links to its Lean.
 \usepackage{xcolor}
 \definecolor{leansource}{RGB}{43,91,140}
 \definecolor{crossref}{RGB}{55,65,85}
 \usepackage[colorlinks,urlcolor=leansource,linkcolor=crossref,citecolor=crossref]{hyperref}
+% After hyperref, which gets its options above: the tooltips option loads
+% pdfcomment, which loads hyperref too.
+\usepackage[tooltips]{imprimatur}
 % The statements are claims: the proofs are not in this development.
 \newtheorem{claim}{Claim}
 % The preliminaries: Mathlib's definitions, and the lemmas that characterise
