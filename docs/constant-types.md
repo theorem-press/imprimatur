@@ -278,9 +278,11 @@ the proposal above, each for a reason found in the code:
   view escapes them, so that `\LeanRef`, `\LeanIndexRow` and `\LeanConst`
   agree without an optional argument. Two constants that strip to one name
   share a target; hyperref warns of the duplicate.
-- **No wrapper for a notation pack's rule, or for a form that is no
-  constant** (the arrow): the index lists packs only on request, and a link
-  to no row is noise in the source.
+- **No wrapper for a form that is no constant** (the arrow), nor for a
+  notation pack's rule unless an index of the document lists the packs
+  (`packs=true`): the index lists packs only on request, and a link to no
+  row is noise in the source. With the packs listed, `Re(s)` links and
+  shows `ℂ → ℝ`.
 - **The switch is `latex_style links := off`** in the notation module, where
   the renderer's other conventions are, rather than a key of
   `imprimatur.toml`.

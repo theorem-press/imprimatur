@@ -5,6 +5,11 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A notation pack's symbols link to the index of notation, and show their
+  type as a tooltip, when an index of the document lists the packs
+  (`vocabulary|…|packs=true`); the examples' indexes do, and every example
+  paper asks for the `tooltips` option, after hyperref where it gives it
+  options.
 - `imprimatur build` warns of two notation rules that print alike at
   compatible sorts, neither a synonym (#99; docs/notation-types.md,
   property 4): the same tokens with holes at the same places, and the

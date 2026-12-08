@@ -17,7 +17,7 @@ url_template = "https://github.com/theorem-press/imprimatur/blob/{commit}/exampl
 [aliases]
 # Each statement is a claim: a theorem whose proof is not in this development.
 leanclaim = { view = "prose", wrap = "claim", label = "claim:{key}" }
-leannotation = { view = "vocabulary|scope=all" }
+leannotation = { view = "vocabulary|scope=all|packs=true" }
 leanprovenance = { view = "provenance" }
 # The preliminaries: Mathlib's definitions, as their equations, and the lemmas
 # that characterise the definitions Mathlib makes irreducible.

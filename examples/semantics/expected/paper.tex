@@ -67,14 +67,14 @@ Terms carry names, so two abstractions that differ only in the name they bind
 are different terms; $\alpha$-equivalence, in the next section, identifies
 them. A name is bound by the abstraction that carries it, and free otherwise.
 
-\begin{leanexample}[sum=kw4VUvzJo4]{Stlc.ex_names}{Names matter}
+\begin{leanexample}[sum=iNKPMAdlej]{Stlc.ex_names}{Names matter}
 \label{ex:Stlc.ex_names}
-\LeanProse{$(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}) \ne (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.y}{\mathtt{y}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.y}{\mathtt{y}})$.}
+\LeanProse{$(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}) \LeanRef{Ne}{\ne} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.y}{\mathtt{y}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.y}{\mathtt{y}})$.}
 \end{leanexample}
 
-\begin{leanexample}[sum=wl2H7BwrdI]{Stlc.ex_fv}{Bound and free names}
+\begin{leanexample}[sum=vVuS66gX7i]{Stlc.ex_fv}{Bound and free names}
 \label{ex:Stlc.ex_fv}
-\LeanProse{(1)~$\LeanRef{Names.x}{\mathtt{x}} \notin \mathit{fv}{(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})}$ and (2)~$\LeanRef{Names.y}{\mathtt{y}} \in \LeanRef{Tm.fv}{\mathit{fv}(}\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})$.}
+\LeanProse{(1)~$\LeanRef{Names.x}{\mathtt{x}} \notin \mathit{fv}{(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})}$ and (2)~$\LeanRef{Names.y}{\mathtt{y}} \LeanRef{Membership.mem}{\in} \LeanRef{Tm.fv}{\mathit{fv}(}\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Names.y}{\mathtt{y}})$.}
 \end{leanexample}
 
 \subsection{Names, \texorpdfstring{$\alpha$}{α}-equivalence and substitution}
@@ -147,9 +147,9 @@ $(a\ c) \cdot e$ is not a subterm of the abstraction. The renaming matters
 when the substituted term has a free name that the binder would capture: here
 $\mathtt{y}$, so the binder becomes the fresh name $\mathtt{z}$.
 
-\begin{leanexample}[sum=iT4F7VKOpZ]{Stlc.ex_subst}{Substitution avoids capture}
+\begin{leanexample}[sum=BBKXWEATUk]{Stlc.ex_subst}{Substitution avoids capture}
 \label{ex:Stlc.ex_subst}
-\LeanProse{$(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.y}{\mathtt{y}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}})\LeanRef{subst}{[}\LeanRef{Names.y}{\mathtt{y}}\LeanRef{subst}{/}\LeanRef{Names.x}{\mathtt{x}}\LeanRef{subst}{]} = (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.z}{\mathtt{z}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.y}{\mathtt{y}})$.}
+\LeanProse{$(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.y}{\mathtt{y}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}})\LeanRef{subst}{[}\LeanRef{Names.y}{\mathtt{y}}\LeanRef{subst}{/}\LeanRef{Names.x}{\mathtt{x}}\LeanRef{subst}{]} \LeanRef{Eq}{=} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.z}{\mathtt{z}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.y}{\mathtt{y}})$.}
 \end{leanexample}
 
 \subsection{Typing}
@@ -204,9 +204,9 @@ apply it, and the term has no type at all.
 \LeanProse{$\LeanRef{Names.f}{\mathtt{f}}\LeanRef{Atom/5ecb9d}{{:}}\LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}} \LeanRef{HasType}{\vdash} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.f}{\mathtt{f}}\; \LeanRef{Names.x}{\mathtt{x}}) : \LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}}$.}
 \end{leanexample}
 
-\begin{leanexample}[sum=xW1SlHNWya]{Stlc.ex_untypable}{An ill-typed term}
+\begin{leanexample}[sum=9wjxwbvlwf]{Stlc.ex_untypable}{An ill-typed term}
 \label{ex:Stlc.ex_untypable}
-\LeanProse{$\neg (\exists \tau,\ \LeanRef{HasType/36bcf0}{\vdash} \LeanRef{Tm.unit}{()}\; \LeanRef{Tm.unit}{()} : \tau)$.}
+\LeanProse{$\LeanRef{Not}{\neg} (\exists \tau,\ \LeanRef{HasType/36bcf0}{\vdash} \LeanRef{Tm.unit}{()}\; \LeanRef{Tm.unit}{()} : \tau)$.}
 \end{leanexample}
 
 \subsection{Reduction}
@@ -264,14 +264,14 @@ the outer $\beta$-reduction waits until the argument is a value.
 A result can be generated, as a sentence; its key can be a title, declared
 in the notation module:
 
-\begin{leantheorem}[sum=cRXgDAs2E7]{Swapping is involutive}{Swapping is involutive}
+\begin{leantheorem}[sum=Muow-WSlVB]{Swapping is involutive}{Swapping is involutive}
 \label{thm:Swapping-is-involutive}
-\LeanProse{Let $a, b \in \LeanRef{Atom}{\mathit{Name}}$ and $e \in \LeanRef{Tm}{\mathit{Term}}$. Then $(a\ b\LeanRef{Tm.swap}{) \cdot} ((a\ b\LeanRef{Tm.swap}{) \cdot} e) = e$.}
+\LeanProse{Let $a, b \in \LeanRef{Atom}{\mathit{Name}}$ and $e \in \LeanRef{Tm}{\mathit{Term}}$. Then $(a\ b\LeanRef{Tm.swap}{) \cdot} ((a\ b\LeanRef{Tm.swap}{) \cdot} e) \LeanRef{Eq}{=} e$.}
 \end{leantheorem}
 
-\begin{leantheorem}[sum=awYIys26fp]{Values are final}{Values are final}
+\begin{leantheorem}[sum=QJ9Jv04LWM]{Values are final}{Values are final}
 \label{thm:Values-are-final}
-\LeanProse{Let $\val \in \LeanRef{IsValue}{\mathit{Val}}$ and $e \in \LeanRef{Tm}{\mathit{Term}}$. Then $\neg (\val \LeanRef{Step}{\longrightarrow} e)$.}
+\LeanProse{Let $\val \in \LeanRef{IsValue}{\mathit{Val}}$ and $e \in \LeanRef{Tm}{\mathit{Term}}$. Then $\LeanRef{Not}{\neg} (\val \LeanRef{Step}{\longrightarrow} e)$.}
 \end{leantheorem}
 
 Or as a rule, from a theorem whose hypotheses become its premises:
@@ -291,14 +291,14 @@ along with the free occurrence, and swapping again
 (Theorem~\ref{thm:Swapping-is-involutive}) gives the term back. The unit
 value's only type is $\mathsf{b}$, so it has no function type.
 
-\begin{leanexample}[sum=ZsMCZowgya]{Stlc.ex_swap}{Swapping a binder}
+\begin{leanexample}[sum=aiOfLbhn8F]{Stlc.ex_swap}{Swapping a binder}
 \label{ex:Stlc.ex_swap}
-\LeanProse{$(\LeanRef{Names.x}{\mathtt{x}}\ \LeanRef{Names.y}{\mathtt{y}}\LeanRef{Tm.swap}{) \cdot} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.y}{\mathtt{y}}) = (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.y}{\mathtt{y}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}})$.}
+\LeanProse{$(\LeanRef{Names.x}{\mathtt{x}}\ \LeanRef{Names.y}{\mathtt{y}}\LeanRef{Tm.swap}{) \cdot} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.y}{\mathtt{y}}) \LeanRef{Eq}{=} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.y}{\mathtt{y}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}})$.}
 \end{leanexample}
 
-\begin{leanexample}[sum=mFpV3F7Y3t]{Stlc.ex_unit_not_arrow}{The unit value is not a function}
+\begin{leanexample}[sum=IRKwDSTBAu]{Stlc.ex_unit_not_arrow}{The unit value is not a function}
 \label{ex:Stlc.ex_unit_not_arrow}
-\LeanProse{$\neg (\LeanRef{HasType/36bcf0}{\vdash} \LeanRef{Tm.unit}{()} : \LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}})$.}
+\LeanProse{$\LeanRef{Not}{\neg} (\LeanRef{HasType/36bcf0}{\vdash} \LeanRef{Tm.unit}{()} : \LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}})$.}
 \end{leanexample}
 
 \subsection{Type safety}
@@ -343,18 +343,18 @@ rule~\ref{rule:Beta}, and the result has the same type.
 \LeanProse{(1)~$\LeanRef{HasType/36bcf0}{\vdash} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.f}{\mathtt{f}}{:}\LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.f}{\mathtt{f}}\; \LeanRef{Tm.unit}{()})\; (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}) : \LeanRef{Ty.base}{\mathsf{b}}$, (2)~$(\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.f}{\mathtt{f}}{:}\LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.f}{\mathtt{f}}\; \LeanRef{Tm.unit}{()})\; (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}}) \LeanRef{Step}{\longrightarrow} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}})\; \LeanRef{Tm.unit}{()}$ and (3)~$\LeanRef{HasType/36bcf0}{\vdash} (\LeanRef{Tm.lam}{\lambda} \LeanRef{Names.x}{\mathtt{x}}{:}\LeanRef{Ty.base}{\mathsf{b}}.\, \LeanRef{Names.x}{\mathtt{x}})\; \LeanRef{Tm.unit}{()} : \LeanRef{Ty.base}{\mathsf{b}}$.}
 \end{leanexample}
 
-\begin{leantheorem}[sum=MTGtoj-ptC]{Progress}{Progress}
+\begin{leantheorem}[sum=36DJc4EWpr]{Progress}{Progress}
 \label{thm:Progress}
-\LeanProse{Let $e \in \LeanRef{Tm}{\mathit{Term}}$ and $\tau \in \LeanRef{Ty}{\mathit{Type}}$. Assume $\LeanRef{HasType/36bcf0}{\vdash} e : \tau$. Then $e \LeanRef{IsValue}{\in \mathit{Val}} \vee (\exists e',\ e \LeanRef{Step}{\longrightarrow} e')$.}
+\LeanProse{Let $e \in \LeanRef{Tm}{\mathit{Term}}$ and $\tau \in \LeanRef{Ty}{\mathit{Type}}$. Assume $\LeanRef{HasType/36bcf0}{\vdash} e : \tau$. Then $e \LeanRef{IsValue}{\in \mathit{Val}} \LeanRef{Or}{\vee} (\exists e',\ e \LeanRef{Step}{\longrightarrow} e')$.}
 \end{leantheorem}
 
 Progress needs the term to be closed. An open term can be well typed and yet
 stuck: neither a value nor able to reduce, since no rule applies to a
 variable.
 
-\begin{leanexample}[sum=liw6UEyqQu]{Stlc.ex_stuck}{An open term may be stuck}
+\begin{leanexample}[sum=C2AtY1qlgI]{Stlc.ex_stuck}{An open term may be stuck}
 \label{ex:Stlc.ex_stuck}
-\LeanProse{(1)~$\LeanRef{Names.x}{\mathtt{x}}\LeanRef{Atom/5ecb9d}{{:}}\LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}} \LeanRef{HasType}{\vdash} \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Tm.unit}{()} : \LeanRef{Ty.base}{\mathsf{b}}$, (2)~$\LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Tm.unit}{()} \LeanRef{IsValue/69b22f}{\notin \mathit{Val}}$ and (3)~$\forall e : \LeanRef{Tm}{\mathit{Term}},\ \neg (\LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Tm.unit}{()} \LeanRef{Step}{\longrightarrow} e)$.}
+\LeanProse{(1)~$\LeanRef{Names.x}{\mathtt{x}}\LeanRef{Atom/5ecb9d}{{:}}\LeanRef{Ty.base}{\mathsf{b}} \LeanRef{Ty.arrow}{\to} \LeanRef{Ty.base}{\mathsf{b}} \LeanRef{HasType}{\vdash} \LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Tm.unit}{()} : \LeanRef{Ty.base}{\mathsf{b}}$, (2)~$\LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Tm.unit}{()} \LeanRef{IsValue/69b22f}{\notin \mathit{Val}}$ and (3)~$\forall e : \LeanRef{Tm}{\mathit{Term}},\ \LeanRef{Not}{\neg} (\LeanRef{Names.x}{\mathtt{x}}\; \LeanRef{Tm.unit}{()} \LeanRef{Step}{\longrightarrow} e)$.}
 \end{leanexample}
 
 \begin{thebibliography}{1}
@@ -388,11 +388,21 @@ The notation, grouped by where it is defined: the paper's own (\textit{Stlc})
 and Lean's. Each is written as the paper writes it, with the Lean constant it
 stands for.
 
-\begin{leannotation}[sum=_NaIOor1HS, dflt=VgTVkeFcO1]{Notation}{The notation of the paper}
+\begin{leannotation}[sum=5-GhW_N7x_, dflt=K8a_QNY7sZ]{Notation}{The notation of the paper}
 \begin{LeanVocabulary}
 \multicolumn{3}{@{}l}{\textit{Lean}}\\
+\LeanIndexRow{Eq}{\{α : Sort u\_1\} → α → α → Prop}$a = b$ & \texttt{Eq} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Sort} \LeanBound{u\_1}\} → \LeanBound{α} → \LeanBound{α} → \LeanSort{Prop}} & \leanslot{Eq/0}{The equality relation}\\
 \LeanIndexRow{List.cons}{\{α : Type u\} → α → List α → List α}\LeanRuleType{List.cons/146ec4}{\{α : Type u\_1\} → \{β : Type u\_2\} → α → β → List (α × β) → List (α × β)}$\Gamma, x{:}\tau$ & \texttt{List.\allowbreak cons} & \LeanCode{%
 \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u\_1}\} → \{\LeanBound{β} : \LeanSort{Type} \LeanBound{u\_2}\} → \LeanBound{α} → \LeanBound{β} → \LeanConst{List} (\LeanBound{α} × \LeanBound{β}) → \LeanConst{List} (\LeanBound{α} × \LeanBound{β})} & \leanslot{List.cons/0}{The list whose first element is \LeanCodeInline{head}, where \LeanCodeInline{tail} is the rest of the list}\\
+\LeanIndexRow{Membership.mem}{\{α : outParam (Type u)\} → \{γ : Type v\} → [self : Membership α γ] → γ → α → Prop}$b \in a$ & \texttt{Membership.\allowbreak mem} & \LeanCode{%
+\{\LeanBound{α} : \LeanConst{outParam} (\LeanSort{Type} \LeanBound{u})\} → \{\LeanBound{γ} : \LeanSort{Type} \LeanBound{v}\} → [\LeanBound{self} : \LeanConst{Membership} \LeanBound{α} \LeanBound{γ}] → \LeanBound{γ} → \LeanBound{α} → \LeanSort{Prop}} & \leanslot{Membership.mem/0}{The membership relation \LeanCodeInline{a ∈ s : Prop} where \LeanCodeInline{a : α}, \LeanCodeInline{s : γ}}\\
+\LeanIndexRow{Ne}{\{α : Sort u\} → α → α → Prop}$a \ne b$ & \texttt{Ne} & \LeanCode{%
+\{\LeanBound{α} : \LeanSort{Sort} \LeanBound{u}\} → \LeanBound{α} → \LeanBound{α} → \LeanSort{Prop}} & \leanslot{Ne/0}{\LeanCodeInline{a ≠ b}, or \LeanCodeInline{Ne a b} is defined as \LeanCodeInline{¬ (a = b)} or \LeanCodeInline{a = b → False}, and asserts that \LeanCodeInline{a} and \LeanCodeInline{b} are not equal}\\
+\LeanIndexRow{Not}{Prop → Prop}$\neg a$ & \texttt{Not} & \LeanCode{%
+\LeanSort{Prop} → \LeanSort{Prop}} & \leanslot{Not/0}{\LeanCodeInline{Not p}, or \LeanCodeInline{¬p}, is the negation of \LeanCodeInline{p}}\\
+\LeanIndexRow{Or}{Prop → Prop → Prop}$a \vee b$ & \texttt{Or} & \LeanCode{%
+\LeanSort{Prop} → \LeanSort{Prop} → \LeanSort{Prop}} & \leanslot{Or/0}{\LeanCodeInline{Or a b}, or \LeanCodeInline{a ∨ b}, is the disjunction of propositions}\\
 \multicolumn{3}{@{}l}{\textit{Stlc}}\\
 \LeanIndexRow{Alpha}{Tm → Tm → Prop}$e =_{\alpha} e'$ & \LeanSourceRef{Stlc/Lang.lean}{89}{\texttt{Alpha}} & \LeanCode{%
 \LeanConst{Tm} → \LeanConst{Tm} → \LeanSort{Prop}} & \leanslot{Stlc.Alpha/0}{α-equivalence}\\

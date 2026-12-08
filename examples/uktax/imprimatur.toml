@@ -27,5 +27,5 @@ leancode = { view = "lean", wrap = "theorem", label = "thm:{key}" }
 # The closed form the theorems are about: definitions as their equations.
 leandefinition = { view = "math", wrap = "definition", label = "def:{key}", template = "\\label{{label}}\n\\[{content}\\]" }
 # The index of notation, and where each theorem comes from.
-leannotation = { view = "vocabulary|scope=all", template = "{\\footnotesize\\setlength{\\linewidth}{.7\\linewidth}\n{content}}" }
+leannotation = { view = "vocabulary|scope=all|packs=true", template = "{\\footnotesize\\setlength{\\linewidth}{.7\\linewidth}\n{content}}" }
 leanprovenance = { view = "provenance", template = "{\\footnotesize\n{content}}" }

@@ -481,16 +481,21 @@ unsafe def signatureTest : TestM Unit := group "signature" do
   initSearchPath (← findSysroot) [lib]
   let env ← Compat.importPrivate #[f.module]
   let document : DocumentInfo := { blocks := #[
-    { key := "Index", env := "leanblock", view := "vocabulary|scope=all", order := 0 },
+    { key := "Index", env := "leanblock", view := "vocabulary|scope=all|packs=true", order := 0 },
     { key := "Notation.binderRules", env := "leanblock", view := "math:binders", order := 1 }] }
   let settings : Settings := { imports := #[f.module], stripNamespaces := f.strip, document }
   let reqs : Array Request := #[
-    { key := "Index", views := #["vocabulary|scope=all"] },
+    { key := "Index", views := #["vocabulary|scope=all|packs=true"] },
     { key := "Notation.binderRules", views := #["math:binders"] }]
   let (entries, _) ← exportEntries env dir settings reqs
   let bundle := renderBundle entries none
   let index := ((entry? bundle "Index").bind fun e =>
-    (e.getObjVal? "views" >>= (·.getObjValAs? String "vocabulary|scope=all")).toOption).getD ""
+    (e.getObjVal? "views" >>= (·.getObjValAs? String "vocabulary|scope=all|packs=true")).toOption).getD ""
+  -- The index lists the packs, so a pack rule's symbols link to its row.
+  let binders := ((entry? bundle "Notation.binderRules").bind fun e =>
+    (e.getObjVal? "views" >>= (·.getObjValAs? String "math:binders")).toOption).getD ""
+  check "extract/index/pack-links"
+    ((binders.splitOn "\\LeanRef{Eq}{=}").length > 1 && (index.splitOn "\\LeanIndexRow{Eq}{").length == 2) binders
   check "extract/index/binder-signature"
     ((index.splitOn "\\LeanRuleType{bigsum/6d727d}{(Nat → Nat) → Nat}").length == 2) index
   check "extract/index/binder-signature-open"

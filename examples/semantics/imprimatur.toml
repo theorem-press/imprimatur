@@ -22,4 +22,4 @@ leantheorem = { view = "prose", wrap = "theorem", label = "thm:{key}" }
 leanexample = { view = "prose", wrap = "example", label = "ex:{key}" }
 # The index of notation: the metavariables, and the notation the paper uses.
 leanconventions = { view = "conventions" }
-leannotation    = { view = "vocabulary|scope=all" }
+leannotation    = { view = "vocabulary|scope=all|packs=true" }
