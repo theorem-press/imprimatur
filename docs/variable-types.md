@@ -1,6 +1,7 @@
 # A variable's type where the reader meets it
 
-*Design for #168, written 2026-12-08. It follows
+*Design for #168, written 2026-12-08 and built the same day, with the
+differences recorded at the end. It follows
 [constant-types.md](constant-types.md) (#157), which put a constant's type
 in the index of notation, a link on its notation and a tooltip behind a
 package option, and [notation-types.md](notation-types.md) (#160).*
@@ -160,3 +161,27 @@ line.
    drift hash accepted.
 
 One pull request from main.
+
+## What was built, and where it differs
+
+As proposed, in one pull request from main. The differences, each for a
+reason found in the code:
+
+- **The wrapper keeps the name's width.** The renderer's line breaking
+  estimates widths from the TeX, and the type text would count. A wrapped
+  name is a `Doc.text` at the width of the bare name (`Render.varDoc`,
+  `wrapVar`), so no line breaks move: every golden and expected output
+  differs from before by the wrappers alone.
+- **One tokenizer case, and the same length.** `\LeanVar{` is as long as
+  `\LeanRef{`, so `stripRefs` tests for either prefix and drops nine
+  characters; the balanced skip of the first argument was already there.
+  The model's proofs are untouched; `lint/axioms` is clean.
+- **The prose view wraps its binders too.** *Let $s \in \mathbb{C}$* and
+  *there is n such that* carry the wrapper on `s` and `n`; the prose
+  layout's plainness asks only that a name hold no `$` and no `, `, which a
+  type text does not.
+- **A field named in another field's type is wrapped** (`Fin len → Tm` in
+  a structure's grammar), since it is a variable there; the field's own
+  name beside its type is not.
+- **The `Patterns` fixture turns it off**, so the goldens show both forms,
+  and `latex_style variable_types := off` has a test.
