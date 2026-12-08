@@ -227,7 +227,8 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
       -- Once per export, with the packs: the rules that print alike.
       packWarnings.modify (· ++ ws ++ Validate.alikeRules (projectRules env ++ rs))
       pure rs
-  return { rules := projectRules env ++ packs,
+  let checkSignatures := (← IO.getEnv "IMPRIMATUR_CHECK_SIGNATURES").isSome
+  return { rules := projectRules env ++ packs, checkSignatures,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
            callVars, subscriptVars, casesMatch, listLiterals, links, document := s.document, key,
            root, imports := s.imports }
