@@ -278,6 +278,12 @@ the proposal above, each for a reason found in the code:
   view escapes them, so that `\LeanRef`, `\LeanIndexRow` and `\LeanConst`
   agree without an optional argument. Two constants that strip to one name
   share a target; hyperref warns of the duplicate.
+- **Under the tooltips option, one annotation.** Acrobat gives a link
+  annotation the mouse whichever annotation is on top, so a link inside or
+  around a tooltip widget shows no tooltip there (S3's addendum). With
+  `tooltips`, a constant's symbols are pdfcomment's tooltip widget with a
+  GoTo action to the row added, and no link; without the option, the link
+  as before.
 - **No wrapper for a form that is no constant** (the arrow), nor for a
   notation pack's rule unless an index of the document lists the packs
   (`packs=true`): the index lists packs only on request, and a link to no

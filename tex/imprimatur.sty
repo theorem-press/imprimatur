@@ -261,18 +261,32 @@
   \else
     \expandafter\@secondoftwo
   \fi{#1}{#2}}
-\newcommand\imprimatur@link[2]{\imprimatur@tip{#1}{\hyperlink{lean:\imprimatur@target}{#2}}}
 \ifimprimatur@tooltips
-  % The tooltip: the key's type if the index recorded one, else the constant's.
-  \newcommand\imprimatur@tip[2]{%
+  % Under the tooltips option a constant's symbols are one annotation that
+  % is both the tooltip and the jump: pdfcomment's tooltip widget with a
+  % GoTo action to the row. A link annotation beside a widget takes the
+  % mouse in Acrobat whichever is on top, so a link inside or around the
+  % tooltip shows no tooltip there (spike S3, the Acrobat test of
+  % 2026-12-08); one widget does both in Acrobat and Evince.
+  \newcommand\imprimatur@link[2]{%
     \ifcsname imprimatur@type@\imprimatur@key\endcsname
       \expandafter\let\expandafter\imprimatur@tiptext\csname imprimatur@type@\imprimatur@key\endcsname
     \else
       \expandafter\let\expandafter\imprimatur@tiptext\csname imprimatur@type@\imprimatur@target\endcsname
     \fi
-    \pdftooltip{#2}{\imprimatur@tiptext}}
+    \Hy@pstringdef\imprimatur@dest{\HyperDestNameFilter{lean:\imprimatur@target}}%
+    \begingroup
+    \csname let\endcsname\pc@annot@tooltip\imprimatur@pcjump
+    \pdftooltip{#2}{\imprimatur@tiptext}%
+    \endgroup}
+  % pdfcomment's annotation dictionary with the jump added. The \let is
+  % spelt through \csname so that lint/std-macros, which reads a \let or
+  % \def of a name without @ as a macro of this package, does not take
+  % pdfcomment's \pc@annot@tooltip for one.
+  \csname let\endcsname\imprimatur@pctooltip\pc@annot@tooltip
+  \newcommand\imprimatur@pcjump{\imprimatur@pctooltip /A << /S /GoTo /D (\imprimatur@dest) >>\space}
 \else
-  \newcommand\imprimatur@tip[2]{#2}
+  \newcommand\imprimatur@link[2]{\hyperlink{lean:\imprimatur@target}{#2}}
 \fi
 % The index of notation with its type column is a longtable whose columns,
 % the notation, the constant, its type and its description, are

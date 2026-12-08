@@ -106,3 +106,18 @@ tooltips behind a package option for the viewers that show them.
 - pdfcomment's README: viewer support varies.
 - Adobe community, "Tooltips functional when viewed in Mac Preview app":
   <https://community.adobe.com/t5/acrobat-discussions/tooltips-functional-when-viewed-in-mac-preview-app/td-p/13963654>
+
+## Addendum, 2026-12-08: Acrobat, and a link beside a widget
+
+Tried in Acrobat on Windows with a test page of five lines: a link inside
+a tooltip, a tooltip inside a link, one widget carrying both a tooltip and
+a GoTo action, a tooltip alone, a link alone. Acrobat shows the tooltip of
+the widget-with-action and of the tooltip alone, and follows the jump of
+every line but the tooltip alone: beside a link annotation, a widget never
+gets the mouse in Acrobat, whichever is on top, so a linked constant showed
+no tooltip while an unlinked variable did. The style's `tooltips` option
+therefore makes a constant's symbols one annotation, pdfcomment's tooltip
+widget with `/A << /S /GoTo /D (lean:constant) >>` added, and no link.
+Evince shows the tooltip of every line but the link alone and follows the
+jump of every line but the tooltip alone, so the one widget serves both
+viewers.
