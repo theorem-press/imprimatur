@@ -2,7 +2,6 @@
 \usepackage{amsthm}
 \usepackage{amssymb}
 \usepackage{url}
-\usepackage[tooltips]{imprimatur}
 % The typed layer's pound sign (Section 11): the same glyph as \pounds, under
 % another name, so that reading back tells the two developments apart.
 \newcommand{\tpounds}{\textup{\pounds}}
@@ -11,6 +10,9 @@
 \definecolor{leansource}{RGB}{43,91,140}
 \definecolor{crossref}{RGB}{55,65,85}
 \usepackage[colorlinks,urlcolor=leansource,linkcolor=crossref,citecolor=crossref]{hyperref}
+% After hyperref, which gets its options above: the tooltips option loads
+% pdfcomment, which loads hyperref too.
+\usepackage[tooltips]{imprimatur}
 % Sentences with formulas that cannot break inside them: let a line stretch
 % rather than run into the margin.
 \setlength{\emergencystretch}{3em}

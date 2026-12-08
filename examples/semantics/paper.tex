@@ -2,7 +2,6 @@
 \usepackage{amsthm}
 \usepackage{mathpartir}
 \usepackage{url}
-\usepackage{imprimatur}
 % With hyperref, a block built with the public profile links to its Lean.
 % Links are coloured, but quietly: a muted blue for the Lean sources and other
 % URLs, a dark slate for cross-references and citations.
@@ -10,6 +9,9 @@
 \definecolor{leansource}{RGB}{43,91,140}
 \definecolor{crossref}{RGB}{55,65,85}
 \usepackage[colorlinks,urlcolor=leansource,linkcolor=crossref,citecolor=crossref]{hyperref}
+% After hyperref, which gets its options above: the tooltips option loads
+% pdfcomment, which loads hyperref too.
+\usepackage[tooltips]{imprimatur}
 \newtheorem{theorem}{Theorem}
 \newtheorem{example}{Example}
 % The paper's environments, as imprimatur.toml's [aliases] declares them.
