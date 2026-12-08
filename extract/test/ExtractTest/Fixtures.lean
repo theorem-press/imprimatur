@@ -417,17 +417,21 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       ((typedOne.splitOn "\\LeanClause").length == 7 && (typedOne.splitOn "}{for $").length == 2) typedOne
     let grammar := view "Types and terms" "grammar|display"
     check "extract/display/grammar"
-      ((grammar.splitOn "\\LeanCategory{\\tau \\in").length == 2 &&
-        (grammar.splitOn "\\LeanCategory{e \\in").length == 2 &&
+      ((grammar.splitOn "\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in").length == 2 &&
+        (grammar.splitOn "\\LeanCategory{\\LeanVar{Tm}{e} \\in").length == 2 &&
         (grammar.splitOn "\\leanslot{Stlc.Tm.app}").length == 2) grammar
     check "extract/display/title-names-declaration"
-      (((view "Prod" "grammar|display").splitOn "\\LeanCategory{\\tau \\in").length == 2)
+      (((view "Prod" "grammar|display").splitOn "\\LeanCategory{\\LeanVar{Ty}{\\tau} \\in").length == 2)
       (view "Prod" "grammar|display")
     check "extract/grammar/structure-header-notation"
       (((view "Stlc.Claim" "grammar").splitOn "\\LeanStructure{\\LeanRef{Claim}{\\mathit{Claim}}}").length == 2)
       (view "Stlc.Claim" "grammar")
     -- A field's type names the earlier fields plainly (`Fin len`), not as a
     -- projection of `self`.
+    -- A grammar's category letter carries its type (docs/variable-types.md).
+    check "extract/grammar/category-tooltip"
+      (((view "Stlc.Ty" "grammar").splitOn "\\LeanProduction{\\LeanVar{Ty}{\\tau}}").length == 2)
+      (view "Stlc.Ty" "grammar")
     check "extract/grammar/structure-fields-named"
       (let g := view "Stlc.Run" "grammar"
        (g.splitOn "self").length == 1 && (g.splitOn "\\LeanField{step}{").length == 2 &&

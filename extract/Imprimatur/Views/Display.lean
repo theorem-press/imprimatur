@@ -100,6 +100,8 @@ def displayGrammarView (tys : Array Name) : RenderM String := do
     let hasCat := cats.any (·.1 == ty)
     let letter := ((cats.find? (·.1 == ty)).map (·.2)).getD (constTeX (← read).strip ty)
     let tyTeX ← typeTeX ty
+    -- The letter stands for the type: the type is its tooltip (docs/variable-types.md).
+    let letter ← if hasCat then wrapVar letter (mkConst ty (i.levelParams.map Level.param)) else pure letter
     let head := s!"\\LeanCategory\{{if hasCat then s!"{letter} \\in {tyTeX}" else tyTeX}}\{\\leanslot\{{ty}}\{{← docSentence ty}}}"
     let fieldNames := if isStructure env ty then getStructureFields env ty else #[]
     let documented ← fieldNames.anyM fun f => return (← findDocString? env (ty ++ f)).isSome

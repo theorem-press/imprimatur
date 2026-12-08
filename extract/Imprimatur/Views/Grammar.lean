@@ -82,17 +82,20 @@ def grammarView (c : ConstantInfo) : RenderM String := do
       the grammar view shows inductive types"
   let doc := (← findDocString? env c.name).map (·.trimAscii.toString)
   let strip := (← read).strip
+  let hasCat := (projectCategories env).any (·.1 == c.name)
   let cat := match (projectCategories env).find? (·.1 == c.name) with
     | some (_, m) => m
     | none => constTeX strip c.name
+  -- The category's letter stands for the type: the type is its tooltip
+  -- (docs/variable-types.md).
+  let catTeX ← if hasCat then wrapVar cat (mkConst c.name (c.levelParams.map Level.param)) else pure cat
   let mut out : Array String := #["\\begin{LeanGrammar}"]
   if isStructure env c.name then
     -- The header is the type in its notation, with its category's letter
     -- when it has one (`i ∈ Image(τ)`).
     let tyTeX ← forallTelescope c.type fun xs _ => do
       return (← render (mkAppN (.const c.name (c.levelParams.map Level.param)) xs)).render 100000
-    let hasCat := (projectCategories env).any (·.1 == c.name)
-    let head := if hasCat then s!"{cat} \\in {tyTeX}" else tyTeX
+    let head := if hasCat then s!"{catTeX} \\in {tyTeX}" else tyTeX
     out := out.push s!"\\LeanStructure\{{head}}\{{TeX.markdown (doc.getD "")}}"
     let nparams := match c with | .inductInfo i => i.numParams | _ => 0
     for f in getStructureFields env c.name do
@@ -116,7 +119,7 @@ def grammarView (c : ConstantInfo) : RenderM String := do
       let alt ← alternative cci
       let cdoc ← findDocString? env ctor
       if first then
-        out := out.push s!"\\LeanProduction\{{cat}}\{{TeX.markdown (doc.getD "")}}\{{alt}}\{{slot ctor cdoc}}"
+        out := out.push s!"\\LeanProduction\{{catTeX}}\{{TeX.markdown (doc.getD "")}}\{{alt}}\{{slot ctor cdoc}}"
         first := false
       else
         out := out.push s!"\\LeanAlternative\{{alt}}\{{slot ctor cdoc}}"

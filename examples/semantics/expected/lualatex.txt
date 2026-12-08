@@ -66,6 +66,9 @@ Example 4 (Substitution avoids capture). (λy:b. x)[y/x] = (λz:b. y).
 The typing rules are generated from the constructors of HasType. Their labels
 come from the constructors’ docstrings. The well-formedness side conditions of
 the Lean rules are left implicit, by a convention declared in the notation module.
+A context Γ is a list of bindings x:τ, most recent first: Γ, x:τ is Γ extended
+by one, and Γ(x) = τ says that the most recent binding of x has type τ, so a
+later binding shadows an earlier one.
 T-Var
 Γ(x) = τ
 Γ ` x : τ

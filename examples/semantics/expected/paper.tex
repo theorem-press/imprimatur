@@ -47,16 +47,16 @@ name. The grammar is generated from the inductive types. The descriptions on
 the right are the authors': imprimatur keeps them when it regenerates the
 grammar, and uses the constructors' docstrings only for new ones.
 
-\begin{leangrammar}[sum=GFATWaMblf, dflt=VDpvVT8fbS]{Stlc.Ty}{Types}
+\begin{leangrammar}[sum=y0ASZ0U6pv, dflt=VDpvVT8fbS]{Stlc.Ty}{Types}
 \label{gram:Stlc.Ty}\begin{LeanGrammar}
-\LeanProduction{\tau}{types}{\LeanRef{Ty.base}{\mathsf{b}}}{\leanslot{Stlc.Ty.base}{the base type}}
+\LeanProduction{\LeanVar{Ty}{\tau}}{types}{\LeanRef{Ty.base}{\mathsf{b}}}{\leanslot{Stlc.Ty.base}{the base type}}
 \LeanAlternative{\LeanVar{Ty}{\tau_{1}} \LeanRef{Ty.arrow}{\to} \LeanVar{Ty}{\tau_{2}}}{\leanslot{Stlc.Ty.arrow}{functions}}
 \end{LeanGrammar}
 \end{leangrammar}
 
-\begin{leangrammar}[sum=HW2D6u7Y5H, dflt=Z7b8j8i4cU]{Stlc.Tm}{Terms}
+\begin{leangrammar}[sum=xIZg7JnpKt, dflt=Z7b8j8i4cU]{Stlc.Tm}{Terms}
 \label{gram:Stlc.Tm}\begin{LeanGrammar}
-\LeanProduction{e}{terms, with names}{\LeanVar{Atom}{x}}{\leanslot{Stlc.Tm.var}{a variable}}
+\LeanProduction{\LeanVar{Tm}{e}}{terms, with names}{\LeanVar{Atom}{x}}{\leanslot{Stlc.Tm.var}{a variable}}
 \LeanAlternative{\LeanRef{Tm.lam}{\lambda} \LeanVar{Atom}{x}{:}\LeanVar{Ty}{\tau}.\, \LeanVar{Tm}{e}}{\leanslot{Stlc.Tm.lam}{an abstraction, binding $x$ in $e$}}
 \LeanAlternative{\LeanVar{Tm}{e_{1}}\; \LeanVar{Tm}{e_{2}}}{\leanslot{Stlc.Tm.app}{an application}}
 \LeanAlternative{\LeanRef{Tm.unit}{()}}{\leanslot{Stlc.Tm.unit}{the unit value}}
@@ -158,6 +158,11 @@ The typing rules are generated from the constructors of \texttt{HasType}.
 Their labels come from the constructors' docstrings. The well-formedness side
 conditions of the Lean rules are left implicit, by a convention declared in
 the notation module.
+
+A context $\Gamma$ is a list of bindings $x{:}\tau$, most recent first:
+$\Gamma, x{:}\tau$ is $\Gamma$ extended by one, and $\Gamma(x) = \tau$
+says that the most recent binding of $x$ has type $\tau$, so a later
+binding shadows an earlier one\leancheck[stmt=59422a69afcd, sig=11d959b761c2]{Stlc.lookup}.
 
 \begin{leanrules}[sum=hr0c9k63cS]{Stlc.HasType}{Typing}
 \begin{mathpar}

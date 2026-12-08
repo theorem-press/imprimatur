@@ -185,3 +185,7 @@ reason found in the code:
   name beside its type is not.
 - **The `Patterns` fixture turns it off**, so the goldens show both forms,
   and `latex_style variable_types := off` has a test.
+- **A grammar's category letter is wrapped too** (a follow-up the first
+  build missed): the `τ` and `e` on the left of `::=` in a `grammar` view,
+  and the `M ∈ Term` of a `grammar|display` header, stand for their types,
+  so `\LeanVar{Ty}{\tau}` shows `Ty` on hover.
