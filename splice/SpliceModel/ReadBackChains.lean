@@ -115,7 +115,7 @@ def hx : Reading := mkReading "h" none #[mkReading "x" none #[]]
 /-- `x`, read at a sort `s` that its own is compatible with. -/
 theorem x_reads {free : Bool} {s : String} {ch : Chain} (hs : toy.compat "Nat" s = true) :
     Reads toy G T free (.expr s 0 none ch 2 3) (.one (mkReading "x" none #[]) "Nat") :=
-  .prod (kp := 0) (pr := px) (body := #[.tok "x"]) (env := #[]) (p := 0) (i := 2) (j := 3) rfl rfl hs (by simp) rfl (by decide) (by decide)
+  .prod (kp := 0) (pr := px) (body := #[.tok "x"]) (env := #[]) (prec := 0) (i := 2) (j := 3) rfl rfl hs (by simp) rfl (by decide) (by decide)
     (.tok rfl (by decide) rfl (.done rfl)) hs
 
 /-- In the unrestricted grammar `x` reads as an `Option(Option(Option(Nat)))`,
