@@ -11,6 +11,14 @@ All notable changes to imprimatur are recorded here. Versions follow
   result's sort and each hole's compatible under the sort algebra, so
   every formula either prints is ambiguous. Once per export, over the
   project's rules and the packs' (`Validate.alikeRules`).
+- The laws of the sort algebra, proved (#160, docs/notation-types.md,
+  property 3): `SpliceModel.Sorts` proves of `STerm` that a sort cut at a
+  depth is below the sort and no deeper than asked, that a sort within its
+  depth is its own cut, and that compatibility is monotone under the
+  order, so a sort compatible with another stays so when either is cut.
+  `extract/test/ExtractTest/SortLaws.lean` keeps testing what passes
+  through text: that a sort parses back, and the laws of `bind` and
+  `expected`.
 - Each rule that fires is checked against what it says of itself when
   `IMPRIMATUR_CHECK_SIGNATURES` is set (#160, docs/notation-types.md,
   properties 1 and 2): its signature holds of the match, and its fillers

@@ -155,10 +155,15 @@ phase B1 are total and in the shared module, so that theorems can be about
 them: `STerm.parse` reads with fuel (the text's length, since each part is
 shorter), and the structural functions recurse on the term. Every theorem
 of soundness and completeness holds for every algebra, so what is proved
-there is the search; what the algebra says about Lean's types is tested
-(the laws of the cut and the order below a sort, in
-`extract/test/ExtractTest/SortLaws.lean`; that the parser reads what the
-renderer prints under the chain rule, in `ChainLaws.lean`).
+there is the search. Of what the algebra says about Lean's types, the
+laws of the cut and the order below a sort are proved of `STerm.compat`
+in `SpliceModel.Sorts` (docs/notation-types.md, property 3): the cut is
+below the sort and no deeper than asked, a sort within its depth is its
+own cut, and a sort compatible with another stays so when either is cut.
+The rest is tested: that a sort parses back from its text and the laws of
+`bind` and `expected`, in `extract/test/ExtractTest/SortLaws.lean`; that
+the parser reads what the renderer prints under the chain rule, in
+`ChainLaws.lean`.
 
 ### Readings are trees
 
@@ -253,7 +258,8 @@ and `rulesShow` then rest on the extractor's expectation alone.
 - **Expected readings with `any`** (#41): there the check compares only what
   is below, and the grammar following the renderer is assumed.
 - **The sort algebra**: what `compat`, `expected` and `bind` say of Lean's
-  types.
+  types (its laws of the cut are proved, `SpliceModel.Sorts`; that they
+  are the right laws for Lean's types is not a theorem).
 - **Glyphs** (#43): the theorem is about TeX tokens; two macros may print
   alike.
 - **The notation's meaning**: a rule that writes `+` as `-` reads back
