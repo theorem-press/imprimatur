@@ -253,10 +253,11 @@ word is named by it in the tooltip's text, with Lean's name in brackets
 
 **HTML.** arXiv converts submissions to HTML with LaTeXML, and
 `tex/imprimatur.sty.ltxml` is the binding that tells LaTeXML what each
-macro of the style becomes there: every link goes to the index's row, a
-variable's type is its tooltip in prose, and the tokens of a formula carry
-their links (spike [S4](spikes/S4-latexml.md); a tooltip on a token inside
-a formula waits on LaTeXML's schema). Convert with
+macro of the style becomes there: the `lean` view's names link to the
+index's rows with the type as their tooltip, and a formula's symbols carry
+their links as MathML attributes, which Firefox shows and Chrome does not
+(spike [S4](spikes/S4-latexml.md); a tooltip on a symbol in a formula waits
+on LaTeXML's schema and on the browsers). Convert with
 `latexmlc --path=tex --dest=paper.html paper.tex`, twice, as LaTeX needs
 two runs: the index's types pass through `paper.leantypes`.
 

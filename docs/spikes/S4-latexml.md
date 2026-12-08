@@ -1,8 +1,11 @@
 # Spike S4: imprimatur's TeX under LaTeXML, for arXiv's HTML
 
-*Result: **a binding works; tooltips in text, links everywhere, tooltips in
-formulas once LaTeXML lets a math token carry a `title`.** Run on 2026-12-08
-with LaTeXML 0.8.6. The binding ships as `tex/imprimatur.sty.ltxml`.*
+*Result: **a binding converts the paper cleanly, but the hover on a symbol
+in a formula is blocked twice: LaTeXML drops a `title` on a math token,
+and Chrome and Edge honour no link or hover inside MathML at all.** Links
+on formula symbols show in Firefox only; tooltips show on the `lean` view's
+constants only. Run on 2026-12-08 with LaTeXML 0.8.6 and tried in Chrome,
+Edge and Firefox. The binding ships as `tex/imprimatur.sty.ltxml`.*
 
 ## Question
 
@@ -91,9 +94,20 @@ it stands, and what is the least that gets it links and tooltips there?
    `imprimatur.sty.ltxml` and a `mathpartir.sty.ltxml` to LaTeXML, with
    the `title` on tokens.
 
+6. **In the browser** (Chrome, Edge and Firefox on Windows): Chrome and
+   Edge show no links in formulas and no hover anywhere; Firefox shows the
+   formula symbols as links, by the `href` on a MathML token that it
+   honours and is deprecating (MathML Core keeps links for an `a` element
+   that Chrome does not implement either), and no hover. The 36 tooltips
+   in text are on the `lean` view's constants, where `Atom` says `Type`;
+   a statement's variables are mathematics, so the prose has none.
+
 What a reader gets meanwhile, from the HTML a local `latexmlc` makes: the
-paper with its links to the index of notation, variable types on hover in
-the prose, and MathML formulas whose symbols link to their rows.
+paper, with its index of notation and the `lean` view's names linked to
+it; in Firefox, the formula symbols linked too. The hover that motivated
+the spike needs both LaTeXML and the browsers to move: a `title` on math
+tokens upstream, and links inside MathML in Chrome. Until then the PDF's
+widgets, slow as they are, are the only hover a reader gets.
 
 ## Not in this spike
 
