@@ -9,6 +9,8 @@ _site/
 /examples/**/*.log
 /examples/**/*.fls
 /examples/**/*.fdb_latexmk
+/examples/**/*.upa
+/examples/**/*.upb
 /examples/**/*.pdf
 # The riemann note's PDF is committed: the site serves it, and building it
 # needs Mathlib, which the Pages workflow does not fetch.
