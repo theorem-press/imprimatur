@@ -1,5 +1,5 @@
 What the archive claims
-On 20 November 2026 Levent Alpöge announced a proof of the Riemann
+On 20 November 2026 Levent Alpöge announced a proof of the Riemann
 Hypothesis found with Claude, and released it as Lean alone: a four-page note1
 and an archive of about 175 000 Lean files, with no human-readable argument.
 The question everyone asked first was not whether the proof is right but what,
@@ -200,8 +200,7 @@ Definition 18 (The L-function of a function on Z/NZ).
 L(Φ, s) = N−s
 · (
 X
-j
-Φ j · ζι j(s))
+jΦ j · ζι j(s))
 Lastly, primitivity. A character χ modulo N factors through a modulus d
 when d divides N, which is what the first existential below ranges over, and χ is
 the lift lift χ0 of a character χ0 modulo d along the projection Z/NZ → Z/dZ.
@@ -268,33 +267,33 @@ Mathlib’s proofs rest on. A reader who wants more than the statements has two
 things to do, neither of which this note can do for them: run the Comparator
 on the archive against these statements, and read the archive.
 Result Lean Source Axioms
-Fact 1, p. 2 evenKernel def Mathlib/
+Fact 1, p. 2 evenKernel_def Mathlib/
 NumberTheory/
 LSeries/
 HurwitzZetaEven.lean:79
 standard
-Fact 2, p. 2 cosKernel def Mathlib/
+Fact 2, p. 2 cosKernel_def Mathlib/
 NumberTheory/
 LSeries/
 HurwitzZetaEven.lean:95
 standard
 Result Lean Source Axioms
-Fact 3, p. 2 oddKernel def Mathlib/
+Fact 3, p. 2 oddKernel_def Mathlib/
 NumberTheory/
 LSeries/
 HurwitzZetaOdd.lean:114
 standard
-Fact 4, p. 2 sinKernel def Mathlib/
+Fact 4, p. 2 sinKernel_def Mathlib/
 NumberTheory/
 LSeries/
 HurwitzZetaOdd.lean:135
 standard
-Fact 5, p. 3 Gamma eq integral Mathlib/Analysis/
+Fact 5, p. 3 Gamma_eq_integral Mathlib/Analysis/
 SpecialFunctions/
 Gamma/
 Basic.lean:319
 standard
-Fact 6, p. 3 Gamma add one Mathlib/Analysis/
+Fact 6, p. 3 Gamma_add_one Mathlib/Analysis/
 SpecialFunctions/
 Gamma/
 Basic.lean:312
@@ -302,16 +301,16 @@ standard
 Claim 1, p. 5 riemannHypothesis Riemann/
 Statements.lean:17
 sorry
-Claim 2, p. 5 riemannZeta eq zero re Riemann/
+Claim 2, p. 5 riemannZeta_eq_zero_re Riemann/
 Statements.lean:20
 sorry
-Claim 3, p. 6 LFunction ne zero of half lt re Riemann/
+Claim 3, p. 6 LFunction_ne_zero_of_half_lt_re Riemann/
 Statements.lean:26
 sorry
-Claim 4, p. 6 LFunction eq zero re Riemann/
+Claim 4, p. 6 LFunction_eq_zero_re Riemann/
 Statements.lean:32
 sorry
-Claim 5, p. 6 LFunction eq zero re of isPrimitive Riemann/
+Claim 5, p. 6 LFunction_eq_zero_re_of_isPrimitive Riemann/
 Statements.lean:37
 sorry
 The standard axioms are propext, Classical.choice and Quot.sound.
@@ -320,13 +319,45 @@ Lean it stands for. The entries are where the words of this note meet Mathlib’
 definitions; in particular, ζ is Mathlib’s riemannZeta, whose value at 1 is the
 reason for the clause s 6= 1 above.
 Lean
+a = b Eq {α : Sort u_1} → α
+→ α → Prop
+The equality relation
+a + b HAdd.hAdd {α : Type u} → {β :
+Type v} → {γ :
+outParam (Type w)} →
+[self : HAdd α β γ]
+→ α → β → γ
+a + b computes the s
+of a and b
+a/b HDiv.hDiv {α : Type u} → {β :
+Type v} → {γ :
+outParam (Type w)} →
+[self : HDiv α β γ]
+→ α → β → γ
+a / b computes the
+sult of dividing a by
 1
 2 HDiv.hDiv R a / b computes the
 sult of dividing a by
+a · b HMul.hMul {α : Type u} → {β :
+Type v} → {γ :
+outParam (Type w)} →
+[self : HMul α β γ]
+→ α → β → γ
+a * b computes
+product of a and b
 N−s
 HPow.hPow {α : Type u} → N →
 α → C
-a ˆ b computes a to
+a ^ b computes a to
+power of b
+ab
+HPow.hPow {α : Type u} → {β :
+Type v} → {γ :
+outParam (Type w)} →
+[self : HPow α β γ]
+→ α → β → γ
+a ^ b computes a to
 power of b
 a • b HSMul.hSMul {α : Type u} → {β :
 Type v} → {γ :
@@ -335,8 +366,53 @@ outParam (Type w)} →
 → α → β → γ
 a • b computes
 product of a and b
+a − b HSub.hSub {α : Type u} → {β :
+Type v} → {γ :
+outParam (Type w)} →
+[self : HSub α β γ]
+→ α → β → γ
+a - b computes the
+ference of a and b
+a Int.cast {R : Type u} →
+[IntCast R] → Z → R
+The canonical ho
+morphism Int → R
+a < b LT.lt {α : Type u} → [self
+: LT α] → α → α →
+Prop
+The less-than relat
+x < y Conventions
+notations in identifi
+* The recommen
+spelling of < in ide
+fiers is lt
+N Nat Type The natural numb
+starting at zero
+a 6= b Ne {α : Sort u} → α →
+α → Prop
+a 6= b, or Ne a b is
+fined as ¬ (a = b) or
+b → False, and ass
+that a and b are
+equal
+−a Neg.neg {α : Type u} → [self
+: Neg α] → α → α
+-a computes the ne
+tive or opposite of a
 s 6= −2(n + 1) for every n ∈ N Not C → Prop Not p, or ¬p, is the ne
 tion of p
+a OfNat.ofNat {α : Type u} → (x :
+N) → [self : OfNat α
+x] → α
+The OfNat.ofNat fu
+tion is automatically
+serted by the pa
+when the user write
+numeric literal like
+α
+a ∨ b Or Prop → Prop → Prop Or a b, or a ∨ b, is
+disjunction of prop
+tions
 (a if c, else b) ite Prop → C → C → C if c then t else e is
 tation for ite c t e,
 then-else”, which
@@ -358,10 +434,11 @@ plex variable s), defi
 as
 R
 x in Ioi 0, exp
-x) * x ˆ (s - 1)
+x) * x ^ (s - 1)
 ΓR(s) GammaR C → C Deligne’s archimed
 Gamma factor for a
 infinite place
+i I C The imaginary unit
 ez
 exp C → C The complex expon
 tial function, defi
@@ -372,6 +449,17 @@ the complex number
 π ofReal C The natural inclusio
 the real numbers
 the complex number
+Re(a) re C → R The real part of a c
+plex number
+a DFunLike.coe {F : Sort u_1} → {α
+: outParam (Sort
+u_2)} → {β :
+outParam (α → Sort
+u_3)} → [self :
+DFunLike F α β] → F
+→ (a : α) → β a
+The coercion from F
+a function
 Char(N) DirichletCharacter N → Type The type of Diric
 characters of level n
 χ factors through d FactorsThrough {R : Type u_1} →
@@ -401,7 +489,7 @@ The unique merom
 phic function C →
 which agrees with
 P
-: N, χ n / n ˆ s wh
+: N, χ n / n ^ s wh
 ever the latter is con
 gent
 lift changeLevel {R : Type u_1} →
@@ -436,11 +524,20 @@ The set of natural nu
 bers d such that χ
 tors through a chara
 of level d
+P
+i f Finset.sum {ι : Type u_1} → {α :
+Type u_2} → (ι → α)
+→ α
+P
+x ∈ s, f x is the s
+of f x as x ranges o
+the elements of the
+nite set s
 f[a 7→ b] Function.update {α : Sort u} → {β :
 α → Sort v} →
 [DecidableEq α] →
 ((a : α) → β a) →
-(a’ : α) → β a’ →
+(a' : α) → β a' →
 (a : α) → β a
 Replacing the value
 a function at a gi
@@ -451,7 +548,7 @@ C
 The meromorphic fu
 tion of s which ag
 with 1 / 2 * Gamma (
-2) * π ˆ (-s / 2) *
+2) * π ^ (-s / 2) *
 P
 (n : Z), 1 / |n + a|
 for 1 < re s
@@ -461,9 +558,9 @@ C
 The entire function
 which agrees with 1
 * Gamma ((s + 1) / 2)
-π ˆ (-(s + 1) / 2) *
+π ^ (-(s + 1) / 2) *
 (n : Z), sgn (n + a)
-|n + a| ˆ s for 1 < r
+|n + a| ^ s for 1 < r
 Kcos
 a (x) cosKernel UnitAddCircle → R →
 R
@@ -489,7 +586,7 @@ a hurwitzOddFEPair UnitAddCircle →
 WeakFEPair C
 A StrongFEPair str
 ture with f = oddKer
-a and g = sinKernel
+a and g = sinKernel a
 ζa(s) hurwitzZeta UnitAddCircle → C →
 C
 The Hurwitz z
@@ -498,7 +595,7 @@ meromorphic contin
 tion of
 P
 (n : N),
-(n + a) ˆ s if 0 ≤ a
+(n + a) ^ s if 0 ≤ a
 ζ+
 a hurwitzZetaEven UnitAddCircle → C →
 C
@@ -518,7 +615,7 @@ The odd part of
 Hurwitz zeta funct
 i.e
 θ00
-(z, τ) jacobiTheta2’’ C → C → C Variant of jacobiThe
+(z, τ) jacobiTheta2'' C → C → C Variant of jacobiThe
 which we introduce
 simplify some formu
 K−
@@ -588,6 +685,11 @@ M] → Set α → (α →
 M) → α → M
 Set.indicator s f a
 a if a ∈ s, 0 otherwis
+{x | p} Set.ofPred {α : Type u} → (α →
+Prop) → Set α
+Turn a predicate p
+→ Prop into a set,
+written as {x | p x}
 fP f {E : Type u_1} →
 [inst :
 NormedAddCommGroup E]
@@ -599,7 +701,7 @@ The functions wh
 Mellin transform
 study
 ˜
-fP f modif {E : Type u_1} →
+fP f_modif {E : Type u_1} →
 [inst :
 NormedAddCommGroup E]
 → [inst_1 :
@@ -682,13 +784,13 @@ NormedSpace C E] →
 WeakFEPair E → C
 Root number
 L(Φ, s) ZMod.LFunction {N : N} → [NeZero N]
-→ (ZMod N → C) →
-C → C
+→ (ZMod N → C) → C
+→ C
 The unique merom
 phic function C →
 which agrees with
 P
-: N, Φ n / n ˆ s wh
+: N, Φ n / n ^ s wh
 ever the latter is con
 gent
 ι ZMod.toAddCircle {N : N} → [NeZero N]
@@ -700,24 +802,24 @@ j mod N to j / N mod
 θ(z, τ) jacobiTheta2 C → C → C The two-variable Jac
 theta function, θ z
 P
-’ (n : Z), cexp (2
+' (n : Z), cexp (2
 π * I * n * z + π *
-n ˆ 2 * τ)
+n ^ 2 * τ)
 θ0
-(z, τ) jacobiTheta2’ C → C → C The z-derivative of
+(z, τ) jacobiTheta2' C → C → C The z-derivative of
 Jacobi theta funct
-θ’ z τ =
+θ' z τ =
 P
-’ (n : Z)
+' (n : Z)
 * π * I * n * cexp (2
 π * I * n * z + π *
-n ˆ 2 * τ)
+n ^ 2 * τ)
 θ0
-n(z, τ) jacobiTheta2’ term Z → C → C → C Summand in the se
+n(z, τ) jacobiTheta2'_term Z → C → C → C Summand in the se
 for the z-derivative
 the Jacobi theta fu
 tion
-θn(z, τ) jacobiTheta2 term Z → C → C → C Summand in the
+θn(z, τ) jacobiTheta2_term Z → C → C → C Summand in the
 ries for the Jacobi th
 function
 M(f) mellin {E : Type u_1} →
@@ -730,7 +832,7 @@ The Mellin transform
 a function f (for a c
 plex exponent s),
 fined as the integra
-t ˆ (s - 1) • f over
+t ^ (s - 1) • f over
 0
 M(f)(s) mellin {E : Type u_1} →
 [inst :
@@ -742,7 +844,7 @@ The Mellin transform
 a function f (for a c
 plex exponent s),
 fined as the integra
-t ˆ (s - 1) • f over
+t ^ (s - 1) • f over
 0
 ζ riemannZeta C → C The Riemann zeta fu
 tion ζ(s)
@@ -752,6 +854,6 @@ P
 n∈Z f tsum {α : Type u} → (Z →
 α) → α
 P
-’ i, f i is the unc
+' i, f i is the unc
 ditional sum of f if it
 ists, or 0 otherwise

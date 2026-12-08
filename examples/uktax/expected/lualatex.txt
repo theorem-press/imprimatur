@@ -173,19 +173,19 @@ Theorem 6 (No notches). Let y ∈ Z. Assume 0 ≤ y. Then (1) 0 ≤ T(£(y +
 Theorem 7 (Never more than 45 %). Let N ∈ Z. Assume 0 ≤ N. Then
 T(N) ≤ 4500 · N.
 4 The taper
-Between £100,000 and £125,140 the allowance falls by £1 for every £2 of
-income, so every £2 is taxed at 40 % along with the pound of allowance lost:
-£1.20 for £2, the “60 % band”. Pound by pound it is 40p and 80p in turn,
-because the allowance is rounded up to a whole pound. Below the band each
-pound costs 40p; from £125,140, with no allowance left, 45p; and the band is
-exactly £100,000 to £125,140. The last theorem of the section explains why:
-s. 10(5A) fixes the higher rate limit as twice the allowance plus the income
-limit, and for any year written that way the allowance runs out exactly where
-the additional rate begins.
+Between £100,000 and £125,140 the allowance falls by £1 for every £2 of in-
+come, so every £2 is taxed at 40 % along with the pound of allowance lost: £1.20
+for £2, the “60 % band”. Pound by pound it is 40p and 80p in turn, because
+the allowance is rounded up to a whole pound. Below the band each pound
+costs 40p; from £125,140, with no allowance left, 45p; and the band is exactly
+£100,000 to £125,140. The last theorem of the section explains why: s. 10(5A)
+fixes the higher rate limit as twice the allowance plus the income limit, and for
+any year written that way the allowance runs out exactly where the additional
+rate begins.
 Theorem 8 (The 60 % band). Let y ∈ Z. Assume 100000 ≤ y and y + 2 ≤
 125140. Then T(£(y + 2)) − T(£y) = 1200000.
 Theorem 9 (Pound by pound). Let y ∈ Z. Assume 100000 ≤ y and y + 1 ≤
-125140. Then T(£(y + 1)) − T(£y) = 400000 ∨ T(£(y + 1)) − T(£y) = 800000.
+125140. Then T(£(y +1))−T(£y) = 400000∨T(£(y +1))−T(£y) = 800000.
 Theorem 10 (Below the taper). Let y ∈ Z. Assume 50270 ≤ y and y + 1 ≤
 100000. Then T(£(y + 1)) − T(£y) = 400000.
 Theorem 11 (Above the taper). Let y ∈ Z. Assume 125140 ≤ y. Then
@@ -205,8 +205,8 @@ Theorem 14 (Class 1 above the upper earnings limit). Let y ∈ Z. Assume
 50270 ≤ y. Then NI (y + 1) − NI (y) = 20000.
 Theorem 15 (62 %). Let y ∈ Z. Assume 100000 ≤ y and y + 2 ≤ 125140.
 Then T(£(y + 2)) + NI (y + 2) − (T(£y) + NI (y)) = 1240000.
-Theorem 16 (42 % and 47 %). Let y ∈ Z. Then (1) 50270 ≤ y =⇒ y +
-1 ≤ 100000 =⇒ T(£(y + 1)) + NI (y + 1) − (T(£y) + NI (y)) = 420000 and
+Theorem 16 (42 % and 47 %). Let y ∈ Z. Then (1) 50270 ≤ y =⇒ y + 1 ≤
+100000 =⇒ T(£(y + 1)) + NI (y + 1) − (T(£y) + NI (y)) = 420000 and
 (2) 125140 ≤ y =⇒ T(£(y + 1)) + NI (y + 1) − (T(£y) + NI (y)) = 470000.
 6 The high income child benefit charge
 The charge never exceeds the child benefit it claws back, and never falls as
@@ -370,16 +370,16 @@ personCalc p2025 Reading.hmrc
 have b :=
 personCalc p2025 Reading.hmrc
 { employment := 50271, gains := 30000, rasGross := 10000 } { };
-have a’ :=
+have a' :=
 personCalc p2025 { ras := RasRule.unconditional }
 { employment := 50270, gains := 30000, rasGross := 10000 } { };
-have b’ :=
+have b' :=
 personCalc p2025 { ras := RasRule.unconditional }
 { employment := 50271, gains := 30000, rasGross := 10000 } { };
 ticksToPence (b.liability + b.cgt) - ticksToPence (a.liability + a.cgt) =
 -59974 ∧
-ticksToPence (b’.liability + b’.cgt) -
-ticksToPence (a’.liability + a’.cgt) =
+ticksToPence (b'.liability + b'.cgt) -
+ticksToPence (a'.liability + a'.cgt) =
 26
 The s. 25(2) search matters. With £5,000 of interest and £20,000 of divi-
 dends, setting the personal allowance against the dividends keeps all the interest
@@ -480,8 +480,8 @@ the amounts and applies the original; the proofs are the model’s own. What the
 layer adds is that a transported statement cannot mix its units, and that the
 figures read as money. The 60 % band theorem now ends in 120 pence rather
 than 1,200,000 ticks, and the bound on an employee’s burden says in its types
-that two taxes in ticks are rounded to pence before being added to a charge
-that is in pence already:
+that two taxes in ticks are rounded to pence before being added to a charge that
+is in pence already:
 Theorem 44 (The 60 % band, in pence). Let y ∈ Pounds. Assume 100000 ≤ y
 and y + 2 ≤ 125140. Then T(£(y + 2)) − T(£y) = 120p.
 Pound by pound the band is 40p and 80p in turn, and the typed layer says
@@ -531,7 +531,7 @@ restated by hand and the restating is where the check happens. It does fix what
 the Units paragraph of the introduction could only assert.
 12 What is checked, and what is not
 The table lists each theorem with its Lean declaration and the axioms it rests
-on; none uses sorry or native decide, and the concrete ones are checked by
+on; none uses sorry or native_decide, and the concrete ones are checked by
 Lean’s kernel by evaluation. What Lean checks is that each statement follows
 from the model’s definitions, with the figures copied into them from the Finance
 Acts and statutory instruments the model cites. It does not check that the
@@ -541,61 +541,71 @@ choices, recorded in its findings. The model’s authors checked it against HMRC
 published figures and payroll test data, PolicyEngine-UK and the OECD; this
 note repeats none of that.
 Result Lean Source Axioms
-Thm. 1, p. 3 nsTax 2025 UkTax/Theorems.lean:186 standard
-Thm. 2, p. 4 liability nsOnly UkTax/Theorems.lean:136 standard
-Thm. 3, p. 4 class1 eq UkTax/Theorems.lean:171 standard
-Thm. 4, p. 4 nsTax mono UkTax/Theorems.lean:263 standard
-Thm. 5, p. 4 liability mono nsOnly UkTax/Theorems.lean:268 standard
-Thm. 6, p. 4 nsTax step le 80p UkTax/Theorems.lean:357 standard
-Thm. 7, p. 4 nsTax le 45pct UkTax/Theorems.lean:378 standard
-Thm. 8, p. 4 taper 60 UkTax/Theorems.lean:279 standard
-Thm. 9, p. 5 taper one pound UkTax/Theorems.lean:292 standard
-Thm. 10, p. 5 below taper 40 UkTax/Theorems.lean:306 standard
-Thm. 11, p. 5 above taper 45 UkTax/Theorems.lean:317 standard
-Thm. 12, p. 5 taper band exact UkTax/Theorems.lean:329 standard
-Thm. 13, p. 5 hrl is taper end UkTax/Theorems.lean:347 standard
-Thm. 14, p. 5 class1Of step UkTax/Theorems.lean:387 standard
-Thm. 15, p. 5 taper 62 with ni UkTax/Theorems.lean:395 standard
-Thm. 16, p. 5 combined 42 47 UkTax/Theorems.lean:404 standard
-Thm. 17, p. 5 hicbc le cb UkTax/Theorems.lean:415 standard
-Thm. 18, p. 5 hicbc mono UkTax/Theorems.lean:430 standard
-Thm. 19, p. 6 child benefit k UkTax/Theorems.lean:450 standard
-Thm. 20, p. 6 hicbc steps UkTax/Theorems.lean:460 standard
-Thm. 21, p. 6 hicbc max steps UkTax/Theorems.lean:469 standard
+Thm. 1, p. 3 nsTax_2025 UkTax/Theorems.lean:186 standard
+Thm. 2, p. 4 liability_nsOnly UkTax/Theorems.lean:136 standard
+Thm. 3, p. 4 class1_eq UkTax/Theorems.lean:171 standard
+Thm. 4, p. 4 nsTax_mono UkTax/Theorems.lean:263 standard
+Thm. 5, p. 4 liability_mono_nsOnly UkTax/Theorems.lean:268 standard
+Thm. 6, p. 4 nsTax_step_le_80p UkTax/Theorems.lean:357 standard
+Thm. 7, p. 4 nsTax_le_45pct UkTax/Theorems.lean:378 standard
+Thm. 8, p. 4 taper_60 UkTax/Theorems.lean:279 standard
+Thm. 9, p. 5 taper_one_pound UkTax/Theorems.lean:292 standard
+Thm. 10, p. 5 below_taper_40 UkTax/Theorems.lean:306 standard
+Thm. 11, p. 5 above_taper_45 UkTax/Theorems.lean:317 standard
+Thm. 12, p. 5 taper_band_exact UkTax/Theorems.lean:329 standard
+Thm. 13, p. 5 hrl_is_taper_end UkTax/Theorems.lean:347 standard
+Thm. 14, p. 5 class1Of_step UkTax/Theorems.lean:387 standard
+Thm. 15, p. 5 taper_62_with_ni UkTax/Theorems.lean:395 standard
+Thm. 16, p. 5 combined_42_47 UkTax/Theorems.lean:404 standard
+Thm. 17, p. 5 hicbc_le_cb UkTax/Theorems.lean:415 standard
+Thm. 18, p. 5 hicbc_mono UkTax/Theorems.lean:430 standard
+Thm. 19, p. 6 child_benefit_k UkTax/Theorems.lean:450 standard
+Thm. 20, p. 6 hicbc_steps UkTax/Theorems.lean:460 standard
+Thm. 21, p. 6 hicbc_max_steps UkTax/Theorems.lean:469 standard
 Result Lean Source Axioms
-Thm. 22, p. 6 hicbc notches UkTax/Theorems.lean:515 standard
-Thm. 23, p. 6 it ni 200 in hicbc band UkTax/Theorems.lean:477 standard
-Thm. 24, p. 6 highest marginal four children UkTax/Theorems.lean:495 standard
-Thm. 25, p. 7 burden le wages UkTax/Theorems.lean:525 standard
-Thm. 26, p. 7 cb 30 children UkTax/Theorems.lean:538 standard
-Thm. 27, p. 7 giftaid charge exceeds income UkTax/Theorems.lean:544 standard
-Thm. 28, p. 7 psa cliff UkTax/Theorems.lean:553 standard
-Thm. 29, p. 7 psa cliff additional UkTax/Theorems.lean:560 standard
-Thm. 30, p. 7 ma cliff UkTax/Theorems.lean:568 standard
-Thm. 31, p. 8 cgt income 26 UkTax/Theorems.lean:660 standard
-Thm. 32, p. 8 reg100 cap UkTax/Theorems.lean:650 standard
-Thm. 33, p. 8 f1 psa literal UkTax/Theorems.lean:581 standard
-Thm. 34, p. 9 f2 ras literal UkTax/Theorems.lean:593 standard
-Thm. 35, p. 9 f2 literal not monotone UkTax/Theorems.lean:603 standard
-Thm. 36, p. 9 f2b condition cliff UkTax/Theorems.lean:614 standard
-Thm. 37, p. 10 s25 allowance against dividends UkTax/Theorems.lean:626 standard
-Thm. 38, p. 10 f3 ma full transfer UkTax/Theorems.lean:635 standard
-Thm. 39, p. 10 f6 pound 125141 UkTax/Theorems.lean:645 standard
-Thm. 40, p. 10 scot 50000 UkTax/Theorems.lean:675 standard
-Thm. 41, p. 10 scot vs ruk marginal UkTax/Theorems.lean:683 standard
-Thm. 42, p. 12 nsTax val UkTax/Typed.lean:195 standard
-Thm. 43, p. 12 hicbc val UkTax/Typed.lean:231 standard
-Thm. 44, p. 12 taper 60 UkTax/Typed.lean:355 standard
-Thm. 45, p. 12 taper parity UkTax/Typed.lean:382 standard
-Thm. 46, p. 12 burden le wages UkTax/Typed.lean:502 standard
-Thm. 47, p. 12 taper band exact UkTax/Typed.lean:399 standard
-Thm. 48, p. 13 hrl is taper end UkTax/Typed.lean:408 standard
-Thm. 49, p. 13 class1 eq UkTax/Typed.lean:304 standard
+Thm. 22, p. 6 hicbc_notches UkTax/Theorems.lean:515 standard
+Thm. 23, p. 6 it_ni_200_in_hicbc_band UkTax/Theorems.lean:477 standard
+Thm. 24, p. 6 highest_marginal_four_children UkTax/Theorems.lean:495 standard
+Thm. 25, p. 7 burden_le_wages UkTax/Theorems.lean:525 standard
+Thm. 26, p. 7 cb_30_children UkTax/Theorems.lean:538 standard
+Thm. 27, p. 7 giftaid_charge_exceeds_income UkTax/Theorems.lean:544 standard
+Thm. 28, p. 7 psa_cliff UkTax/Theorems.lean:553 standard
+Thm. 29, p. 7 psa_cliff_additional UkTax/Theorems.lean:560 standard
+Thm. 30, p. 7 ma_cliff UkTax/Theorems.lean:568 standard
+Thm. 31, p. 8 cgt_income_26 UkTax/Theorems.lean:660 standard
+Thm. 32, p. 8 reg100_cap UkTax/Theorems.lean:650 standard
+Thm. 33, p. 8 f1_psa_literal UkTax/Theorems.lean:581 standard
+Thm. 34, p. 9 f2_ras_literal UkTax/Theorems.lean:593 standard
+Thm. 35, p. 9 f2_literal_not_monotone UkTax/Theorems.lean:603 standard
+Thm. 36, p. 9 f2b_condition_cliff UkTax/Theorems.lean:614 standard
+Thm. 37, p. 10 s25_allowance_against_dividends UkTax/Theorems.lean:626 standard
+Thm. 38, p. 10 f3_ma_full_transfer UkTax/Theorems.lean:635 standard
+Thm. 39, p. 10 f6_pound_125141 UkTax/Theorems.lean:645 standard
+Thm. 40, p. 10 scot_50000 UkTax/Theorems.lean:675 standard
+Thm. 41, p. 10 scot_vs_ruk_marginal UkTax/Theorems.lean:683 standard
+Thm. 42, p. 12 nsTax_val UkTax/Typed.lean:195 standard
+Thm. 43, p. 12 hicbc_val UkTax/Typed.lean:231 standard
+Thm. 44, p. 12 taper_60 UkTax/Typed.lean:355 standard
+Thm. 45, p. 12 taper_parity UkTax/Typed.lean:382 standard
+Thm. 46, p. 12 burden_le_wages UkTax/Typed.lean:502 standard
+Thm. 47, p. 12 taper_band_exact UkTax/Typed.lean:399 standard
+Thm. 48, p. 13 hrl_is_taper_end UkTax/Typed.lean:408 standard
+Thm. 49, p. 13 class1_eq UkTax/Typed.lean:304 standard
 The standard axioms are propext, Classical.choice and Quot.sound.
 A Index of notation
 The notation of the note, each entry with the Lean constant it stands for,
 grouped by where the constant is defined: the model’s own (UkTax) and Lean’s.
 Lean
+a ∧ b And Prop → Prop →
+Prop
+And a b, or a ∧ b,
+is the conjunction
+of propositions
+a = b Eq {α : Sort u_1}
+→ α → α →
+Prop
+The equality rela-
+tion
 N<n Fin Nat → Type Natural numbers
 less than some
 upper bound
@@ -603,24 +613,125 @@ j Fin.val {n : Nat} →
 Fin n → Nat
 The number that is
 strictly less than n
+a + b HAdd.hAdd {α : Type u} →
+{β : Type v} →
+{γ : outParam
+(Type w)} →
+[self : HAdd α
+β γ] → α → β
+→ γ
+a + b computes the
+sum of a and b
 a + b HAdd.hAdd Int → Int →
 Int
 a + b computes the
 sum of a and b
-£y HMul.hMul Int → Int The amount y
+a/b HDiv.hDiv {α : Type u} →
+{β : Type v} →
+{γ : outParam
+(Type w)} →
+[self : HDiv α
+β γ] → α → β
+→ γ
+a / b computes the
+result of dividing a
+by b
+a mod b HMod.hMod {α : Type u} →
+{β : Type v} →
+{γ : outParam
+(Type w)} →
+[self : HMod α
+β γ] → α → β
+→ γ
+a % b computes the
+remainder upon di-
+viding a by b
+a · b HMul.hMul {α : Type u} →
+{β : Type v} →
+{γ : outParam
+(Type w)} →
+[self : HMul α
+β γ] → α → β
+→ γ
+The amount y
 pounds in pence,
 100 · y, as the
 theorems write it
+£y HMul.hMul Int → Int a * b computes the
+product of a and b
+a − b HSub.hSub {α : Type u} →
+{β : Type v} →
+{γ : outParam
+(Type w)} →
+[self : HSub α
+β γ] → α → β
+→ γ
+a - b computes the
+difference of a and b
 a − b HSub.hSub Int → Int →
 Int
 a - b computes the
 difference of a and b
-[a, . . . , a]n List.replicate {α : Type u}
-→ Nat → α →
+Z Int Type The integers
+a ≤ b LE.le {α : Type u} →
+[self : LE α]
+→ α → α →
+Prop
+The less-equal
+relation: x ≤ y
+Conventions for
+notations in iden-
+tifiers: * The
+recommended
+spelling of ≤ in
+identifiers is le
+a < b LT.lt {α : Type u} →
+[self : LT α]
+→ α → α →
+Prop
+The less-than
+relation: x < y
+Conventions for
+notations in iden-
+tifiers: * The
+recommended
+spelling of < in
+identifiers is lt
+[a, . . . , a]n List.replicate {α : Type u} →
+Nat → α →
 List α
 Creates a list that
 contains n copies of
 a
+max(a, b) Max.max {α : Type u} →
+[self : Max α]
+→ α → α → α
+Returns the greater
+of its two argu-
+ments
+b ∈ a Membership.mem {α : outParam
+(Type u)} → {γ
+: Type v} →
+[self :
+Membership α
+γ] → γ → α
+→ Prop
+The membership
+relation a ∈ s :
+Prop where a : α,
+s : γ
+min(a, b) Min.min {α : Type u} →
+[self : Min α]
+→ α → α → α
+Returns the lesser
+of its two argu-
+ments
+a Nat.cast {R : Type u} →
+[NatCast R] →
+Nat → R
+The canonical ho-
+momorphism Nat
+→ R
  a
 b
 
@@ -632,6 +743,22 @@ Type u_3} → β
 -a computes the
 negative or oppo-
 site of a
+a OfNat.ofNat {α : Type u} →
+(x : Nat) →
+[self : OfNat α
+x] → α
+The OfNat.ofNat
+function is auto-
+matically inserted
+by the parser when
+the user writes a
+numeric literal like
+1 : α
+a ∨ b Or Prop → Prop →
+Prop
+Or a b, or a ∨ b,
+is the disjunction of
+propositions
 (
 a c
 b else
@@ -694,9 +821,9 @@ Limits
 The basic and
 higher rate limits,
 in pence
-NS(x) NsOnly Person → Prop An individual
-with non-savings
-income only, and
+NS(x) NsOnly Person → Prop An individual with
+non-savings in-
+come only, and
 no gifts, pension
 contributions or
 blindness
@@ -727,10 +854,10 @@ charge in pounds,
 (ITEPA 2003
 section 681B(1)(a))
 σp hicbcStep Params → Int X in ITEPA 2003 s.
-681C(2): č200
+681C(2): £200
 θp hicbcThreshold Params → Int L in ITEPA 2003
 s. 681B(1)(a):
-č60,000
+£60,000
 ςp hicbcX Params →
 Pounds
 The step X of the
@@ -930,11 +1057,11 @@ Primary Class
 (ticks)
 NI(y) class1Of Pounds → Ticks Primary Class 1
 (ticks) for wages
-y (pounds) below
-pensionable age,
-2025-26: 8 % from
-č12,570 to č50,270,
-2 % above
+y (pounds) be-
+low pensionable
+age, 2025-26: 8 %
+from £12,570 to
+£50,270, 2 % above
 HICBC(a, cb) hicbc Pence → Pence
 → Pence
 The high income
@@ -1003,8 +1130,8 @@ above lo
 B(t) bandTax Int → Int Tax on Step 3
 income t at 20 /
 40 / 45 % (lim-
-its č37,700 and
-č125,140), in ticks
+its £37,700 and
+£125,140), in ticks
 burdenScot(y) burdenPence Int → Int An employee’s in-
 come tax + Class 1
 (pence) for wages y,
@@ -1027,11 +1154,12 @@ the year, S.I.
 pence
 NI (y) class1Of Int → Int Primary Class 1
 (ticks) for wages
-y pounds below
-pensionable age,
-2025-26 (8 % from
-č12,570 to č50,270,
-2 % above)
+y pounds be-
+low pensionable
+age, 2025-26 (8
+% from £12,570
+to £50,270, 2 %
+above)
 £y gbp Int → Int Pounds to pence:
 the same amount as
 100 times the num-
@@ -1052,7 +1180,7 @@ Int
 The charge
 (pounds) at ad-
 justed net income
-č60,000 + č200 j,
+£60,000 + £200 j,
 for child benefit cb
 (pence)
 Sp(N) nsStep3 Params → Int
