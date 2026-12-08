@@ -131,6 +131,9 @@ structure Ctx where
   /-- Where to report formulas that do not read back faithfully, when they
   are to be checked (DESIGN §18.4). -/
   problems : Option (IO.Ref (Array String)) := none
+  /-- Check each rule that fires against its signature and its sorts
+  (docs/notation-types.md, properties 1 and 2), reporting what fails. -/
+  checkSignatures : Bool := false
   /-- The atoms written in the formula being rendered. -/
   atoms : Option (IO.Ref (Array Atom)) := none
   /-- The grammar of the notation in scope (`Validate.notationGrammar`),
@@ -324,6 +327,33 @@ partial def shownSortOf (e : Expr) : MetaM String := do
     if ← isProp t then withLocalDecl n bi t fun x => shownSortOf (b.instantiate1 x)
     else sortOf e
   | _ => sortOf e
+
+/-- Check a rule that fires against what it says of itself
+(docs/notation-types.md): its signature holds of the match (property 1,
+`Pat.signatureMismatch`), and the sorts it is read back at are those of
+its fillers and its result (property 2), as the parser will ask: each
+hole's sort under the type variables the fillers before it bound, and the
+rule's sort of the whole. What fails is a warning of the export
+(`imprimatur-export: warning: signature: …`). -/
+def checkRule (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : RenderM Unit := do
+  let report (what : String) : RenderM Unit := do
+    IO.eprintln s!"imprimatur-export: warning: signature: {(← read).key}: {r.origin}: {r.template}: {what}"
+  if let some m ← r.pat.signatureMismatch bs e then report m
+  let A := Validate.leanSorts
+  let hidden := r.hides.map (·.1)
+  let mut env : Validate.Env := #[]
+  for (v, so) in r.holeSorts do
+    if hidden.contains v || r.pat.binderVars.contains v then continue
+    let some (_, b) := bs.find? (·.1 == v) | continue
+    let found ← shownSortOf b
+    let want := A.expected env so
+    unless A.compat found want do
+      report s!"{v} is {← ppExpr b}, of sort {found}, where the hole expects {want}"
+    env := A.bind env so found
+  let found ← sortOf e
+  let want := A.expected env r.sort
+  unless A.compat found want do
+    report s!"the result is of sort {found}, where the rule says {want}"
 
 /-- What a `let` or `have` stands for: its body with the value put in for
 the variable. A statement means the same with the definition unfolded, and
@@ -906,6 +936,7 @@ mutual
         let fire (ch : Validate.Chain) (e : Expr) (bs : Array (Name × Expr)) : RenderM (Option Doc) := do
           (← read).used.modify (·.push s!"{r.origin}: {r.template}")
           indexEvents.modify (·.push (.rule (← read).key r))
+          if (← read).checkSignatures then checkRule r bs e
           return some (← withReader (fun c => { c with chain := ch }) (applyRule r bs e))
         let ctx ← read
         if let some ch' := below ch then
