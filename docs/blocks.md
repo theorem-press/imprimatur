@@ -271,7 +271,10 @@ TeX plain turns the wrappers off in its notation module, with
 `latex_style links := off` ([notation.md](notation.md#latex_style)), and
 keeps the index.
 
-With `\usepackage[tooltips]{imprimatur}`, the type is also shown when the
+With `\usepackage[tooltips]{imprimatur}`, a constant's symbols become one
+annotation, a form widget that shows the type as its tooltip and jumps to
+the row when clicked (a link beside a widget would take the mouse in
+Acrobat and hide the tooltip), and the type is also shown when the
 pointer rests on the symbols, on a constant of the `lean` view or on a
 `\LeanMathConst`, in the viewers that show form-field tooltips: Acrobat and
 the poppler viewers (Evince, Okular), not the browsers' built-in viewers

@@ -5,6 +5,11 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- Under the `tooltips` option a constant's symbols are one annotation,
+  pdfcomment's tooltip widget with a GoTo action to the index's row, and
+  no link beside it: Acrobat gives a link the mouse whichever annotation
+  is on top, so the tooltips of constants never showed there (spike S3's
+  addendum). Without the option the link is as before.
 - `tex/imprimatur.sty.ltxml`: a LaTeXML binding, so that a paper converts
   to HTML as arXiv converts submissions: the `lean` view's names link to
   the index's rows with the type as their tooltip, and a formula's symbols
