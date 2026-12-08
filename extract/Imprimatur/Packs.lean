@@ -72,6 +72,10 @@ def core : Array NotationRule := #[
   -- so an operation is of its operands' sort, and `n / 2` of naturals is a
   -- natural, not also the floor of a real. A cast operand is read as the
   -- unknown sort, which binds nothing, so `↑n + x` still reads.
+  -- Indexing with `?`, as Lean writes it: `xs[i]?` (the `Option` is read as
+  -- a coercion, `some x` as `x`). `xs[i]` with its proof is left to the
+  -- project: `#a[#b]` would print alike with a substitution `e[v]`.
+  rule "core" ``GetElem?.getElem? 2 "#a[#b]?" 1024,
   rule "core" ``HAdd.hAdd 2 "#a + #b" 65 (sort := "?α") (holes := "?α"),
   rule "core" ``HSub.hSub 2 "#a - #b" 65 (sort := "?α") (holes := "?α"),
   rule "core" ``HMul.hMul 2 "#a \\cdot #b" 70 (sort := "?α") (holes := "?α"),

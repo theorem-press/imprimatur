@@ -172,7 +172,10 @@ The key is an inductive type (`latex_category T => "e"` names its
 metavariable) or a structure (`\LeanStructure` and `\LeanField`). Each
 constructor is one alternative, rendered with the notation in scope applied
 to metavariables; its description is a slot whose default is the
-constructor's docstring, so the paper's wording survives regeneration. A
+constructor's docstring, so the paper's wording survives regeneration.
+`grammar|exclude=unit` leaves a constructor out, or a structure's field,
+and `include=` keeps only the named ones, by their last component, as
+`rules` has it; `grammar|display` takes the same. A
 grammar whose forms are hand-written TeX is better served by a custom view.
 
 ## `clauses` and `grammar|display`: displays
