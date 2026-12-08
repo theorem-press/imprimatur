@@ -5,6 +5,13 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- `tex/imprimatur.sty.ltxml`: a LaTeXML binding, so that a paper converts
+  to HTML as arXiv converts submissions: the `lean` view's names link to
+  the index's rows with the type as their tooltip, and a formula's symbols
+  carry their links as MathML attributes, which Firefox shows and Chrome
+  does not (docs/spikes/S4-latexml.md). A hover on a symbol in a formula
+  waits on LaTeXML's schema and on the browsers. Two runs, as LaTeX: the
+  index's types pass through `paper.leantypes`, which is ignored by git.
 - A variable's type where the reader meets it (#168, docs/variable-types.md).
   The extractor wraps a variable's name in `\LeanVar{type}{name}`, the type
   as Lean prints it, wherever it writes one: free variables, binders, the

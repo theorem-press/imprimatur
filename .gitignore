@@ -9,6 +9,7 @@ _site/
 /examples/**/*.log
 /examples/**/*.fls
 /examples/**/*.fdb_latexmk
+/examples/**/*.leantypes
 /examples/**/*.upa
 /examples/**/*.upb
 /examples/**/*.pdf
