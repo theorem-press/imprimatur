@@ -13,6 +13,12 @@ All notable changes to imprimatur are recorded here. Versions follow
   `extract/test/ExtractTest/SortLaws.lean` keeps testing what passes
   through text: that a sort parses back, and the laws of `bind` and
   `expected`.
+- Each rule that fires is checked against what it says of itself when
+  `IMPRIMATUR_CHECK_SIGNATURES` is set (#160, docs/notation-types.md,
+  properties 1 and 2): its signature holds of the match, and its fillers
+  and result are of the sorts the parser will read them at. What fails is
+  a warning of `imprimatur build`. Nothing fails on the examples (330 rule
+  firings on `semantics`), so the check is a measurement for now.
 - One signature per notation rule (#160, docs/notation-types.md). A rule's
   pattern is elaborated once (`Pat.withSignature`); the sorts the validator
   reads it at are read off that signature, and the index of notation and
