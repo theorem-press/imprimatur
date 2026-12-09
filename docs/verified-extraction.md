@@ -62,8 +62,9 @@ Taken on 2026-12-09, in the conversation that wrote the conjectures.
    hidden cast makes `n = m` the text of `(↑n : ℝ) = ↑m`, which no unifier
    recovers; a numeral has no type; a chain through a hidden coercion
    defeats the rebracketing. Measured on 2026-12-09 with
-   `IMPRIMATUR_VALIDATE_DEBUG=1`, the paper has one formula of about 1,077
-   that the skeleton alone accepts:
+   `IMPRIMATUR_VALIDATE_DEBUG=1` (the gate, phase 0 below), the
+   conjectures sample has 52 formulas of 515 that the skeleton alone
+   accepts, and the paper has one of about 1,077:
    `"% ".toList ++ name ++ " is not a constructor".toList` for
    `("% " ++ String.ofList name ++ …).toList`, where the hidden coercion
    commutes with `++` only by a theorem.
@@ -275,7 +276,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 
 | Phase | Work | Exit |
 |---|---|---|
-| 0 | **Gate.** `IMPRIMATUR_VALIDATE_DEBUG=1` on the paper, LLMbda, every example, and the formal-conjectures sweep: count the formulas accepted by skeleton alone and the binders `isProp` decides that the syntactic rule would not; record the counts here. Fixtures for each: a hidden cast, a numeral at ℝ, a chain through a coercion, a `Sort u` binder. | The counts recorded; fixtures in the goldens. |
+| 0 | **Gate.** `IMPRIMATUR_VALIDATE_DEBUG=1` on the paper, LLMbda, every example, and the formal-conjectures sweep: count the formulas accepted by skeleton alone and the binders `isProp` decides that the syntactic rule would not; record the counts here. Fixtures for each: a hidden cast, a numeral at ℝ, a chain through a coercion, a `Sort u` binder. | **Done for the sweep's sample, 2026-12-09** (imprimatur-paper `sweep/results/2026-12-09-skeleton.md`, by `sweep/skeleton.py`): 100 statements, 515 formulas, 476 validated, 37 misread, 2 ambiguous; **52 accepted by skeleton alone** (10 %), in 27 statements: 26 casts placed elsewhere (about 22 of them a different proposition, ℕ-division for real division the commonest), 13 variables read as numerals (`OfNat.ofNat N` for `↑N`), 12 open metavariables from a cast's fit put off, 1 `∃` over instance binders. Showing the casts repairs 51 by construction; the one left is a normalisation case for phase A. The about paper has 1 of about 1,077; LLMbda 6 of 345. The `isProp` count and the fixtures are still to do. |
 | A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | Goldens change only on the formulas the gate counted, each reviewed; the sweep's ambiguity and misread counts not worse; the paper's one formula prints its casts. |
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | Audit clean on the examples and the paper; bundle schema bumped; goldens updated. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | Goldens byte-identical; the undecided binders reported, their count as the gate measured. |
