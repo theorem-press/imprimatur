@@ -74,6 +74,10 @@ def builtins (call subscript : Bool := false) (cases : Bool := false) (lists : B
     syms := [.tok "\\exists", .var, .tok "\\in", .hole "*" 50, .tok ",", .tok "\\ ", .hole "Prop" 0] },
   { name := "λ", sort := "*", prec := 0,
     syms := [.tok "\\lambda", .var, .tok ".", .tok "\\,", .hole "*" 0] },
+  -- The same with the binder's type, written when the type is shown
+  -- (`Render.Ctx.explicit`); the same reading, with the type.
+  { name := "λ", sort := "*", prec := 0,
+    syms := [.tok "\\lambda", .var, .tok ":", .hole "Sort" 1, .tok ".", .tok "\\,", .hole "*" 0] },
   -- A λ over a pair may bind a pattern, `\lambda (a, b).\, e`, which reads as
   -- the pair of its variables: the same form, its binder an atom. A plain
   -- binder reads both ways to the same text, so it is one reading.

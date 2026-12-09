@@ -7,8 +7,8 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 - A cast the notation hides is shown, as Lean's own `(x : τ)`, where hiding
   it would make a formula's text denote another term than the formula
-  (`n = m` for `(↑n : ℝ) = ↑m`), and an `∃` binder's type where the text
-  leaves it open; the casts of numerals only where the others do not
+  (`n = m` for `(↑n : ℝ) = ↑m`), and an `∃` or `λ` binder's type where the
+  text leaves it open; the casts of numerals only where the others do not
   suffice. The least explicit text that denotes the formula is printed
   and read back. A reading agrees with the formula by definitional
   equality alone, with reducible definitions and instances unfolded, the

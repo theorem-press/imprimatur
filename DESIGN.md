@@ -1536,8 +1536,8 @@ block is.
   formula again more explicitly (`Render.Ctx.explicit`): first the casts
   of what is no numeral, as `(x : τ)`, Lean's own ascription, which the
   grammar's `ascription` form reads back as `x` fit to `τ` through the
-  coercion Lean finds, and the types of `∃` binders; then the casts of
-  numerals. The least explicit text that denotes the formula is what the
+  coercion Lean finds, and the types of `∃` and `λ` binders; then the casts
+  of numerals. The least explicit text that denotes the formula is what the
   view prints and the check reads back, so a paper is as plain as its
   terms allow and no plainer (docs/verified-extraction.md, phase A). A
   reading that denotes another term at every level is a *misread*,

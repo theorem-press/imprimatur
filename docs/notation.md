@@ -264,7 +264,7 @@ paper.tex:58:1: warning[unfaithful-rendering]: Stlc.Tm.swap (math|def=): ambiguo
   `(↑n : ℝ) = ↑m`; `↑(a / b)`, the naturals' division, for `↑a / ↑b`), the
   renderer shows it, as Lean's own `(n : ℝ)`, and reads that back; the
   casts of numerals, `(2 : ℝ)`, only where the others do not suffice; the
-  types of `∃` binders likewise. The least explicit text that denotes the
+  types of `∃` and `λ` binders likewise. The least explicit text that denotes the
   formula is printed (docs/verified-extraction.md, phase A).
 
 **A variable that prints as a category's letter** is reported too. With

@@ -74,6 +74,12 @@ structure Ctx where
   `resolvePostponed`): a placeholder, the term it stands for, the depth of
   the fit, and whether it waits past the end of its node (`late`). -/
   postponed : IO.Ref (Array (Expr × Expr × Nat × Bool))
+  /-- The ascriptions put off until their term's type is known (`node`,
+  `"ascription"`): a placeholder of the type written, the term, and that
+  type. `(N : ℝ)` on a bound `N` whose type nothing has fixed yet would
+  make `N` real, where a later use, `F N` with `F : ℕ → ℕ`, makes it a
+  natural and the ascription a cast. -/
+  ascribed : IO.Ref (Array (Expr × Expr × Expr))
   /-- How many nodes denote no term in particular, a metavariable standing
   for any subterm: a λ over a pattern, a case analysis (#41's remaining
   gap). A formula with one is not validated when the metavariable does not
@@ -327,6 +333,37 @@ mutual
         throwError "{← ppExpr f} is applied, but is not a function"
 end
 
+/-- What Lean makes of an ascription `(a : τ)`: `a` as it is when its type
+unifies with `τ`; else through the coercion Lean finds, as the source that
+wrote `(a : τ)` or `↑a` was elaborated; failing that, fit as an argument is
+to its binder's type, through the notation's rules. -/
+def ascribe (a τ : Expr) : DenoteM Expr := do
+  let ta ← instantiateMVars (← inferType a)
+  let τ' ← instantiateMVars τ
+  if ← isDefEq ta τ' then return a
+  if !ta.hasExprMVar && !τ'.hasExprMVar then
+    if let .some a' ← coerce? a τ' then return a'
+  withReader (fun c => { c with postpone := false }) (fit a τ')
+
+/-- Resolve the ascriptions put off (`Ctx.ascribed`) whose placeholder `may`
+be, in the order they were met, once the fits put off have fixed the types
+they can. -/
+def resolveAscriptions (may : MVarId → Bool := fun _ => true) : DenoteM Unit := do
+  let ref := (← read).ascribed
+  let entries ← ref.get
+  ref.set #[]
+  let mut keep := #[]
+  for (m, a, τ) in entries do
+    let m' ← instantiateMVars m
+    unless m'.isMVar do continue
+    unless may m.mvarId! do
+      keep := keep.push (m, a, τ)
+      continue
+    trace do return s!"ascribe ({← ppExpr a} : {← ppExpr τ})"
+    let a' ← ascribe a τ
+    unless ← isDefEq m' a' do throwError "({← ppExpr a} : {← ppExpr τ}) is not of that type"
+  ref.modify (keep ++ ·)
+
 /-- Resolve the fits put off (`fit`), at the end of a node: each whose
 types are now known, each that waited for this node's arguments, and, when
 `force`, each that `may` be forced, is fit as it stands, through a coercion
@@ -391,8 +428,10 @@ def resolvePostponed (force : Bool) (may : MVarId → Bool := fun _ => true) : D
 before the binder closes, since they may mention its variable. -/
 def inScope (x : DenoteM Expr) : DenoteM Expr := do
   let before := (← (← read).postponed.get).map (·.1.mvarId!)
+  let beforeA := (← (← read).ascribed.get).map (·.1.mvarId!)
   let e ← x
   resolvePostponed (force := true) (may := fun m => !before.contains m)
+  resolveAscriptions (may := fun m => !beforeA.contains m)
   instantiateMVars e
 
 /-- A variable's denotation, to be computed when the binder it is under has
@@ -609,7 +648,10 @@ mutual
         applyArgs (← mkConstWithFreshMVarLevels ``Exists) [p]
     | "∃", [.node v [], t, body] =>
       let ty ← denote t bound
-      withLocalDeclD (Name.mkSimple v) ty fun x => do
+      -- A binder over a class (`∃ (_ : Finite P), …`) is a local instance,
+      -- as Lean makes it, so that what the body needs of it is found.
+      let bi := if (← isClass? (← instantiateMVars ty)).isSome then BinderInfo.instImplicit else .default
+      withLocalDecl (Name.mkSimple v) bi ty fun x => do
         let p ← mkLambdaFVars #[x] (← inScope (denote body ((v, x) :: bound)))
         applyArgs (← mkConstWithFreshMVarLevels ``Exists) [p]
     | "bounded ∃", [.node v [], s, body] =>
@@ -621,23 +663,26 @@ mutual
     | "λ", [.node v [], body] =>
       withLocalDeclD (Name.mkSimple v) (← mkFreshTypeMVar) fun x =>
         do mkLambdaFVars #[x] (← inScope (denote body ((v, x) :: bound)))
+    | "λ", [.node v [], t, body] =>
+      let ty ← denote t bound
+      withLocalDeclD (Name.mkSimple v) ty fun x =>
+        do mkLambdaFVars #[x] (← inScope (denote body ((v, x) :: bound)))
     -- A λ over a pattern and a case analysis stand for any subterm: the
     -- metavariable takes what the formula has there (#41's remaining gap).
     | "λ", _ => gap
     | "case", _ => gap
-    -- A cast shown, `(x : τ)`: what Lean makes of the ascription, `x` at
-    -- the type written, or through the coercion Lean finds, as the source
-    -- that wrote `(x : τ)` or `↑x` was elaborated; failing that, fit as an
-    -- argument is to its binder's type, through the notation's rules.
+    -- A cast shown, `(x : τ)`: what Lean makes of the ascription
+    -- (`ascribe`), once `x`'s type is known; put off while it is open.
     | "ascription", [a, t] =>
       let τ ← denote t bound
       let a ← denote a bound
       let ta ← instantiateMVars (← inferType a)
-      let τ' ← instantiateMVars τ
-      if ← isDefEq ta τ' then return a
-      if !ta.hasExprMVar && !τ'.hasExprMVar then
-        if let .some a' ← coerce? a τ' then return a'
-      fit a τ'
+      if ta.isMVar && (← read).postpone then
+        let m ← mkFreshExprMVar τ
+        (← read).ascribed.modify (·.push (m, a, τ))
+        trace do return s!"put off ({← ppExpr a} : {← ppExpr τ}), its type open"
+        return m
+      ascribe a τ
     | "list", elems =>
       let es ← elems.mapM (denote · bound)
       let u ← mkFreshLevelMVar
@@ -848,6 +893,7 @@ def run (rules : Array NotationRule) (atoms : Array Atom) (r : Reading) (τ : Op
   let insts ← IO.mkRef #[]
   let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
   let gaps ← IO.mkRef 0
+  let ascribed ← IO.mkRef #[]
   let coercions := rules.filter isCoercion
   trace do return s!"coercions: {coercions.map (·.pat.head)}"
   let s ← saveState
@@ -862,8 +908,9 @@ def run (rules : Array NotationRule) (atoms : Array Atom) (r : Reading) (τ : Op
         | some τ => fit e τ
         | none => pure e
       resolvePostponed (force := true)
+      resolveAscriptions
       applyDefaultInstances
-      instantiateMVars e).run { rules, coercions, atoms, insts, postponed, gaps }
+      instantiateMVars e).run { rules, coercions, atoms, insts, postponed, gaps, ascribed }
     return .ok { term := e, insts := ← insts.get, gaps := ← gaps.get }
   catch ex =>
     let msg ← ex.toMessageData.toString

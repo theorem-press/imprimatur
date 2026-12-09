@@ -475,7 +475,8 @@ def synonymEquation (g : Validate.Grammar) (r : NotationRule) : RenderM (Option 
   let insts ← IO.mkRef #[]
   let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
   let gaps ← IO.mkRef 0
-  let dctx : Denote.Ctx := { rules, coercions := rules.filter Denote.isCoercion, atoms := #[], insts, postponed, gaps }
+  let ascribed ← IO.mkRef #[]
+  let dctx : Denote.Ctx := { rules, coercions := rules.filter Denote.isCoercion, atoms := #[], insts, postponed, gaps, ascribed }
   let mvars ← vars.mapM fun _ => mkFreshExprMVar none
   -- The pattern's variables take the types the pattern gives them: what
   -- `ofPat` put off is resolved before they are read.
@@ -908,7 +909,12 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     problems.modify (·.push s!"not validated, as the notation does not read it back: ${tex}$")
   else if alike then pure ()
   else if typed.isEmpty then
-    -- Every reading is ill typed: the text names something else.
+    -- Every reading is ill typed: the text names something else, or a
+    -- cast the notation hides is what would type it (`1 / n` at ℕ for
+    -- `1 / ↑n`), which a more explicit text shows.
+    if retry then
+      if debug then IO.eprintln s!"validate: ill typed, again with the casts shown: {tex}"
+      return .differs
     problems.modify (·.push s!"misread: ${tex}$ reads as {rs[0]!.text}, which is not well typed as \
       `{← ppExpr e}` is")
   else
@@ -1204,6 +1210,13 @@ mutual
         let body ← render e'
         logAtom (← varNameT n t) "*" (isVar := true)
         let v ← varNameT n t
+        -- With the binders' types shown (`Ctx.explicit`), `λ x : T.\, e`: a
+        -- type the text does not write is found from a use, or from the
+        -- type expected where the λ stands, which the reading lacks.
+        if (← read).explicit > 0 then
+          let ty ← render t
+          return .node 0 #[.text s!"\\lambda {← wrapVar v t} : " (texWidth s!"\\lambda {v} : "),
+            .child 1 ty, .tex ".\\,", .child 0 body]
         return .node 0 #[.text s!"\\lambda {← wrapVar v t}.\\," (texWidth s!"\\lambda {v}.\\,"), .child 0 body]
     | .const h _ =>
       let t := constTeX (← read).strip h
