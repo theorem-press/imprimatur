@@ -27,8 +27,9 @@ about; the extractor converts at the boundary.
 
 The `prose` view of a theorem is a sentence: *Let* its variables, grouped
 by type; *Assume* its hypotheses, each labelled when the paper refers to
-it; *Then* its conclusion, which may be numbered conjuncts, *if and only
-if*, or *there is v such that …*. Of a definition it is *We define f*. The
+it; *Then* its conclusion, which may be numbered conjuncts (in the
+sentence, or listed one under another), *if and only if*, or *there is v
+such that …*. Of a definition it is *We define f*. The
 layout is a list of tokens (keywords, formulas in dollars, labels, item
 numbers) printed in order; the parser lexes the text back into tokens and
 reads the sentence off them.
@@ -251,8 +252,9 @@ structure Hyp (α : Type) where
 inductive Concl (α : Type) where
   /-- A formula. -/
   | formula (f : α)
-  /-- Conjuncts, numbered `(1)`, `(2)`, …. -/
-  | conjuncts (fs : List α)
+  /-- Conjuncts, numbered `(1)`, `(2)`, …: in the sentence, or, `listed`,
+  one under another in a `LeanItems` list (docs/prose-items.md). -/
+  | conjuncts (fs : List α) (listed : Bool)
   /-- *lhs if and only if rhs*. -/
   | iff (lhs rhs : α)
   /-- *there is v such that …*. -/
@@ -297,7 +299,7 @@ def Hyp.map {α β : Type} (f : α → β) (hy : Hyp α) : Hyp β :=
 /-- Apply `f` to the formulas of a conclusion. -/
 def Concl.map {α β : Type} (f : α → β) : Concl α → Concl β
   | .formula x => .formula (f x)
-  | .conjuncts xs => .conjuncts (xs.map f)
+  | .conjuncts xs l => .conjuncts (xs.map f) l
   | .iff lhs rhs => .iff (f lhs) (f rhs)
   | .exists_ w body => .exists_ (f w) (body.map f)
 
@@ -346,6 +348,10 @@ inductive Kw where
   | suchThat
   /-- ` if and only if ` -/
   | iffK
+  /-- `\begin{LeanItems}`, before listed conjuncts -/
+  | itemsOpen
+  /-- `\end{LeanItems}`, after them -/
+  | itemsClose
   deriving Repr, BEq, Inhabited, DecidableEq
 
 /-- The text of a keyword. -/
@@ -366,12 +372,14 @@ def kwText : Kw → List Char
   | .thereIs => "there is ".toList
   | .suchThat => " such that ".toList
   | .iffK => " if and only if ".toList
+  | .itemsOpen => "\\begin{LeanItems}".toList
+  | .itemsClose => "\\end{LeanItems}".toList
 
 /-- The keywords, in the order the lexer tries them. No keyword is a prefix
 of another, so the order does not matter. -/
 def kws : List Kw :=
   [.prose, .weDefine, .letK, .assumeK, .thenK, .comma, .andK, .beAType, .beTypes, .beAProp,
-   .beProps, .dotSpace, .endK, .thereIs, .suchThat, .iffK]
+   .beProps, .dotSpace, .endK, .thereIs, .suchThat, .iffK, .itemsOpen, .itemsClose]
 
 /-- A token of a sentence. -/
 inductive Tok where
@@ -383,10 +391,15 @@ inductive Tok where
   | label (name : List Char)
   /-- An item number, `(digits)~`. -/
   | item (digits : List Char)
+  /-- An item of a list, `\item[(digits)] `. -/
+  | listItem (digits : List Char)
   deriving Repr, BEq, Inhabited, DecidableEq
 
 /-- `\LeanHyp{` -/
 def labelOpen : List Char := "\\LeanHyp{".toList
+
+/-- `\item[(` -/
+def listItemOpen : List Char := "\\item[(".toList
 
 /-- The text of a token. -/
 def tokChars : Tok → List Char
@@ -394,6 +407,7 @@ def tokChars : Tok → List Char
   | .formula f => '$' :: f ++ ['$']
   | .label n => labelOpen ++ n ++ ['}', ' ']
   | .item ds => '(' :: ds ++ [')', '~']
+  | .listItem ds => listItemOpen ++ ds ++ [')', ']', ' ']
 
 /-- The text of tokens, in order. -/
 def printToks (ts : List Tok) : List Char := (ts.map tokChars).flatten
@@ -451,15 +465,22 @@ def hypToks : Hyp (List Char) → List Tok
   | ⟨some n, f⟩ => [.label n, .formula f]
   | ⟨none, f⟩ => [.formula f]
 
-/-- Conjuncts numbered from `i`: `(i)~$f$`, …. -/
-def numbered (i : Nat) : List (List Char) → List (List Tok)
-  | [] => []
-  | f :: fs => [.item (decimal i), .formula f] :: numbered (i + 1) fs
+/-- An item's number: in the sentence, or, `listed`, as an item of a list. -/
+def itemTok (listed : Bool) (ds : List Char) : Tok := if listed then .listItem ds else .item ds
 
-/-- A conclusion, in words. -/
+/-- Conjuncts numbered from `i`: `(i)~$f$`, …, or `\item[(i)] $f$`, … when
+`listed`. -/
+def numbered (listed : Bool) (i : Nat) : List (List Char) → List (List Tok)
+  | [] => []
+  | f :: fs => [itemTok listed (decimal i), .formula f] :: numbered listed (i + 1) fs
+
+/-- A conclusion, in words. Listed conjuncts are in a `LeanItems` list,
+with the separators of the sentence, so the list reads as the sentence
+does, one part to a line. -/
 def conclToks : Concl (List Char) → List Tok
   | .formula f => [.formula f]
-  | .conjuncts fs => andToks (numbered 1 fs)
+  | .conjuncts fs false => andToks (numbered false 1 fs)
+  | .conjuncts fs true => .kw .itemsOpen :: (andToks (numbered true 1 fs) ++ [.kw .itemsClose])
   | .iff lhs rhs => [.formula lhs, .kw .iffK, .formula rhs]
   | .exists_ w body => .kw .thereIs :: .formula w :: .kw .suchThat :: conclToks body
 
@@ -511,7 +532,8 @@ def proseLayout (pr : Prose (List Char)) : String := String.ofList (proseChars p
 def kwAt (cs : List Char) : Option Kw := kws.find? fun word => (kwText word).isPrefixOf cs
 
 /-- Lex the text into tokens, onto `acc` (held reversed): a formula at a
-dollar, an item at a parenthesis, a label at `\LeanHyp{`, else a keyword. -/
+dollar, an item at a parenthesis, a label at `\LeanHyp{`, a list's item
+at `\item[(`, else a keyword. -/
 def lexGo : List Char → List Tok → Option (List Tok)
   | [], acc => some acc.reverse
   | c :: cs, acc =>
@@ -530,6 +552,13 @@ def lexGo : List Char → List Tok → Option (List Tok)
       let n := (cs.drop 8).takeWhile (· ≠ '}')
       match _h : (cs.drop 8).drop n.length with
       | ch :: ch' :: rest => if ch = '}' ∧ ch' = ' ' then lexGo rest (.label n :: acc) else none
+      | _ => none
+    else if listItemOpen.isPrefixOf (c :: cs) then
+      -- `listItemOpen` is seven characters, the first of which is `c`.
+      let ds := (cs.drop 6).takeWhile (· ≠ ')')
+      match _h : (cs.drop 6).drop ds.length with
+      | ch :: ch' :: ch'' :: rest =>
+        if ch = ')' ∧ ch' = ']' ∧ ch'' = ' ' ∧ !ds.isEmpty then lexGo rest (.listItem ds :: acc) else none
       | _ => none
     else match kwAt (c :: cs) with
       | some word => lexGo (cs.drop ((kwText word).length - 1)) (.kw word :: acc)
@@ -609,11 +638,23 @@ def parseHyps (acc : List (Hyp (List Char))) : List Tok → Option (List (Hyp (L
   | .formula f :: .kw .dotSpace :: .kw .thenK :: ts => some ((⟨none, f⟩ :: acc).reverse, ts)
   | _ => none
 
-/-- The conjuncts after the first, onto `acc` (held reversed). -/
-def parseItems (acc : List (List Char)) : List Tok → Concl (List Char) × List Tok
+/-- The conjuncts after the first, onto `acc` (held reversed): each after
+its separator and its number, in the sentence or in a list. -/
+def parseItems (acc : List (List Char)) : List Tok → List (List Char) × List Tok
   | .kw .comma :: .item _ :: .formula f :: ts => parseItems (f :: acc) ts
   | .kw .andK :: .item _ :: .formula f :: ts => parseItems (f :: acc) ts
-  | ts => (.conjuncts acc.reverse, ts)
+  | .kw .comma :: .listItem _ :: .formula f :: ts => parseItems (f :: acc) ts
+  | .kw .andK :: .listItem _ :: .formula f :: ts => parseItems (f :: acc) ts
+  | ts => (acc.reverse, ts)
+
+/-- The conjuncts of the sentence, once read. -/
+def itemsInline : List (List Char) × List Tok → Option (Concl (List Char) × List Tok)
+  | (fs, ts) => some (.conjuncts fs false, ts)
+
+/-- The conjuncts of a list, once read: the list must close. -/
+def itemsListed : List (List Char) × List Tok → Option (Concl (List Char) × List Tok)
+  | (fs, .kw .itemsClose :: ts) => some (.conjuncts fs true, ts)
+  | _ => none
 
 /-- The conclusion after *there is w such that*, once the rest is read. -/
 def afterSuch (w : List Char) :
@@ -624,7 +665,8 @@ def afterSuch (w : List Char) :
 /-- A conclusion. -/
 def parseConcl : List Tok → Option (Concl (List Char) × List Tok)
   | .kw .thereIs :: .formula w :: .kw .suchThat :: ts => afterSuch w (parseConcl ts)
-  | .item _ :: .formula f :: ts => some (parseItems [f] ts)
+  | .item _ :: .formula f :: ts => itemsInline (parseItems [f] ts)
+  | .kw .itemsOpen :: .listItem _ :: .formula f :: ts => itemsListed (parseItems [f] ts)
   | .formula lhs :: .kw .iffK :: .formula rhs :: ts => some (.iff lhs rhs, ts)
   | .formula f :: ts => some (.formula f, ts)
   | _ => none
@@ -687,7 +729,7 @@ def inWord : List Char := "\\in".toList
 /-- A conclusion whose formulas are plain. -/
 def Concl.Plain : Concl (List Char) → Prop
   | .formula f => Layout.Plain f
-  | .conjuncts fs => fs ≠ [] ∧ ∀ f ∈ fs, Layout.Plain f
+  | .conjuncts fs _ => fs ≠ [] ∧ ∀ f ∈ fs, Layout.Plain f
   | .iff lhs rhs => Layout.Plain lhs ∧ Layout.Plain rhs
   | .exists_ w body => Layout.Plain w ∧ body.Plain
 
@@ -732,14 +774,14 @@ theorem plainName_iff {n : List Char} : plainName n = true ↔ PlainName n := by
 /-- Whether a conclusion's formulas are plain. -/
 def Concl.plain : Concl (List Char) → Bool
   | .formula f => Layout.plain f
-  | .conjuncts fs => !fs.isEmpty && fs.all Layout.plain
+  | .conjuncts fs _ => !fs.isEmpty && fs.all Layout.plain
   | .iff lhs rhs => Layout.plain lhs && Layout.plain rhs
   | .exists_ w body => Layout.plain w && body.plain
 
 theorem Concl.plain_iff {c : Concl (List Char)} : c.plain = true ↔ c.Plain := by
   induction c with
   | formula f => exact Layout.plain_iff
-  | conjuncts fs => simp [Concl.plain, Concl.Plain, Layout.plain_iff, List.all_eq_true]
+  | conjuncts fs _ => simp [Concl.plain, Concl.Plain, Layout.plain_iff, List.all_eq_true]
   | iff lhs rhs => simp [Concl.plain, Concl.Plain, Layout.plain_iff]
   | exists_ w body ih => simp [Concl.plain, Concl.Plain, Layout.plain_iff, ih]
 

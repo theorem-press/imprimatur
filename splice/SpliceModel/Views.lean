@@ -52,7 +52,7 @@ def groupParts {α : Type} (g : VarGroup α) : List α := g.names ++ kindParts g
 /-- The formulas a conclusion shows, in order. -/
 def Concl.parts {α : Type} : Concl α → List α
   | .formula f => [f]
-  | .conjuncts fs => fs
+  | .conjuncts fs _ => fs
   | .iff a b => [a, b]
   | .exists_ w c => w :: c.parts
 
@@ -137,9 +137,9 @@ inductive Anatomy.ReadsHyps : List (Hyp (List Char)) → List (Hyp A.Part) → P
 inductive Anatomy.ReadsConcl : Concl (List Char) → Concl A.Part → Prop
   /-- a formula -/
   | formula {f : List Char} {q : A.Part} : A.ReadsPart f q → ReadsConcl (.formula f) (.formula q)
-  /-- conjuncts, one by one -/
-  | conjuncts {fs : List (List Char)} {qs : List A.Part} :
-    A.ReadsAll fs qs → ReadsConcl (.conjuncts fs) (.conjuncts qs)
+  /-- conjuncts, one by one, in the sentence or listed alike -/
+  | conjuncts {fs : List (List Char)} {qs : List A.Part} {l l' : Bool} :
+    A.ReadsAll fs qs → ReadsConcl (.conjuncts fs l) (.conjuncts qs l')
   /-- *if and only if*, both sides -/
   | iff {lhs rhs : List Char} {lhs' rhs' : A.Part} :
     A.ReadsPart lhs lhs' → A.ReadsPart rhs rhs' → ReadsConcl (.iff lhs rhs) (.iff lhs' rhs')
@@ -273,7 +273,7 @@ theorem Anatomy.readsHyps_map {W : World} (A : Anatomy W) :
 theorem Anatomy.readsConcl_map {W : World} (A : Anatomy W) :
     ∀ {c : Concl A.Part}, (∀ q ∈ c.parts, A.ReadsPart (A.print q) q) → A.ReadsConcl (c.map A.print) c
   | .formula f, h => .formula (h f (by simp [Concl.parts]))
-  | .conjuncts fs, h => .conjuncts (A.readsAll_map h)
+  | .conjuncts fs _, h => .conjuncts (A.readsAll_map h)
   | .iff lhs rhs, h => .iff (h lhs (by simp [Concl.parts])) (h rhs (by simp [Concl.parts]))
   | .exists_ w c, h => .exists_ (h w (by simp [Concl.parts])) (A.readsConcl_map fun q hq => h q (by
       simp only [Concl.parts, List.mem_cons]; exact Or.inr hq))
