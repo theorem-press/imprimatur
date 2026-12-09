@@ -53,7 +53,7 @@ def fixtures : Array Fixture := #[
   { dir := "Manifests", module := `Manifests, strip := #[`Cat],
     keys := #["Cat.main", "Cat.classical", "Cat.IsEven"] },
   { dir := "Notation", module := `Notation, strip := #[`Notation],
-    keys := #["Notation.arith", "Notation.logic", "Notation.sets", "Notation.order", "Notation.number",
+    keys := #["Notation.arith", "Notation.casts", "Notation.logic", "Notation.sets", "Notation.order", "Notation.number",
       "Notation.binders", "Notation.project", "Notation.triple", "Notation.long", "Notation.joins", "Notation.typed",
       "Notation.binderRules", "Notation.witnesses", "Notation.hypsOnly", "Notation.bare",
       "Notation.letIn", "Notation.haveIn", "Notation.existsProof"],

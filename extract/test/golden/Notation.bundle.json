@@ -49,7 +49,7 @@
       "sigHash": "d7949ad9ed6a72dbe2bb92d16c43ddcfa8ff1cd009754da9dea272f6564799ee",
       "sorry": false,
       "source": {
-        "line": 154,
+        "line": 163,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "cbf57ca2ac2c1a288bed379a97bc1a2199e85c57d7213acfa5fb8d64c46b1717",
@@ -84,7 +84,7 @@
       "sigHash": "cc73f0ff1083703b7724b495a9ec006fd66155e5402efb927911f97b513727c6",
       "sorry": true,
       "source": {
-        "line": 112,
+        "line": 121,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "c095ee9dc585cc229fc3cd1f6e17d9cd485c4e6f08a1050766450e95ab513f66",
@@ -97,12 +97,12 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{binderRules} (\\LeanBound{f} : \\LeanConst{Nat} → \\LeanConst{Nat}) (\\LeanBound{p} : \\LeanSort{Prop}) :\\LeanNewline\n\\LeanIndent{2}(∃ \\LeanBound{a} \\LeanBound{b}, \\LeanBound{a} = \\LeanBound{b}) ∧\\LeanNewline\n\\LeanIndent{4}(∀ (\\LeanBound{a} \\LeanBound{b} : \\LeanConst{Nat}), \\LeanBound{a} = \\LeanBound{a} → \\LeanBound{b} = \\LeanBound{b} → \\LeanBound{p}) ∧\\LeanNewline\n\\LeanIndent{6}(\\LeanConst{bigsum} \\LeanKeyword{fun} \\LeanBound{k} => \\LeanBound{k} + \\LeanNumber{1}) = \\LeanConst{bigsum} \\LeanBound{f} ∧\\LeanNewline\n\\LeanIndent{8}(\\LeanKeyword{fun} \\LeanBound{n} => \\LeanBound{n}) \\LeanNumber{1} = \\LeanNumber{1} ∧\\LeanNewline\n\\LeanIndent{10}(\\LeanBound{p} ∧ \\LeanBound{p}) ∧ ¬∃ \\LeanBound{c}, \\LeanBound{c} = \\LeanBound{c} ∧ ¬\\LeanBound{p} ∧ ∀ (\\LeanBound{acc₁} : \\LeanConst{Nat}), \\LeanBound{acc₁} = \\LeanBound{acc₁}}",
-        "math": "\\LeanMath{(\\exists \\LeanVar{Nat}{a},\\ \\exists \\LeanVar{Nat}{b},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}) \\wedge (\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}) \\wedge \\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f} \\LeanBreak \\wedge (\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1 \\wedge (\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}) \\wedge \\neg (\\exists \\LeanVar{Nat}{c},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))}",
+        "math": "\\LeanMath{(\\exists \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\exists \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}) \\wedge (\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}) \\wedge \\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f} \\LeanBreak \\wedge (\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1 \\wedge (\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}) \\wedge \\neg (\\exists \\LeanVar{Nat}{c} : \\mathbb{N},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))}",
         "math:binders": "\\LeanMath{(\\LeanRef{Exists/ce8559}{\\exists} \\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}.\\, \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}) \\LeanRef{And}{\\wedge} ((\\forall \\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}.\\, \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\Rightarrow \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\Rightarrow \\LeanVar{Prop}{p}) \\LeanRef{And}{\\wedge} (\\LeanRef{bigsum/6d727d}{\\sum}_{\\LeanVar{Nat}{k}} (\\LeanVar{Nat}{k} + 1) = \\LeanRef{bigsum}{\\sum} \\LeanVar{Nat → Nat}{f} \\LeanRef{And}{\\wedge} ((\\LeanVar{Nat}{n} \\mapsto \\LeanVar{Nat}{n})\\,1 \\LeanBreak = 1 \\LeanRef{And}{\\wedge} ((\\LeanVar{Prop}{p} \\LeanRef{And}{\\wedge} \\LeanVar{Prop}{p}) \\LeanRef{And}{\\wedge} \\LeanRef{Not}{\\neg(}\\LeanRef{Exists/ce8559}{\\exists} \\LeanVar{Nat}{c}.\\, \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\LeanRef{And}{\\wedge} (\\neg \\LeanVar{Prop}{p} \\LeanRef{And}{\\wedge} (\\forall \\LeanVar{Nat}{a_{1}}.\\, \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}})))))))}",
-        "math:named": "\\LeanMath{(\\exists \\LeanVar{Nat}{a},\\ \\exists \\LeanVar{Nat}{b},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}) \\wedge (\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}) \\wedge \\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f} \\LeanBreak \\wedge (\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1 \\wedge (\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}) \\wedge \\neg (\\exists \\LeanVar{Nat}{c},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))}",
+        "math:named": "\\LeanMath{(\\exists \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\exists \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}) \\wedge (\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}) \\wedge \\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f} \\LeanBreak \\wedge (\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1 \\wedge (\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}) \\wedge \\neg (\\exists \\LeanVar{Nat}{c} : \\mathbb{N},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{sorryAx}{\\LeanUsesSorry}{Binder patterns (the \\LeanCodeInline{binders} variant): chains of ∃ and ∀ folded into\none list, an implication, a λ, a function taken by a binder pattern, and an\noperator with \\LeanCodeInline{assoc := none}.}",
-        "prose": "\\LeanProse{Let $\\LeanVar{Nat → Nat}{f} \\in \\mathbb{N} \\to \\mathbb{N}$ and $\\LeanVar{Prop}{p}$ be a proposition. Then (1)~$\\exists \\LeanVar{Nat}{a},\\ \\exists \\LeanVar{Nat}{b},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}$, (2)~$\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}$, (3)~$\\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f}$, (4)~$(\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1$, (5)~$\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}$ and (6)~$\\neg (\\exists \\LeanVar{Nat}{c},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))$.}",
-        "prose|items=list": "\\LeanProse{Let $\\LeanVar{Nat → Nat}{f} \\in \\mathbb{N} \\to \\mathbb{N}$ and $\\LeanVar{Prop}{p}$ be a proposition. Then \\begin{LeanItems}\\item[(1)] $\\exists \\LeanVar{Nat}{a},\\ \\exists \\LeanVar{Nat}{b},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}$, \\item[(2)] $\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}$, \\item[(3)] $\\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f}$, \\item[(4)] $(\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1$, \\item[(5)] $\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}$ and \\item[(6)] $\\neg (\\exists \\LeanVar{Nat}{c},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))$\\end{LeanItems}.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Nat → Nat}{f} \\in \\mathbb{N} \\to \\mathbb{N}$ and $\\LeanVar{Prop}{p}$ be a proposition. Then (1)~$\\exists \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\exists \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}$, (2)~$\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}$, (3)~$\\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f}$, (4)~$(\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1$, (5)~$\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}$ and (6)~$\\neg (\\exists \\LeanVar{Nat}{c} : \\mathbb{N},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))$.}",
+        "prose|items=list": "\\LeanProse{Let $\\LeanVar{Nat → Nat}{f} \\in \\mathbb{N} \\to \\mathbb{N}$ and $\\LeanVar{Prop}{p}$ be a proposition. Then \\begin{LeanItems}\\item[(1)] $\\exists \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\exists \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{b}$, \\item[(2)] $\\forall \\LeanVar{Nat}{a} : \\mathbb{N},\\ \\forall \\LeanVar{Nat}{b} : \\mathbb{N},\\ \\LeanVar{Nat}{a} = \\LeanVar{Nat}{a} \\implies \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} \\implies \\LeanVar{Prop}{p}$, \\item[(3)] $\\LeanMathConst{bigsum}\\,(\\lambda \\LeanVar{Nat}{k}.\\,\\LeanVar{Nat}{k} + 1) = \\LeanMathConst{bigsum}\\,\\LeanVar{Nat → Nat}{f}$, \\item[(4)] $(\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n})\\,1 = 1$, \\item[(5)] $\\LeanVar{Prop}{p} \\wedge \\LeanVar{Prop}{p}$ and \\item[(6)] $\\neg (\\exists \\LeanVar{Nat}{c} : \\mathbb{N},\\ \\LeanVar{Nat}{c} = \\LeanVar{Nat}{c} \\wedge \\neg \\LeanVar{Prop}{p} \\wedge (\\forall \\LeanVar{Nat}{a_{1}} : \\mathbb{N},\\ \\LeanVar{Nat}{a_{1}} = \\LeanVar{Nat}{a_{1}}))$\\end{LeanItems}.}"
       }
     },
     "Notation.binders": {
@@ -119,16 +119,16 @@
       "sigHash": "68c39fc877eb118b7a9cf2cf100fa8e282b2728b4cbbf33726124619d8249efb",
       "sorry": true,
       "source": {
-        "line": 76,
+        "line": 85,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "acdb251a978608c3b766ddc95ed1d9e0ecf2ee0ff6b63a07b4712e6b12cad685",
       "validation": {
-        "math": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply"],
-        "math:binders": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply"],
-        "math:named": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply"],
-        "prose": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply"],
-        "prose|items=list": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply"]
+        "math": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply", "not validated, as a λ over a pattern or a case analysis in $(\\exists \\LeanVar{Nat}{z},\\ \\LeanVar{Nat}{z} = \\LeanVar{Nat → Nat}{f}\\,0) \\wedge (\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n} + 1)\\,0 = 1 \\wedge \\LeanMathCode{match f 0 with | 0 => true | x => false} = \\mathrm{true} \\wedge \\mathrm{true} \\ne \\mathrm{false} \\wedge (\\lambda (\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}).\\,\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b})\\,(1, 2) = 3 \\wedge 0 < 1 \\wedge \\LeanVar{Nat → Nat}{f}\\,0 = \\LeanVar{Nat → Nat}{f}\\,0$ denotes no term in particular: it reads as And[∃[z; Eq[z; app[f; 0]]]; And[Eq[app[λ[n; HAdd.hAdd[n; 1]]; 0]; 1]; And[Eq[\\LeanMathCode{match f 0 with | 0 => true | x => false}; Bool.true]; And[Ne[Bool.true; Bool.false]; And[Eq[app[λ[Prod.mk[a; b]; HAdd.hAdd[a; b]]; Prod.mk[1; 2]]; 3]; And[LT.lt[0; 1]; Eq[app[f; 0]; app[f; 0]]]]]]]], which is not told from `(∃ z, z = f 0) ∧\n  (fun n => n + 1) 0 = 1 ∧\n    (match f 0 with\n        | 0 => true\n        | x => false) =\n        true ∧\n      true ≠ false ∧\n        (fun p =>\n                match p with\n                | (a, b) => a + b)\n              (1, 2) =\n            3 ∧\n          ∃ x, f 0 = f 0`"],
+        "math:binders": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply", "not validated, as a λ over a pattern or a case analysis in $(\\LeanRef{Exists/ce8559}{\\exists} \\LeanVar{Nat}{z}.\\, \\LeanVar{Nat}{z} = \\LeanVar{Nat → Nat}{f}\\,0) \\LeanRef{And}{\\wedge} ((\\LeanVar{Nat}{n} \\mapsto \\LeanVar{Nat}{n} + 1)\\,0 = 1 \\LeanRef{And}{\\wedge} (\\LeanMathCode{match f 0 with | 0 => true | x => false} = \\mathrm{true} \\LeanRef{And}{\\wedge} (\\mathrm{true} \\ne \\mathrm{false} \\LeanRef{And}{\\wedge} (((\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}) \\mapsto \\LeanVar{Nat}{a} + \\LeanVar{Nat}{b})\\,(1, 2) = 3 \\LeanRef{And}{\\wedge} (0 < 1 \\LeanRef{And}{\\wedge} \\LeanVar{Nat → Nat}{f}\\,0 = \\LeanVar{Nat → Nat}{f}\\,0)))))$ denotes no term in particular: it reads as And[(Exists (fun _ => _))[z; Eq[z; app[f; 0]]]; And[Eq[app[(fun _ => _)[n; HAdd.hAdd[n; 1]]; 0]; 1]; And[Eq[\\LeanMathCode{match f 0 with | 0 => true | x => false}; Bool.true]; And[Ne[Bool.true; Bool.false]; And[Eq[app[(fun _ => _)[Prod.mk[a; b]; HAdd.hAdd[a; b]]; Prod.mk[1; 2]]; 3]; And[LT.lt[0; 1]; Eq[app[f; 0]; app[f; 0]]]]]]]], which is not told from `(∃ z, z = f 0) ∧\n  (fun n => n + 1) 0 = 1 ∧\n    (match f 0 with\n        | 0 => true\n        | x => false) =\n        true ∧\n      true ≠ false ∧\n        (fun p =>\n                match p with\n                | (a, b) => a + b)\n              (1, 2) =\n            3 ∧\n          ∃ x, f 0 = f 0`"],
+        "math:named": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply", "not validated, as a λ over a pattern or a case analysis in $(\\exists \\LeanVar{Nat}{z},\\ \\LeanVar{Nat}{z} = \\LeanVar{Nat → Nat}{f}\\,0) \\wedge (\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n} + 1)\\,0 = 1 \\wedge \\LeanMathCode{match f 0 with | 0 => true | x => false} = \\mathrm{true} \\wedge \\mathrm{true} \\ne \\mathrm{false} \\wedge (\\lambda (\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}).\\,\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b})\\,(1, 2) = 3 \\wedge 0 < 1 \\wedge \\LeanVar{Nat → Nat}{f}\\,0 = \\LeanVar{Nat → Nat}{f}\\,0$ denotes no term in particular: it reads as And[∃[z; Eq[z; app[f; 0]]]; And[Eq[app[λ[n; HAdd.hAdd[n; 1]]; 0]; 1]; And[Eq[\\LeanMathCode{match f 0 with | 0 => true | x => false}; Bool.true]; And[Ne[Bool.true; Bool.false]; And[Eq[app[λ[Prod.mk[a; b]; HAdd.hAdd[a; b]]; Prod.mk[1; 2]]; 3]; And[LT.lt[0; 1]; Eq[app[f; 0]; app[f; 0]]]]]]]], which is not told from `(∃ z, z = f 0) ∧\n  (fun n => n + 1) 0 = 1 ∧\n    (match f 0 with\n        | 0 => true\n        | x => false) =\n        true ∧\n      true ≠ false ∧\n        (fun p =>\n                match p with\n                | (a, b) => a + b)\n              (1, 2) =\n            3 ∧\n          ∃ x, f 0 = f 0`"],
+        "prose": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply", "not validated, as a λ over a pattern or a case analysis in $(\\lambda (\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}).\\,\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b})\\,(1, 2) = 3$ denotes no term in particular: it reads as Eq[app[λ[Prod.mk[a; b]; HAdd.hAdd[a; b]]; Prod.mk[1; 2]]; 3], which is not told from `(fun p =>\n      match p with\n      | (a, b) => a + b)\n    (1, 2) =\n  3`"],
+        "prose|items=list": ["not validated: `match f 0 with | 0 => true | x => false` is Lean's own text for a subterm nothing renders, in which the paper's notation does not apply", "not validated, as a λ over a pattern or a case analysis in $(\\lambda (\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}).\\,\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b})\\,(1, 2) = 3$ denotes no term in particular: it reads as Eq[app[λ[Prod.mk[a; b]; HAdd.hAdd[a; b]]; Prod.mk[1; 2]]; 3], which is not told from `(fun p =>\n      match p with\n      | (a, b) => a + b)\n    (1, 2) =\n  3`"]
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{binders} (\\LeanBound{s} : \\LeanConst{MySet} \\LeanConst{Nat}) (\\LeanBound{f} : \\LeanConst{Nat} → \\LeanConst{Nat})\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{h} : ∀ (\\LeanBound{x} : \\LeanConst{Nat}), \\LeanBound{x} ∈ \\LeanBound{s} → \\LeanBound{f} \\LeanBound{x} = \\LeanBound{x}) :\\LeanNewline\n\\LeanIndent{2}(∃ \\LeanBound{y}, \\LeanBound{y} ∈ \\LeanBound{s} ∧ \\LeanBound{f} \\LeanBound{y} = \\LeanBound{y}) →\\LeanNewline\n\\LeanIndent{4}(∃ \\LeanBound{z}, \\LeanBound{z} = \\LeanBound{f} \\LeanNumber{0}) ∧\\LeanNewline\n\\LeanIndent{6}(\\LeanKeyword{fun} \\LeanBound{n} => \\LeanBound{n} + \\LeanNumber{1}) \\LeanNumber{0} = \\LeanNumber{1} ∧\\LeanNewline\n\\LeanIndent{8}(\\LeanKeyword{match} \\LeanBound{f} \\LeanNumber{0} \\LeanKeyword{with}\\LeanNewline\n\\LeanIndent{12}| \\LeanNumber{0} => \\LeanConst{true}\\LeanNewline\n\\LeanIndent{12}| \\LeanBound{x} => \\LeanConst{false}) =\\LeanNewline\n\\LeanIndent{12}\\LeanConst{true} ∧\\LeanNewline\n\\LeanIndent{10}\\LeanConst{true} ≠ \\LeanConst{false} ∧\\LeanNewline\n\\LeanIndent{12}(\\LeanKeyword{fun} \\LeanBound{p} =>\\LeanNewline\n\\LeanIndent{20}\\LeanKeyword{match} \\LeanBound{p} \\LeanKeyword{with}\\LeanNewline\n\\LeanIndent{20}| (\\LeanBound{a}, \\LeanBound{b}) => \\LeanBound{a} + \\LeanBound{b})\\LeanNewline\n\\LeanIndent{18}(\\LeanNumber{1}, \\LeanNumber{2}) =\\LeanNewline\n\\LeanIndent{16}\\LeanNumber{3} ∧\\LeanNewline\n\\LeanIndent{14}∃ \\LeanBound{x}, \\LeanBound{f} \\LeanNumber{0} = \\LeanBound{f} \\LeanNumber{0}}",
@@ -138,6 +138,41 @@
         "meta": "\\LeanMeta{\\leanmetasource{}}{sorryAx}{\\LeanUsesSorry}{Binders: bounded quantifiers, ∃, implication, function types, λ, an\napplied variable, a \\LeanCodeInline{match} with two alternatives, which falls back to\nLean's printer under the default style, a λ that destructures a pair,\nwritten with the pattern for its binder, and an ∃ over a proof, which is a\nconjunction.}",
         "prose": "\\LeanProse{Let $\\LeanVar{MySet Nat}{s} \\in \\LeanMathConst{MySet}\\,\\mathbb{N}$ and $\\LeanVar{Nat → Nat}{f} \\in \\mathbb{N} \\to \\mathbb{N}$. Assume $\\forall \\LeanVar{Nat}{x} \\in \\LeanVar{MySet Nat}{s},\\ \\LeanVar{Nat → Nat}{f}\\,\\LeanVar{Nat}{x} = \\LeanVar{Nat}{x}$ and $\\exists \\LeanVar{Nat}{y} \\in \\LeanVar{MySet Nat}{s},\\ \\LeanVar{Nat → Nat}{f}\\,\\LeanVar{Nat}{y} = \\LeanVar{Nat}{y}$. Then (1)~$\\exists \\LeanVar{Nat}{z},\\ \\LeanVar{Nat}{z} = \\LeanVar{Nat → Nat}{f}\\,0$, (2)~$(\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n} + 1)\\,0 = 1$, (3)~$\\LeanMathCode{match f 0 with | 0 => true | x => false} = \\mathrm{true}$, (4)~$\\mathrm{true} \\ne \\mathrm{false}$, (5)~$(\\lambda (\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}).\\,\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b})\\,(1, 2) = 3$ and (6)~$0 < 1 \\wedge \\LeanVar{Nat → Nat}{f}\\,0 = \\LeanVar{Nat → Nat}{f}\\,0$.}",
         "prose|items=list": "\\LeanProse{Let $\\LeanVar{MySet Nat}{s} \\in \\LeanMathConst{MySet}\\,\\mathbb{N}$ and $\\LeanVar{Nat → Nat}{f} \\in \\mathbb{N} \\to \\mathbb{N}$. Assume $\\forall \\LeanVar{Nat}{x} \\in \\LeanVar{MySet Nat}{s},\\ \\LeanVar{Nat → Nat}{f}\\,\\LeanVar{Nat}{x} = \\LeanVar{Nat}{x}$ and $\\exists \\LeanVar{Nat}{y} \\in \\LeanVar{MySet Nat}{s},\\ \\LeanVar{Nat → Nat}{f}\\,\\LeanVar{Nat}{y} = \\LeanVar{Nat}{y}$. Then \\begin{LeanItems}\\item[(1)] $\\exists \\LeanVar{Nat}{z},\\ \\LeanVar{Nat}{z} = \\LeanVar{Nat → Nat}{f}\\,0$, \\item[(2)] $(\\lambda \\LeanVar{Nat}{n}.\\,\\LeanVar{Nat}{n} + 1)\\,0 = 1$, \\item[(3)] $\\LeanMathCode{match f 0 with | 0 => true | x => false} = \\mathrm{true}$, \\item[(4)] $\\mathrm{true} \\ne \\mathrm{false}$, \\item[(5)] $(\\lambda (\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}).\\,\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b})\\,(1, 2) = 3$ and \\item[(6)] $0 < 1 \\wedge \\LeanVar{Nat → Nat}{f}\\,0 = \\LeanVar{Nat → Nat}{f}\\,0$\\end{LeanItems}.}"
+      }
+    },
+    "Notation.casts": {
+      "axioms": ["sorryAx"],
+      "cone": {
+        "reasons": {},
+        "size": 0,
+        "untrusted": []
+      },
+      "decl": "Notation.casts",
+      "doc": "Casts the notation hides, shown where hiding them would make the text\ndenote another term (docs/verified-extraction.md, phase A): a cast of a\nvariable, a chain of casts, the type of a numeral, and the type of an `∃`\nbinder, each its own formula in the prose view.",
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanBreak", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanRef", "\\LeanUsesSorry", "\\LeanVar", "\\begin", "\\cdot", "\\end", "\\exists", "\\in", "\\item", "\\leanmetasource", "\\mathbb", "\\wedge"],
+      "sigHash": "22971a388465c10786c54ccf908305fd4dc25aab0d1fb9dbf058ad4434b6aca2",
+      "sorry": true,
+      "source": {
+        "line": 54,
+        "path": "Notation/Defs.lean"
+      },
+      "stmtHash": "2bfe98eaaeb1b615cb533e42e486c96977c370319f7b0c53c907f0dcbff6d1a3",
+      "validation": {
+        "math": [],
+        "math:binders": [],
+        "math:named": [],
+        "prose": [],
+        "prose|items=list": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{casts} (\\LeanBound{a} \\LeanBound{b} \\LeanBound{c} : \\LeanConst{Nat}) :\\LeanNewline\n\\LeanIndent{2}↑\\LeanBound{a} - ↑\\LeanBound{b} + ↑\\LeanBound{b} = ↑\\LeanBound{a} ∧\\LeanNewline\n\\LeanIndent{4}↑\\LeanBound{a} + ↑\\LeanBound{b} + ↑\\LeanBound{c} = ↑\\LeanBound{c} + ↑\\LeanBound{b} + ↑\\LeanBound{a} ∧\\LeanNewline\n\\LeanIndent{6}\\LeanNumber{2} / \\LeanNumber{4} * \\LeanNumber{4} = \\LeanNumber{0} ∧ (∃ \\LeanBound{j}, ↑\\LeanBound{j} + \\LeanNumber{1} = \\LeanNumber{3}) ∧ \\LeanBound{a} + \\LeanBound{b} = \\LeanBound{b} + \\LeanBound{a}}",
+        "math": "\\LeanMath{(\\LeanVar{Nat}{a} : \\mathbb{Z}) - (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) = (\\LeanVar{Nat}{a} : \\mathbb{Z}) \\wedge (\\LeanVar{Nat}{a} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{c} : \\mathbb{Z}) = (\\LeanVar{Nat}{c} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{a} : \\mathbb{Z}) \\LeanBreak \\wedge (2 : \\mathbb{Z}) / (4 : \\mathbb{Z}) \\cdot (4 : \\mathbb{Z}) = (0 : \\mathbb{Z}) \\wedge (\\exists \\LeanVar{Fin 5}{j} : \\LeanMathConst{Fin}\\,(5 : \\mathbb{N}),\\ \\LeanMathConst{Fin.val}\\,\\LeanVar{Fin 5}{j} + (1 : \\mathbb{N}) = (3 : \\mathbb{N})) \\LeanBreak \\wedge \\LeanVar{Nat}{a} + \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} + \\LeanVar{Nat}{a}}",
+        "math:binders": "\\LeanMath{(\\LeanVar{Nat}{a} : \\mathbb{Z}) - (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) = (\\LeanVar{Nat}{a} : \\mathbb{Z}) \\LeanRef{And}{\\wedge} ((\\LeanVar{Nat}{a} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{c} : \\mathbb{Z}) \\LeanBreak = (\\LeanVar{Nat}{c} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{a} : \\mathbb{Z}) \\LeanRef{And}{\\wedge} ((2 : \\mathbb{Z}) / (4 : \\mathbb{Z}) \\cdot (4 : \\mathbb{Z}) \\LeanBreak = (0 : \\mathbb{Z}) \\LeanRef{And}{\\wedge} ((\\LeanRef{Exists/ce8559}{\\exists} \\LeanVar{Fin 5}{j}.\\, \\LeanMathConst{Fin.val}\\,\\LeanVar{Fin 5}{j} + (1 : \\mathbb{N}) = (3 : \\mathbb{N})) \\LeanRef{And}{\\wedge} \\LeanVar{Nat}{a} + \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} + \\LeanVar{Nat}{a})))}",
+        "math:named": "\\LeanMath{(\\LeanVar{Nat}{a} : \\mathbb{Z}) - (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) = (\\LeanVar{Nat}{a} : \\mathbb{Z}) \\wedge (\\LeanVar{Nat}{a} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{c} : \\mathbb{Z}) = (\\LeanVar{Nat}{c} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{a} : \\mathbb{Z}) \\LeanBreak \\wedge (2 : \\mathbb{Z}) / (4 : \\mathbb{Z}) \\cdot (4 : \\mathbb{Z}) = (0 : \\mathbb{Z}) \\wedge (\\exists \\LeanVar{Fin 5}{j} : \\LeanMathConst{Fin}\\,(5 : \\mathbb{N}),\\ \\LeanMathConst{Fin.val}\\,\\LeanVar{Fin 5}{j} + (1 : \\mathbb{N}) = (3 : \\mathbb{N})) \\LeanBreak \\wedge \\LeanVar{Nat}{a} + \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} + \\LeanVar{Nat}{a}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{sorryAx}{\\LeanUsesSorry}{Casts the notation hides, shown where hiding them would make the text\ndenote another term (docs/verified-extraction.md, phase A): a cast of a\nvariable, a chain of casts, the type of a numeral, and the type of an \\LeanCodeInline{∃}\nbinder, each its own formula in the prose view.}",
+        "prose": "\\LeanProse{Let $\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}, \\LeanVar{Nat}{c} \\in \\mathbb{N}$. Then (1)~$(\\LeanVar{Nat}{a} : \\mathbb{Z}) - (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) = (\\LeanVar{Nat}{a} : \\mathbb{Z})$, (2)~$(\\LeanVar{Nat}{a} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{c} : \\mathbb{Z}) = (\\LeanVar{Nat}{c} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{a} : \\mathbb{Z})$, (3)~$(2 : \\mathbb{Z}) / (4 : \\mathbb{Z}) \\cdot (4 : \\mathbb{Z}) = (0 : \\mathbb{Z})$, (4)~$\\exists \\LeanVar{Fin 5}{j} : \\LeanMathConst{Fin}\\,5,\\ \\LeanMathConst{Fin.val}\\,\\LeanVar{Fin 5}{j} + 1 = 3$ and (5)~$\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} + \\LeanVar{Nat}{a}$.}",
+        "prose|items=list": "\\LeanProse{Let $\\LeanVar{Nat}{a}, \\LeanVar{Nat}{b}, \\LeanVar{Nat}{c} \\in \\mathbb{N}$. Then \\begin{LeanItems}\\item[(1)] $(\\LeanVar{Nat}{a} : \\mathbb{Z}) - (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) = (\\LeanVar{Nat}{a} : \\mathbb{Z})$, \\item[(2)] $(\\LeanVar{Nat}{a} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{c} : \\mathbb{Z}) = (\\LeanVar{Nat}{c} : \\mathbb{Z}) + (\\LeanVar{Nat}{b} : \\mathbb{Z}) + (\\LeanVar{Nat}{a} : \\mathbb{Z})$, \\item[(3)] $(2 : \\mathbb{Z}) / (4 : \\mathbb{Z}) \\cdot (4 : \\mathbb{Z}) = (0 : \\mathbb{Z})$, \\item[(4)] $\\exists \\LeanVar{Fin 5}{j} : \\LeanMathConst{Fin}\\,5,\\ \\LeanMathConst{Fin.val}\\,\\LeanVar{Fin 5}{j} + 1 = 3$ and \\item[(5)] $\\LeanVar{Nat}{a} + \\LeanVar{Nat}{b} = \\LeanVar{Nat}{b} + \\LeanVar{Nat}{a}$\\end{LeanItems}.}"
       }
     },
     "Notation.existsProof": {
@@ -154,7 +189,7 @@
       "sigHash": "71fd2a98937190d730a18844eaed01e7864e94a6759bd77a1b189d9c04963b2d",
       "sorry": true,
       "source": {
-        "line": 150,
+        "line": 159,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "eccebb4677ddce058a1a3009244c2767d0bfab4bf2db23737d1535967676f7de",
@@ -189,7 +224,7 @@
       "sigHash": "4d21207e1507722a90098e93f6e840a1a35e892da6832bce3be3dee7ea2a0fef",
       "sorry": false,
       "source": {
-        "line": 91,
+        "line": 100,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "06d2c5917cb18e74387e8df3cb31b9a7077992319d41fb352a5e38756b639ddc",
@@ -224,7 +259,7 @@
       "sigHash": "cc5dedf191c60ddbfaa5194e99461a7a15ccb65fd15f32d5f8ac70eff0d542e1",
       "sorry": false,
       "source": {
-        "line": 145,
+        "line": 154,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "ebe62c77e7806d9cd0c9e45e1a4907bb2ffc09e047bdaf984f6c984d1eec08b2",
@@ -259,7 +294,7 @@
       "sigHash": "6fefdddecfb21402f3c8d2972277fb7612c58e9f9d2deff38e4c8596bf31ec31",
       "sorry": true,
       "source": {
-        "line": 133,
+        "line": 142,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "7095017a9ab620bc22fa869986d271f119381c11984b2bbde23c9f616f1f26fd",
@@ -294,7 +329,7 @@
       "sigHash": "1bef55530959eae78060ecf8537eeee77f6ed60feec3c4aba3ef74afd718d48d",
       "sorry": false,
       "source": {
-        "line": 85,
+        "line": 94,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "9abf4cbb4f1cdc0c20c2ab6368dd62cea22be1919adb6bb3e596d20741b70b75",
@@ -329,7 +364,7 @@
       "sigHash": "81d78636ce98aa349657c15b32b4dec96da33ff12e0951ab9dafe7367445f55d",
       "sorry": true,
       "source": {
-        "line": 51,
+        "line": 60,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "7399614943f4c79d8ffcd534bf0d61af276c669167cbaaa7e0c9fb80333b6394",
@@ -364,7 +399,7 @@
       "sigHash": "741759d8b08457cf755b7bd1167328d6d9c461cdca2d2882ee9c461a8b039a1a",
       "sorry": true,
       "source": {
-        "line": 122,
+        "line": 131,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "577dc99fc70b512c185a34e65f85c1ec2a4fd7938bb99da02bdfdb4c6a484708",
@@ -399,7 +434,7 @@
       "sigHash": "177d2128d70d4c100d9f6e354b9c960f3afec3380760b498d5921bbd839c6de6",
       "sorry": true,
       "source": {
-        "line": 63,
+        "line": 72,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "84068d0d177fca317bdf0b8176daa4311436d7c6aaecf37952c0a9dfceb1daa4",
@@ -434,7 +469,7 @@
       "sigHash": "0bcc1b47826d11e2e678950de2b54f68c9054f3e55ab0dacd9c915fa57e87463",
       "sorry": true,
       "source": {
-        "line": 68,
+        "line": 77,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "81e79f11e397fa3ccaea03d9240cadce174b2b075274ff86307d80551b241e99",
@@ -469,7 +504,7 @@
       "sigHash": "c134fb1e52b319051da4329bdb04b49634aa06ab95f5c032ecb4bb13072cea7b",
       "sorry": true,
       "source": {
-        "line": 97,
+        "line": 106,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "ebdc7fc42b37dc31c0069f33f5eabacdac639dc909b8df1aab32a7e2e7f3e594",
@@ -504,7 +539,7 @@
       "sigHash": "c52c49577c9813f7485908b9666e4eab5c3fa7f9cbddf7d29fae5ecf0286324c",
       "sorry": true,
       "source": {
-        "line": 56,
+        "line": 65,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "384a5299965f1f87e57af918c3ad7c0a67c86ee1eebb4a45770f8f3c3d8b414c",
@@ -539,7 +574,7 @@
       "sigHash": "907b05bf0c8e607fcbc056d38b067fb75b09be18030faa7e464594026246e3a3",
       "sorry": false,
       "source": {
-        "line": 119,
+        "line": 128,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "c7fde288a4c19a27c6a82b67a2e9b8271fd766dd8776b81e947e4c2dfa8d0c90",
@@ -574,7 +609,7 @@
       "sigHash": "442764eb98dee58774e114b2c144f255c575c6dbd6e9dd8a7308d2834e108869",
       "sorry": true,
       "source": {
-        "line": 103,
+        "line": 112,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "c9972ac218916daa784efa844e6fe4762ac942c117e213910c76be2dc9543c50",
@@ -609,7 +644,7 @@
       "sigHash": "c2c923c587cdcd9a478e8cb4850dd8c88521e5c7b4a22dc7a042cfee23faef2f",
       "sorry": false,
       "source": {
-        "line": 140,
+        "line": 149,
         "path": "Notation/Defs.lean"
       },
       "stmtHash": "d87f370e2af19f39552d16f9c9bd3dbcccd63d556ef1c6ecc67378e3a965ac6a",

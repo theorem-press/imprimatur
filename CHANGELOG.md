@@ -5,6 +5,18 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A cast the notation hides is shown, as Lean's own `(x : τ)`, where hiding
+  it would make a formula's text denote another term than the formula
+  (`n = m` for `(↑n : ℝ) = ↑m`), and an `∃` binder's type where the text
+  leaves it open; the casts of numerals only where the others do not
+  suffice. The least explicit text that denotes the formula is printed
+  and read back. A reading agrees with the formula by definitional
+  equality alone, with reducible definitions and instances unfolded, the
+  instances the text leaves open given Lean's default instances; the
+  comparison of skeletons is gone. A λ over a pattern or a case analysis
+  that unifies with nothing is reported as not validated rather than
+  misread. The validation log records the level of explicitness
+  (`explicit`) (docs/verified-extraction.md, phase A).
 - `prose|items=list` sets a conclusion's conjuncts as a `LeanItems` list,
   one under another, with the labels the sentence would number them by;
   the sentence is read back and validated as before (docs/prose-items.md).

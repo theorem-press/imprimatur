@@ -155,6 +155,12 @@ structure Ctx where
   that every chain the renderer hides is one the reader reads
   (docs/coercion-chains.md, route A). Any other form starts a new chain. -/
   chain : Validate.Chain := noChain
+  /-- How much of what the notation hides is shown, for a formula whose
+  text with it hidden denoted another term than the formula (`validate`;
+  docs/verified-extraction.md, phase A): at 1, a cast as `(x : τ)` where
+  `x` is no numeral, and an `∃` binder with its type; at 2, the casts of
+  numerals too. -/
+  explicit : Nat := 0
 
 /-- The renderer's monad. -/
 abbrev RenderM := ReaderT Ctx MetaM
@@ -467,9 +473,9 @@ def synonymEquation (g : Validate.Grammar) (r : NotationRule) : RenderM (Option 
   let rules := ctx.rules.filter fun r' => r'.variant.isNone || r'.variant == ctx.variant
   -- The variables' types, from the pattern: `Fintype a` makes `a` a type.
   let insts ← IO.mkRef #[]
-  let coerced ← IO.mkRef #[]
   let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
-  let dctx : Denote.Ctx := { rules, coercions := rules.filter Denote.isCoercion, atoms := #[], insts, coerced, postponed }
+  let gaps ← IO.mkRef 0
+  let dctx : Denote.Ctx := { rules, coercions := rules.filter Denote.isCoercion, atoms := #[], insts, postponed, gaps }
   let mvars ← vars.mapM fun _ => mkFreshExprMVar none
   -- The pattern's variables take the types the pattern gives them: what
   -- `ofPat` put off is resolved before they are read.
@@ -637,9 +643,14 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
   let ctx ← read
   let chains := ctx.rules.filter fun r =>
     r.flatten && r.pat.binder?.isNone && !r.synonym && (r.variant.isNone || r.variant == ctx.variant)
-  let rec go (e : Expr) : RenderM Expr := do
+  -- `arg`: the expression is an argument of an application. A λ over a
+  -- proof is its body where the renderer writes it as a form (a proof is
+  -- never written); as an argument it is what a rule's pattern binds
+  -- (`if h : c then t else e`), and the reading's denotation rebuilds it,
+  -- so it stays.
+  let rec go (e : Expr) (arg : Bool := false) : RenderM Expr := do
     Denote.trace do return s!"normalise {e.getAppFn.constName?.getD `_} ({e.approxDepth})"
-    if let some e' := unLet? e then return ← go e'
+    if let some e' := unLet? e then return ← go e' arg
     match e with
     | .forallE n t b bi =>
       if bi.isInstImplicit && !b.hasLooseBVars then
@@ -649,7 +660,7 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
       let t' ← go t
       withLocalDecl n bi t' fun x => do mkForallFVars #[x] (← go (b.instantiate1 x))
     | .lam n t b bi =>
-      if (← isProp t) && !b.hasLooseBVar 0 then return ← go (b.lowerLooseBVars 1 1)
+      if !arg && (← isProp t) && !b.hasLooseBVar 0 then return ← go (b.lowerLooseBVars 1 1)
       let t' ← go t
       withLocalDecl n bi t' fun x => do mkLambdaFVars #[x] (← go (b.instantiate1 x))
     | .app .. =>
@@ -685,25 +696,62 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
               let rev := ops.reverse
               return rev.toList.tail!.foldl (fun acc o => node o acc) rev[0]!
             else return ops.toList.tail!.foldl node ops[0]!
-      e.withApp fun f args => do return mkAppN (← go f) (← args.mapM go)
-    | .mdata _ e => go e
+      e.withApp fun f args => do return mkAppN (← go f) (← args.mapM (go · (arg := true)))
+    | .mdata _ e => go e arg
     | _ => pure e
   let e ← go e
   applySynonyms (← synonymEquations g) e
+
+/-- The holes of a denotation the text left open: its metavariables that
+stand for neither a proof nor an instance, which the notation never
+writes, but for a type, an implicit argument or a bound variable's type
+that the text does not determine (`∃ j, …` over `Fin ?n`). Unification
+with the formula would fill them, and so would take the text for the
+formula whatever it said there; the renderer shows more instead
+(`Ctx.explicit`). -/
+def openHoles (t : Expr) : MetaM (Array MVarId) := do
+  let t ← instantiateMVars t
+  let mut out := #[]
+  for m in (t.collectMVars {}).result do
+    if ← m.isAssigned then continue
+    let ty ← instantiateMVars (← m.getType)
+    if ← (try isProp ty catch _ => pure false) then continue
+    if (← isClass? ty).isSome then continue
+    out := out.push m
+  return out
+
+/-- What reading a formula back found, when the caller may render it
+again more explicitly (`validate`'s `retry`). -/
+inductive Verdict where
+  /-- Reported, or accepted: nothing more to do. -/
+  | done
+  /-- The one reading agrees with the formula, but only by filling holes
+  the text leaves open (`openHoles`); nothing reported. A more explicit
+  text may close them; this one serves if none does. -/
+  | open
+  /-- The one reading denotes another term; nothing reported. A more
+  explicit text may denote the formula. -/
+  | differs
+  deriving BEq
 
 /-- Read a rendered formula back (DESIGN §18.4): exactly one of its readings
 must be well typed at the formula's type, and that reading must denote the
 formula (`Denote`), up to what the notation leaves implicit and reducible
 unfolding; and its free variables must print differently. Problems go to
-the context's `problems`. -/
+the context's `problems`. With `retry`, a formula whose one well-typed
+reading denotes another term, or the formula only through holes the text
+leaves open, is not reported but answered `differs` or `open`: the caller
+renders it again with more shown and reads that back
+(docs/verified-extraction.md, phase A). -/
 def validate (e : Expr) (d : Doc) (atoms : Array Atom)
-    (problems : IO.Ref (Array String)) (renderMs : Nat := 0) : RenderM Unit := do
+    (problems : IO.Ref (Array String)) (renderMs : Nat := 0) (retry : Bool := false) :
+    RenderM Verdict := do
   let ctx ← read
   let t0 ← IO.monoMsNow
   let before := (← problems.get).size
   let tex := d.render 100000
   let ts := Validate.tokenize tex
-  if ts.isEmpty then return
+  if ts.isEmpty then return .done
   let mut leaves : Array Validate.Prod := #[]
   for a in atoms do
     let p : Validate.Prod :=
@@ -793,6 +841,7 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       if e' != e then fields := fields ++ [("normalised", toJson (← ppExpr e').pretty)]
     fields := fields ++ [("tokens", toJson ts.size), ("steps", toJson steps), ("ms", toJson (now - t0)),
       ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson (now - tParsed))]
+    if ctx.explicit > 0 then fields := fields ++ [("explicit", toJson ctx.explicit)]
     ValidationLog.event fields
   -- IMPRIMATUR_TIMING: the formula, its sizes, and the time rendering,
   -- reading it back and denoting it took (`Imprimatur.Timing`).
@@ -808,7 +857,7 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       if debug then IO.eprintln s!"validate: denoting {tex} failed: {← ex.toMessageData.toString}"
       problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
       logEvent #[] none false
-      return
+      return .done
   -- Free variables that print alike: the text cannot be read, and is
   -- reported below for that, not as a misread.
   let lctx ← getLCtx
@@ -864,15 +913,38 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       `{← ppExpr e}` is")
   else
     let (r, d) := typed[0]!
+    -- A hole the text leaves open is filled by nothing but the formula: a
+    -- more explicit text may fix it (a binder's type, a cast); at the last
+    -- level, what agrees up to the hole is accepted.
+    if retry && d.gaps == 0 then
+      let holes ← openHoles d.term
+      unless holes.isEmpty do
+        if debug then
+          let hs ← holes.mapM fun m => do pure s!"{← ppExpr (mkMVar m)} : {← ppExpr (← instantiateMVars (← m.getType))}"
+          IO.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← ppExpr (← instantiateMVars d.term)}"
+        return (if ← Denote.agrees e' d then .open else .differs)
     -- The one reading is not what was rendered: the emitter left out
-    -- parentheses a reader needs, or the text says something else.
-    unless ← Denote.agrees rules e' d do
-      if debug then
-        let coes := rules.filter Denote.isCoercion
-        let chs := Denote.chainRules rules
-        IO.eprintln s!"validate: misread\n  rendered  {← ppExpr e}\n  as read   {← ppExpr e'}\n  denotes   {← ppExpr (← instantiateMVars d.term)}\n  skeleton  {repr (← Denote.skeleton coes (← instantiateMVars e') #[] chs)}\n  skeleton' {repr (← Denote.skeleton coes (← instantiateMVars d.term) d.coerced chs)}"
-      problems.modify (·.push s!"misread: ${tex}$ reads as {r.text}, that is \
-        `{← ppExpr (← instantiateMVars d.term)}`, but was rendered from `{← ppExpr e}`")
+    -- parentheses a reader needs, the text says something else, or a cast
+    -- the notation hides is what tells the two apart, which the second
+    -- round, with the casts shown, decides.
+    unless ← Denote.agrees e' d do
+      if d.gaps > 0 then
+        -- A λ over a pattern or a case analysis denotes no term in
+        -- particular (#41's remaining gap): what the text says there is
+        -- not read, and the formula is not validated rather than misread.
+        if debug then IO.eprintln s!"validate: a gap in {tex}: {← ppExpr (← instantiateMVars d.term)}"
+        problems.modify (·.push s!"not validated, as a λ over a pattern or a case analysis in ${tex}$ \
+          denotes no term in particular: it reads as {r.text}, which is not told from `{← ppExpr e}`")
+      else
+        if retry then
+          if debug then
+            IO.eprintln s!"validate: again with the casts shown: {tex}\n  as read   {← ppExpr e'}\n  denotes   {← ppExpr (← instantiateMVars d.term)}"
+            IO.eprintln s!"  explicit  {← withOptions (pp.explicit.set · true) (ppExpr e')}\n  explicit' {← withOptions (pp.explicit.set · true) (ppExpr (← instantiateMVars d.term))}"
+          return .differs
+        if debug then
+          IO.eprintln s!"validate: misread\n  rendered  {← ppExpr e}\n  as read   {← ppExpr e'}\n  denotes   {← ppExpr (← instantiateMVars d.term)}"
+        problems.modify (·.push s!"misread: ${tex}$ reads as {r.text}, that is \
+          `{← ppExpr (← instantiateMVars d.term)}`, but was rendered from `{← ppExpr e}`")
   logEvent typed (some e') alike
   -- A grammar category's metavariable stands for that category (the BNF
   -- convention: `e ::= e₁\;e₂`), so a variable of another type must not
@@ -925,6 +997,7 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       let p := s!"{pre}variables {n₁} and {n₂} both print as ${t}$, in ${tex}$"
       unless (← problems.get).contains p do problems.modify (·.push p)
     unless seen.any (·.1 == f) do seen := seen.push (f, t)
+  return .done
 
 /-- The constant the index of notation lists a rule under, and so the target
 of its links: its head, or, for a project's rule headed by the library's
@@ -951,12 +1024,56 @@ mutual
   partial def render (e : Expr) : RenderM Doc := do
     let ctx ← read
     if let (some problems, none) := (ctx.problems, ctx.atoms) then
-      let atoms ← IO.mkRef #[]
+      let atoms₀ ← IO.mkRef #[]
       let t0 ← IO.monoMsNow
-      let d ← withReader (fun c => { c with atoms := some atoms }) (render e)
-      let renderMs := (← IO.monoMsNow) - t0
-      validate e d (← atoms.get) problems renderMs
-      return d
+      let d ← withReader (fun c => { c with atoms := some atoms₀ }) (render e)
+      let renderMs₀ := (← IO.monoMsNow) - t0
+      -- A formula whose text, with what the notation hides left out,
+      -- denotes another term than the formula is rendered again with more
+      -- shown (`Ctx.explicit`: the casts of what is no numeral and the
+      -- binders' types, then the casts of numerals too), and the text that
+      -- reads back as the formula is what the view prints and the check
+      -- reads back (docs/verified-extraction.md, phase A). Each text is a
+      -- function of the term, as the first is; a text no more explicit
+      -- than the last is not read again; a text that agrees only by
+      -- filling holes it leaves open gives way to one that closes them,
+      -- and serves when none does; a formula that reads back at no level
+      -- keeps its first text, and is reported on that.
+      let d₀ := d
+      let mut d := d
+      let mut atoms := atoms₀
+      let mut renderMs := renderMs₀
+      let mut level := ctx.explicit
+      let mut v ← validate e d (← atoms.get) problems renderMs (retry := level < 2)
+      -- The least explicit text that agrees with the formula up to the
+      -- holes it leaves open, kept in case no text closes them.
+      let mut best : Option (Doc × IO.Ref (Array Atom) × Nat) := none
+      let mut stop := false
+      while !stop do
+        if v == .done then
+          stop := true
+        else
+          if v == .open && best.isNone then best := some (d, atoms, renderMs)
+          if level ≥ 2 then
+            stop := true
+          else
+            level := level + 1
+            let atoms' ← IO.mkRef #[]
+            let t1 ← IO.monoMsNow
+            let d' ← withReader (fun c => { c with atoms := some atoms', explicit := level }) (render e)
+            let renderMs' := (← IO.monoMsNow) - t1
+            unless d'.render 100000 == d.render 100000 do
+              d := d'; atoms := atoms'; renderMs := renderMs'
+              v ← withReader (fun c => { c with explicit := level })
+                (validate e d (← atoms.get) problems renderMs (retry := true))
+      if v == .done then return d
+      match best with
+      | some (db, ab, mb) =>
+        discard <| validate e db (← ab.get) problems mb
+        return db
+      | none =>
+        discard <| validate e d₀ (← atoms₀.get) problems renderMs₀
+        return d₀
     renderForm e
 
   /-- Render an expression, without reading it back. The chain of invisible
@@ -1014,6 +1131,25 @@ mutual
           if (← read).checkSignatures then checkRule r bs e
           return some (← withReader (fun c => { c with chain := ch }) (applyRule r bs e))
         let ctx ← read
+        -- With the casts shown (`Ctx.explicit`), a coercion's rule prints
+        -- its argument with the type the coercion gives it, `(x : τ)`,
+        -- Lean's own ascription, which the grammar's `ascription` form
+        -- reads back; a numeral's cast only at the second level.
+        if ctx.explicit > 0 && coe.isSome then
+          let shown (bs : Array (Name × Expr)) : RenderM (Option Doc) := do
+            let some v := r.pat.vars.find? (fun v => r.template.trimAscii.toString == s!"#{v}")
+              | return none
+            let some (_, a) := bs.find? (·.1 == v) | return none
+            let numeral := match a.consumeMData with
+              | .lit _ => true
+              | a => a.isAppOfArity ``OfNat.ofNat 3
+            if numeral && ctx.explicit < 2 then return none
+            (← read).used.modify (·.push s!"{r.origin}: {r.template}")
+            indexEvents.modify (·.push (.rule (← read).key r))
+            let da ← withReader (fun c => { c with chain := noChain }) (render a)
+            let dτ ← withReader (fun c => { c with chain := noChain }) (render (← inferType e))
+            return some (.node Doc.maxPrec #[.tex "(", .child 0 da, .tex " : ", .child 0 dτ, .tex ")"])
+          if let some d ← r.tryMatchK e (fun bs => (shown bs).run ctx) then return d
         if let some ch' := below ch then
           if let some d ← r.tryMatchK e (fun bs => (fire ch' e bs).run ctx) then return d
         -- Over-applied, as `(f ∘ g) x`: match a prefix, then apply the rest.
@@ -1355,6 +1491,13 @@ mutual
           return some (.node 0 #[.text s!"\\exists {← wrapVar v t} \\in " (texWidth s!"\\exists {v} \\in "),
             .child 50 s, .tex ",\\ ", .brk, .child 0 p])
       let p ← render body
+      -- With the binders' types shown (`Ctx.explicit`), `∃ x : T, p`, as
+      -- `∀` is written: a type the text does not write is found from a
+      -- use, which may find another (`∃ j : Fin 100` read at ℕ).
+      if (← read).explicit > 0 then
+        let ty ← render t
+        return some (.node 0 #[.text s!"\\exists {← wrapVar v t} : " (texWidth s!"\\exists {v} : "),
+          .child 1 ty, .tex ",\\ ", .brk, .child 0 p])
       return some (.node 0 #[.text s!"\\exists {← wrapVar v t},\\ " (texWidth s!"\\exists {v},\\ "), .brk, .child 0 p])
 
   /-- `∀` and implication. -/
