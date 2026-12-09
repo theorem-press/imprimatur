@@ -68,3 +68,39 @@ def ruleList : Imprimatur.ViewFn := fun key c _ => do
   | some (.inductInfo i) =>
     return s!"\\textsf\{{key}}: " ++ ", ".intercalate (i.ctors.map fun n => n.getString!)
   | _ => return s!"\\textsf\{{key}}"
+
+/-! ## Quoting the validator's objects (docs/quoting.md)
+
+The production of reduction's rule, the productions of every rule of
+`Stlc`, the built-in forms, and the TeX and atoms of a step, as the
+validator sees them. -/
+
+/-- The production of reduction's rule. -/
+def stepProd : Imprimatur.Validate.Prod := imprimatur_production% Step
+
+/-- The productions of the rules of `Stlc`. -/
+def stlcProds : Array Imprimatur.Validate.Prod := imprimatur_productions% Stlc
+
+/-- The built-in forms, under this paper's styles. -/
+def forms : Array Imprimatur.Validate.Prod := imprimatur_builtins%
+
+/-- The TeX of a step between a value and a term, its wrappers included. -/
+def stepTeX : String := imprimatur_tex% ∀ (v e : Tm), IsValue v → Step v e stripping [Stlc]
+
+/-- Its atoms: the value and the term. -/
+def stepAtoms : Array Imprimatur.Validate.Prod :=
+  imprimatur_atoms% ∀ (v e : Tm), IsValue v → Step v e stripping [Stlc]
+
+/-- The grammar the validator builds for the step: the one rule whose
+tokens occur, and the two atoms. -/
+def stepGrammar : Imprimatur.Validate.Grammar :=
+  Imprimatur.Validate.formulaGrammar (stlcProds ++ forms) stepAtoms (Imprimatur.Validate.tokenize stepTeX)
+
+/-- The production, as the rule declares it: holes of terms at the rule's
+precedence on the left and one above on the right. -/
+theorem stepProd_eq : stepProd = { name := "Stlc.Step", sort := "Prop", prec := 10, syms := [.hole "Stlc.Tm" 10, .tok "\\longrightarrow", .hole "Stlc.Tm" 11], order := some #[0, 1] } := by decide
+
+/-- The validator's grammar for the step is the rule and the two atoms: of
+the twelve rules of `Stlc` and the built-in forms, one has all its tokens
+in the formula. -/
+theorem stepGrammar_eq : stepGrammar = Imprimatur.Validate.Grammar.of #[stepProd, Imprimatur.Validate.atomProd "\\val" "Stlc.Tm", Imprimatur.Validate.atomProd "e" "Stlc.Tm"] := by decide +kernel

@@ -691,6 +691,16 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
   let e ← go e
   applySynonyms (← synonymEquations g) e
 
+/-- The leaf productions of a formula's atoms (`Validate.atomProd`), each
+once. -/
+def leaves (atoms : Array Atom) : Array Validate.Prod := Id.run do
+  let mut leaves : Array Validate.Prod := #[]
+  for a in atoms do
+    let p := Validate.atomProd a.tex a.sort a.isVar
+    unless p.syms.isEmpty || leaves.any (fun q => q.name == p.name && q.sort == p.sort && q.isVar == p.isVar) do
+      leaves := leaves.push p
+  return leaves
+
 /-- Read a rendered formula back (DESIGN §18.4): exactly one of its readings
 must be well typed at the formula's type, and that reading must denote the
 formula (`Denote`), up to what the notation leaves implicit and reducible
@@ -704,24 +714,15 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
   let tex := d.render 100000
   let ts := Validate.tokenize tex
   if ts.isEmpty then return
-  let mut leaves : Array Validate.Prod := #[]
-  for a in atoms do
-    let p : Validate.Prod :=
-      { name := a.tex, sort := a.sort, prec := Doc.maxPrec, isVar := a.isVar,
-        syms := (Validate.tokenize a.tex).toList.map .tok }
-    unless p.syms.isEmpty || leaves.any (fun q => q.name == p.name && q.sort == p.sort && q.isVar == p.isVar) do
-      leaves := leaves.push p
+  let leaves := Render.leaves atoms
   let base := ctx.grammar.getD
     (Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
       ctx.listLiterals)
   -- A production with a token the formula lacks reads none of it: this
   -- formula's grammar is the productions whose tokens all occur, and its
-  -- atoms, so a large notation costs a formula only what it could read as.
-  let present (p : Validate.Prod) : Bool := p.syms.all fun
-    | .tok t => ts.contains t
-    | .list elem _ _ => elem.all fun | .tok t => ts.contains t | _ => true
-    | _ => true
-  let g := Validate.Grammar.of ((base.prods.map (·.1)).filter present ++ leaves)
+  -- atoms, so a large notation costs a formula only what it could read as
+  -- (`Validate.formulaGrammar`, which a paper's Lean may call too).
+  let g := Validate.formulaGrammar (base.prods.map (·.1)) leaves ts
   let h₀ ← IO.getNumHeartbeats
   let (rs, flags, steps) := Validate.readBackSteps g ts (← sortOf e)
   let tParsed ← IO.monoMsNow
