@@ -1074,9 +1074,11 @@ def STerm.substList (env : Env) : List STerm → List STerm
 termination_by ts => sizeOf ts
 end
 
-/-- The sort a hole expects, under the type variables bound so far. -/
+/-- The sort a hole expects, under the type variables bound so far. The test
+for a type variable is on the characters, so that `decide` evaluates the
+algebra (a paper proves facts about it that way). -/
 def expected (env : Env) (s : String) : String :=
-  if !s.contains '?' then s
+  if !s.toList.contains '?' then s
   else if isTyVar s then ((env.find? (·.1 == s)).map (·.2)).getD "*"
   else (STerm.subst env (STerm.parse s)).render
 
@@ -1101,7 +1103,7 @@ end
 
 /-- Bind a hole's type variables to the parts of the sort of what fills it. -/
 def bind (env : Env) (s found : String) : Env :=
-  if !s.contains '?' then env else STerm.bind env (STerm.parse s) (STerm.parse found)
+  if !s.toList.contains '?' then env else STerm.bind env (STerm.parse s) (STerm.parse found)
 
 /-- Lean's types, as the parser's sorts. -/
 def leanSorts : SortAlgebra := { compat, expected, bind, anySort := STerm.unknown }
