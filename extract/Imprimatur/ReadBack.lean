@@ -232,6 +232,50 @@ inductive Sym where
   | list (elem : List Sym) (sep : List String) (min : Nat)
   deriving Inhabited, Repr
 
+mutual
+/-- Symbols are decidably equal, by structural recursion through a list's
+elements, so that `decide` evaluates it (a paper proves facts about the
+grammar of a formula this way). -/
+def Sym.decEq : (a b : Sym) → Decidable (a = b)
+  | .tok t, .tok t' =>
+    if h : t = t' then .isTrue (by rw [h]) else .isFalse fun e => h (Sym.tok.inj e)
+  | .hole s p, .hole s' p' =>
+    if h : s = s' ∧ p = p' then .isTrue (by rw [h.1, h.2])
+    else .isFalse fun e => h (Sym.hole.inj e)
+  | .var, .var => .isTrue rfl
+  | .list es ss m, .list es' ss' m' =>
+    match Sym.decEqList es es' with
+    | .isTrue h =>
+      if h' : ss = ss' ∧ m = m' then .isTrue (by rw [h, h'.1, h'.2])
+      else .isFalse fun e => h' ⟨(Sym.list.inj e).2.1, (Sym.list.inj e).2.2⟩
+    | .isFalse h => .isFalse fun e => h (Sym.list.inj e).1
+  | .tok _, .hole .. => .isFalse nofun
+  | .tok _, .var => .isFalse nofun
+  | .tok _, .list .. => .isFalse nofun
+  | .hole .., .tok _ => .isFalse nofun
+  | .hole .., .var => .isFalse nofun
+  | .hole .., .list .. => .isFalse nofun
+  | .var, .tok _ => .isFalse nofun
+  | .var, .hole .. => .isFalse nofun
+  | .var, .list .. => .isFalse nofun
+  | .list .., .tok _ => .isFalse nofun
+  | .list .., .hole .. => .isFalse nofun
+  | .list .., .var => .isFalse nofun
+
+/-- Lists of symbols are decidably equal. -/
+def Sym.decEqList : (as bs : List Sym) → Decidable (as = bs)
+  | [], [] => .isTrue rfl
+  | a :: as, b :: bs =>
+    match Sym.decEq a b, Sym.decEqList as bs with
+    | .isTrue h, .isTrue h' => .isTrue (by rw [h, h'])
+    | .isFalse h, _ => .isFalse fun e => h (List.cons.inj e).1
+    | _, .isFalse h' => .isFalse fun e => h' (List.cons.inj e).2
+  | [], _ :: _ => .isFalse nofun
+  | _ :: _, [] => .isFalse nofun
+end
+
+instance : DecidableEq Sym := Sym.decEq
+
 /-- A production: what it reads as, its sort and precedence, its symbols. -/
 structure Prod where
   /-- What it reads as (a constant, a built-in form), for messages. -/
@@ -252,7 +296,7 @@ structure Prod where
   /-- For a rule's production without lists, the position in the pattern
   of each child, in the order the template shows them. -/
   order : Option (Array Nat) := none
-  deriving Inhabited, Repr
+  deriving Inhabited, Repr, DecidableEq
 
 /-- A symbol after compilation: lists become their first element followed
 by a *tail*, a nonterminal for the rest. -/
@@ -301,6 +345,7 @@ structure Grammar where
   /-- For the tests of the chain rule only: bound chains by this plain count
   of coercions instead of the rule (`Chain.count`). -/
   count : Option Nat := none
+  deriving Repr, DecidableEq
 
 /-- Add productions to a grammar. -/
 def Grammar.extend (g : Grammar) (ps : Array Prod) : Grammar :=
@@ -310,6 +355,27 @@ def Grammar.extend (g : Grammar) (ps : Array Prod) : Grammar :=
 
 /-- Compile productions into a grammar. -/
 def Grammar.of (ps : Array Prod) : Grammar := Grammar.extend { prods := #[], lists := #[] } ps
+
+/-- The leaf production of an atom the renderer wrote (a variable's name,
+a literal, a constant without notation): its TeX as its symbols, at its
+sort, atomic. -/
+def atomProd (tex sort : String) (isVar : Bool := false) : Prod :=
+  { name := tex, sort, prec := 1024, isVar, syms := (tokenize tex).toList.map .tok }
+
+/-- Whether a production could read some of a formula: every token of it
+occurs among the formula's tokens (a list's element tokens too). A
+production with a token the formula lacks reads none of it, so a
+formula's grammar need not hold it. -/
+def present (ts : Array String) (p : Prod) : Bool := p.syms.all fun
+  | .tok t => ts.contains t
+  | .list elem _ _ => elem.all fun | .tok t => ts.contains t | _ => true
+  | _ => true
+
+/-- A formula's grammar, as the validator builds it: the productions of
+the notation whose tokens all occur in the formula, then its atoms',
+compiled. -/
+def formulaGrammar (prods atoms : Array Prod) (ts : Array String) : Grammar :=
+  Grammar.of (prods.filter (present ts) ++ atoms)
 
 /-! ## Sorts -/
 

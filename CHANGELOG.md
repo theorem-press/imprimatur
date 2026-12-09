@@ -12,6 +12,14 @@ All notable changes to imprimatur are recorded here. Versions follow
 - `prose|items=list` sets a conclusion's conjuncts as a `LeanItems` list,
   one under another, with the labels the sentence would number them by;
   the sentence is read back and validated as before (docs/prose-items.md).
+- A paper's Lean can quote the validator's objects (docs/quoting.md):
+  `imprimatur_production% C`, `imprimatur_productions% NS`,
+  `imprimatur_builtins%`, `imprimatur_tex% STMT` and `imprimatur_atoms%
+  STMT` elaborate to the production of a rule, a namespace's rules'
+  productions, the built-in forms, and a conclusion's TeX and atoms; the
+  validator's recipe is in the shared module as `atomProd`, `present` and
+  `formulaGrammar`; `Sym`, `Prod` and `Grammar` are decidably equal; a
+  constant a notation file defines has its source there.
 - `grammar` and `grammar|display` take `include=` and `exclude=`, by a
   constructor's or a field's last name, as `rules` does; the core pack
   writes `xs[i]?` and `xs[i]` as `xs[i]`; `STerm.arrow`'s binders carry
