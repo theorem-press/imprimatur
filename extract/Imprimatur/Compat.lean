@@ -55,9 +55,12 @@ def recordNotationSources (env : Environment) (seen : NameSet) (path : String) :
 is elaborated after `import` lines for `modules`; each later file continues
 in the environment the previous one left, so its `import`s must already be
 imported (by the first file, or `modules`). The environment returned holds
-the imported modules at the `private` level, and the files' notation. -/
-unsafe def elaborateNotation (paths : Array System.FilePath) (modules : Array Name) :
-    IO Environment := do
+the imported modules at the `private` level, and the files' notation. The
+constants a file defines are recorded under its name in `names` (the path
+as the configuration writes it), or its path. -/
+unsafe def elaborateNotation (paths : Array System.FilePath) (modules : Array Name)
+    (names : Array String := #[]) : IO Environment := do
+  let nameOf (i : Nat) (path : System.FilePath) : String := names[i]?.getD path.toString
   let some first := paths[0]? | throw (IO.userError "no notation file")
   let text ← IO.FS.readFile first
   -- On the file's first line, so that messages give the file's own lines.
@@ -68,8 +71,9 @@ unsafe def elaborateNotation (paths : Array System.FilePath) (modules : Array Na
   -- From v4.31, `runFrontend` turns initializer execution off (spike S1).
   enableInitializersExecution
   let mut env := env
-  let mut seen ← recordNotationSources env {} first.toString
-  for path in paths[1:] do
+  let mut seen ← recordNotationSources env {} (nameOf 0 first)
+  for h : i in [1:paths.size] do
+    let path := paths[i]
     let text ← IO.FS.readFile path
     let inputCtx := Parser.mkInputContext text path.toString
     let (hdr, parserState, messages) ← Parser.parseHeader inputCtx
@@ -83,7 +87,7 @@ unsafe def elaborateNotation (paths : Array System.FilePath) (modules : Array Na
     if st.commandState.messages.hasErrors then
       throw (IO.userError s!"{path} has errors (shown above)")
     env := st.commandState.env
-    seen ← recordNotationSources env seen path.toString
+    seen ← recordNotationSources env seen (nameOf i path)
     enableInitializersExecution
   return env
 

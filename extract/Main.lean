@@ -77,6 +77,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   let load : IO Lean.Environment :=
     if settings.notationFiles.isEmpty then Compat.importPrivate settings.imports
     else Compat.elaborateNotation (settings.notationFiles.map fun f => base / System.FilePath.mk f) settings.imports
+      (names := settings.notationFiles)
   let tLoad ← IO.monoMsNow
   let (entries, warnings) ← match ← load.toBaseIO with
     | .ok env =>
