@@ -1,0 +1,353 @@
+# Proposal: extraction, proved — a paper that checks clean is true of its Lean
+
+Status: proposal (2026-12-09). Companion to `docs/verified-splicer.md`,
+`docs/verified-extractor.md` and `docs/verified-validator.md`, which this
+plan completes: those three proved the splicer, the layouts and the parser;
+what is left of the trusted base is the extractor's adequacy, and this plan
+removes it. The paper states the goal as two conjectures at the end of its
+section "What is proved" (branch `storyline` of imprimatur-paper), in the
+form the extractor would print them, until they are theorems.
+
+## Goal
+
+Today's top theorem, `SpliceModel.Theorem1.checkDoc_sound`, has the
+hypothesis `W ⊨ b`: the bundle is true of a world. The world of a paper is
+`Development.world`, a function of a `Development` and a `Notation`, and
+that these stand for what the extractor gathers from Lean is the paragraph
+"The hypothesis" of the paper's trusted base: which binders are variables
+and which hypotheses, which rule a term matches, what a reading denotes,
+and that the extractor renders as the model says and reports what the
+validator refuses. None of it is a theorem, because all of it runs in
+`MetaM`.
+
+The theorem to reach, in the paper's terms:
+
+> **A paper that checks clean is true of its Lean.** Let `E` be an
+> environment, `R` the rules of a notation module, `rs` the requests of a
+> document `d`, and `b = extract E R rs` the bundle the extractor that runs
+> writes. If `check b d = []` then `world_R(E) ⊨ d` and `pollack_{E,R}(d)`.
+
+Unfolded for one block `block k v r ∈ d`: there is a constant `c` with
+
+1. `E.find? k = some c`;
+2. `axioms E k ⊆ allowed d` and `¬ sorry E k`;
+3. `r = fill (slots r) (render R v c.type)`;
+4. for every formula `f` the rendering prints of a part `p`, there is a
+   reading `rd` with `Exp (grammar R) (tokenize f) rd`,
+   `E ⊢ ⟦rd⟧_R : type p` and `E ⊢ ⟦rd⟧_R ≡ norm_R p`, and every reading
+   `rd'` of `f` with `E ⊢ ⟦rd'⟧_R : type p` is `rd`.
+
+Everything named is a function on `Lean.Expr`, `ConstantInfo`, strings and
+the shared modules, except the two judgements `E ⊢ e : τ` and
+`E ⊢ e ≡ e'`, which are Lean's elaborator's: whether a denotation, a term
+with metavariables at the positions the text does not write, has the
+formula's type with its instances found, and whether it is definitionally
+equal to the part at reducible transparency. They are the theorem's
+parameters, as the sort algebra is the parser's, and the bundle records
+their verdicts so that a small audit can recompute them.
+
+A theorem *about the code that runs* means, as in docs/verified-splicer.md,
+a Lean theorem whose subject is a constant the `imprimatur-export` binary
+calls on its path, with no reimplementation between the two.
+
+## Decisions taken
+
+Taken on 2026-12-09, in the conversation that wrote the conjectures.
+
+1. **Definitional equality, not skeletons.** `Denote.agrees` accepts a
+   reading when `withReducible isDefEq` holds against the normalised part,
+   *or else* when the two terms have the same skeleton (implicit arguments,
+   instances, proofs, hidden coercions, numeral types and chain bracketing
+   erased). The fallback goes. It exists for what the text cannot write: a
+   hidden cast makes `n = m` the text of `(↑n : ℝ) = ↑m`, which no unifier
+   recovers; a numeral has no type; a chain through a hidden coercion
+   defeats the rebracketing. Measured on 2026-12-09 with
+   `IMPRIMATUR_VALIDATE_DEBUG=1`, the paper has one formula of about 1,077
+   that the skeleton alone accepts:
+   `"% ".toList ++ name ++ " is not a constructor".toList` for
+   `("% " ++ String.ofList name ++ …).toList`, where the hidden coercion
+   commutes with `++` only by a theorem.
+2. **A hidden cast is shown where hiding it fails.** This is Wiedijk's
+   fallback to a fail-safe syntax, applied to one coercion at a time
+   rather than to the formula: the renderer prints with the notation's
+   coercions hidden; where the one well-typed reading is not definitionally
+   equal to the part, the coercions the part contains are printed (`↑x`,
+   or `(x : τ)` where the target matters, `(2 : ℝ)` for a numeral) and the
+   formula is validated again. Which coercions to show is a function of
+   the term, decided before the text is written, so that the rendering
+   stays a function of the statement and the rules, which conjunct 3
+   assumes. The paper's sentence that imprimatur does *not* fall back to a
+   fail-safe syntax changes to say where it does. Pollack-consistency
+   strengthens in meaning: the text determines the term, not the term up
+   to casts.
+3. **The sort algebra is part of the published grammar.** The conjecture
+   quantifies over the readings of `grammar R` under `leanSorts`, which
+   Appendix A prints with the rules. No theorem relates the algebra to
+   Lean's types; what is proved of it (`SpliceModel.Sorts`) and tested
+   (`SortLaws`, `ChainLaws`) stays as it is. The alternative, proving that
+   every reading Lean types is one the algebra admits, needs the oracle in
+   the statement again and is not taken.
+4. **The `lean` and index views are outside the theorem.** They print with
+   Lean's own pretty-printer and are not read back; the theorem is about
+   the views the validator checks.
+5. **The oracle is recorded, then proved against.** Before any proof, the
+   bundle records what Lean judged, and an audit program recomputes it.
+   The theorem's residue is then concrete and inspectable, whatever the
+   state of the proofs.
+
+## Where things stand
+
+From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
+the calls into Lean's elaborator (`isDefEq`, `inferType`, `whnf`,
+`synthInstance`, `instantiateMVars`, `elabTerm`, fresh metavariables,
+`ppExpr`) are concentrated:
+
+| File | Calls | What for |
+|---|---|---|
+| Denote.lean | 92 | denotation: terms with metavariables, `fit` and coercions, `wellTyped`, `agrees`, skeletons |
+| Notation.lean | 47 | elaborating rule patterns; matching a term against a pattern |
+| Render.lean | 34 | sort keys of subterms (`inferType`), projections' types, homogeneity of a chain (`isDefEq` of operand types), `isProp` of binders, `whnfR` of a type |
+| Commands.lean | 15 | the `latex_*` commands' elaboration (notation-definition time, not extraction) |
+| Entry.lean | 12 | gathering a statement: binders, `isProp`, constructors |
+| Views/Index.lean, Quote.lean, Views/Math.lean, Views/Grammar.lean, Trust.lean, Views/Rules.lean, Views/Lean.lean, Views/Display.lean | 1–7 each | index types, quoting, the `lean` view's pretty-printing, a few `isProp`s |
+
+What is already pure and proved: the layouts and the emitter
+(`bundle/Layout.lean`, docs/verified-extractor.md), the parser and the
+grammar's construction from rules (`bundle/ReadBack.lean`,
+docs/verified-validator.md; `formulaGrammar` since #178), the splicer
+(docs/verified-splicer.md). The model's `Validator` already takes `typed`
+and `denotes` as parameters (`splice/SpliceModel/Validator.lean`), and
+`Development.sound` has no hypothesis: the model is shaped for this plan.
+
+What is not: `Development` and `Notation` are abstract structures, not
+functions of an environment and rules; the extractor's bundle is tied to
+`Development.extract` by nothing; `Denote` and `Render` are `MetaM`
+through and through; skeletons are `partial`.
+
+## The pieces
+
+### Casts shown (phase A)
+
+- `Render.Ctx` gains `showCoercions : Array Expr`, the subterms whose
+  coercion is to be printed. A coercion rule prints as its hidden template
+  unless the term is in the set, when it prints as its visible form.
+- A coercion rule's visible form: `↑#x` by default, which `latex_notation`
+  may override (`latex_notation Nat.cast x => "#x" | "(#x : \mathbb{R})"`,
+  the second alternative the visible form). Numerals: `(#n : τ)` with
+  `τ` rendered by the rules.
+- `Render.validate` becomes a loop of at most two rounds per formula:
+  render hidden, validate; on a `differ` verdict with one well-typed
+  reading, compute the coercion subterms of the part, render shown,
+  validate; the second round's verdict is final.
+- `showCoercions` is computed from the part and the rules before the
+  second rendering, not from the failed text, so `render` stays a function
+  of `(R, v, S)` with the set as a derived argument.
+- `Denote.agrees` loses `sameSkeleton`; `Skel`, `skeleton`,
+  `chainOperands` and `coerced` go, and `partial` with them.
+- `check` reports nothing new: a formula that fails both rounds is a
+  misread, as now. `IMPRIMATUR_VALIDATE_DEBUG=1` names the formulas that
+  needed the second round, for the gate's measurement.
+
+### The bundle records Lean's verdicts; the audit (phase B)
+
+- Per formula, the bundle's `validation` records the one accepted reading,
+  its denotation as a serialised `Expr` (the existing `Trust.stmtText`
+  serialisation, extended to terms with metavariables as named holes), the
+  part as a serialised `Expr`, and the two verdicts.
+- Per entry, the statement as a serialised `Expr`, beside its hash.
+- `imprimatur audit`, a Lean program of a few hundred lines in the
+  extractor's toolchain cache (it needs the environment): loads the
+  development, and for each entry checks `(E.find? k).type == stmt` by
+  `DecidableEq Expr`, and for each formula reruns `wellTyped` and
+  `withReducible isDefEq` on the recorded denotation and part. It prints
+  what disagrees. CI runs it on the examples and the paper.
+- This phase makes the residue of the final theorem inspectable before any
+  of the proofs: a reader who trusts Lean and reads the audit has what the
+  theorem will give, minus the adequacy proof.
+
+### Gathering, pure (phase C)
+
+- `Imprimatur.Gather`, in the shared module: from a `ConstantInfo` and a
+  pure view of the environment (a `Name → Option ConstantInfo`, taken once
+  from `env.constants` in IO; the theorem is over this map, which closes
+  the `Environment` API's movement across the toolchain matrix), the
+  statement's binders, hypotheses and conclusion as `Expr`s; an inductive
+  type's constructors and their telescopes; a structure's fields.
+- A binder is a hypothesis when its type is a proposition. Decided
+  syntactically: the type's telescope ends in an application whose head
+  constant's type ends in `Sort 0`, or in a bound variable whose binder
+  type is `Sort 0`, or in `Eq`, `Not`, `And`, … by the same rule. Where
+  the rule cannot decide (a universe-polymorphic `Sort u` at the end,
+  a type-level computation) the extractor reports the key as not rendered
+  in the prose view, as plainness is reported, so the theorem needs no
+  hypothesis about it. The gate measures how often that is.
+- Differential test: the pure gatherer agrees with `Entry.lean`'s on every
+  fixture, example and the two motivating projects, before `Entry.lean`'s
+  is removed.
+
+### Rendering, pure (phase D)
+
+- Pattern matching (`Notation.lean`'s 47 calls): a rule's pattern is
+  elaborated once, at `latex_notation` time, to an `Expr` with pattern
+  variables; matching a term is syntactic, by head constant, arity and
+  the explicit arguments, with the pattern's implicit positions wildcards.
+  Today's matching by `isDefEq` with metavariables is replaced; where a
+  rule relied on unfolding to match (a `synonym` whose head is a
+  definition), the gate's differential test shows it and the rule is
+  rewritten or declared.
+- Sort keys (`Render.sortKey` via `inferType`): the sort of a subterm, for
+  the grammar's holes and `leanSorts`, computed by a pure typing of the
+  explicit structure: a constant's declared type instantiated at its
+  arguments' positions, a bound variable's binder type, a `Sort`. This is
+  not type inference; it is reading the types the term carries, which is
+  what `STerm` keeps of them. Where it cannot be read (a metavariable
+  head, a projection of an unknown structure) the hole's sort is `*`, as
+  the current fallback `pure "*"` already does.
+- Homogeneity of a chain, projections' types, `whnfR` of a type: the same
+  pure reading, with reducible delta-unfolding by the environment map, with
+  fuel. Chains that are not decidably homogeneous are not flattened, which
+  prints more brackets and is still faithful.
+- `Expr → Doc` then lives in the shared module beside `Doc`'s emitter, and
+  `render R v S` is one pure function. Differential test as for gathering.
+
+### Denotation, pure up to the two judgements (phase E)
+
+- `Denote.run` builds the term of a reading: a rule's pattern at its
+  children's denotations, with a hole (`Expr.mvar` with a fresh, pure
+  index) at every position the text does not write; built-in forms as the
+  binders and applications they are; atoms as what they name. This is a
+  pure function once holes are data.
+- What stays Lean's: `fit`, which inserts coercions where types require
+  and resolves postponed fits; `wellTyped`; `isDefEq`. With casts shown
+  (phase A) the notation's own coercions are read from the text, and
+  `fit` is reduced to Lean's `coerce?` on the remaining type mismatches
+  of numerals and literals. The two judgements of the theorem,
+  `E ⊢ e : τ` and `E ⊢ e ≡ e'`, are what `wellTyped` and `agrees` compute,
+  with `fit` inside the first: the oracle is "there is an assignment of
+  the holes, with Lean's coercions at mismatches, under which the term
+  has the type", and "under that assignment, the term is definitionally
+  equal to the part". Both are recorded by phase B.
+- `Render.normalise` (lets, instance binders, λ over a proof, synonym
+  equations): already structural on `Expr`; it moves to the shared module
+  and is total.
+
+### The model, and adequacy (phase F)
+
+- `Development.ofEnv (consts : Name → Option ConstantInfo) : Development`
+  and `Notation.ofRules (R : Array NotationRule) (typed defeq) :
+  Notation (ofEnv consts).Part`, in `SpliceModel/Validator.lean`, with
+  `Part := Expr` and `sort`, `typed`, `denotes` as the pure functions of
+  phases C–E and the two judgements.
+- `extract E R rs`, the extractor's bundle as a pure function of the
+  environment map, the rules, the requests and the recorded judgements:
+  the composition of gathering, rendering, validation and the bundle's
+  construction, which `imprimatur-export` calls after loading the
+  environment.
+- **Adequacy:** `extract E R rs = Development.extract (ofEnv E) (ofRules R)
+  rs`, by unfolding; it is the statement that the extractor is the model's
+  function. Then the two conjectures are theorems: `clean_paper_true_of_lean`
+  from `Theorem1.checkDoc_sound` and `extract_true`, and `block_shows` from
+  `document_pollack_formula` with conjuncts 1–4 read off `ofEnv` and
+  `ofRules`.
+- `lint/axioms` on the new theorems; the proofs over `Expr` use structural
+  recursion through the computed `data` field, which Lean's `Expr`
+  supports with `Expr.rec` but not with `match`-generated equations in
+  every case; the plan budgets time for this.
+
+### Paper and docs (phase G)
+
+- The conjectures become `leantheorem` blocks with keys, their text
+  generated; the hand-written blocks go.
+- Section "The bundle" says where a cast is shown; the related-work
+  sentence on Wiedijk's fail-safe syntax says imprimatur does it per
+  coercion; the faithfulness definition in the appendix loses "or the
+  same skeleton"; the trusted base loses "The hypothesis" and gains the
+  audit and the two judgements.
+- DESIGN §18.4–18.5, docs/notation.md (the visible form of a coercion),
+  docs/trust.md, this note's status, the changelog.
+
+## Migration plan
+
+Each phase keeps the golden bundles, the end-to-end suite and the paper
+byte-identical unless it says otherwise, and ends with the extractor's
+tests, `scripts/test-all.sh --only splice`, `lint`, and `check` clean on
+the paper. One PR per phase; none stacked on an unmerged one.
+
+| Phase | Work | Exit |
+|---|---|---|
+| 0 | **Gate.** `IMPRIMATUR_VALIDATE_DEBUG=1` on the paper, LLMbda, every example, and the formal-conjectures sweep: count the formulas accepted by skeleton alone and the binders `isProp` decides that the syntactic rule would not; record the counts here. Fixtures for each: a hidden cast, a numeral at ℝ, a chain through a coercion, a `Sort u` binder. | The counts recorded; fixtures in the goldens. |
+| A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | Goldens change only on the formulas the gate counted, each reviewed; the sweep's ambiguity and misread counts not worse; the paper's one formula prints its casts. |
+| B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | Audit clean on the examples and the paper; bundle schema bumped; goldens updated. |
+| C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | Goldens byte-identical; the undecided binders reported, their count as the gate measured. |
+| D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | Goldens byte-identical, or each difference reviewed (brackets on an undecidable chain); extraction time on the paper and LLMbda within 10 %. |
+| E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | Goldens byte-identical; the audit still agrees. |
+| F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
+| G | **Paper and docs.** As above. | `check` clean; the conjectures are generated theorems. |
+
+Sizes, from the three earlier proposals as the yardstick (the validator's
+proofs were about 2,500 lines over six weeks): 0 a few days; A one to two
+weeks, the sweep's count deciding how many rules need a visible form; B
+one week; C one; D three to four, the uncertain one, since matching by
+`isDefEq` is what makes some rules apply today; E two; F three, most of it
+the `Expr` recursion and the unfolding of a long composition; G one week.
+About four months; A and B alone give the audit, which is the residue made
+concrete, and are worth doing first whatever follows.
+
+## Risks
+
+- **Casts on Mathlib papers.** The paper has one formula; the conjectures
+  corpus is where casts live, and docs/fc-sweep's notes record "universal
+  casts" as a trap already. If the gate counts hundreds, the visible form
+  must be good (`(n : ℝ)` reads better than `↑n`), and a notation may
+  declare a coercion *always* visible to keep a paper uniform. The answer
+  is still yes: a cast the reader cannot see is a difference the text
+  does not state.
+- **Rules that match by unfolding.** A `synonym` or a rule whose head is a
+  definition that `isDefEq` unfolds to match. The differential test of
+  phase D finds each; the remedy is a rule on the constant the term
+  actually has, or a declared equation.
+- **`isProp` by syntax.** Universe-polymorphic conclusions
+  (`Sort u`) and type-level computations are the cases; the gate counts
+  them. Reporting them is safe; rendering them wrongly is not, so the rule
+  errs on reporting.
+- **`Expr`'s computed fields and the `Environment` API.** Proofs are over
+  a `Name → Option ConstantInfo` map taken in IO, not over `Environment`;
+  `Expr` proofs use `Expr.rec` where `match` equations fail. Both are
+  known costs, not unknowns.
+- **Performance.** The second rendering runs only on formulas the first
+  round refuses; the pure sort keys replace `inferType` calls, which the
+  timing (`--timing`, docs/timing.md) will show as faster or not. The
+  audit runs once per CI job, on the examples.
+- **The `lean` view.** Outside the theorem by decision 4; a reader who
+  wants Lean's text has Lean's pretty-printer, trusted as Lean is.
+
+## What stays trusted afterwards
+
+- Lean's kernel, which accepted the proofs, and its elaborator's two
+  judgements, typing with instances found and definitional equality at
+  reducible transparency, as the audit recomputes them.
+- That the environment the extractor loaded is the development: the
+  `.olean` files Lake built from the sources the paper cites.
+- The notation's meaning, Wiedijk's weak failures: a rule that writes `+`
+  as `−` is faithful. Its visible and hidden forms of each coercion are
+  now part of that meaning, and the paper prints the rules.
+- The sort algebra, as the grammar's typing, printed with the grammar.
+- TeX: category codes, and glyphs that print alike (#43). No theorem
+  reaches the PDF.
+- The splicer's shell and the scanner's reading of TeX, as
+  docs/verified-splicer.md says.
+
+## Decisions needed
+
+1. **Adaptive or authored casts** (phase A): the renderer shows a cast
+   where hiding fails (recommended; keeps clean papers clean and keeps
+   `render` a function of the term), or `check` reports the formula and
+   the author makes the cast visible in the rule or the statement.
+2. **The visible form's default**: `↑x`, Lean's own, or `(x : τ)` with
+   the target printed. Recommended: `(x : τ)` where `τ` has a rule, `↑x`
+   otherwise.
+3. **Where the audit lives**: in the extractor's cache beside
+   `imprimatur-export` (it needs the toolchain), run by `imprimatur audit`
+   through the same wrapper. Recommended.
+4. **Order**: 0, A, B first, as the plan says, then C–E in order, F, G.
+   A and B are useful on their own and are the measure of the rest.
