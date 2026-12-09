@@ -57,7 +57,7 @@ def fixtures : Array Fixture := #[
       "Notation.binders", "Notation.project", "Notation.triple", "Notation.long", "Notation.joins", "Notation.typed",
       "Notation.binderRules", "Notation.witnesses", "Notation.hypsOnly", "Notation.bare",
       "Notation.letIn", "Notation.haveIn", "Notation.existsProof"],
-    views := #["math", "prose", "math:named", "math:binders"],
+    views := #["math", "prose", "math:named", "math:binders", "prose|items=list"],
     document := { hypRefs := #[("Notation.project", "hd")] } },
   { dir := "MathlibPack", module := `MathlibPack, strip := #[`MathlibPack],
     keys := #["MathlibPack.types", "MathlibPack.functions", "MathlibPack.arithmetic", "MathlibPack.cards",
@@ -69,7 +69,7 @@ def fixtures : Array Fixture := #[
     views := #["math", "prose", "math|unfold=", "prose|unfold=", "math|forall=", "math|forall=|unfold="] },
   { dir := "Semantics", module := `Semantics, strip := #[`Stlc],
     keys := #["Stlc.HasType", "Stlc.Step", "Typing and evaluation", "Stlc.Tm", "Stlc.Ty",
-      "Lookup and size", "Types and terms", "Prod", "Stlc.Claim", "Stlc.Run", "Run",
+      "Lookup and size", "Types and terms", "Prod", "Stlc.Claim", "Stlc.Run", "Run", "Stlc.Tree",
       "stepProd", "stepTeX", "stepAtoms", "stepGrammar", "stepGrammar_eq",
       "Stlc.size", "Stlc.step_app", "Preservation", "Stlc.size_pos"],
     views := #["rules", "rules|include=beta,app_right", "rules|exclude=beta", "grammar",
@@ -307,6 +307,33 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
   check "extract/categories/unique-letter"
     ((problems clash "Cats.lower_eq").any (·.startsWith "category: the metavariable $P$ stands for Cats.Prog, Cats.Rep"))
     (toString (problems clash "Cats.lower_eq"))
+  -- A grammar's lists of a category (`latex_style grammar_lists`): under
+  -- strict categories the elements take the category's letter; the second
+  -- list is primed; the binder `n` has the first index letter, so the
+  -- indexes are `m` and `k`.
+  let gram (m : Name) : IO String := do
+    let env ← Compat.importPrivate #[m]
+    let settings : Settings := { imports := #[m], stripNamespaces := #[`Cats] }
+    let (entries, _) ← exportEntries env dir settings #[{ key := "Cats.Bundle", views := #["grammar"] }]
+    return renderBundle entries none
+  let grammar (b : String) : String :=
+    ((entry? b "Cats.Bundle").bind fun e => (e.getObjVal? "views" >>= (·.getObjValAs? String "grammar")).toOption).getD ""
+  let gproblems (b : String) : Array String :=
+    ((entry? b "Cats.Bundle").bind fun e =>
+      (e.getObjVal? "validation" >>= (·.getObjValAs? (Array String) "grammar")).toOption).getD #[]
+  let strictG ← gram `Categories.Strict
+  check "extract/categories/grammar-lists-strict"
+    (((grammar strictG).splitOn "\\LeanVar{List Prog}{P_{1}, \\dots, P_{m}} \\LeanRef{Bundle.mk}{\\mid} \\LeanVar{List Rep}{\\overline{P}'_{1}, \\dots, \\overline{P}'_{k}}").length == 2)
+    (grammar strictG)
+  checkEq "extract/categories/grammar-lists-clean" (gproblems strictG) #[]
+  let overline ← gram `Categories.Overline
+  check "extract/categories/grammar-lists-overline"
+    (((grammar overline).splitOn "\\LeanVar{List Prog}{\\overline{P}} \\LeanRef{Bundle.mk}{\\mid} \\LeanVar{List Rep}{\\overline{\\overline{P}'}}").length == 2)
+    (grammar overline)
+  let names ← gram `Categories.Clash
+  check "extract/categories/grammar-lists-names"
+    (((grammar names).splitOn "\\LeanVar{List Prog}{\\mathit{progs}} \\LeanRef{Bundle.mk}{\\mid} \\LeanVar{List Rep}{\\mathit{reps}}").length == 2)
+    (grammar names)
 
 /-- A sentence that is not plain is reported, on the `Categories` fixture:
 `Dollar` writes `lower` with a dollar in the template, so the `prose` view's
@@ -401,6 +428,26 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       ((binders.splitOn "\\LeanVar{Nat → Nat}{f}").length > 1 && (binders.splitOn "\\LeanVar{Prop}{p}").length > 1) binders
     checkEq "extract/notation/no-render-errors"
       (f.keys.filter fun k => ((entry? r.bundle k).bind (·.getObjVal? "errors" |>.toOption)).isSome) #[]
+    -- `prose|items=list`: a conjunction's parts in a `LeanItems` list, with
+    -- the labels the sentence numbers them by, read back clean; the
+    -- sentence itself is as before (docs/prose-items.md).
+    let view (k v : String) : String :=
+      ((entry? r.bundle k).bind fun e => (e.getObjVal? "views" >>= (·.getObjValAs? String v)).toOption).getD ""
+    let problems (k v : String) : Array String :=
+      ((entry? r.bundle k).bind fun e =>
+        (e.getObjVal? "validation" >>= (·.getObjValAs? (Array String) v)).toOption).getD #[]
+    let listed := view "Notation.typed" "prose|items=list"
+    check "extract/prose/items-list"
+      ((listed.splitOn "Then \\begin{LeanItems}\\item[(1)] $").length == 2 &&
+        (listed.splitOn "$ and \\item[(2)] $").length == 2 &&
+        (listed.splitOn "$\\end{LeanItems}.}").length == 2 && (listed.splitOn "(1)~").length == 1) listed
+    check "extract/prose/items-inline"
+      (((view "Notation.typed" "prose").splitOn "Then (1)~$").length == 2) (view "Notation.typed" "prose")
+    check "extract/prose/items-list-exists"
+      (((view "Notation.witnesses" "prose|items=list").splitOn " such that \\begin{LeanItems}\\item[(1)] $").length == 2)
+      (view "Notation.witnesses" "prose|items=list")
+    checkEq "extract/prose/items-list-validated"
+      (problems "Notation.typed" "prose|items=list" ++ problems "Notation.witnesses" "prose|items=list") #[]
   | "Semantics" =>
     -- Displays (`latex_display`): definitions as `lhs ≜ rhs` rows, types as
     -- grammar rows, with their descriptions as slots.
@@ -462,6 +509,13 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       (((view "stepTeX" "clauses").splitOn "LeanVar").length == 3) (view "stepTeX" "clauses")
     check "extract/quote/atoms"
       (((view "stepAtoms" "clauses").splitOn "\\text{``Stlc.Tm''}").length == 3) (view "stepAtoms" "clauses")
+    -- A constructor's list of a category is written as its elements with
+    -- dots (`latex_style grammar_lists`), read back as one leaf; here the
+    -- categories are loose and the names raw, so the binder's name is the base.
+    check "extract/grammar/list-of-category"
+      (let g := view "Stlc.Tree" "grammar"
+       (g.splitOn "\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}").length == 2)
+      (view "Stlc.Tree" "grammar")
     check "extract/grammar/exclude-constructor"
       (let g := view "Stlc.Tm" "grammar|exclude=unit"
        (g.splitOn "Stlc.Tm.unit").length == 1 && (g.splitOn "Stlc.Tm.app").length == 2)

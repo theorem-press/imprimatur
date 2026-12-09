@@ -313,7 +313,7 @@
       "sigHash": "b4c648ba51c4e8e9c70137050eb57c75519ce151242aa823a299d18e396eb3f5",
       "sorry": false,
       "source": {
-        "line": 90,
+        "line": 97,
         "path": "Semantics/Lang.lean"
       },
       "stmtHash": "8c8677fef3083534b235af5489a539d5fd3bce37841671923929ae7a95d9382e",
@@ -462,6 +462,63 @@
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Terms, with de Bruijn variables.}",
         "rules": "\\begin{mathpar}\n\n\\inferrule[Var]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\and\n\n\\inferrule[Lam]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\and\n\n\\inferrule[App]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\and\n\n\\inferrule[Unit]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\end{mathpar}",
         "rules|exclude=beta": "\\begin{mathpar}\n\n\\inferrule[Var]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\and\n\n\\inferrule[Lam]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\and\n\n\\inferrule[App]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\and\n\n\\inferrule[Unit]\n  { }\n  { \\LeanMathConst{Tm} }\n\n\\end{mathpar}",
+        "rules|include=beta,app_right": "\\begin{mathpar}\n\\end{mathpar}"
+      }
+    },
+    "Stlc.Tree": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 11,
+        "untrusted": []
+      },
+      "decl": "Stlc.Tree",
+      "doc": "Trees of terms: a grammar with a list of its own category.",
+      "errors": {
+        "clauses": "Stlc.Tree has no equations: the clauses view shows definitions",
+        "clauses|types=": "Stlc.Tree has no equations: the clauses view shows definitions",
+        "clauses|types=size": "Stlc.Tree has no equations: the clauses view shows definitions"
+      },
+      "kind": "inductive",
+      "macros": ["\\LeanAlternative", "\\LeanCategory", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\dots", "\\end", "\\in", "\\inferrule", "\\lceil", "\\leanmetasource", "\\leanslot", "\\mathrm", "\\rceil", "\\textsf"],
+      "sigHash": "60cb9543bc9ab8ac00736d84326db6afe734213d913f251a7542f4d9fbefd1a0",
+      "sorry": false,
+      "source": {
+        "line": 90,
+        "path": "Semantics/Lang.lean"
+      },
+      "stmtHash": "4d483e54cda811ab3172b7365cdeaa594f86f080efc9d197ab4b52f15f443d4c",
+      "validation": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [],
+        "math|forall=": [],
+        "math|names=full": [],
+        "math|rule=": [],
+        "rules": [],
+        "rules|exclude=beta": [],
+        "rules|include=beta,app_right": []
+      },
+      "views": {
+        "fixture.rulelist": "\\textsf{Stlc.Tree}: leaf, node",
+        "grammar": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Tree}{T}}{Trees of terms: a grammar with a list of its own category.}{\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}}{\\leanslot{Stlc.Tree.leaf}{A leaf.}}\n\\LeanAlternative{\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}}{\\leanslot{Stlc.Tree.node}{A node named \\LeanCodeInline{name}, with its children.}}\n\\end{LeanGrammar}",
+        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Tree}{T} \\in \\LeanMathConst{Tree}}{\\leanslot{Stlc.Tree}{Trees of terms: a grammar with a list of its own category}}\\\\\n\\LeanEntry{\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}}{\\leanslot{Stlc.Tree.leaf}{A leaf}}\\\\\n\\LeanEntry{\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}}{\\leanslot{Stlc.Tree.node}{A node named \\LeanCodeInline{name}, with its children}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanVar{Tree}{T} \\in \\LeanMathConst{Tree}}{\\leanslot{Stlc.Tree}{Trees of terms: a grammar with a list of its own category}}\\\\\n\\LeanEntry{\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}}{\\leanslot{Stlc.Tree.leaf}{A leaf}}\\\\\n\\LeanEntry{\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}}{\\leanslot{Stlc.Tree.node}{A node named \\LeanCodeInline{name}, with its children}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanGrammar}\n\\LeanProduction{\\LeanVar{Tree}{T}}{Trees of terms: a grammar with a list of its own category.}{\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}}{\\leanslot{Stlc.Tree.leaf}{A leaf.}}\n\\LeanAlternative{\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}}{\\leanslot{Stlc.Tree.node}{A node named \\LeanCodeInline{name}, with its children.}}\n\\end{LeanGrammar}",
+        "lean": "\\LeanCode{%\n\\LeanKeyword{inductive} \\LeanConst{Tree} : \\LeanSort{Type}}",
+        "math|def=": "\\LeanMath{\\LeanMathConst{Tree} : \\mathrm{Type}}",
+        "math|forall=": "\\LeanMath{\\mathrm{Type}}",
+        "math|names=full": "\\LeanMath{\\LeanMathConst{Stlc.Tree} : \\mathrm{Type}}",
+        "math|rule=": "\\LeanMath{\\LeanMathConst{Tree} : \\mathrm{Type}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Trees of terms: a grammar with a list of its own category.}",
+        "rules": "\\begin{mathpar}\n\n\\inferrule[Leaf]\n  { }\n  { \\LeanMathConst{Tree} }\n\n\\and\n\n\\inferrule[Node]\n  { }\n  { \\LeanMathConst{Tree} }\n\n\\end{mathpar}",
+        "rules|exclude=beta": "\\begin{mathpar}\n\n\\inferrule[Leaf]\n  { }\n  { \\LeanMathConst{Tree} }\n\n\\and\n\n\\inferrule[Node]\n  { }\n  { \\LeanMathConst{Tree} }\n\n\\end{mathpar}",
         "rules|include=beta,app_right": "\\begin{mathpar}\n\\end{mathpar}"
       }
     },
@@ -787,7 +844,7 @@
       "sigHash": "6becde7ea5b349d4189f0217ba4142dd6a1345d8a0f53e5905c233cad449dccc",
       "sorry": false,
       "source": {
-        "line": 86,
+        "line": 91,
         "path": "Semantics/Paper.lean"
       },
       "stmtHash": "e500640511668546ea30cddba9900e74651e4810ffcf50bc9853bed3a5e2400b",
@@ -841,10 +898,10 @@
       "sigHash": "9a9d16d9e0faa7bd9d89a61f33d25f0069e10002c34d37171e65a94c3b985f16",
       "sorry": false,
       "source": {
-        "line": 91,
+        "line": 96,
         "path": "Semantics/Paper.lean"
       },
-      "stmtHash": "70feed9f857901e3e0186785bc214c8297bf84b1e7e7353527969fbb15ffdd80",
+      "stmtHash": "727a78a364440e11baeee4a26ae496dfcc48fe27b16b5f07ac640338aa73b549",
       "validation": {
         "clauses": [],
         "clauses|types=": [],
@@ -898,10 +955,10 @@
       "sigHash": "303121c6ba1bd45d9a6d29e14c172fddfc842032a0fa8a61c96f7b511516b4bc",
       "sorry": false,
       "source": {
-        "line": 101,
+        "line": 106,
         "path": "Semantics/Paper.lean"
       },
-      "stmtHash": "16d895384b2d8da9cc4eef774e20bc3d96d35b4f9bcc3b88f855222b166f66ce",
+      "stmtHash": "75d7c1d35ff37b95908680481fe0c1d9f1f6a76c704aaa9c757b89b28897253a",
       "validation": {
         "clauses": [],
         "clauses|types=": [],
@@ -949,7 +1006,7 @@
       "sigHash": "611f99ec9c55980d5f331b27292540929c233df64e5041e92729ba6eb52920df",
       "sorry": false,
       "source": {
-        "line": 74,
+        "line": 79,
         "path": "Semantics/Paper.lean"
       },
       "stmtHash": "348d81fd51ea7e166f55a2c3012e0dd8876599d954333be397935e8d5a7ee3a0",
@@ -1003,7 +1060,7 @@
       "sigHash": "f325931d6ce7bce70b7ea3f541c3a556f5f470f4644611066df37e724153d995",
       "sorry": false,
       "source": {
-        "line": 83,
+        "line": 88,
         "path": "Semantics/Paper.lean"
       },
       "stmtHash": "2201e12080e9f811eabb8fd54d0da99fc3194d4308eea9c8a87e77f702a202fc",
