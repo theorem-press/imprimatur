@@ -96,6 +96,76 @@ Taken on 2026-12-09, in the conversation that wrote the conjectures.
    The theorem's residue is then concrete and inspectable, whatever the
    state of the proofs.
 
+## Phase A, as built
+
+Built on 2026-12-10 (branch `casts-shown`). What differs from the plan
+above, each taken because a run asked for it:
+
+- **Levels, not one round.** `Render.Ctx.explicit` is 0, 1 or 2: at 1 the
+  casts of what is no numeral are shown, as `(x : τ)`, and `∃` binders get
+  their types, as `∀` binders have; at 2 the casts of numerals too. A
+  formula whose text at one level denotes another term, or determines the
+  formula only through holes the text leaves open, is rendered at the next;
+  a text no more explicit than the last is not read again; the least
+  explicit text that denotes the formula is printed, and one that agrees
+  only by filling holes serves when no text closes them; a formula that
+  denotes the formula at no level keeps its first text and is reported on
+  it. The validation log records the level (`explicit`).
+- **One built-in form, `ascription`.** `(x : τ)` is read at any sort, since
+  its sort is the type written, and denotes `x` at `τ` as Lean elaborates
+  the ascription: as it is when its type unifies, else through the coercion
+  Lean finds (`coerce?`), else fit through the notation's rules. The
+  numeral rule `OfNat.ofNat n => n` is no longer a coercion rule for the
+  fit: a variable is not a numeral, and `OfNat.ofNat a` at a type with
+  `OfNat` for every `n` typed where `↑a` was meant.
+- **Reducible and instances.** `agrees` unfolds instances as well as
+  reducible definitions: `Int.cast i` at `ℤ` is `i`, as Lean's `(i : ℤ)`
+  elaborates it, and `a + 0` is `a` by Lean's offset support, but `a · 1`
+  is still not `a`. The paper's "refuses `n + 0` for `n`" becomes "refuses
+  `n · 1` for `n`" (phase G).
+- **What Lean makes of the text on its own.** Unification with the formula
+  filled every hole the text left open, so `2 / 4 · 4 = 0` passed as the
+  integers' division. The denotation now does what the elaborator does at
+  the end of a term: the instance problems still open are tried once an
+  argument has a head constant to search by (`Membership ℤ (List ?β)`,
+  whose one instance fixes `?β`), and those still open are given Lean's
+  default instances, the highest priority first across all of them
+  (`instHAdd` ties an operator's types before `instOfNatNat` makes a
+  numeral a natural), each in the hole's own local context, since a hole
+  made under a binder is `?m' n` once the binder closes and its real
+  pending hole is `?m'`. A hole that remains (a binder's type nothing uses,
+  an implicit argument such as a dependent function's motive) is reported
+  as open, and filled from the formula only when no more explicit text
+  closes it.
+- **A put-off fit follows its placeholder.** `resolvePostponed` skipped a
+  placeholder unified with another hole as "assigned" (`Fin ?n` against
+  `Fin ?n'`), and the bound of `∀ j : Fin 100` stayed open; the skeleton
+  hid it. It now resolves through the hole the placeholder became.
+- **A λ over a proof stays in argument position.** `Render.normalise`
+  stripped every λ over a proof, which made `dite c (fun h => t) (fun _ =>
+  e)` ill-formed and `if h : c then t else e` a misread once the skeleton
+  no longer hid it. It strips a λ only where the renderer writes it as a
+  form.
+- **A gap is not a misread.** A λ over a pattern or a case analysis
+  denotes a metavariable (#41's remaining gap); where unification does not
+  fill it, the formula is reported as not validated, naming the gap, not
+  misread, and not rendered again. The Notation fixture's `logic` theorem
+  shows one, which the skeleton used to accept.
+- **Granularity.** The casts are shown for the whole formula that failed,
+  so a conjunction in the `math` view with one conjunct that needs a cast
+  shows them all; the `prose` view, whose conjuncts are formulas of their
+  own, shows only the one. Showing casts in the failing subterm alone is a
+  refinement left for later. A shown cast inside a call form doubles the
+  parentheses, `f((j : ℕ))`.
+
+What the goldens changed on: the Mathlib pack's floor-and-ceiling sum
+(`(⌊x⌋₊ : ℤ) + (⌈x⌉₊ : ℤ)`) and its coercions theorem (`(q : ℝ) = x`,
+`(m : ℕ) = 1`); the Notation fixture's `binders` theorem (`∃ a : ℕ, ∃ b :
+ℕ, a = b`, the types the text left open) and its `logic` theorem (the gap,
+reported); uktax's `HICBC` definition (`200 · (j : ℤ)`), its `Fin`-bound
+steps (`(j : ℕ) + 1`, `∃ j : ℕ_{<100}`). A new fixture theorem,
+`Notation.casts`, has a formula for each level.
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
@@ -277,7 +347,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | Phase | Work | Exit |
 |---|---|---|
 | 0 | **Gate.** `IMPRIMATUR_VALIDATE_DEBUG=1` on the paper, LLMbda, every example, and the formal-conjectures sweep: count the formulas accepted by skeleton alone and the binders `isProp` decides that the syntactic rule would not; record the counts here. Fixtures for each: a hidden cast, a numeral at ℝ, a chain through a coercion, a `Sort u` binder. | **Done for the sweep's sample, 2026-12-09** (imprimatur-paper `sweep/results/2026-12-09-skeleton.md`, by `sweep/skeleton.py`): 100 statements, 515 formulas, 476 validated, 37 misread, 2 ambiguous; **52 accepted by skeleton alone** (10 %), in 27 statements: 26 casts placed elsewhere (about 22 of them a different proposition, ℕ-division for real division the commonest), 13 variables read as numerals (`OfNat.ofNat N` for `↑N`), 12 open metavariables from a cast's fit put off, 1 `∃` over instance binders. Showing the casts repairs 51 by construction; the one left is a normalisation case for phase A. The about paper has 1 of about 1,077; LLMbda 6 of 345. The `isProp` count and the fixtures are still to do. |
-| A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | Goldens change only on the formulas the gate counted, each reviewed; the sweep's ambiguity and misread counts not worse; the paper's one formula prints its casts. |
+| A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/`. |
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | Audit clean on the examples and the paper; bundle schema bumped; goldens updated. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | Goldens byte-identical; the undecided binders reported, their count as the gate measured. |
 | D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | Goldens byte-identical, or each difference reviewed (brackets on an undecidable chain); extraction time on the paper and LLMbda within 10 %. |
