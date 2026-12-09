@@ -61,6 +61,39 @@ where
       withLocalDeclD f ty fun v =>
         go fs (idx + 1) (subst.push (proj, v) |>.push (.proj structName idx self, v)) lvls
 
+/-- The letters an index of a grammar's list may take, in order; one a
+binder, a category or a metavariable has is passed over. -/
+def indexLetters : List String := ["n", "m", "k", "l"]
+
+/-- A constructor's arguments that are lists of a category (`kids : List
+Reading`), each rendered as the category's elements: under `latex_style
+grammar_lists := dots` as $\mathit{rd}_1, \dots, \mathit{rd}_n$, under
+`overline` as $\overline{\mathit{rd}}$; `names` renders none, so the
+binder's name shows. The element's letter is what a variable of the
+element type would be written as (`varNameT`): the category's under
+`categories := strict`, the binder's name otherwise. A second list primes
+its letter and takes the next index. A list of a type with no category
+keeps its binder name. -/
+def listOverrides (args : Array Expr) : RenderM (Array (FVarId × String)) := do
+  let style := (← read).grammarLists
+  if style == "names" then return #[]
+  let names ← args.mapM fun x => do varName (← x.fvarId!.getUserName)
+  let taken := names ++ (projectCategories (← getEnv)).map (·.2) ++ (← read).metavars.map (·.tex)
+  let mut letters := indexLetters.filter (!taken.contains ·)
+  let mut out : Array (FVarId × String) := #[]
+  for x in args do
+    let ty ← instantiateMVars (← inferType x)
+    let (.const h _, #[elem]) := (ty.getAppFn, ty.getAppArgs) | continue
+    unless h == ``List || h == ``Array do continue
+    let some _ ← categoryLetter? elem | continue
+    let base := (← varNameT (← x.fvarId!.getUserName) elem) ++ String.ofList (List.replicate out.size '\'')
+    let text ← if style == "overline" then pure s!"\\overline\{{base}}" else do
+      let i := letters.head?.getD "n"
+      letters := letters.drop 1
+      pure s!"{base}_\{1}, \\dots, {base}_\{{i}}"
+    out := out.push (x.fvarId!, text)
+  return out
+
 /-- One constructor as an alternative. -/
 def alternative (c : ConstantInfo) : RenderM String := do
   forallTelescope c.type fun xs _ => do
@@ -69,7 +102,10 @@ def alternative (c : ConstantInfo) : RenderM String := do
     let args := xs.extract i.numParams xs.size
     let params := xs.extract 0 i.numParams
     let e := mkAppN (mkAppN (.const c.name (c.levelParams.map .param)) params) args
-    return (← render e).render 100000
+    -- A list of a category is written as its elements (docs/views.md).
+    let overrides ← listOverrides args
+    withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides }) do
+      return (← render e).render 100000
 
 /-- The names a block keeps: all, less any `exclude`d, or only the
 `include`d; names match on their last component, as `rules` matches

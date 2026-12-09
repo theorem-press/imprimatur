@@ -24,6 +24,10 @@ latex_notation Ctx => r"\mathit{Context}"
 latex_notation List.cons t Γ => r"#Γ, #t" prec := 20
 latex_notation lookup Γ i = some t => r"#Γ(#i) = #t" prec := 50
 latex_notation subst e v => r"#e[#v]"
+-- A grammar's list of children: `kids` is written `kids_1, \dots, kids_n`
+-- (`latex_style grammar_lists`), its elements under the loose categories.
+latex_notation Tree.leaf e => r"\lceil #e \rceil"
+latex_notation Tree.node n ks => r"#n[#ks]"
 
 -- Values are written v, and their IsValue premises are left implicit; a
 -- theorem binds such a variable in the predicate, written Val.
@@ -55,6 +59,7 @@ latex_display "Run" := [Run]
 
 latex_category Tm => "e"
 latex_category Ty => r"\tau"
+latex_category Tree => "T"
 
 /-- A custom view (DESIGN §7.3): the names of an inductive's rules, as a list. -/
 @[latex_view "fixture.rulelist"]
