@@ -71,13 +71,9 @@ def sourceOf (root : System.FilePath) (n : Name) : MetaM (Option Source) := do
   let env ← getEnv
   let line := ranges.selectionRange.pos.line
   let some idx := env.getModuleIdxFor? n
-    | -- A constant a notation file defines (`Compat.elaborateNotation`).
+    | -- A constant a notation file defines (`Compat.elaborateNotation`): its
+      -- file as the configuration names it, relative to the document.
       let some (_, path) := (← Compat.notationSources.get).find? (·.1 == n) | return none
-      let abs ← IO.FS.realPath path
-      let rootAbs ← IO.FS.realPath root
-      let pre := rootAbs.toString ++ "/"
-      if abs.toString.startsWith pre then
-        return some { path := (abs.toString.drop pre.length).toString, line }
       return some { path, line }
   let some mod := Compat.moduleName? env idx | return none
   let byModule := "/".intercalate (mod.components.map (·.toString)) ++ ".lean"
