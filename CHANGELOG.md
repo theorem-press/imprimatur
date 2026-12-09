@@ -5,6 +5,9 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- `prose|items=list` sets a conclusion's conjuncts as a `LeanItems` list,
+  one under another, with the labels the sentence would number them by;
+  the sentence is read back and validated as before (docs/prose-items.md).
 - In a grammar, a constructor's argument that is a list of a category is
   written as the category's elements with dots, `name[rd_1, …, rd_n]`,
   read back as one leaf; `latex_style grammar_lists := overline` writes

@@ -371,6 +371,15 @@
 % Prose, and the label of a hypothesis in it.
 \newcommand\LeanProse[1]{#1}
 \newcommand\LeanHyp[1]{(\textup{#1})}
+% The parts of a conclusion as a list (`prose|items=list`): each item's
+% label is written by the layout, `\item[(1)]`, so the numbers are the
+% sentence's. Not a list environment: each item is a hanging line of the
+% sentence's paragraph, so the full stop after \end{LeanItems} follows the
+% last item. A paper may \renewenvironment it.
+\newenvironment{LeanItems}{%
+  \par\begingroup
+  \def\item[##1]{\par\noindent\hangindent=3em\hangafter=1\hspace*{1em}\makebox[2em][l]{##1}\ignorespaces}%
+}{\endgroup}
 % \leanhypref{key}{h}: refers to hypothesis h of the result with key `key`, as
 % its prose view labels it; the prose view labels only hypotheses referred to.
 \NewDocumentCommand\leanhypref{m m}{\LeanHyp{#2}}

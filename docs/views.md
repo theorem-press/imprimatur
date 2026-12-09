@@ -111,8 +111,12 @@ The prose is built in four parts:
   where the paper refers to them: `\leanhypref{key}{h}` in the text prints
   `(h)` and makes the prose view of `key` label `h`. A hypothesis the paper
   never mentions is not labelled.
-- **The conclusion** is numbered when it is a conjunction. `↔` reads "if and
-  only if", and `∃ x, p` reads "there is x such that p".
+- **The conclusion** is numbered when it is a conjunction, `(1)~$…$, (2)~$…$
+  and (3)~$…$`; `prose|items=list` sets the parts one under another instead,
+  in a `LeanItems` list whose labels the layout writes (`\item[(1)]`), so
+  the numbers are the sentence's and a paper's "Part (2)" still holds
+  ([prose-items.md](prose-items.md)). `↔` reads "if and only if", and
+  `∃ x, p` reads "there is x such that p".
 - **A definition** reads "We define …".
 
 ## `rules`: an inductive predicate as inference rules
