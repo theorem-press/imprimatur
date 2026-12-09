@@ -45,5 +45,11 @@ theorem G_eq : G = Grammar.of #[stepProd, atomProd "\\val" "Stlc.Tm", atomProd "
 ```
 
 `Sym`, `Prod` and `Grammar` have decidable equality for this, the
-symbols' by structural recursion so that `decide` evaluates it. The
-imprimatur paper's Example 4.2 is built this way (its docs/step-example.md).
+symbols' by structural recursion so that `decide` evaluates it, and
+`leanSorts` tests for a type variable on a sort's characters, so facts
+about it (`compat`, `expected`, `bind` on given sorts) are proved by
+`decide +kernel` too; the tokenizer, being well-founded, needs `+kernel`
+as well. A constant a notation file defines is listed in the index with
+the project's, and its source is the file as imprimatur.toml names it.
+The imprimatur paper's Example 4.2 is built this way (its
+docs/step-example.md).

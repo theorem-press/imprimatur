@@ -11,8 +11,9 @@ All notable changes to imprimatur are recorded here. Versions follow
   STMT` elaborate to the production of a rule, a namespace's rules'
   productions, the built-in forms, and a conclusion's TeX and atoms; the
   validator's recipe is in the shared module as `atomProd`, `present` and
-  `formulaGrammar`; `Sym`, `Prod` and `Grammar` are decidably equal; a
-  constant a notation file defines has its source there.
+  `formulaGrammar`; `Sym`, `Prod` and `Grammar` are decidably equal, and
+  `leanSorts` computes by `decide`; a constant a notation file defines has
+  its source there and a row in the index with the project's.
 - `grammar` and `grammar|display` take `include=` and `exclude=`, by a
   constructor's or a field's last name, as `rules` does; the core pack
   writes `xs[i]?` and `xs[i]` as `xs[i]`; `STerm.arrow`'s binders carry
