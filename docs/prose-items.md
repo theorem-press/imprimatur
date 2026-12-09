@@ -145,3 +145,27 @@ one does, since the parser never reads the digits.
    so the e2e typesets it.
 5. The paper: `leantheoremlist` in `imprimatur.toml`, Theorem 5.1 under
    it, the "Printing prose" figures regenerated.
+
+## What was built, and where it differs
+
+Built on 2026-12-09, as designed, with these particulars:
+
+- `Concl.conjuncts fs listed`; `itemTok`, `numbered listed i fs`;
+  `Kw.itemsOpen`/`itemsClose`; `Tok.listItem`, printed `\item[(ds)] `
+  and lexed at `listItemOpen`; `parseItems` returns the conjuncts, and
+  `itemsInline`/`itemsListed` wrap them, the listed one requiring
+  `\end{LeanItems}`. The model's `parseItems_rest` is one lemma for both
+  forms, up to any keyword that is not a separator (`parseItems_stop`);
+  `ReadsConcl.conjuncts` relates any two flags.
+- `LeanItems` is not a `list` environment but a run of hanging lines in
+  the sentence's paragraph, so the full stop after `\end{LeanItems}`
+  follows the last item rather than standing alone on a line.
+- The splicer forwards `items` to the view with the other block options
+  (`Apply.itemView`), so `[view=prose, items=list]` is enough; no
+  `latex_style` default was added.
+- `gatherConcl` and `gatherProse` take `listed`; `proseView` takes the
+  view's options.
+- Tests: `extract/layout/*` (the text and the round trip, in
+  `ExtractTest/Unit.lean`), `extract/prose/items-*` on the Notation
+  fixture's `typed` and `witnesses` (the list inside *there is*), its
+  golden, and `Minimal.double_facts` in examples/minimal for the e2e.

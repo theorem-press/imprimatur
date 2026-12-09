@@ -246,8 +246,8 @@ def itemView (cfg : Config) (it : Item) : String :=
     | some n => view ++ ":" ++ n
     | none => view
   -- Options the extractor renders with (DESIGN §9.1), in a fixed order:
-  -- `rules|include=App,Lam`, `math|rule=`.
-  ["include", "exclude", "rule", "def", "forall", "unfold", "names", "types"].foldl (fun v k =>
+  -- `rules|include=App,Lam`, `math|rule=`, `prose|items=list`.
+  ["include", "exclude", "rule", "def", "forall", "unfold", "names", "types", "items"].foldl (fun v k =>
     match it.opts.find? (·.key == k) with
     | some o => v ++ "|" ++ k ++ "=" ++ (",".intercalate ((o.value.splitOn ",").map (·.trimAscii.toString)))
     | none => v) view

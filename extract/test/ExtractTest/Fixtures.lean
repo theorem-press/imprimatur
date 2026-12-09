@@ -57,7 +57,7 @@ def fixtures : Array Fixture := #[
       "Notation.binders", "Notation.project", "Notation.triple", "Notation.long", "Notation.joins", "Notation.typed",
       "Notation.binderRules", "Notation.witnesses", "Notation.hypsOnly", "Notation.bare",
       "Notation.letIn", "Notation.haveIn", "Notation.existsProof"],
-    views := #["math", "prose", "math:named", "math:binders"],
+    views := #["math", "prose", "math:named", "math:binders", "prose|items=list"],
     document := { hypRefs := #[("Notation.project", "hd")] } },
   { dir := "MathlibPack", module := `MathlibPack, strip := #[`MathlibPack],
     keys := #["MathlibPack.types", "MathlibPack.functions", "MathlibPack.arithmetic", "MathlibPack.cards",
@@ -400,6 +400,26 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       ((binders.splitOn "\\LeanVar{Nat → Nat}{f}").length > 1 && (binders.splitOn "\\LeanVar{Prop}{p}").length > 1) binders
     checkEq "extract/notation/no-render-errors"
       (f.keys.filter fun k => ((entry? r.bundle k).bind (·.getObjVal? "errors" |>.toOption)).isSome) #[]
+    -- `prose|items=list`: a conjunction's parts in a `LeanItems` list, with
+    -- the labels the sentence numbers them by, read back clean; the
+    -- sentence itself is as before (docs/prose-items.md).
+    let view (k v : String) : String :=
+      ((entry? r.bundle k).bind fun e => (e.getObjVal? "views" >>= (·.getObjValAs? String v)).toOption).getD ""
+    let problems (k v : String) : Array String :=
+      ((entry? r.bundle k).bind fun e =>
+        (e.getObjVal? "validation" >>= (·.getObjValAs? (Array String) v)).toOption).getD #[]
+    let listed := view "Notation.typed" "prose|items=list"
+    check "extract/prose/items-list"
+      ((listed.splitOn "Then \\begin{LeanItems}\\item[(1)] $").length == 2 &&
+        (listed.splitOn "$ and \\item[(2)] $").length == 2 &&
+        (listed.splitOn "$\\end{LeanItems}.}").length == 2 && (listed.splitOn "(1)~").length == 1) listed
+    check "extract/prose/items-inline"
+      (((view "Notation.typed" "prose").splitOn "Then (1)~$").length == 2) (view "Notation.typed" "prose")
+    check "extract/prose/items-list-exists"
+      (((view "Notation.witnesses" "prose|items=list").splitOn " such that \\begin{LeanItems}\\item[(1)] $").length == 2)
+      (view "Notation.witnesses" "prose|items=list")
+    checkEq "extract/prose/items-list-validated"
+      (problems "Notation.typed" "prose|items=list" ++ problems "Notation.witnesses" "prose|items=list") #[]
   | "Semantics" =>
     -- Displays (`latex_display`): definitions as `lhs ≜ rhs` rows, types as
     -- grammar rows, with their descriptions as slots.

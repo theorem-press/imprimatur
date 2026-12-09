@@ -5,6 +5,9 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- `prose|items=list` sets a conclusion's conjuncts as a `LeanItems` list,
+  one under another, with the labels the sentence would number them by;
+  the sentence is read back and validated as before (docs/prose-items.md).
 - `grammar` and `grammar|display` take `include=` and `exclude=`, by a
   constructor's or a field's last name, as `rules` does; the core pack
   writes `xs[i]?` and `xs[i]` as `xs[i]`; `STerm.arrow`'s binders carry

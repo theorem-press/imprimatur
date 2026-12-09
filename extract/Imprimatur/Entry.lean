@@ -434,7 +434,7 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
         let act : Render.Ctx → MetaM String := fun ctx => do
           let c ← if spec.opts.any (·.1 == "unfold") then (Views.unfoldConst c).run ctx else pure c
           if base == "math" then (Views.mathViewWith c s.width spec.opts).run ctx
-          else (Views.proseView c s.width).run ctx
+          else (Views.proseView c s.width spec.opts).run ctx
         let (res, ps) ← run act
         validation := validation.push (other, ps)
         match res with

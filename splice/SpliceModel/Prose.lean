@@ -53,7 +53,8 @@ theorem kwAt_kw (k : Kw) (s : List Char) : kwAt (kwText k ++ s) = some k := by
 /-- The lexer reads a keyword. -/
 theorem lexGo_kw (k : Kw) (s : List Char) (acc : List Tok) :
     lexGo (kwText k ++ s) acc = lexGo s (.kw k :: acc) := by
-  cases k <;> (conv => lhs; unfold lexGo) <;> simp [kwText, kwAt, kws, labelOpen, List.find?, List.isPrefixOf]
+  cases k <;> (conv => lhs; unfold lexGo) <;>
+    simp [kwText, kwAt, kws, labelOpen, listItemOpen, List.find?, List.isPrefixOf]
 
 /-- The lexer reads a formula. -/
 theorem lexGo_formula {f : List Char} (hf : '$' ∉ f) (s : List Char) (acc : List Tok) :
@@ -83,6 +84,20 @@ theorem lexGo_label {n : List Char} (hn : '}' ∉ n) (s : List Char) (acc : List
   rw [h8, takeWhile_until (not_mem_all hn) (by decide), List.drop_left]
   simp
 
+/-- The lexer reads a list's item. -/
+theorem lexGo_listItem {ds : List Char} (hne : ds ≠ []) (hd : ')' ∉ ds) (s : List Char) (acc : List Tok) :
+    lexGo (listItemOpen ++ ds ++ ')' :: ']' :: ' ' :: s) acc = lexGo s (.listItem ds :: acc) := by
+  have hopen : listItemOpen = ['\\', 'i', 't', 'e', 'm', '[', '('] := by decide
+  have h6 : ∀ l : List Char, List.drop 6 ('i' :: 't' :: 'e' :: 'm' :: '[' :: '(' :: l) = l :=
+    fun _ => rfl
+  have hlab : ∀ l : List Char, labelOpen.isPrefixOf ('\\' :: 'i' :: 't' :: 'e' :: 'm' :: '[' :: '(' :: l) = false :=
+    fun _ => by simp [labelOpen, List.isPrefixOf]
+  conv => lhs; unfold lexGo
+  simp only [hopen, List.cons_append, List.nil_append, ↓reduceIte, Char.reduceEq, hlab,
+    Bool.false_eq_true, List.isPrefixOf, BEq.rfl, Bool.and_self]
+  rw [h6, takeWhile_until (not_mem_all hd) (by decide), List.drop_left]
+  simp [hne]
+
 /-- A token the lexer can read back: a formula with no dollar, a label with
 no closing brace, an item number with a digit and no closing parenthesis. -/
 def TokWF : Tok → Prop
@@ -90,6 +105,7 @@ def TokWF : Tok → Prop
   | .formula f => '$' ∉ f
   | .label n => '}' ∉ n
   | .item ds => ds ≠ [] ∧ ')' ∉ ds
+  | .listItem ds => ds ≠ [] ∧ ')' ∉ ds
 
 theorem lexGo_tok {t : Tok} (h : TokWF t) (s : List Char) (acc : List Tok) :
     lexGo (tokChars t ++ s) acc = lexGo s (t :: acc) := by
@@ -98,6 +114,7 @@ theorem lexGo_tok {t : Tok} (h : TokWF t) (s : List Char) (acc : List Tok) :
   | formula f => simp only [tokChars, List.cons_append, List.append_assoc]; exact lexGo_formula h s acc
   | label n => simp only [tokChars, List.append_assoc, List.cons_append]; exact lexGo_label h s acc
   | item ds => simp only [tokChars, List.cons_append, List.append_assoc]; exact lexGo_item h.1 h.2 s acc
+  | listItem ds => simp only [tokChars, List.append_assoc, List.cons_append]; exact lexGo_listItem h.1 h.2 s acc
 
 theorem printToks_cons (t : Tok) (ts : List Tok) : printToks (t :: ts) = tokChars t ++ printToks ts := by
   simp [printToks]
@@ -363,27 +380,39 @@ theorem parseHyps_all : ∀ (hs : List (Hyp (List Char))) (h : Hyp (List Char)) 
       rw [(parseHyps_hyp h _ acc).1, ih]
       simp
 
-/-- The conjuncts after the first are read back. -/
-theorem parseItems_rest : ∀ (fs : List (List Char)) (i : Nat) (acc : List (List Char)),
-    parseItems acc (andRestToks (numbered i fs) ++ [.kw .endK]) = (.conjuncts (acc.reverse ++ fs), [.kw .endK])
-  | [], _, acc => by simp [numbered, andRestToks, parseItems]
-  | [f], i, acc => by simp [numbered, andRestToks, parseItems]
-  | f :: f' :: fs, i, acc => by
-    have ih := parseItems_rest (f' :: fs) (i + 1) (f :: acc)
-    simp only [numbered, andRestToks, List.cons_append, List.nil_append] at ih ⊢
-    simp only [parseItems]
-    rw [ih]
-    simp
+/-- No conjunct is read at a keyword that is not a separator. -/
+theorem parseItems_stop (acc : List (List Char)) (k : Kw) (ts : List Tok) (h₁ : k ≠ .comma) (h₂ : k ≠ .andK) :
+    parseItems acc (.kw k :: ts) = (acc.reverse, .kw k :: ts) := by
+  cases k <;> simp [parseItems] at h₁ h₂ ⊢
+
+/-- The conjuncts after the first are read back, in the sentence or
+listed, up to the keyword after them. -/
+theorem parseItems_rest (l : Bool) : ∀ (fs : List (List Char)) (i : Nat) (acc : List (List Char)) (k : Kw)
+    (ts : List Tok), k ≠ .comma → k ≠ .andK →
+    parseItems acc (andRestToks (numbered l i fs) ++ .kw k :: ts) = (acc.reverse ++ fs, .kw k :: ts)
+  | [], _, acc, k, ts, h₁, h₂ => by simp [numbered, andRestToks, parseItems_stop acc k ts h₁ h₂]
+  | [f], i, acc, k, ts, h₁, h₂ => by
+    cases l <;> simp [numbered, itemTok, andRestToks, parseItems, parseItems_stop _ k ts h₁ h₂]
+  | f :: f' :: fs, i, acc, k, ts, h₁, h₂ => by
+    have ih := parseItems_rest l (f' :: fs) (i + 1) (f :: acc) k ts h₁ h₂
+    cases l <;> simp only [numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andRestToks, List.cons_append,
+      List.nil_append] at ih ⊢ <;> simp only [parseItems] <;> rw [ih] <;> simp
 
 /-- A conclusion is read back. -/
 theorem parseConcl_concl : ∀ {c : Concl (List Char)}, c.Plain →
     parseConcl (conclToks c ++ [.kw .endK]) = some (c, [.kw .endK])
   | .formula f, _ => by simp [conclToks, parseConcl]
-  | .conjuncts [], h => absurd rfl h.1
-  | .conjuncts (f :: fs), _ => by
-    simp only [conclToks, numbered, andToks_cons, List.cons_append, List.nil_append, parseConcl]
-    rw [parseItems_rest]
-    simp
+  | .conjuncts [] _, h => absurd rfl h.1
+  | .conjuncts (f :: fs) false, _ => by
+    simp only [conclToks, numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andToks_cons, List.cons_append,
+      List.nil_append, parseConcl]
+    rw [parseItems_rest false fs 2 [f] .endK [] (by decide) (by decide)]
+    simp [itemsInline]
+  | .conjuncts (f :: fs) true, _ => by
+    simp only [conclToks, numbered, itemTok, ↓reduceIte, andToks_cons, List.cons_append, List.nil_append,
+      List.append_assoc, parseConcl]
+    rw [parseItems_rest true fs 2 [f] .itemsClose [.kw .endK] (by decide) (by decide)]
+    simp [itemsListed]
   | .iff lhs rhs, _ => by simp [conclToks, parseConcl]
   | .exists_ w body, h => by
     simp only [conclToks, List.cons_append, parseConcl, afterSuch]
@@ -398,8 +427,9 @@ theorem conclToks_head : ∀ {c : Concl (List Char)}, c.Plain → ∀ (rest : Li
     (∀ ts, conclToks c ++ rest ≠ .kw .letK :: ts) ∧ (∀ ts, conclToks c ++ rest ≠ .kw .assumeK :: ts) ∧
     (∀ ts, conclToks c ++ rest ≠ .kw .weDefine :: ts)
   | .formula f, _, rest => by simp [conclToks]
-  | .conjuncts [], h, _ => absurd rfl h.1
-  | .conjuncts (f :: fs), _, rest => by simp [conclToks, numbered, andToks_cons]
+  | .conjuncts [] _, h, _ => absurd rfl h.1
+  | .conjuncts (f :: fs) false, _, rest => by simp [conclToks, numbered, itemTok, andToks_cons]
+  | .conjuncts (f :: fs) true, _, rest => by simp [conclToks]
   | .iff lhs rhs, _, rest => by simp [conclToks]
   | .exists_ w body, _, rest => by simp [conclToks]
 
@@ -418,6 +448,7 @@ theorem parseStatement_default {l : List Tok} (h1 : ∀ ts, l ≠ .kw .letK :: t
         | exact absurd rfl (h2 ts)
     | formula _ => rfl
     | label _ => rfl
+    | listItem _ => rfl
     | item _ => rfl
 
 /-- A theorem's sentence is read back from its tokens. -/
@@ -477,6 +508,7 @@ theorem parseProse_proseToks : ∀ {p : Prose (List Char)}, p.Plain → parsePro
         all_goals simp [parseProse, hp]
       | formula f => simp [parseProse, hp]
       | label n => simp [parseProse, hp]
+      | listItem _ => simp [parseProse, hp]
       | item ds => simp [parseProse, hp]
 
 /-! ## Plain sentences print well-formed tokens -/
@@ -561,8 +593,12 @@ theorem wf_hypToks {h : Hyp (List Char)} (hh : h.Plain) : ∀ t ∈ hypToks h, T
     · exact hl
     · exact hf
 
-theorem wf_numbered : ∀ {fs : List (List Char)} (i : Nat), (∀ f ∈ fs, '$' ∉ f) →
-    ∀ x ∈ numbered i fs, ∀ t ∈ x, TokWF t
+/-- An item's number, in the sentence or listed, is read back. -/
+theorem wf_itemTok (l : Bool) (i : Nat) : TokWF (itemTok l (decimal i)) := by
+  cases l <;> simp only [itemTok, Bool.false_eq_true, ↓reduceIte] <;> exact decimal_wf i
+
+theorem wf_numbered (l : Bool) : ∀ {fs : List (List Char)} (i : Nat), (∀ f ∈ fs, '$' ∉ f) →
+    ∀ x ∈ numbered l i fs, ∀ t ∈ x, TokWF t
   | [], _, _ => by simp [numbered]
   | f :: fs, i, h => by
     intro x hx
@@ -571,16 +607,23 @@ theorem wf_numbered : ∀ {fs : List (List Char)} (i : Nat), (∀ f ∈ fs, '$' 
     · intro t ht
       simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
       rcases ht with rfl | rfl
-      · exact decimal_wf i
+      · exact wf_itemTok l i
       · exact h f (by simp)
-    · exact wf_numbered (i + 1) (fun y hy => h y (by simp [hy])) x hx
+    · exact wf_numbered l (i + 1) (fun y hy => h y (by simp [hy])) x hx
 
 theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclToks c, TokWF t
   | .formula f, h => by
     intro t ht
     simp only [conclToks, List.mem_cons, List.not_mem_nil, or_false] at ht
     subst ht; exact h
-  | .conjuncts fs, h => wf_andToks (wf_numbered 1 h.2)
+  | .conjuncts fs false, h => wf_andToks (wf_numbered false 1 h.2)
+  | .conjuncts fs true, h => by
+    intro t ht
+    simp only [conclToks, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | ht | rfl
+    · trivial
+    · exact wf_andToks (wf_numbered true 1 h.2) t ht
+    · trivial
   | .iff a b, h => by
     intro t ht
     simp only [conclToks, List.mem_cons, List.not_mem_nil, or_false] at ht

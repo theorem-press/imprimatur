@@ -346,21 +346,22 @@ def mathViewWith (c : ConstantInfo) (width : Nat) (opts : Array (String × Strin
 def formulaChars (e : Expr) : RenderM (List Char) := do
   return ((← render e).render 100000).toList
 
-/-- A conclusion in words (`Layout.Concl`): conjuncts are numbered, `↔`
+/-- A conclusion in words (`Layout.Concl`): conjuncts are numbered, in
+the sentence or, `listed` (`prose|items=list`), one under another; `↔`
 reads "if and only if", and `∃ x, p` reads "there is x such that p". -/
-partial def gatherConcl (concl : Expr) : RenderM (Layout.Concl (List Char)) := do
-  if let some e := unLet? concl then return ← gatherConcl e
+partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderM (Layout.Concl (List Char)) := do
+  if let some e := unLet? concl then return ← gatherConcl e listed
   if concl.isAppOfArity ``Exists 2 then
     if let .lam n t b bi := concl.appArg! then
       -- `∃ h : p, q` over a proof the body does not mention is `p ∧ q`, not
       -- "there is h such that q".
-      if (← isProp t) && !b.hasLooseBVar 0 then return ← gatherConcl (mkAnd t b)
+      if (← isProp t) && !b.hasLooseBVar 0 then return ← gatherConcl (mkAnd t b) listed
       return ← withLocalDecl n bi t fun x => do
         let body := b.instantiate1 x
-        return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl body)
+        return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl body listed)
   let cs := conjuncts concl
   if cs.size > 1 then
-    return .conjuncts (← cs.toList.mapM formulaChars)
+    return .conjuncts (← cs.toList.mapM formulaChars) listed
   if concl.isAppOfArity ``Iff 2 then
     return .iff (← formulaChars concl.appFn!.appArg!) (← formulaChars concl.appArg!)
   return .formula (← formulaChars concl)
@@ -368,7 +369,7 @@ partial def gatherConcl (concl : Expr) : RenderM (Layout.Concl (List Char)) := d
 /-- What the `prose` view of a constant says (`Layout.Prose`): the formulas
 of its sentence, each rendered, and which part each plays. The layout,
 `Layout.proseLayout`, sets them out; `proseView` is the two together. -/
-def gatherProse (c : ConstantInfo) : RenderM (Layout.Prose (List Char)) := do
+def gatherProse (c : ConstantInfo) (listed : Bool := false) : RenderM (Layout.Prose (List Char)) := do
   unless c matches .thmInfo _ | .axiomInfo _ do
     return .define ((← mathDoc c).render 100000).toList
   statementParts c.type fun vars hyps concl => withConventions hyps fun hyps => do
@@ -402,7 +403,7 @@ def gatherProse (c : ConstantInfo) : RenderM (Layout.Prose (List Char)) := do
       let label := if n.hasMacroScopes || n.isAnonymous || !referred then none else
         some (TeX.escape name).toList
       hs := hs.push { label, formula := ← formulaChars h }
-    return .statement { vars := gs.toList, hyps := hs.toList, concl := ← gatherConcl concl }
+    return .statement { vars := gs.toList, hyps := hs.toList, concl := ← gatherConcl concl listed }
 
 /-- The formulas of a sentence, for a report. -/
 private def proseFormulas : Layout.Prose (List Char) → List (List Char)
@@ -413,7 +414,7 @@ private def proseFormulas : Layout.Prose (List Char) → List (List Char)
 where
   conclFormulas : Layout.Concl (List Char) → List (List Char)
     | .formula f => [f]
-    | .conjuncts fs => fs
+    | .conjuncts fs _ => fs
     | .iff l r => [l, r]
     | .exists_ w body => w :: conclFormulas body
 
@@ -421,10 +422,11 @@ where
 the sentence back only when it is plain (`Layout.Prose.Plain`: no dollar in
 a formula, no comma-space in a name, no `\in` among a group's names, no
 closing brace in a label), so a sentence that is not plain is reported as
-not validated (DESIGN §18.4), where the formulas are. -/
-def proseView (c : ConstantInfo) (width : Nat) : RenderM String := do
+not validated (DESIGN §18.4), where the formulas are. `items=list` sets a
+conjunction's parts as a list (docs/prose-items.md). -/
+def proseView (c : ConstantInfo) (width : Nat) (opts : Array (String × String) := #[]) : RenderM String := do
   let _ := width
-  let pr ← gatherProse c
+  let pr ← gatherProse c (opts.any (· == ("items", "list")))
   if let some problems := (← read).problems then
     unless pr.plain do
       -- Reported without the links' wrappers, as the reader sees the formula.
