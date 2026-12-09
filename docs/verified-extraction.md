@@ -158,6 +158,30 @@ above, each taken because a run asked for it:
   refinement left for later. A shown cast inside a call form doubles the
   parentheses, `f((j : ℕ))`.
 
+- **Bottom-up where Lean is bidirectional.** An ascription `(N : ℝ)` on
+  a bound `N` whose type nothing had fixed yet made `N` real, where a
+  later use `F N` with `F : ℕ → ℕ` makes it a natural; it is now put off
+  until the fits put off have fixed what they can, and resolved in the
+  order met. A λ whose binder's type nothing in the body fixes, which Lean
+  would take from the type expected where the λ stands, gets its type
+  written at level 1 (a typed λ form in the grammar). A text with no
+  well-typed reading is retried with the casts shown, not reported at
+  once. An `∃` binder over a class is a local instance.
+
+**The sample, with the casts shown** (`sweep/results/2026-12-10-casts-shown.md`
+in the paper repo): of 515 formulas, 495 validated, 18 misread, 2
+ambiguous, against 476, 37 and 2 before; 57 formulas are rendered at
+level 1 and 7 at level 2; of the 52 the skeleton alone accepted, 47
+validate and 5 do not; 24 formulas that were misread or ambiguous before
+validate now, since the instances the text leaves open are tried once an
+argument has a head constant to search by, and defaulted as Lean defaults
+them. The five left (three statements) are follow-ups in the denotation:
+a rule whose binder is in a λ of its pattern (`lim_{N → ∞} F N / N`)
+resolves the use that fixes the binder's type in a scope of its own,
+so the ascription after it sees the type open; a product chain whose
+operands are put off against each other; and an `∃` over instance
+binders whose two terms print alike and still differ.
+
 What the goldens changed on: the Mathlib pack's floor-and-ceiling sum
 (`(⌊x⌋₊ : ℤ) + (⌈x⌉₊ : ℤ)`) and its coercions theorem (`(q : ℝ) = x`,
 `(m : ℕ) = 1`); the Notation fixture's `binders` theorem (`∃ a : ℕ, ∃ b :
@@ -347,7 +371,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | Phase | Work | Exit |
 |---|---|---|
 | 0 | **Gate.** `IMPRIMATUR_VALIDATE_DEBUG=1` on the paper, LLMbda, every example, and the formal-conjectures sweep: count the formulas accepted by skeleton alone and the binders `isProp` decides that the syntactic rule would not; record the counts here. Fixtures for each: a hidden cast, a numeral at ℝ, a chain through a coercion, a `Sort u` binder. | **Done for the sweep's sample, 2026-12-09** (imprimatur-paper `sweep/results/2026-12-09-skeleton.md`, by `sweep/skeleton.py`): 100 statements, 515 formulas, 476 validated, 37 misread, 2 ambiguous; **52 accepted by skeleton alone** (10 %), in 27 statements: 26 casts placed elsewhere (about 22 of them a different proposition, ℕ-division for real division the commonest), 13 variables read as numerals (`OfNat.ofNat N` for `↑N`), 12 open metavariables from a cast's fit put off, 1 `∃` over instance binders. Showing the casts repairs 51 by construction; the one left is a normalisation case for phase A. The about paper has 1 of about 1,077; LLMbda 6 of 345. The `isProp` count and the fixtures are still to do. |
-| A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/`. |
+| A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/2026-12-10-casts-shown.md`: 495 of 515 validated, against 476 before. |
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | Audit clean on the examples and the paper; bundle schema bumped; goldens updated. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | Goldens byte-identical; the undecided binders reported, their count as the gate measured. |
 | D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | Goldens byte-identical, or each difference reviewed (brackets on an undecidable chain); extraction time on the paper and LLMbda within 10 %. |
