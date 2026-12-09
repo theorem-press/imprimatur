@@ -36,6 +36,21 @@ unsafe def importPrivate (modules : Array Name) : IO Environment := do
 def moduleName? (env : Environment) (idx : ModuleIdx) : Option Name :=
   env.header.moduleNames[idx.toNat]?
 
+/-- The constants the notation files define, each with the file that
+defines it: they are elaborated, not imported, so the environment names no
+module for them, and `Entry.sourceOf` finds their source here. -/
+initialize notationSources : IO.Ref (Array (Name × String)) ← IO.mkRef #[]
+
+/-- Record the constants `env` holds in its own module that `seen` does
+not, as defined by `path`. -/
+def recordNotationSources (env : Environment) (seen : NameSet) (path : String) : IO NameSet := do
+  let mut seen := seen
+  for (n, _) in env.constants.map₂.toList do
+    unless seen.contains n do
+      seen := seen.insert n
+      notationSources.modify (·.push (n, path))
+  return seen
+
 /-- Elaborate notation files in-process (DESIGN §6.3 A, spike S1). The first
 is elaborated after `import` lines for `modules`; each later file continues
 in the environment the previous one left, so its `import`s must already be
@@ -53,6 +68,7 @@ unsafe def elaborateNotation (paths : Array System.FilePath) (modules : Array Na
   -- From v4.31, `runFrontend` turns initializer execution off (spike S1).
   enableInitializersExecution
   let mut env := env
+  let mut seen ← recordNotationSources env {} first.toString
   for path in paths[1:] do
     let text ← IO.FS.readFile path
     let inputCtx := Parser.mkInputContext text path.toString
@@ -67,6 +83,7 @@ unsafe def elaborateNotation (paths : Array System.FilePath) (modules : Array Na
     if st.commandState.messages.hasErrors then
       throw (IO.userError s!"{path} has errors (shown above)")
     env := st.commandState.env
+    seen ← recordNotationSources env seen path.toString
     enableInitializersExecution
   return env
 

@@ -763,6 +763,276 @@
         "rules|exclude=beta": "\\begin{mathpar}\n\n\\inferrule[T-App]\n  {\n    \\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}} : \\LeanVar{Ty}{t_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{t_{2}} \\\\\n    \\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{1}}\n  }\n  { \\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{2}} }\n\n\\and\n\n\\rulelabel{AppLeft}{($\\longrightarrow$-App Left)}%\n\\inferrule[($\\longrightarrow$-App Left)]\n  {\n    \\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\n  }\n  { \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}} }\n\n\\end{mathpar}",
         "rules|include=beta,app_right": "\\begin{mathpar}\n\n\\rulelabel{Beta}{($\\longrightarrow$-Beta)}%\n\\inferrule[($\\longrightarrow$-Beta)]\n  { }\n  { (\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e})\\; \\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}\\LeanRef{subst}{[}\\LeanVar{Tm}{\\val}\\LeanRef{subst}{]} }\n\n\\end{mathpar}"
       }
+    },
+    "stepAtoms": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "stepAtoms",
+      "doc": "Its atoms: the value and the term.",
+      "errors": {
+        "grammar": "the grammar view needs an inductive type",
+        "grammar|display": "stepAtoms is not an inductive type",
+        "grammar|display|exclude=len": "stepAtoms is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
+        "rules": "the rules view needs an inductive predicate or a constructor",
+        "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
+        "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
+      },
+      "kind": "definition",
+      "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\mathrm", "\\text", "\\textbackslash", "\\textsf"],
+      "sigHash": "6becde7ea5b349d4189f0217ba4142dd6a1345d8a0f53e5905c233cad449dccc",
+      "sorry": false,
+      "source": {
+        "line": 86,
+        "path": "Semantics/Paper.lean"
+      },
+      "stmtHash": "e500640511668546ea30cddba9900e74651e4810ffcf50bc9853bed3a5e2400b",
+      "validation": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [],
+        "math|forall=": [],
+        "math|names=full": [],
+        "math|rule=": []
+      },
+      "views": {
+        "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepAtoms} \\;\\deq\\; \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}{\\leanslot{stepAtoms}{Its atoms: the value and the term}}\n\\end{LeanDisplay}",
+        "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepAtoms} \\in \\LeanMathConst{Array}\\,\\LeanMathConst{Imprimatur.Validate.Prod}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepAtoms} \\;\\deq\\; \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}{\\leanslot{stepAtoms}{Its atoms: the value and the term}}\n\\end{LeanDisplay}",
+        "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepAtoms} \\;\\deq\\; \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}{\\leanslot{stepAtoms}{Its atoms: the value and the term}}\n\\end{LeanDisplay}",
+        "fixture.rulelist": "\\textsf{stepAtoms}",
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{stepAtoms} : \\LeanConst{Array} \\LeanConst{Imprimatur.Validate.Prod}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{stepAtoms} &= \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})\\end{aligned}}",
+        "math|forall=": "\\LeanMath{\\LeanMathConst{Array}\\,\\LeanMathConst{Imprimatur.Validate.Prod}}",
+        "math|names=full": "\\LeanMath{\\LeanMathConst{stepAtoms} \\LeanBreak \\mathrel{:=} \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}",
+        "math|rule=": "\\LeanMath{\\LeanMathConst{stepAtoms} \\LeanBreak \\mathrel{:=} \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Its atoms: the value and the term.}"
+      }
+    },
+    "stepGrammar": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 41,
+        "untrusted": []
+      },
+      "decl": "stepGrammar",
+      "doc": "The grammar the validator builds for the step: the one rule whose\ntokens occur, and the two atoms.",
+      "errors": {
+        "grammar": "the grammar view needs an inductive type",
+        "grammar|display": "stepGrammar is not an inductive type",
+        "grammar|display|exclude=len": "stepGrammar is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
+        "rules": "the rules view needs an inductive predicate or a constructor",
+        "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
+        "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
+      },
+      "kind": "definition",
+      "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\textsf"],
+      "sigHash": "9a9d16d9e0faa7bd9d89a61f33d25f0069e10002c34d37171e65a94c3b985f16",
+      "sorry": false,
+      "source": {
+        "line": 91,
+        "path": "Semantics/Paper.lean"
+      },
+      "stmtHash": "70feed9f857901e3e0186785bc214c8297bf84b1e7e7353527969fbb15ffdd80",
+      "validation": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [],
+        "math|forall=": [],
+        "math|names=full": [],
+        "math|rule=": []
+      },
+      "views": {
+        "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepGrammar} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}{\\leanslot{stepGrammar}{The grammar the validator builds for the step: the one rule whose tokens occur, and the two atoms}}\n\\end{LeanDisplay}",
+        "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepGrammar} \\in \\LeanMathConst{Imprimatur.Validate.Grammar}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepGrammar} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}{\\leanslot{stepGrammar}{The grammar the validator builds for the step: the one rule whose tokens occur, and the two atoms}}\n\\end{LeanDisplay}",
+        "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepGrammar} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}{\\leanslot{stepGrammar}{The grammar the validator builds for the step: the one rule whose tokens occur, and the two atoms}}\n\\end{LeanDisplay}",
+        "fixture.rulelist": "\\textsf{stepGrammar}",
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{stepGrammar} : \\LeanConst{Imprimatur.Validate.Grammar}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{stepGrammar} &= \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})\\end{aligned}}",
+        "math|forall=": "\\LeanMath{\\LeanMathConst{Imprimatur.Validate.Grammar}}",
+        "math|names=full": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak \\mathrel{:=} \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}",
+        "math|rule=": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak \\mathrel{:=} \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The grammar the validator builds for the step: the one rule whose\ntokens occur, and the two atoms.}"
+      }
+    },
+    "stepGrammar_eq": {
+      "axioms": ["Classical.choice", "Quot.sound", "propext"],
+      "cone": {
+        "reasons": {},
+        "size": 43,
+        "untrusted": []
+      },
+      "decl": "stepGrammar_eq",
+      "doc": "The validator's grammar for the step is the rule and the two atoms: of\nthe twelve rules of `Stlc` and the built-in forms, one has all its tokens\nin the formula.",
+      "errors": {
+        "clauses": "stepGrammar_eq has no equations: the clauses view shows definitions",
+        "clauses|types=": "stepGrammar_eq has no equations: the clauses view shows definitions",
+        "clauses|types=size": "stepGrammar_eq has no equations: the clauses view shows definitions",
+        "grammar": "the grammar view needs an inductive type",
+        "grammar|display": "stepGrammar_eq is not an inductive type",
+        "grammar|display|exclude=len": "stepGrammar_eq is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
+        "rules": "the rules view needs an inductive predicate or a constructor",
+        "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
+        "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
+      },
+      "kind": "theorem",
+      "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanString", "\\inferrule", "\\leanmetasource", "\\mathrm", "\\text", "\\textbackslash", "\\textsf"],
+      "sigHash": "303121c6ba1bd45d9a6d29e14c172fddfc842032a0fa8a61c96f7b511516b4bc",
+      "sorry": false,
+      "source": {
+        "line": 101,
+        "path": "Semantics/Paper.lean"
+      },
+      "stmtHash": "16d895384b2d8da9cc4eef774e20bc3d96d35b4f9bcc3b88f855222b166f66ce",
+      "validation": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [],
+        "math|forall=": [],
+        "math|names=full": [],
+        "math|rule=": []
+      },
+      "views": {
+        "fixture.rulelist": "\\textsf{stepGrammar_eq}",
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{stepGrammar\\_eq} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{stepGrammar} =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Imprimatur.Validate.Grammar.of}\\LeanNewline\n\\LeanIndent{6}\\#[\\LeanConst{stepProd}, \\LeanConst{Imprimatur.Validate.atomProd} \\LeanString{\"\\textbackslash{}\\textbackslash{}val\"} \\LeanString{\"Stlc.Tm\"},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{Imprimatur.Validate.atomProd} \\LeanString{\"e\"} \\LeanString{\"Stlc.Tm\"}]}",
+        "math|def=": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}",
+        "math|forall=": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}",
+        "math|names=full": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}",
+        "math|rule=": "\\LeanMath{\\inferrule{}{\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The validator's grammar for the step is the rule and the two atoms: of\nthe twelve rules of \\LeanCodeInline{Stlc} and the built-in forms, one has all its tokens\nin the formula.}"
+      }
+    },
+    "stepProd": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 8,
+        "untrusted": []
+      },
+      "decl": "stepProd",
+      "doc": "The production of reduction's rule.",
+      "errors": {
+        "grammar": "the grammar view needs an inductive type",
+        "grammar|display": "stepProd is not an inductive type",
+        "grammar|display|exclude=len": "stepProd is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
+        "rules": "the rules view needs an inductive predicate or a constructor",
+        "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
+        "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
+      },
+      "kind": "definition",
+      "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\mathrm", "\\text", "\\textbackslash", "\\textsf"],
+      "sigHash": "611f99ec9c55980d5f331b27292540929c233df64e5041e92729ba6eb52920df",
+      "sorry": false,
+      "source": {
+        "line": 74,
+        "path": "Semantics/Paper.lean"
+      },
+      "stmtHash": "348d81fd51ea7e166f55a2c3012e0dd8876599d954333be397935e8d5a7ee3a0",
+      "validation": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [],
+        "math|forall=": [],
+        "math|names=full": [],
+        "math|rule=": []
+      },
+      "views": {
+        "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepProd} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}{\\leanslot{stepProd}{The production of reduction's rule}}\n\\end{LeanDisplay}",
+        "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepProd} \\in \\LeanMathConst{Imprimatur.Validate.Prod}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepProd} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}{\\leanslot{stepProd}{The production of reduction's rule}}\n\\end{LeanDisplay}",
+        "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepProd} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}{\\leanslot{stepProd}{The production of reduction's rule}}\n\\end{LeanDisplay}",
+        "fixture.rulelist": "\\textsf{stepProd}",
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{stepProd} : \\LeanConst{Imprimatur.Validate.Prod}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{stepProd} &= \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))\\end{aligned}}",
+        "math|forall=": "\\LeanMath{\\LeanMathConst{Imprimatur.Validate.Prod}}",
+        "math|names=full": "\\LeanMath{\\LeanMathConst{stepProd} \\LeanBreak \\mathrel{:=} \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}",
+        "math|rule=": "\\LeanMath{\\LeanMathConst{stepProd} \\LeanBreak \\mathrel{:=} \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The production of reduction's rule.}"
+      }
+    },
+    "stepTeX": {
+      "axioms": [],
+      "cone": {
+        "reasons": {},
+        "size": 1,
+        "untrusted": []
+      },
+      "decl": "stepTeX",
+      "doc": "The TeX of a step between a value and a term, its wrappers included.",
+      "errors": {
+        "grammar": "the grammar view needs an inductive type",
+        "grammar|display": "stepTeX is not an inductive type",
+        "grammar|display|exclude=len": "stepTeX is not an inductive type",
+        "grammar|exclude=unit": "the grammar view needs an inductive type",
+        "rules": "the rules view needs an inductive predicate or a constructor",
+        "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
+        "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
+      },
+      "kind": "definition",
+      "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\text", "\\textbackslash", "\\textsf"],
+      "sigHash": "f325931d6ce7bce70b7ea3f541c3a556f5f470f4644611066df37e724153d995",
+      "sorry": false,
+      "source": {
+        "line": 83,
+        "path": "Semantics/Paper.lean"
+      },
+      "stmtHash": "2201e12080e9f811eabb8fd54d0da99fc3194d4308eea9c8a87e77f702a202fc",
+      "validation": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [],
+        "math|forall=": [],
+        "math|names=full": [],
+        "math|rule=": []
+      },
+      "views": {
+        "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepTeX} \\;\\deq\\; \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}{\\leanslot{stepTeX}{The TeX of a step between a value and a term, its wrappers included}}\n\\end{LeanDisplay}",
+        "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepTeX} \\in \\LeanMathConst{String}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepTeX} \\;\\deq\\; \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}{\\leanslot{stepTeX}{The TeX of a step between a value and a term, its wrappers included}}\n\\end{LeanDisplay}",
+        "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepTeX} \\;\\deq\\; \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}{\\leanslot{stepTeX}{The TeX of a step between a value and a term, its wrappers included}}\n\\end{LeanDisplay}",
+        "fixture.rulelist": "\\textsf{stepTeX}",
+        "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{stepTeX} : \\LeanConst{String}}",
+        "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{stepTeX} &= \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}\\end{aligned}}",
+        "math|forall=": "\\LeanMath{\\LeanMathConst{String}}",
+        "math|names=full": "\\LeanMath{\\LeanMathConst{stepTeX} \\LeanBreak \\mathrel{:=} \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}",
+        "math|rule=": "\\LeanMath{\\LeanMathConst{stepTeX} \\LeanBreak \\mathrel{:=} \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{The TeX of a step between a value and a term, its wrappers included.}"
+      }
     }
   },
   "producer": {
