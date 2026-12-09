@@ -67,16 +67,35 @@ def option : String → String
   | "Option(Option(Nat))" => "Option(Option(Option(Nat)))"
   | _ => "Option(*)"
 
+/-- The sort bound to `?α` in `env`, or `*` when none is. -/
+def alpha (env : Env) : String := ((env.find? (·.1 == "?α")).map (·.2)).getD "*"
+
+/-- Sorts compatible: any sort where any is expected, a sort where it is
+itself expected, and where `Option(?α)` is, the `Option`s of the sorts the
+counterexample meets, or of any sort. -/
+def compat (s s' : String) : Bool :=
+  s' == "*" || s == s' ||
+    (s == "Option(?α)" && [option "Nat", option (option "Nat"), option (option (option "Nat")), "Option(*)"].contains s')
+
+/-- What a hole expects: `?α` is what the environment binds it to,
+`Option(?α)` the `Option` of that, and any other sort itself. -/
+def expected (env : Env) : String → String
+  | "?α" => alpha env
+  | "Option(?α)" => option (alpha env)
+  | s => s
+
+/-- Filling a hole of sort `?α` binds it to the filler's sort; any other
+sort binds nothing. -/
+def bind (env : Env) : String → String → Env
+  | "?α", so => env.push ("?α", so)
+  | _, _ => env
+
+/-- `*` stands for any sort. -/
+def anySort (s : String) : Bool := s == "*"
+
 /-- A toy algebra of sorts, total and small: `?α` is the one type
 variable, and `Option(?α)` the one sort that mentions it. -/
-def toy : SortAlgebra where
-  compat a b := b == "*" || a == b ||
-    (a == "Option(?α)" && [option "Nat", option (option "Nat"), option (option (option "Nat")), "Option(*)"].contains b)
-  expected env s :=
-    let α := ((env.find? (·.1 == "?α")).map (·.2)).getD "*"
-    if s == "?α" then α else if s == "Option(?α)" then option α else s
-  bind env s σ := if s == "?α" then env.push ("?α", σ) else env
-  anySort s := s == "*"
+def toy : SortAlgebra := ⟨compat, expected, bind, anySort⟩
 
 /-- `x : Nat`. -/
 def px : Imprimatur.Validate.Prod := { name := "x", sort := "Nat", prec := 1024, syms := [.tok "x"] }
@@ -170,16 +189,16 @@ theorem x_below_some {s : String} {p : Nat} {excl : Option Nat} {ch : Chain} {r 
   cases h with
   | prod hk _ _ _ hcoe =>
     rcases G_prods hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · left; simp [toy, px]
+    · left; simp [toy, expected, px]
     · simp [psome] at hcoe
-    · right; simp [toy, pg]
-    · right; simp [toy, ph]
+    · right; simp [toy, expected, pg]
+    · right; simp [toy, expected, ph]
   | coe hk _ _ hcoe hallow hb =>
     rcases G_prods hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · simp [px] at hcoe
     · simp at hb
       obtain ⟨rfl, -, -⟩ := hb
-      simp [Chain.allows, hc, toy] at hallow
+      simp [Chain.allows, hc, toy, expected, alpha] at hallow
       exact absurd (by simpa using hv) hallow.1
     · simp [pg] at hcoe
     · simp [ph] at hcoe
@@ -194,14 +213,14 @@ theorem x_not_O3 {r : Reading} {σ : String} :
   cases h with
   | prod hk _ hcompat _ hcoe =>
     rcases G_prods hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      first | simp [psome] at hcoe | simp [toy, px, pg, ph, O3, option] at hcompat
+      first | simp [psome] at hcoe | simp [toy, compat, px, pg, ph, O3, option] at hcompat
   | coe hk _ _ hcoe _ hb hexp hc =>
     rcases G_prods hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · simp [px] at hcoe
     · simp at hb
       obtain ⟨rfl, -, -⟩ := hb
-      rcases x_below_some (by rfl) (by simp [Chain.push, G, Grammar.chain0, toy, chainWith]) hexp with rfl | rfl <;>
-        simp [toy, psome, O3, option] at hc
+      rcases x_below_some (by rfl) (by simp [Chain.push, G, Grammar.chain0, toy, expected, alpha, chainWith]) hexp with rfl | rfl <;>
+        simp [toy, compat, expected, alpha, bind, psome, O3, option] at hc
     · simp [pg] at hcoe
     · simp [ph] at hcoe
   | paren h3 => simp at h3
@@ -252,12 +271,12 @@ theorem only_h {r : Reading} {σ : String} (h : Exp toy G T "Prop" 0 none G.chai
           subst hb
           -- `)` stands at 3 only, so the hole is `x`.
           obtain rfl := close_at ht
-          have he : toy.expected #[] O3 = O3 := by simp [toy, O3]
+          have he : toy.expected #[] O3 = O3 := by simp [toy, expected, O3]
           exact absurd (by simpa [he] using hexp) x_not_O3
     · exact ⟨_, rfl⟩
   | coe hk _ hcompat hcoe =>
     rcases G_prods hk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-      first | simp [px, pg, ph] at hcoe | simp [toy, psome, option] at hcompat
+      first | simp [px, pg, ph] at hcoe | simp [toy, compat, psome, option] at hcompat
   | paren _ hl => simp [T] at hl
   | group _ hl => simp [T] at hl
 

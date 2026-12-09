@@ -179,8 +179,17 @@ to metavariables; its description is a slot whose default is the
 constructor's docstring, so the paper's wording survives regeneration.
 `grammar|exclude=unit` leaves a constructor out, or a structure's field,
 and `include=` keeps only the named ones, by their last component, as
-`rules` has it; `grammar|display` takes the same. A
-grammar whose forms are hand-written TeX is better served by a custom view.
+`rules` has it; `grammar|display` takes the same. A constructor's
+argument that is a list of a category, `node (name : String) (kids : List
+Reading)`, is written as the category's elements with dots,
+$\mathit{name}[\mathit{rd}_1, \dots, \mathit{rd}_n]$, the letter the
+elements would have as variables (the category's under `latex_style
+categories := strict`, the binder's name otherwise); the index letter is
+one no binder, category or metavariable has, a second list is primed, and
+`latex_style grammar_lists := overline` writes $\overline{\mathit{rd}}$
+instead, or `names` the binder's name. A list of a type with no category
+keeps its binder name. A grammar whose forms are hand-written TeX is
+better served by a custom view.
 
 ## `clauses` and `grammar|display`: displays
 

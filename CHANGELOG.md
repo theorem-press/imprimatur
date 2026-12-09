@@ -8,6 +8,10 @@ All notable changes to imprimatur are recorded here. Versions follow
 - `prose|items=list` sets a conclusion's conjuncts as a `LeanItems` list,
   one under another, with the labels the sentence would number them by;
   the sentence is read back and validated as before (docs/prose-items.md).
+- In a grammar, a constructor's argument that is a list of a category is
+  written as the category's elements with dots, `name[rd_1, …, rd_n]`,
+  read back as one leaf; `latex_style grammar_lists := overline` writes
+  `\overline{rd}`, and `names` the binder's name as before.
 - `grammar` and `grammar|display` take `include=` and `exclude=`, by a
   constructor's or a field's last name, as `rules` does; the core pack
   writes `xs[i]?` and `xs[i]` as `xs[i]`; `STerm.arrow`'s binders carry

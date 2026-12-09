@@ -109,6 +109,10 @@ structure Ctx where
   casesMatch : Bool := false
   /-- `latex_style lists := literal`: a list literal is written `[a, b]`. -/
   listLiterals : Bool := false
+  /-- `latex_style grammar_lists`: how a grammar writes a constructor's
+  argument that is a list of a category: `dots` (`rd_1, \dots, rd_n`),
+  `overline` (`\overline{rd}`) or `names` (the binder's name). -/
+  grammarLists : String := "dots"
   /-- Rendering a `case`'s patterns: a constructor a rule writes as its bare
   argument (`Sum.inl i` as `i`) is shown, since it is what the case tests. -/
   inPattern : Bool := false

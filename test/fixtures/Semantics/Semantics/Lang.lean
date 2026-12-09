@@ -86,6 +86,13 @@ structure Claim where
   /-- its type -/
   ty : Ty
 
+/-- Trees of terms: a grammar with a list of its own category. -/
+inductive Tree where
+  /-- A leaf. -/
+  | leaf (e : Tm)
+  /-- A node named `name`, with its children. -/
+  | node (name : String) (kids : List Tree)
+
 /-- A run: some steps, and the term at each. -/
 structure Run where
   /-- the number of steps -/
