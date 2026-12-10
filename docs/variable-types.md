@@ -29,7 +29,7 @@ TeX clean, with no annotation on a variable, gets that with one setting.
 - **The tooltip mechanism.** `imprimatur.sty` makes a tooltip of a
   constant's notation under `\usepackage[tooltips]{imprimatur}`, with
   pdfcomment's `\pdftooltip`, and sets the symbols alone otherwise.
-- **The tokenizer strips a wrapper.** `stripRefs` (`bundle/ReadBack.lean`,
+- **The tokenizer strips a wrapper.** `stripRefs` (`bundle/ImprimaturBundle/ReadBack.lean`,
   shared with the splicer and proved over) drops `\LeanRef{key}{…}` before
   the readback, skipping the key's braces balanced, so the parser never
   sees the wrapper.

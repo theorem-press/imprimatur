@@ -1,10 +1,17 @@
-# The extractor (DESIGN §5). It depends on Lean core only and must have no
-# Lake dependencies (DESIGN §4, constraint 6). Warnings are errors in CI
-# (`lake build --wfail`), but not here, so that users on a newer toolchain
-# are not broken by a new deprecation.
+# The extractor (DESIGN §5). It depends on Lean core and on imprimatur's own
+# bundle package, the modules it shares with the splicer, and on nothing else
+# (DESIGN §4, constraint 6). Warnings are errors in CI (`lake build --wfail`),
+# but not here, so that users on a newer toolchain are not broken by a new
+# deprecation.
 name = "imprimatur"
 version = "0.0.0"
 defaultTargets = ["Imprimatur", "imprimatur-export"]
+
+# The modules both shipped packages share (bundle/): the bundle's type, the
+# views' layouts and the reader's grammar. Plain Lean, with no dependencies.
+[[require]]
+name = "imprimatur-bundle"
+path = "../bundle"
 
 [leanOptions]
 autoImplicit = false

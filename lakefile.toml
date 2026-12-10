@@ -15,6 +15,12 @@ licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
 defaultTargets = ["Imprimatur", "imprimatur-export"]
 
+# The modules both shipped packages share (bundle/), as extract/lakefile.toml
+# requires them, from the root.
+[[require]]
+name = "imprimatur-bundle"
+path = "bundle"
+
 [leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false

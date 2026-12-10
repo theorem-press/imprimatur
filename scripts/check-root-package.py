@@ -8,8 +8,10 @@ The repository is a Lake package at its root so that Reservoir lists it and a
 lakefile.toml must declare what extract/lakefile.toml declares, read from
 extract/: every setting of extract/lakefile.toml appears in the root's, and
 the root adds only its metadata (description, keywords, homepage, license,
-licenseFiles, readmeFile) and `srcDir = "extract"`. It has no [[require]]
-(DESIGN §4, constraint 6), and its lean-toolchain is extract/'s.
+licenseFiles, readmeFile) and `srcDir = "extract"`; the one [[require]], of
+imprimatur's bundle package by path, is written from the root (`bundle`, for
+extract/'s `../bundle`; DESIGN §4, constraint 6). Its lean-toolchain is
+extract/'s.
 """
 import pathlib
 import sys
@@ -33,18 +35,23 @@ def main():
     root = settings(ROOT / "lakefile.toml")
     extract = settings(ROOT / "extract" / "lakefile.toml")
     for line in extract:
+        if line == 'path = "../bundle"':
+            if 'path = "bundle"' not in root:
+                errors.append("extract/lakefile.toml requires the bundle by `../bundle`; the root must by `bundle`")
+            continue
         if line not in root:
             errors.append(f"extract/lakefile.toml has `{line}`, which the root lakefile.toml lacks")
     for line in root:
-        if line in extract:
+        if line in extract or line == 'path = "bundle"':
             continue
         if line == 'srcDir = "extract"' or line.split("=", 1)[0].strip() in METADATA:
             continue
         errors.append(f"lakefile.toml has `{line}`, which is neither extract/'s nor metadata")
     if root.count('srcDir = "extract"') != sum(1 for l in root if l in ("[[lean_lib]]", "[[lean_exe]]")):
         errors.append("every [[lean_lib]] and [[lean_exe]] of the root lakefile.toml needs `srcDir = \"extract\"`")
-    if "[[require]]" in root:
-        errors.append("the root lakefile.toml must not have [[require]] (DESIGN §4, constraint 6)")
+    if root.count("[[require]]") != 1 or extract.count("[[require]]") != 1:
+        errors.append("the root lakefile.toml and extract/'s each require the bundle package and nothing else "
+                      "(DESIGN §4, constraint 6)")
     for f in ("lean-toolchain",):
         if (ROOT / f).read_text() != (ROOT / "extract" / f).read_text():
             errors.append(f"{f} differs from extract/{f}")

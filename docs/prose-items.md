@@ -21,7 +21,7 @@ the sentence stays the default.
 
 ## What is there already
 
-The prose view is a layout over tokens (`bundle/Layout.lean`, shared by
+The prose view is a layout over tokens (`bundle/ImprimaturBundle/Layout.lean`, shared by
 the extractor and the splicer): `gatherProse` finds the sentence's parts
 (`Layout.Prose`: variable groups, hypotheses, a `Concl`), `proseToks`
 lays them out as a list of `Tok`, and `printToks` writes the characters.
@@ -129,7 +129,7 @@ one does, since the parser never reads the digits.
 
 ## Order of work
 
-1. `bundle/Layout.lean` (and its two copies): the flag, the keywords, the
+1. `bundle/ImprimaturBundle/Layout.lean`: the flag, the keywords, the
    token, the layout, the lexer and the parser; `extract/Imprimatur/Views/Math.lean`:
    `gatherConcl` takes the option; `Entry.lean` passes `spec.opts` to
    `proseView`.

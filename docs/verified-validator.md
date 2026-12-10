@@ -32,7 +32,7 @@ specification), `ReadBackSound.lean`, `Pruning.lean`,
 (a model with property tests) with the pattern of
 docs/verified-extractor.md: the code that runs is the code that is proved.
 Companion to `docs/verified-splicer.md` and `docs/verified-extractor.md`.
-The module is `bundle/ReadBack.lean` (`Imprimatur.ReadBack`, namespace
+The module is `bundle/ImprimaturBundle/ReadBack.lean` (`ImprimaturBundle.ReadBack`, namespace
 `Imprimatur.Validate`), since `Imprimatur.Validate` is the extractor's own
 file. What was built differs from the plan below in these points, each
 recorded in the module:
@@ -128,7 +128,7 @@ not prove the renderer.
 
 ### One parser, total, in the shared module
 
-A sibling of `bundle/Layout.lean`, `bundle/ReadBack.lean`, holds the whole
+A sibling of `bundle/ImprimaturBundle/Layout.lean`, `bundle/ImprimaturBundle/ReadBack.lean`, holds the whole
 of reading back: tokens, symbols, productions,
 compilation, readings as trees, the parser, the matcher. As with the
 layouts: definitions only, total, core-only (`Std.HashMap` is part of the

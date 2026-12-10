@@ -40,11 +40,12 @@ milestones.*
 |---|---|
 | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | the root package: the extractor, read from `extract/`, so that Reservoir lists the repository and a `require` without a `subDir` gets the extractor (`lint/root-package` keeps it equal to `extract/lakefile.toml`) |
 | `extract/` | Lake package `imprimatur`: the extractor and the `imprimatur-export` executable. Lean core only, no Lake dependencies |
-| `splice/` | Lake package `imprimatur-splice`: the splicer. Text only, no Lean internals, no Lake dependencies |
+| `splice/` | Lake package `imprimatur-splice`: the splicer. Text only, no Lean internals, no Lake dependency but `bundle/` |
 | `testkit/` | test-only package: harness, golden files, seeded generator |
+| `model/` | Lake package `imprimatur-model`, not shipped: the model of the extractor over both shipped packages, and its adequacy (docs/verified-extraction.md, phase F) |
 | `extract/test/`, `splice/test/` | test packages; each requires its parent and `testkit/` |
 | `test/` | fixtures shared by the tests: Lean projects, TeX documents, bundles |
-| `bundle/` | the modules both packages share, each copied into `extract/` and `splice/` under one module name (`lint/bundle-copies` keeps the copies equal): the bundle's type, the views' layouts, and the parser that reads formulas back |
+| `bundle/` | the Lake package both shipped packages require by path (`imprimatur-bundle`, no dependencies of its own): the bundle's type, the views' layouts, and the parser that reads formulas back |
 | `schema/` | the bundle's JSON schema |
 | `scripts/` | `test-all.sh`, `lint.sh`, `e2e.sh` and the lint checks |
 | `docs/` | documentation; `docs/spikes/` holds spike write-ups |

@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Imprimatur.Render
 import Imprimatur.TeX
 import Imprimatur.Compat
-import Imprimatur.Bundle
+import ImprimaturBundle.Bundle
 import Imprimatur.Views.Lean
 
 /-!

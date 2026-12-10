@@ -189,7 +189,7 @@ does not list; `scripts/gen-std-macros.py` regenerates the list.
 | D§4 | (3) a notation rule naming a missing constant fails at build time (checked when the `Notation` fixture builds; the messages are tested by hand) | `extract/golden/Notation` | M4 |
 | D§4 | (4) every declaration has a default rendering (the `lean` view) | `extract/golden/Basic` | M2 |
 | D§4 | (5) external mode changes nothing in the host project | `e2e/external`, `e2e/semantics`, `e2e/uktax`, `e2e/riemann` (a Mathlib host; run with `E2E_MATHLIB=1`) | M3 |
-| D§4 | (6) shipped packages have no Lake dependencies | `lint/no-deps` | M0 (lint) |
+| D§4 | (6) shipped packages have no Lake dependencies but imprimatur's own bundle package, required by path, which has none | `lint/no-deps`, `lint/root-package` | M0 (lint) |
 | D§4 | (7) environments are imported at `private` level | `extract/modules/private-sorry-seen`, `extract/modules/sorry-through-import-all`, `extract/golden/ModuleSys` | M2 |
 | D§5 | extractor and splicer communicate only through the bundle | `splice/version/schema`, `extract/version/schema` | M1 |
 | D§5 | `imprimatur build` runs scan, export, apply; `check` passes after it | `e2e/minimal`, `e2e/sidecar` | M2 |

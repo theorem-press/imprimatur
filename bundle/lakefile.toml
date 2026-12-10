@@ -1,0 +1,20 @@
+# The modules the extractor and the splicer share (DESIGN §4, constraint 6):
+# the bundle's type (`ImprimaturBundle.Bundle`, DESIGN §8), the views' layouts
+# (`ImprimaturBundle.Layout`) and the reader's grammar and algebra of sorts
+# (`ImprimaturBundle.ReadBack`). Plain Lean over `Init` and Lean's JSON library,
+# with no Lake dependencies of its own, so that a project which requires
+# `splice` or `extract` gets this package and nothing else. The model of the
+# extractor (`model/`) imports both shipped packages, which this package lets
+# it do.
+name = "imprimatur-bundle"
+version = "0.0.0"
+defaultTargets = ["ImprimaturBundle"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+linter.all = true
+
+[[lean_lib]]
+name = "ImprimaturBundle"
+roots = ["ImprimaturBundle.Bundle", "ImprimaturBundle.Layout", "ImprimaturBundle.ReadBack"]

@@ -5,6 +5,20 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The modules the extractor and the splicer share are one Lake package,
+  `bundle/` (`imprimatur-bundle`: the bundle's type, the views' layouts and
+  the reader's grammar), which both shipped packages require by path in
+  place of the byte-identical copies they carried (`lint/bundle-copies` goes;
+  `lint/no-deps` allows this one dependency, which has none of its own). A
+  project that requires `extract` or `splice` from this repository gets the
+  bundle package with it. The module names change from `Imprimatur.Bundle`,
+  `Imprimatur.Layout` and `Imprimatur.ReadBack` to `ImprimaturBundle.*`
+  (the namespaces inside are `Imprimatur.*` as before), since a Lake
+  library owns every submodule of its root. External mode's installer copies
+  both packages into its cache, side by side, and stamps both; a cache from
+  before is rebuilt once. The change is for the model of the extractor
+  (docs/verified-extraction.md, phase F), which imports both shipped
+  packages and could not while each shipped its own copy.
 - The renderer is written over a host (`Render.Host`, `RenderIn m`): what
   rendering asks of Lean is a class of operations, the judgements the
   readings fall back to, the locals it opens, its printer and matcher, the

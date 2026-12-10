@@ -1,8 +1,15 @@
 # The splicer (DESIGN §5, §10). It edits text only and uses no Lean
-# internals, so it pins its own toolchain and has no Lake dependencies.
+# internals, so it pins its own toolchain; its one Lake dependency is
+# imprimatur's own bundle package (DESIGN §4, constraint 6).
 name = "imprimatur-splice"
 version = "0.0.0"
 defaultTargets = ["Splice", "imprimatur-splice", "imprimatur"]
+
+# The modules both shipped packages share (bundle/): the bundle's type
+# (`ImprimaturBundle.Bundle`), the views' layouts and the reader's grammar.
+[[require]]
+name = "imprimatur-bundle"
+path = "../bundle"
 
 [leanOptions]
 autoImplicit = false
@@ -11,13 +18,6 @@ linter.all = true
 
 [[lean_lib]]
 name = "Splice"
-
-# The bundle's type and the views' layouts: copies of bundle/Bundle.lean and
-# bundle/Layout.lean, under the module names the extractor gives them
-# (lint/bundle-copies).
-[[lean_lib]]
-name = "Imprimatur"
-roots = ["Imprimatur.Bundle", "Imprimatur.Layout", "Imprimatur.ReadBack"]
 
 # The model of the splicer, and its laws and Theorem 1 (DESIGN §18.2). Not a
 # default target, so building the splicer doesn't build proofs; CI builds it.

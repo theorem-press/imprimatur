@@ -5,11 +5,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Imprimatur.Version
 import Imprimatur.Timing
 import Imprimatur.ValidationLog
-import Imprimatur.Bundle
+import ImprimaturBundle.Bundle
 import Imprimatur.Gather
 import Imprimatur.Typing
 import Imprimatur.ReadCheck
-import Imprimatur.Layout
+import ImprimaturBundle.Layout
 import Imprimatur.Doc
 import Imprimatur.TeX
 import Imprimatur.Compat

@@ -95,6 +95,22 @@ Taken on 2026-12-09, in the conversation that wrote the conjectures.
    bundle records what Lean judged, and an audit program recomputes it.
    The theorem's residue is then concrete and inspectable, whatever the
    state of the proofs.
+6. **The shared modules are a package** (taken 2026-12-10, for phase F).
+   The model of the extractor imports the extractor (`extract/`, which
+   imports Lean) and the splicer's model (`SpliceModel`, in `splice/`),
+   and the two shipped packages each carried byte-identical copies of the
+   modules they share, under one module name, which Lake cannot resolve
+   in one workspace. The copies are now one Lake package, `bundle/`
+   (`imprimatur-bundle`, modules `ImprimaturBundle.Bundle`, `Layout` and
+   `ReadBack`, namespaces `Imprimatur.*` as before), which both shipped
+   packages require by path and which depends on nothing, so a host
+   project's pins are undisturbed (DESIGN §4, constraint 6, reworded). The
+   module prefix changed from `Imprimatur` because a Lake library owns
+   every submodule of its roots: the extractor's library `Imprimatur` would
+   claim `Imprimatur.Bundle` as its own. The alternative, a `model/`
+   package with a lint-checked copy of `SpliceModel`, was not taken: the
+   theorem would then be about a copy of the splicer's model, with a
+   byte-equality lint as the link.
 
 ## Phase A, as built
 
@@ -198,7 +214,7 @@ Built on 2026-12-10 (branch `audit`). What differs from the plan:
   hash, not a serialisation: anything longer than 64 characters is its
   SHA-256, and no program can rebuild the term from it. The bundle instead
   carries a table, `terms`, of Lean's `Expr` as data (`Imprimatur.Node`,
-  bundle/Bundle.lean): one node per distinct subterm, children by index,
+  bundle/ImprimaturBundle/Bundle.lean): one node per distinct subterm, children by index,
   so that a subterm shared by the statement, the formula and its
   denotation is written once, and universe levels as nodes too. Every
   node is an array of scalars, one line of the file. The Notation fixture's
@@ -494,8 +510,8 @@ the calls into Lean's elaborator (`isDefEq`, `inferType`, `whnf`,
 | Views/Index.lean, Quote.lean, Views/Math.lean, Views/Grammar.lean, Trust.lean, Views/Rules.lean, Views/Lean.lean, Views/Display.lean | 1–7 each | index types, quoting, the `lean` view's pretty-printing, a few `isProp`s |
 
 What is already pure and proved: the layouts and the emitter
-(`bundle/Layout.lean`, docs/verified-extractor.md), the parser and the
-grammar's construction from rules (`bundle/ReadBack.lean`,
+(`bundle/ImprimaturBundle/Layout.lean`, docs/verified-extractor.md), the parser and the
+grammar's construction from rules (`bundle/ImprimaturBundle/ReadBack.lean`,
 docs/verified-validator.md; `formulaGrammar` since #178), the splicer
 (docs/verified-splicer.md). The model's `Validator` already takes `typed`
 and `denotes` as parameters (`splice/SpliceModel/Validator.lean`), and
