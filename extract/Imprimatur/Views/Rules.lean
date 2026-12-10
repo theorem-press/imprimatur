@@ -106,7 +106,7 @@ def conventionTeX (tex : String) (name : Name) : String :=
 
 /-- One rule, gathered: its label and mark, its premises and its conclusion
 rendered. -/
-partial def gatherRule (c : ConstantInfo) (style : Option RulesStyle) :
+def gatherRule (c : ConstantInfo) (style : Option RulesStyle) :
     RenderIn m (Layout.Rule (List Char)) := do
   let (label, key) ← ruleLabel c.name style
   let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) c.type
@@ -120,7 +120,7 @@ where
   /-- Open the binders the gatherer sorted: a premise is an explicit binder
   whose type is a proposition (`Gather.premises`), unless a convention hides
   it; a variable a convention renders gets its rendering. -/
-  go {α : Type} [Nonempty α] (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (premises : Array Expr)
+  go {α : Type} (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (premises : Array Expr)
       (overrides : Array (FVarId × String))
       (k : Array Expr → Expr → Array (FVarId × String) → RenderIn m α) : RenderIn m α := do
     match bs with

@@ -5,6 +5,15 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- Every function on the formula path is total: the renderer and its
+  mutual block, `normalise`, the telescopes, the readings (`Gather`,
+  `Typing`), the pattern matcher, the pattern's structure, the synonym
+  templates, the skeleton and its refinement, and the views' recursions
+  take fuel (`Gather.maxFuel`, a million steps, more than any term spends),
+  with structural recursion on it, in place of `partial`. The public names
+  keep their signatures; the fuelled functions carry an `F` suffix where a
+  wrapper supplies the fuel. Nothing rendered changes
+  (docs/verified-extraction.md, phase F, step 2).
 - `imprimatur replay`: the extractor exports the document's bundle with
   every judgement Lean answered recorded (`imprimatur-export
   --judgements`), then renders every entry's views again over a host that

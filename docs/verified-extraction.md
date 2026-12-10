@@ -639,6 +639,22 @@ above, with what it found:
   renderer's rather than the host's: destructuring a `match` (over the
   host's matcher), the synonym templates (pure), and the matcher's answer
   (`Render.Matcher`, four fields, instead of Lean's `MatcherApp`).
+- **Totality (step 2).** The 49 `partial` definitions on the formula path
+  are `def`s: each recursion that is not structural on the term (a binder
+  opened with `instantiate1`, a `let` read through, a chain collected, a
+  pattern's children in an array) is structural on a fuel instead, a
+  million steps (`Gather.maxFuel`), out of which a function answers its
+  simplest fallback (an empty rendering, no reading, no skeleton). The
+  renderer's mutual block, `normalise`, the telescopes, `transform`, the
+  readings, the matcher (`Pat.matchExprKF`, its loops over constraints and
+  arguments included), the pattern's structure, the synonym templates, the
+  skeleton's three blocks, `refines` and `mismatch`, and the views'
+  recursions; where a function is called from outside with its old
+  signature, the fuelled one has an `F` suffix and the old name supplies
+  the fuel. Lean's structural recursion compiles the renderer's block in
+  about a minute. Goldens unchanged. With this, the generic code has
+  equations, and a proof about the extractor is a proof by induction on
+  the fuel.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

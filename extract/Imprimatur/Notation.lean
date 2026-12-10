@@ -56,56 +56,75 @@ inductive Pat where
 
 /-- How specific a pattern is: the number of constant and binder nodes. More
 specific patterns are tried first (DESIGN §7.5). -/
-partial def Pat.specificity : Pat → Nat
-  | .app _ args => 1 + args.foldl (· + ·.specificity) 0
+def Pat.specificity (p : Pat) (fuel : Nat := Gather.maxFuel) : Nat :=
+  match fuel with
+  | 0 => 0
+  | fuel + 1 =>
+  match p with
+  | .app _ args => 1 + args.foldl (· + ·.specificity fuel) 0
   | .lit _ => 1
-  | .constrained p cs => p.specificity + cs.foldl (· + ·.2.specificity) 0
-  | .lam _ b => 1 + b.specificity
-  | .pi _ d b => 1 + d.specificity + b.specificity
-  | .arrow d c => 1 + d.specificity + c.specificity
+  | .constrained p cs => p.specificity fuel + cs.foldl (· + ·.2.specificity fuel) 0
+  | .lam _ b => 1 + b.specificity fuel
+  | .pi _ d b => 1 + d.specificity fuel + b.specificity fuel
+  | .arrow d c => 1 + d.specificity fuel + c.specificity fuel
   | _ => 0
 
 /-- The variables of a pattern, in order, each once: a bound variable
 (`∃ n, s = f n`) is listed where its binder is, not again where it is used,
 since a rule's parts are one per variable. -/
-partial def Pat.vars (p : Pat) : Array Name :=
-  go p |>.foldl (fun acc v => if acc.contains v then acc else acc.push v) #[]
+def Pat.vars (p : Pat) : Array Name :=
+  go Gather.maxFuel p |>.foldl (fun acc v => if acc.contains v then acc else acc.push v) #[]
 where
-  go : Pat → Array Name
-    | .var n => #[n]
-    | .app _ args => args.foldl (· ++ go ·) #[]
-    | .constrained p _ => go p
-    | .lam x b => #[x] ++ go b
-    | .pi x d b => #[x] ++ go d ++ go b
-    | .arrow d c => go d ++ go c
-    | _ => #[]
+  go : Nat → Pat → Array Name
+    | 0, _ => #[]
+    | fuel + 1, p =>
+      match p with
+      | .var n => #[n]
+      | .app _ args => args.foldl (· ++ go fuel ·) #[]
+      | .constrained p _ => go fuel p
+      | .lam x b => #[x] ++ go fuel b
+      | .pi x d b => #[x] ++ go fuel d ++ go fuel b
+      | .arrow d c => go fuel d ++ go fuel c
+      | _ => #[]
 
 /-- The variable a binder pattern binds, and the variable its body is, when
 the pattern is `fun x => p`, `∀ x, p` or a constant applied to one of them
 (`∃ x, p`). Such rules can fold a chain of binders (`flatten`). -/
-partial def Pat.binder? : Pat → Option (Name × Name)
+def Pat.binder? (p : Pat) (fuel : Nat := Gather.maxFuel) : Option (Name × Name) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
+  match p with
   | .lam x (.var p) | .pi x _ (.var p) => some (x, p)
-  | .app _ args => args.findSome? Pat.binder?
-  | .constrained p _ => p.binder?
+  | .app _ args => args.findSome? (Pat.binder? · fuel)
+  | .constrained p _ => p.binder? fuel
   | _ => none
 
 /-- The variables a pattern binds (`fun x => p`, `∀ x, p`): in a template
 they stand for a bound variable's name, not an expression. -/
-partial def Pat.binderVars : Pat → Array Name
-  | .app _ args => args.foldl (· ++ ·.binderVars) #[]
-  | .constrained p _ => p.binderVars
-  | .lam x b => #[x] ++ b.binderVars
-  | .pi x d b => #[x] ++ d.binderVars ++ b.binderVars
-  | .arrow d c => d.binderVars ++ c.binderVars
+def Pat.binderVars (p : Pat) (fuel : Nat := Gather.maxFuel) : Array Name :=
+  match fuel with
+  | 0 => #[]
+  | fuel + 1 =>
+  match p with
+  | .app _ args => args.foldl (· ++ ·.binderVars fuel) #[]
+  | .constrained p _ => p.binderVars fuel
+  | .lam x b => #[x] ++ b.binderVars fuel
+  | .pi x d b => #[x] ++ d.binderVars fuel ++ b.binderVars fuel
+  | .arrow d c => d.binderVars fuel ++ c.binderVars fuel
   | _ => #[]
 
 /-- The constants a pattern mentions. -/
-partial def Pat.consts : Pat → Array Name
-  | .app h args => #[h] ++ args.foldl (· ++ ·.consts) #[]
-  | .constrained p cs => p.consts ++ cs.foldl (· ++ ·.2.consts) #[]
-  | .lam _ b => b.consts
-  | .pi _ d b => d.consts ++ b.consts
-  | .arrow d c => d.consts ++ c.consts
+def Pat.consts (p : Pat) (fuel : Nat := Gather.maxFuel) : Array Name :=
+  match fuel with
+  | 0 => #[]
+  | fuel + 1 =>
+  match p with
+  | .app h args => #[h] ++ args.foldl (· ++ ·.consts fuel) #[]
+  | .constrained p cs => p.consts fuel ++ cs.foldl (· ++ ·.2.consts fuel) #[]
+  | .lam _ b => b.consts fuel
+  | .pi _ d b => d.consts fuel ++ b.consts fuel
+  | .arrow d c => d.consts fuel ++ c.consts fuel
   | _ => #[]
 
 /-- The head a rule is indexed by: `_forall`, `_arrow` and `_lam` stand for
@@ -448,12 +467,16 @@ def Pat.arity : Pat → Nat
 /-- The binders of a pattern, each with the variable that stands for its
 body: `(x, p)` for `fun x => p`, `∀ x, p` or a constant applied to one of
 them (`∃ x, p`), in order. -/
-partial def Pat.binderPairs : Pat → Array (Name × Name)
-  | .lam x b => (match b with | .var p => #[(x, p)] | _ => #[]) ++ b.binderPairs
-  | .pi x d b => (match b with | .var p => #[(x, p)] | _ => #[]) ++ d.binderPairs ++ b.binderPairs
-  | .app _ args => args.foldl (· ++ ·.binderPairs) #[]
-  | .constrained p _ => p.binderPairs
-  | .arrow d c => d.binderPairs ++ c.binderPairs
+def Pat.binderPairs (p : Pat) (fuel : Nat := Gather.maxFuel) : Array (Name × Name) :=
+  match fuel with
+  | 0 => #[]
+  | fuel + 1 =>
+  match p with
+  | .lam x b => (match b with | .var p => #[(x, p)] | _ => #[]) ++ b.binderPairs fuel
+  | .pi x d b => (match b with | .var p => #[(x, p)] | _ => #[]) ++ d.binderPairs fuel ++ b.binderPairs fuel
+  | .app _ args => args.foldl (· ++ ·.binderPairs fuel) #[]
+  | .constrained p _ => p.binderPairs fuel
+  | .arrow d c => d.binderPairs fuel ++ c.binderPairs fuel
   | _ => #[]
 
 /-- Names for the types a pattern leaves open, in order. -/
@@ -712,22 +735,29 @@ introduce (the host's `binder`): a bound variable is bound to its local,
 and a body to the expression under the binder, so that both render in
 scope. `none` if the pattern doesn't match (or the continuation returns
 `none`). -/
-partial def Pat.matchExprK {m : Type → Type} [Monad m] {α : Type} (h : MatchHost m α) (p : Pat) (e : Expr)
-    (acc : Array (Name × Expr)) (k : Array (Name × Expr) → m (Option α)) : m (Option α) := do
+def Pat.matchExprKF {m : Type → Type} [Monad m] {α : Type} (fuel : Nat) (h : MatchHost m α) (p : Pat) (e : Expr)
+    (acc : Array (Name × Expr)) (k : Array (Name × Expr) → m (Option α)) : m (Option α) :=
+  match fuel with
+  | 0 => pure none
+  | fuel + 1 =>
   match p with
   | .wild => k acc
   | .var n => k (acc.push (n, e))
-  | .lit v => if ← h.lit e v then k acc else return none
+  | .lit v => do if ← h.lit e v then k acc else return none
   | .constrained q cs =>
     let args := e.consumeMData.getAppArgs
-    let rec goCs (i : Nat) : m (Option α) := do
-      if hi : i < cs.size then
-        let (j, c) := cs[i]
-        let some a := args[j]? | return none
-        Pat.matchExprK h c a #[] fun _ => goCs (i + 1)
-      else Pat.matchExprK h q e acc k
-    goCs 0
-  | .app hd ps =>
+    -- The constraints, one after another, each a step of the fuel.
+    let rec goCs : Nat → Nat → m (Option α)
+      | 0, _ => pure none
+      | fuel + 1, i =>
+        if hi : i < cs.size then
+          let (j, c) := cs[i]
+          match args[j]? with
+          | some a => Pat.matchExprKF fuel h c a #[] fun _ => goCs fuel (i + 1)
+          | none => pure none
+        else Pat.matchExprKF fuel h q e acc k
+    goCs fuel 0
+  | .app hd ps => do
     let e := e.consumeMData
     -- A constant pattern with no arguments matches the constant, whatever
     -- its implicit arguments.
@@ -737,29 +767,36 @@ partial def Pat.matchExprK {m : Type → Type} [Monad m] {α : Type} (h : MatchH
     -- more is over-applied, and handled by the renderer.
     let some (hd', args) := explicitArgsLoose h.env e | return none
     if hd' != hd || args.size != ps.size then return none
-    let rec goArgs (i : Nat) (acc : Array (Name × Expr)) : m (Option α) := do
-      if hi : i < ps.size then
-        Pat.matchExprK h ps[i] args[i]! acc fun acc' => goArgs (i + 1) acc'
-      else k acc
-    goArgs 0 acc
-  | .lam x body =>
+    let rec goArgs : Nat → Nat → Array (Name × Expr) → m (Option α)
+      | 0, _, _ => pure none
+      | fuel + 1, i, acc =>
+        if hi : i < ps.size then
+          Pat.matchExprKF fuel h ps[i] args[i]! acc fun acc' => goArgs fuel (i + 1) acc'
+        else k acc
+    goArgs fuel 0 acc
+  | .lam x body => do
     let .lam n t b bi := e.consumeMData | return none
     h.binder n bi t fun y => do
       let b := b.instantiate1 y
       -- `fun p => match p with | (a, b) => e` binds a pattern: `x` stands for
       -- the pattern `(a, b)`, and the body is `e`, with `a` and `b` in scope.
-      match ← h.destructure y b (fun pat rhs => Pat.matchExprK h body rhs (acc.push (x, pat)) k) with
+      match ← h.destructure y b (fun pat rhs => Pat.matchExprKF fuel h body rhs (acc.push (x, pat)) k) with
       | some r => return some r
-      | none => Pat.matchExprK h body b (acc.push (x, y)) k
-  | .pi x dom body =>
+      | none => Pat.matchExprKF fuel h body b (acc.push (x, y)) k
+  | .pi x dom body => do
     let .forallE n t b bi := e.consumeMData | return none
     unless b.hasLooseBVar 0 do return none
-    Pat.matchExprK h dom t acc fun acc =>
-      h.binder n bi t fun y => Pat.matchExprK h body (b.instantiate1 y) (acc.push (x, y)) k
-  | .arrow dom cod =>
+    Pat.matchExprKF fuel h dom t acc fun acc =>
+      h.binder n bi t fun y => Pat.matchExprKF fuel h body (b.instantiate1 y) (acc.push (x, y)) k
+  | .arrow dom cod => do
     let .forallE _ t b _ := e.consumeMData | return none
     if b.hasLooseBVar 0 then return none
-    Pat.matchExprK h dom t acc fun acc => Pat.matchExprK h cod b acc k
+    Pat.matchExprKF fuel h dom t acc fun acc => Pat.matchExprKF fuel h cod b acc k
+
+/-- `Pat.matchExprKF`, with the fuel. -/
+def Pat.matchExprK {m : Type → Type} [Monad m] {α : Type} (h : MatchHost m α) (p : Pat) (e : Expr)
+    (acc : Array (Name × Expr)) (k : Array (Name × Expr) → m (Option α)) : m (Option α) :=
+  Pat.matchExprKF Gather.maxFuel h p e acc k
 
 /-- Match a pattern without binders; on success, the bindings of its
 variables. (With binder patterns, use `matchExprK`: their locals go out of
@@ -786,12 +823,15 @@ def NotationRule.tryMatchK {m : Type → Type} [Monad m] {α : Type} (h : MatchH
 
 /-- Open the binders of a `∀` type, each through the host, and continue
 with the body. -/
-partial def openTelescope {m : Type → Type} [Monad m] {α : Type}
+def openTelescope {m : Type → Type} [Monad m] {α : Type}
     (binder : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α)) (ty : Expr)
-    (k : Expr → m (Option α)) : m (Option α) :=
+    (k : Expr → m (Option α)) (fuel : Nat := Gather.maxFuel) : m (Option α) :=
+  match fuel with
+  | 0 => k ty
+  | fuel + 1 =>
   match ty with
-  | .forallE n t b bi => binder n bi t fun x => openTelescope binder (b.instantiate1 x) k
-  | .mdata _ e => openTelescope binder e k
+  | .forallE n t b bi => binder n bi t fun x => openTelescope binder (b.instantiate1 x) k fuel
+  | .mdata _ e => openTelescope binder e k fuel
   | _ => k ty
 
 /-- `match y with | pat => rhs`: a matcher applied to the variable `y` alone,

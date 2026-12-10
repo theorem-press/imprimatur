@@ -105,23 +105,29 @@ def synonymTemplate (g : Validate.Grammar) (r : NotationRule) : Option Validate.
 /-- A reading matched against a synonym's template reading, whose `?v`
 leaves are holes: what fills each hole, by the hole's name, or nothing
 where they differ. -/
-partial def matchTemplate (t r : Validate.Reading) (acc : List (String × Validate.Reading) := []) :
-    Option (List (String × Validate.Reading)) :=
+def matchTemplate (t r : Validate.Reading) (acc : List (String × Validate.Reading) := [])
+    (fuel : Nat := Gather.maxFuel) : Option (List (String × Validate.Reading)) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
   match t, r with
   | .node n [], r =>
     if n.startsWith "?" then some ((n, r) :: acc)
     else if r == .node n [] then some acc else none
   | .node n ks, .node n' ks' =>
     if n != n' || ks.length != ks'.length then none
-    else (ks.zip ks').foldlM (init := acc) fun acc (k, k') => matchTemplate k k' acc
+    else (ks.zip ks').foldlM (init := acc) fun acc (k, k') => matchTemplate k k' acc fuel
 
 /-- A reading with each subtree shaped as a synonym's template rewritten to
 the synonym's pattern, children in the order the pattern shows them: `v ∈
 Val` read as `Membership.mem[Val; v]`, where no instance makes that well
 typed, is `IsValue[v]`, which the synonym declares it to mean. -/
-partial def rewriteSynonyms (syns : Array (NotationRule × Validate.Reading)) : Validate.Reading → Validate.Reading
-  | .node n ks => Id.run do
-    let r := Validate.Reading.node n (ks.map (rewriteSynonyms syns))
+def rewriteSynonyms (syns : Array (NotationRule × Validate.Reading)) (rd : Validate.Reading)
+    (fuel : Nat := Gather.maxFuel) : Validate.Reading :=
+  match fuel, rd with
+  | 0, rd => rd
+  | fuel + 1, .node n ks => Id.run do
+    let r := Validate.Reading.node n (ks.map (rewriteSynonyms syns · fuel))
     for (rule, t) in syns do
       if let some bs := matchTemplate t r then
         let kids := (Denote.shownVars rule).toList.filterMap fun v => (bs.find? (·.1 == s!"?{v}")).map (·.2)

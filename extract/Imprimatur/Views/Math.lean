@@ -46,12 +46,12 @@ the conclusion, inside a telescope. The sorting is the gatherer's
 (`Gather.statement`, docs/verified-extraction.md, phase C), a function of
 the term with `propOracle` for what its syntax leaves undecided; this opens
 the binders it found. -/
-partial def statementParts {α : Type} [Nonempty α] (type : Expr)
+def statementParts {α : Type} (type : Expr)
     (k : Array (Name × Expr × Expr) → Array (Name × Expr) → Expr → RenderIn m α) : RenderIn m α := do
   let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) type
   go parts parts.binders.toList #[] #[] #[]
 where
-  go [Nonempty α] (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr)
+  go (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr)
       (vars : Array (Name × Expr × Expr)) (hyps : Array (Name × Expr)) : RenderIn m α := do
     match bs with
     | [] => k vars hyps (parts.concl.instantiateRev xs)
@@ -74,12 +74,15 @@ binders (the `unfold` modifier, DESIGN §9.1): `theorem rh : RiemannHypothesis`
 is shown as the proposition that `RiemannHypothesis` names, and `Bounded n`
 as its body at `n`. A head that a notation rule writes (`≠`, which is a
 definition too) is left as it is, as is one that is no definition. -/
-partial def unfoldStatement (e : Expr) : RenderIn m Expr := do
+def unfoldStatement (e : Expr) (fuel : Nat := maxFuel) : RenderIn m Expr :=
+  match fuel with
+  | 0 => pure e
+  | fuel + 1 => do
   match e with
   | .forallE n t b bi =>
     withBinder n bi t fun x => do
-      return .forallE n t ((← unfoldStatement (b.instantiate1 x)).abstract #[x]) bi
-  | .mdata _ e => unfoldStatement e
+      return .forallE n t ((← unfoldStatement (b.instantiate1 x) fuel).abstract #[x]) bi
+  | .mdata _ e => unfoldStatement e fuel
   | _ =>
     if ← hasRule e then return e
     return ((← Host.delta? e).getD e).headBeta
@@ -128,8 +131,9 @@ def withConventions {α : Type} (hyps : Array (Name × Expr))
     (k kept)
 
 /-- The conjuncts of `a ∧ (b ∧ c)`. -/
-partial def conjuncts (e : Expr) : Array Expr :=
-  if e.isAppOfArity ``And 2 then #[e.appFn!.appArg!] ++ conjuncts e.appArg! else #[e]
+def conjuncts : Expr → Array Expr
+  | .app (.app (.const ``And _) a) b => #[a] ++ conjuncts b
+  | e => #[e]
 
 /-- Render inside `$…$`, on one line. -/
 def inline (e : Expr) : RenderIn m String := do
@@ -197,7 +201,7 @@ where
 
 /-- The names the author gave binders in a definition: those of its type and
 value without macro scopes. Lean's own names (`x✝`) have them. -/
-partial def authorNames (c : ConstantInfo) : Array Name :=
+def authorNames (c : ConstantInfo) : Array Name :=
   go (go #[] c.type) (c.value?.getD (.sort .zero))
 where
   go (acc : Array Name) : Expr → Array Name
@@ -364,13 +368,17 @@ def formulaChars (e : Expr) : RenderIn m (List Char) := do
 /-- A conclusion in words (`Layout.Concl`): conjuncts are numbered, in
 the sentence or, `listed` (`prose|items=list`), one under another; `↔`
 reads "if and only if", and `∃ x, p` reads "there is x such that p". -/
-partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderIn m (Layout.Concl (List Char)) := do
+def gatherConcl (concl : Expr) (listed : Bool := false) (fuel : Nat := maxFuel) :
+    RenderIn m (Layout.Concl (List Char)) :=
+  match fuel with
+  | 0 => return .formula (← formulaChars concl)
+  | fuel + 1 => do
   -- The shape is the gatherer's (`Gather.conclStep`): `∃ h : p, q` over a
   -- proof the body does not mention is `p ∧ q`, not "there is h such that q".
   match ← Gather.conclStep (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) #[] concl with
   | .exists_ n t bi b =>
     withBinder n bi t fun x => do
-      return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl (b.instantiate1 x) listed)
+      return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl (b.instantiate1 x) listed fuel)
   | .conjuncts cs => return .conjuncts (← cs.toList.mapM formulaChars) listed
   | .iff l r => return .iff (← formulaChars l) (← formulaChars r)
   | .formula e => return .formula (← formulaChars e)

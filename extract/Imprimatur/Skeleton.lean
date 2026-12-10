@@ -121,11 +121,13 @@ def arrow (a b : Expr) : Expr := .forallE `a a b .default
 mutual
   /-- Fill the leading binders the text does not write with holes, up to
   the first explicit one that is not a proof (`Denote.fillImplicits`). -/
-  partial def fillImplicits (f : Expr) : M Expr := do
+  def fillImplicitsF (fuel : Nat) (f : Expr) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match ← typeOf f with
     | some (.forallE _ d _ bi) =>
       if bi.isExplicit && !(← isPropDom d) then return f
-      fillImplicits (mkApp f (← hole (some d)))
+      fillImplicitsF fuel (mkApp f (← hole (some d)))
     | _ => return f
 
   /-- Apply `f` to the explicit arguments the text shows, holes at the
@@ -133,15 +135,17 @@ mutual
   (`Denote.applyArgs`). A function whose type the term does not show as a
   function takes its arguments as they are: the elaborator's coercion to a
   function is what refinement allows. -/
-  partial def applyArgs (f : Expr) (args : List Expr) (skipProofs : Bool := true) : M Expr := do
+  def applyArgsF (fuel : Nat) (f : Expr) (args : List Expr) (skipProofs : Bool := true) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match args with
-    | [] => fillImplicits f
+    | [] => fillImplicitsF fuel f
     | a :: rest =>
       match ← typeOf f with
       | some (.forallE _ d _ bi) =>
-        if bi.isExplicit && !(skipProofs && (← isPropDom d)) then applyArgs (mkApp f a) rest skipProofs
-        else applyArgs (mkApp f (← hole (some d))) args skipProofs
-      | _ => applyArgs (mkApp f a) rest skipProofs
+        if bi.isExplicit && !(skipProofs && (← isPropDom d)) then applyArgsF fuel (mkApp f a) rest skipProofs
+        else applyArgsF fuel (mkApp f (← hole (some d))) args skipProofs
+      | _ => applyArgsF fuel (mkApp f a) rest skipProofs
 end
 
 /-- Variables read on demand (`Denote.Thunks`). -/
@@ -152,7 +156,9 @@ mutual
   (`Denote.ofPat`): a variable neither binds, and a wildcard, is a hole; a
   literal is itself; a binder's variable is the local `bs` gives it, its
   type a hole. -/
-  partial def ofPat (p : Pat) (bs : Array (Name × Expr)) (lazy : Thunks := #[]) : M Expr := do
+  def ofPatF (fuel : Nat) (p : Pat) (bs : Array (Name × Expr)) (lazy : Thunks := #[]) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match p with
     | .var n =>
       match bs.find? (·.1 == n) with
@@ -163,39 +169,43 @@ mutual
         | none => hole
     | .wild => hole
     | .lit e => pure e
-    | .constrained q _ => ofPat q bs lazy
-    | .app h ps => applyPats (← const h) ps.toList bs lazy
+    | .constrained q _ => ofPatF fuel q bs lazy
+    | .app h ps => applyPatsF fuel (← const h) ps.toList bs lazy
     | .lam x body =>
       match bs.find? (·.1 == x) with
-      | some (_, fv) => return lam x fv (← hole) (← ofPat body bs lazy)
+      | some (_, fv) => return lam x fv (← hole) (← ofPatF fuel body bs lazy)
       | none =>
         let fv ← fresh
-        return lam x fv (← hole) (← ofPat body (bs.push (x, fv)) lazy)
+        return lam x fv (← hole) (← ofPatF fuel body (bs.push (x, fv)) lazy)
     | .pi x dom body =>
-      let d ← ofPat dom bs lazy
+      let d ← ofPatF fuel dom bs lazy
       match bs.find? (·.1 == x) with
-      | some (_, fv) => return pi x fv d (← ofPat body bs lazy)
+      | some (_, fv) => return pi x fv d (← ofPatF fuel body bs lazy)
       | none =>
         let fv ← fresh
-        return pi x fv d (← ofPat body (bs.push (x, fv)) lazy)
-    | .arrow dom cod => return arrow (← ofPat dom bs lazy) (← ofPat cod bs lazy)
+        return pi x fv d (← ofPatF fuel body (bs.push (x, fv)) lazy)
+    | .arrow dom cod => return arrow (← ofPatF fuel dom bs lazy) (← ofPatF fuel cod bs lazy)
 
   /-- Apply `f` to the patterns of a rule's explicit arguments
   (`Denote.applyPats`). -/
-  partial def applyPats (f : Expr) (ps : List Pat) (bs : Array (Name × Expr)) (lazy : Thunks) : M Expr := do
+  def applyPatsF (fuel : Nat) (f : Expr) (ps : List Pat) (bs : Array (Name × Expr)) (lazy : Thunks) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match ps with
-    | [] => fillImplicits f
+    | [] => fillImplicitsF fuel f
     | p :: rest =>
       match ← typeOf f with
       | some (.forallE _ d _ bi) =>
-        if bi.isExplicit then applyPats (mkApp f (← ofPat p bs lazy)) rest bs lazy
-        else applyPats (mkApp f (← hole (some d))) ps bs lazy
-      | _ => applyPats (← applyArgs f [← ofPat p bs lazy] (skipProofs := false)) rest bs lazy
+        if bi.isExplicit then applyPatsF fuel (mkApp f (← ofPatF fuel p bs lazy)) rest bs lazy
+        else applyPatsF fuel (mkApp f (← hole (some d))) ps bs lazy
+      | _ => applyPatsF fuel (← applyArgsF fuel f [← ofPatF fuel p bs lazy] (skipProofs := false)) rest bs lazy
 end
 
 /-- A rule's hidden variables, each the pattern it must match. -/
-def hiddenBindings (r : NotationRule) : M (Array (Name × Expr)) :=
-  r.hides.mapM fun (x, p) => do pure (x, ← ofPat p #[])
+def hiddenBindingsF (fuel : Nat) (r : NotationRule) : M (Array (Name × Expr)) :=
+  match fuel with
+  | 0 => fail
+  | fuel + 1 => r.hides.mapM fun (x, p) => do pure (x, ← ofPatF fuel p #[])
 
 /-- A numeral: `OfNat.ofNat` at a type and an instance to be found. -/
 def numeral (n : Nat) : M Expr := do
@@ -207,87 +217,97 @@ def numeral (n : Nat) : M Expr := do
 mutual
   /-- The skeleton of a reading, under the bound variables in scope
   (`Denote.denote`). -/
-  partial def denote (r : Reading) (bound : List (String × Expr)) : M Expr := do
+  def denoteF (fuel : Nat) (r : Reading) (bound : List (String × Expr)) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match r with
-    | .node name [] => leaf name bound
-    | .node name kids => node name kids bound
+    | .node name [] => leafF fuel name bound
+    | .node name kids => nodeF fuel name kids bound
 
   /-- A leaf: a bound variable, an atom, or a rule that shows no variable. -/
-  partial def leaf (name : String) (bound : List (String × Expr)) : M Expr := do
+  def leafF (fuel : Nat) (name : String) (bound : List (String × Expr)) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     if let some (_, e) := bound.find? (·.1 == name) then return e
     if let some a := (← inputs).atoms.find? fun a => a.tex == name && !a.isVar then
       match a.expr with
       | some (.lit (.natVal n)) => numeral n
-      | some (.const c _) => fillImplicits (← const c)
+      | some (.const c _) => fillImplicitsF fuel (← const c)
       | some e => pure e
       | none => fail
-    else ruleNode name [] bound
+    else ruleNodeF fuel name [] bound
 
   /-- A node: a built-in form, or a rule's (`Denote.node`). -/
-  partial def node (name : String) (kids : List Reading) (bound : List (String × Expr)) : M Expr := do
+  def nodeF (fuel : Nat) (name : String) (kids : List Reading) (bound : List (String × Expr)) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match name, kids with
     | "app", f :: args =>
-      let f ← denote f bound
-      let args ← args.mapM (denote · bound)
-      applyArgs f args
+      let f ← denoteF fuel f bound
+      let args ← args.mapM (denoteF fuel · bound)
+      applyArgsF fuel f args
     | "implication", [a, b] | "function type", [a, b] =>
-      return arrow (← denote a bound) (← denote b bound)
+      return arrow (← denoteF fuel a bound) (← denoteF fuel b bound)
     | "∀", [.node v [], t, body] =>
-      let ty ← denote t bound
+      let ty ← denoteF fuel t bound
       let x ← fresh
-      return pi (Name.mkSimple v) x ty (← denote body ((v, x) :: bound))
+      return pi (Name.mkSimple v) x ty (← denoteF fuel body ((v, x) :: bound))
     | "bounded ∀", [.node v [], s, body] =>
-      let s ← denote s bound
+      let s ← denoteF fuel s bound
       let x ← fresh
-      let mem ← applyArgs (← const ``Membership.mem) [s, x]
-      return pi (Name.mkSimple v) x (← hole) (arrow mem (← denote body ((v, x) :: bound)))
+      let mem ← applyArgsF fuel (← const ``Membership.mem) [s, x]
+      return pi (Name.mkSimple v) x (← hole) (arrow mem (← denoteF fuel body ((v, x) :: bound)))
     | "∃", [.node v [], body] =>
       let x ← fresh
-      let p := lam (Name.mkSimple v) x (← hole) (← denote body ((v, x) :: bound))
-      applyArgs (← const ``Exists) [p]
+      let p := lam (Name.mkSimple v) x (← hole) (← denoteF fuel body ((v, x) :: bound))
+      applyArgsF fuel (← const ``Exists) [p]
     | "∃", [.node v [], t, body] =>
-      let ty ← denote t bound
+      let ty ← denoteF fuel t bound
       let x ← fresh
-      let p := lam (Name.mkSimple v) x ty (← denote body ((v, x) :: bound))
-      applyArgs (← const ``Exists) [p]
+      let p := lam (Name.mkSimple v) x ty (← denoteF fuel body ((v, x) :: bound))
+      applyArgsF fuel (← const ``Exists) [p]
     | "bounded ∃", [.node v [], s, body] =>
-      let s ← denote s bound
+      let s ← denoteF fuel s bound
       let x ← fresh
-      let mem ← applyArgs (← const ``Membership.mem) [s, x]
-      let p := lam (Name.mkSimple v) x (← hole) (mkAnd mem (← denote body ((v, x) :: bound)))
-      applyArgs (← const ``Exists) [p]
+      let mem ← applyArgsF fuel (← const ``Membership.mem) [s, x]
+      let p := lam (Name.mkSimple v) x (← hole) (mkAnd mem (← denoteF fuel body ((v, x) :: bound)))
+      applyArgsF fuel (← const ``Exists) [p]
     | "λ", [.node v [], body] =>
       let x ← fresh
-      return lam (Name.mkSimple v) x (← hole) (← denote body ((v, x) :: bound))
+      return lam (Name.mkSimple v) x (← hole) (← denoteF fuel body ((v, x) :: bound))
     | "λ", [.node v [], t, body] =>
-      let ty ← denote t bound
+      let ty ← denoteF fuel t bound
       let x ← fresh
-      return lam (Name.mkSimple v) x ty (← denote body ((v, x) :: bound))
+      return lam (Name.mkSimple v) x ty (← denoteF fuel body ((v, x) :: bound))
     -- A λ over a pattern and a case analysis stand for any subterm.
     | "λ", _ | "case", _ => hole
     -- A cast shown: the term, which the elaborator coerces or not.
-    | "ascription", [a, _] => denote a bound
+    | "ascription", [a, _] => denoteF fuel a bound
     | "list", elems =>
-      let es ← elems.mapM (denote · bound)
+      let es ← elems.mapM (denoteF fuel · bound)
       let u ← levelHole
       let α ← hole
       let nil := mkApp (mkConst ``List.nil [u]) α
       return es.foldr (init := nil) fun e acc => mkApp3 (mkConst ``List.cons [u]) α e acc
-    | _, _ => ruleNode name kids bound
+    | _, _ => ruleNodeF fuel name kids bound
 
   /-- A rule's node: every rule whose pattern has this shape, synonyms only
   where no other does (`Denote.ruleNode`). -/
-  partial def ruleNode (name : String) (kids : List Reading) (bound : List (String × Expr)) : M Expr := do
+  def ruleNodeF (fuel : Nat) (name : String) (kids : List Reading) (bound : List (String × Expr)) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     let all := (← inputs).rules
     let rules := all.filter fun r => !r.synonym && r.pat.shape == name
     let rules := if rules.isEmpty then all.filter fun r => r.synonym && r.pat.shape == name else rules
     let r ← choose rules.toList
-    ruleWith r kids bound
+    ruleWithF fuel r kids bound
 
   /-- A node of rule `r`: a chain, either way round; folded binders; or the
   pattern at its shown variables, with any further children applied
   (`Denote.ruleWith`). -/
-  partial def ruleWith (r : NotationRule) (kids : List Reading) (bound : List (String × Expr)) : M Expr := do
+  def ruleWithF (fuel : Nat) (r : NotationRule) (kids : List Reading) (bound : List (String × Expr)) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     let vars := shownVars r
     if r.flatten then
       if let some (x, p) := r.pat.binder? then
@@ -297,13 +317,13 @@ mutual
           | .node v [] => pure v
           | _ => fail
         if names.isEmpty then fail
-        return ← foldBinders r x p names body bound
+        return ← foldBindersF fuel r x p names body bound
       else
-        let ops ← kids.mapM (denote · bound)
+        let ops ← kids.mapM (denoteF fuel · bound)
         let #[a, b] := vars | fail
         if ops.length < 2 then fail
-        let hidden ← hiddenBindings r
-        let step (l rt : Expr) : M Expr := ofPat r.pat (hidden ++ #[(a, l), (b, rt)])
+        let hidden ← hiddenBindingsF fuel r
+        let step (l rt : Expr) : M Expr := ofPatF fuel r.pat (hidden ++ #[(a, l), (b, rt)])
         let leftward : M Expr := ops.tail!.foldlM (init := ops.head!) step
         let rightward : M Expr := do
           let rev := ops.reverse
@@ -326,39 +346,57 @@ mutual
     let hiddenB := binders.filter (!vars.contains ·)
     let binderPairs := binderPairs ++ (hiddenB.map fun v => (v, none)).toList
     let under := underBinder r.pat
-    withBinders binderPairs #[] bound fun bs0 bound' => do
+    withBindersF fuel binderPairs #[] bound fun bs0 bound' => do
       let mut bs := bs0
       let mut lazy : Thunks := #[]
       for (v, k) in pairs do
         unless binders.contains v do
-          if under.contains v then lazy := lazy.push (v, denote k bound')
-          else bs := bs.push (v, ← denote k bound')
-      let e ← ofPat r.pat ((← hiddenBindings r) ++ bs) lazy
-      applyArgs e (← extra.mapM (denote · bound'))
+          if under.contains v then lazy := lazy.push (v, denoteF fuel k bound')
+          else bs := bs.push (v, ← denoteF fuel k bound')
+      let e ← ofPatF fuel r.pat ((← hiddenBindingsF fuel r) ++ bs) lazy
+      applyArgsF fuel e (← extra.mapM (denoteF fuel · bound'))
 
   /-- Locals for a rule's binder variables (`Denote.withBinders`). -/
-  partial def withBinders (binders : List (Name × Option String)) (acc : Array (Name × Expr))
-      (bound : List (String × Expr)) (k : Array (Name × Expr) → List (String × Expr) → M Expr) : M Expr := do
+  def withBindersF (fuel : Nat) (binders : List (Name × Option String)) (acc : Array (Name × Expr))
+      (bound : List (String × Expr)) (k : Array (Name × Expr) → List (String × Expr) → M Expr) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match binders with
     | [] => k acc bound
     | (v, some n) :: rest =>
       let fv ← fresh
-      withBinders rest (acc.push (v, fv)) ((n, fv) :: bound) k
+      withBindersF fuel rest (acc.push (v, fv)) ((n, fv) :: bound) k
     | (v, none) :: rest =>
       let fv ← fresh
-      withBinders rest (acc.push (v, fv)) bound k
+      withBindersF fuel rest (acc.push (v, fv)) bound k
 
   /-- Folded binders, the rule once for each variable, from the inside
   (`Denote.foldBinders`). -/
-  partial def foldBinders (r : NotationRule) (x p : Name) (names : List String) (body : Reading)
-      (bound : List (String × Expr)) : M Expr := do
+  def foldBindersF (fuel : Nat) (r : NotationRule) (x p : Name) (names : List String) (body : Reading)
+      (bound : List (String × Expr)) : M Expr := match fuel with
+  | 0 => fail
+  | fuel + 1 => do
     match names with
-    | [] => denote body bound
+    | [] => denoteF fuel body bound
     | n :: rest =>
       let fv ← fresh
-      let inner ← foldBinders r x p rest body ((n, fv) :: bound)
-      ofPat r.pat ((← hiddenBindings r) ++ #[(x, fv), (p, inner)])
+      let inner ← foldBindersF fuel r x p rest body ((n, fv) :: bound)
+      ofPatF fuel r.pat ((← hiddenBindingsF fuel r) ++ #[(x, fv), (p, inner)])
 end
+
+/-- The skeleton's fuel: `Gather.maxFuel`. -/
+def maxFuel : Nat := Gather.maxFuel
+
+/-- `fillImplicitsF`, with the fuel. -/
+def fillImplicits (f : Expr) : M Expr := fillImplicitsF maxFuel f
+/-- `applyArgsF`, with the fuel. -/
+def applyArgs (f : Expr) (args : List Expr) (skipProofs : Bool := true) : M Expr :=
+  applyArgsF maxFuel f args skipProofs
+/-- `ofPatF`, with the fuel. -/
+def ofPat (p : Pat) (bs : Array (Name × Expr)) (lazy : Thunks := #[]) : M Expr := ofPatF maxFuel p bs lazy
+/-- `denoteF`, with the fuel. -/
+def denote (r : Reading) (bound : List (String × Expr)) : M Expr := denoteF maxFuel r bound
+
 
 /-- The skeletons a reading may have, each once. -/
 def candidates (i : Inputs) (r : Reading) : List Expr :=
@@ -374,7 +412,10 @@ rest is the same term, up to binder names, universe levels and metadata. A
 hole left open on either side, applied to the binders it was made under
 (`?m x y`, as `mkLambdaFVars` abstracts a hole over locals), is consistent
 with anything. -/
-partial def refines (coe : Name → Option (Nat × Nat)) (s d : Expr) : Bool :=
+def refinesF (fuel : Nat) (coe : Name → Option (Nat × Nat)) (s d : Expr) : Bool :=
+  match fuel with
+  | 0 => false
+  | fuel + 1 =>
   let s := s.consumeMData
   let d := d.consumeMData
   if s.getAppFn.isMVar || d.getAppFn.isMVar then true
@@ -387,50 +428,59 @@ partial def refines (coe : Name → Option (Nat × Nat)) (s d : Expr) : Bool :=
         | some (numArgs, i) =>
           let args := d.getAppArgs
           if args.size ≥ numArgs && i < numArgs then
-            refines coe s (mkAppN args[i]! (args.extract numArgs args.size))
+            refinesF fuel coe s (mkAppN args[i]! (args.extract numArgs args.size))
           else false
         | none => false
       | _ => false
     let wrapped : Bool :=
       match d with
-      | .lam _ _ b _ => !s.isLambda && !b.hasLooseBVar 0 && refines coe s (b.lowerLooseBVars 1 1)
+      | .lam _ _ b _ => !s.isLambda && !b.hasLooseBVar 0 && refinesF fuel coe s (b.lowerLooseBVars 1 1)
       | _ => false
     let structural : Bool :=
       match s, d with
       | .const c _, .const c' _ => c == c'
       | .app .., .app .. =>
-        s.getAppNumArgs == d.getAppNumArgs && refines coe s.getAppFn d.getAppFn &&
-          (s.getAppArgs.zip d.getAppArgs).all fun (a, b) => refines coe a b
-      | .lam _ t b _, .lam _ t' b' _ => refines coe t t' && refines coe b b'
-      | .forallE _ t b _, .forallE _ t' b' _ => refines coe t t' && refines coe b b'
-      | .letE _ t v b _, .letE _ t' v' b' _ => refines coe t t' && refines coe v v' && refines coe b b'
+        s.getAppNumArgs == d.getAppNumArgs && refinesF fuel coe s.getAppFn d.getAppFn &&
+          (s.getAppArgs.zip d.getAppArgs).all fun (a, b) => refinesF fuel coe a b
+      | .lam _ t b _, .lam _ t' b' _ => refinesF fuel coe t t' && refinesF fuel coe b b'
+      | .forallE _ t b _, .forallE _ t' b' _ => refinesF fuel coe t t' && refinesF fuel coe b b'
+      | .letE _ t v b _, .letE _ t' v' b' _ => refinesF fuel coe t t' && refinesF fuel coe v v' && refinesF fuel coe b b'
       | .bvar i, .bvar j => i == j
       | .fvar a, .fvar b => a == b
       | .sort _, .sort _ => true
       | .lit l, .lit l' => l == l'
-      | .proj n i e, .proj n' i' e' => n == n' && i == i' && refines coe e e'
+      | .proj n i e, .proj n' i' e' => n == n' && i == i' && refinesF fuel coe e e'
       | _, _ => false
     unwrapped || wrapped || structural
 
 /-- Where `d` fails to refine `s`, for a report: the innermost pair of
 subterms at which the structural comparison fails, or none when it refines. -/
-partial def mismatch (coe : Name → Option (Nat × Nat)) (s d : Expr) : Option (Expr × Expr) :=
-  if refines coe s d then none
+def mismatchF (fuel : Nat) (coe : Name → Option (Nat × Nat)) (s d : Expr) : Option (Expr × Expr) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
+  if refinesF fuel coe s d then none
   else
     let s := s.consumeMData
     let d := d.consumeMData
     let inner : Option (Expr × Expr) :=
       match s, d with
       | .app .., .app .. =>
-        if s.getAppNumArgs == d.getAppNumArgs && refines coe s.getAppFn d.getAppFn then
-          ((s.getAppArgs.zip d.getAppArgs).find? fun (a, b) => !refines coe a b).bind fun (a, b) =>
-            mismatch coe a b
-        else if s.getAppNumArgs == d.getAppNumArgs then mismatch coe s.getAppFn d.getAppFn
+        if s.getAppNumArgs == d.getAppNumArgs && refinesF fuel coe s.getAppFn d.getAppFn then
+          ((s.getAppArgs.zip d.getAppArgs).find? fun (a, b) => !refinesF fuel coe a b).bind fun (a, b) =>
+            mismatchF fuel coe a b
+        else if s.getAppNumArgs == d.getAppNumArgs then mismatchF fuel coe s.getAppFn d.getAppFn
         else none
       | .lam _ t b _, .lam _ t' b' _ | .forallE _ t b _, .forallE _ t' b' _ =>
-        if refines coe t t' then mismatch coe b b' else mismatch coe t t'
+        if refinesF fuel coe t t' then mismatchF fuel coe b b' else mismatchF fuel coe t t'
       | _, _ => none
     inner.orElse fun _ => some (s, d)
+
+/-- Whether `d` refines `s` (`refinesF`, with the fuel). -/
+def refines (coe : Name → Option (Nat × Nat)) (s d : Expr) : Bool := refinesF maxFuel coe s d
+
+/-- Where `d` fails to refine `s` (`mismatchF`, with the fuel). -/
+def mismatch (coe : Name → Option (Nat × Nat)) (s d : Expr) : Option (Expr × Expr) := mismatchF maxFuel coe s d
 
 /-- The coercion functions: Lean's registered ones (`coeExt`), and the heads
 of the notation's coercion rules, each with the number of arguments up to

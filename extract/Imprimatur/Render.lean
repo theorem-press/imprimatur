@@ -736,9 +736,14 @@ def hasRule (e : Expr) : RenderIn m Bool := do
     if (← (r.tryMatch (← matchHost) e : m _)).isSome then return true
   return false
 
+/-- The fuel the renderer runs with: each step of rendering a term spends
+one, and a term's rendering takes a few steps per subterm. The renderer's
+functions are total over the fuel (docs/verified-extraction.md, phase F),
+and this is more than any term a development states will spend. -/
+def maxFuel : Nat := Gather.maxFuel
+
 /-- `k` under local variables of the types `ctx`, each over those before it. -/
-partial def withBinderTypes {α : Type} [Nonempty α] (ctx : List Expr) (xs : Array Expr)
-    (k : Array Expr → m α) : m α :=
+def withBinderTypes {α : Type} (ctx : List Expr) (xs : Array Expr) (k : Array Expr → m α) : m α :=
   match ctx with
   | [] => k xs
   | d :: rest => Host.withLocal `x .default (d.instantiateRev xs) fun x => withBinderTypes rest (xs.push x) k
@@ -872,22 +877,28 @@ def withBinder {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr →
 /-- Open the binders of a `∀` type, up to `max` of them, each as
 `withBinder` does, and continue with the variables and the body
 (`forallTelescope`). -/
-partial def withTelescope {α : Type} [Nonempty α] (ty : Expr) (max : Option Nat) (k : Array Expr → Expr → RenderIn m α)
-    (xs : Array Expr := #[]) : RenderIn m α := do
-  if max == some xs.size then return ← k xs ty
-  match ty with
-  | .forallE n t b bi => withBinder n bi t fun x => withTelescope (b.instantiate1 x) max k (xs.push x)
-  | .mdata _ e => withTelescope e max k xs
-  | _ => k xs ty
+def withTelescope {α : Type} (ty : Expr) (max : Option Nat) (k : Array Expr → Expr → RenderIn m α)
+    (xs : Array Expr := #[]) (fuel : Nat := maxFuel) : RenderIn m α :=
+  match fuel with
+  | 0 => k xs ty
+  | fuel + 1 => do
+    if max == some xs.size then return ← k xs ty
+    match ty with
+    | .forallE n t b bi => withBinder n bi t fun x => withTelescope (b.instantiate1 x) max k (xs.push x) fuel
+    | .mdata _ e => withTelescope e max k xs fuel
+    | _ => k xs ty
 
 /-- Open the binders of a λ, each as `withBinder` does, and continue with
 the variables and the body (`lambdaTelescope`). -/
-partial def withLambdaTelescope {α : Type} [Nonempty α] (e : Expr) (k : Array Expr → Expr → RenderIn m α)
-    (xs : Array Expr := #[]) : RenderIn m α := do
-  match e with
-  | .lam n t b bi => withBinder n bi t fun x => withLambdaTelescope (b.instantiate1 x) k (xs.push x)
-  | .mdata _ e => withLambdaTelescope e k xs
-  | _ => k xs e
+def withLambdaTelescope {α : Type} (e : Expr) (k : Array Expr → Expr → RenderIn m α)
+    (xs : Array Expr := #[]) (fuel : Nat := maxFuel) : RenderIn m α :=
+  match fuel with
+  | 0 => k xs e
+  | fuel + 1 =>
+    match e with
+    | .lam n t b bi => withBinder n bi t fun x => withLambdaTelescope (b.instantiate1 x) k (xs.push x) fuel
+    | .mdata _ e => withLambdaTelescope e k xs fuel
+    | _ => k xs e
 
 /-- Rename variables in the scope, and in the host's local context for its
 printer. -/
@@ -942,11 +953,14 @@ def metavarBase (t : String) : String := Id.run do
 
 /-- The elements of a list literal: a chain of `List.cons` ending in
 `List.nil`. -/
-partial def listLiteral? (e : Expr) : Option (Array Expr) :=
-  match e.consumeMData.getAppFnArgs with
-  | (``List.nil, #[_]) => some #[]
-  | (``List.cons, #[_, a, l]) => (listLiteral? l).map (#[a] ++ ·)
-  | _ => none
+def listLiteral? (e : Expr) (fuel : Nat := maxFuel) : Option (Array Expr) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
+    match e.consumeMData.getAppFnArgs with
+    | (``List.nil, #[_]) => some #[]
+    | (``List.cons, #[_, a, l]) => (listLiteral? l fuel).map (#[a] ++ ·)
+    | _ => none
 
 /-- The sort of an expression, for reading back: read off the term where it
 can be (`sortOracle`). -/
@@ -955,12 +969,15 @@ def sortOf (e : Expr) : RenderIn m String := do sortOracle (← ctxEnv) e
 /-- The sort of what is shown for an argument: a λ over a proof is shown as
 its body (`⋂ n ∈ s, f n` is `iInter fun n => iInter fun _ : n ∈ s => f n`),
 so its sort is the body's, not the function's from the proof. -/
-partial def shownSortOf (e : Expr) : RenderIn m String := do
-  match e with
-  | .lam n t b bi =>
-    if ← propOracle (← ctxEnv) #[] t then withBinder n bi t fun x => shownSortOf (b.instantiate1 x)
-    else sortOf e
-  | _ => sortOf e
+def shownSortOf (e : Expr) (fuel : Nat := maxFuel) : RenderIn m String :=
+  match fuel with
+  | 0 => sortOf e
+  | fuel + 1 => do
+    match e with
+    | .lam n t b bi =>
+      if ← propOracle (← ctxEnv) #[] t then withBinder n bi t fun x => shownSortOf (b.instantiate1 x) fuel
+      else sortOf e
+    | _ => sortOf e
 
 /-- Check a rule that fires against what it says of itself
 (docs/notation-types.md): its signature holds of the match (property 1,
@@ -1006,16 +1023,21 @@ def unLet? (e : Expr) : Option Expr :=
 an application's head and arguments each visited. Binders are not opened:
 a rewrite that matches under a binder sees the term's own bound variables,
 the same in every host. -/
-partial def transform (e : Expr) (pre : Expr → RenderIn m (Option Expr)) : RenderIn m Expr := do
-  let e ← (·.getD e) <$> pre e
-  match e with
-  | .app .. => e.withApp fun f args => do return mkAppN (← transform f pre) (← args.mapM (transform · pre))
-  | .lam n t b bi => return .lam n (← transform t pre) (← transform b pre) bi
-  | .forallE n t b bi => return .forallE n (← transform t pre) (← transform b pre) bi
-  | .letE n t v b nd => return .letE n (← transform t pre) (← transform v pre) (← transform b pre) nd
-  | .mdata d b => return .mdata d (← transform b pre)
-  | .proj s i b => return .proj s i (← transform b pre)
-  | e => pure e
+def transform (e : Expr) (pre : Expr → RenderIn m (Option Expr)) (fuel : Nat := maxFuel) : RenderIn m Expr :=
+  match fuel with
+  | 0 => pure e
+  | fuel + 1 => do
+    let e ← (·.getD e) <$> pre e
+    match e with
+    | .app .. => e.withApp fun f args => do
+      return mkAppN (← transform f pre fuel) (← args.mapM (transform · pre fuel))
+    | .lam n t b bi => return .lam n (← transform t pre fuel) (← transform b pre fuel) bi
+    | .forallE n t b bi => return .forallE n (← transform t pre fuel) (← transform b pre fuel) bi
+    | .letE n t v b nd =>
+      return .letE n (← transform t pre fuel) (← transform v pre fuel) (← transform b pre fuel) nd
+    | .mdata d b => return .mdata d (← transform b pre fuel)
+    | .proj s i b => return .proj s i (← transform b pre fuel)
+    | e => pure e
 
 /-- An expression with the synonym equations applied: each subterm a synonym
 rule matches becomes what the rule writes it as. -/
@@ -1043,14 +1065,17 @@ def applySynonyms (eqs : Array (NotationRule × AbstractMVarsResult)) (e : Expr)
 
 /-- The operands of a chain of a flattening rule, as the renderer collects
 them (`collect`). -/
-partial def chainOperands (r : NotationRule) (e : Expr) : RenderIn m (Array Expr) := do
-  match ← (r.tryMatch (← matchHost) e : m _) with
-  | some bs =>
-    let vs := r.pat.vars
-    match vs[0]?.bind (fun v => bs.find? (·.1 == v)), vs[1]?.bind (fun v => bs.find? (·.1 == v)) with
-    | some (_, a), some (_, b) => return (← chainOperands r a) ++ (← chainOperands r b)
-    | _, _ => return #[e]
-  | none => return #[e]
+def chainOperands (r : NotationRule) (e : Expr) (fuel : Nat := maxFuel) : RenderIn m (Array Expr) :=
+  match fuel with
+  | 0 => pure #[e]
+  | fuel + 1 => do
+    match ← (r.tryMatch (← matchHost) e : m _) with
+    | some bs =>
+      let vs := r.pat.vars
+      match vs[0]?.bind (fun v => bs.find? (·.1 == v)), vs[1]?.bind (fun v => bs.find? (·.1 == v)) with
+      | some (_, a), some (_, b) => return (← chainOperands r a fuel) ++ (← chainOperands r b fuel)
+      | _, _ => return #[e]
+    | none => return #[e]
 
 /-- The expression rendered, as the notation reads it (DESIGN §18.4): `let`s
 unfolded, an instance binder left out or stated as the hypothesis it is
@@ -1059,7 +1084,7 @@ proof as `p ∧ q`, and a chain of a flattening rule bracketed as the rule's
 associativity has it, the notation having declared the operation
 associative; then the synonym equations (`Ctx.synonyms`). These are what
 the renderer does to the expression besides writing it in the notation. -/
-partial def normalise (e : Expr) : RenderIn m Expr := do
+def normalise (e : Expr) : RenderIn m Expr := do
   let ctx ← read
   let chains := ctx.rules.filter fun r =>
     r.flatten && r.pat.binder?.isNone && !r.synonym && (r.variant.isNone || r.variant == ctx.variant)
@@ -1071,61 +1096,64 @@ partial def normalise (e : Expr) : RenderIn m Expr := do
   -- never written); as an argument it is what a rule's pattern binds
   -- (`if h : c then t else e`), and the reading's denotation rebuilds it,
   -- so it stays.
-  let rec go (bs : Array Expr) (e : Expr) (arg : Bool := false) : RenderIn m Expr := do
-    Host.trace do return s!"normalise {e.getAppFn.constName?.getD `_} ({e.approxDepth})"
-    if let some e' := unLet? e then return ← go bs e' arg
-    match e with
-    | .forallE n t b bi =>
-      -- An instance binder the body does not mention: a hypothesis, or
-      -- left out (the body's other variables are the outer binders').
-      if bi.isInstImplicit && !b.hasLooseBVar 0 then
-        match ← instanceHypothesis? t bs with
-        | some h =>
-          let h' ← go bs h
-          return .forallE n h' (← go (bs.push h') b) .default
-        | none => return ← go bs (b.lowerLooseBVars 1 1)
-      let t' ← go bs t
-      return .forallE n t' (← go (bs.push t') b) bi
-    | .lam n t b bi =>
-      if !arg && (← propOracle (← ctxEnv) bs t) && !b.hasLooseBVar 0 then return ← go bs (b.lowerLooseBVars 1 1)
-      let t' ← go bs t
-      return .lam n t' (← go (bs.push t') b) bi
-    | .app .. =>
-      if e.isAppOfArity ``Exists 2 then
-        if let .lam _ t b _ := e.appArg! then
-          if (← propOracle (← ctxEnv) bs t) && !b.hasLooseBVar 0 then return ← go bs (mkAnd t (b.lowerLooseBVars 1 1))
-      -- A chain of three or more operands of one type, rebracketed: the
-      -- notation declares it associative. A chain whose operands differ in
-      -- type (`(a, b, c)`) is bracketed as its types demand, and left.
-      for r in chains do
-        if e.getAppFn.isConstOf r.head && (← (r.tryMatch (← matchHost) e : m _)).isSome then
-          let ops ← chainOperands r e
-          let homogeneous ← chainHomogeneous (← ctxEnv) ops e bs
-          if ops.size ≥ 3 && homogeneous then
-            let ops ← ops.mapM (go bs)
-            -- The outer application, with its two explicit arguments replaced.
-            let some (_, #[_, _]) := explicitArgsLoose (← read).env e | break
-            let some ci := (← read).env.find? e.getAppFn.constName! | break
-            let args := e.getAppArgs
-            let mut ty := ci.type
-            let mut idx : Array Nat := #[]
-            for i in [0:args.size] do
-              match ty with
-              | .forallE _ _ b bi =>
-                if bi.isExplicit then idx := idx.push i
-                ty := b
-              | _ => idx := idx.push i
-            let some i₀ := idx[0]? | break
-            let some i₁ := idx[1]? | break
-            let node (x y : Expr) : Expr := mkAppN e.getAppFn ((args.set! i₀ x).set! i₁ y)
-            if r.assoc == "right" then
-              let rev := ops.reverse
-              return rev.toList.tail!.foldl (fun acc o => node o acc) rev[0]!
-            else return ops.toList.tail!.foldl node ops[0]!
-      e.withApp fun f args => do return mkAppN (← go bs f) (← args.mapM (go bs · (arg := true)))
-    | .mdata _ e => go bs e arg
-    | _ => pure e
-  let e ← go #[] e
+  let rec go (fuel : Nat) (bs : Array Expr) (e : Expr) (arg : Bool := false) : RenderIn m Expr :=
+    match fuel with
+    | 0 => pure e
+    | fuel + 1 => do
+      Host.trace do return s!"normalise {e.getAppFn.constName?.getD `_} ({e.approxDepth})"
+      if let some e' := unLet? e then return ← go fuel bs e' arg
+      match e with
+      | .forallE n t b bi =>
+        -- An instance binder the body does not mention: a hypothesis, or
+        -- left out (the body's other variables are the outer binders').
+        if bi.isInstImplicit && !b.hasLooseBVar 0 then
+          match ← instanceHypothesis? t bs with
+          | some h =>
+            let h' ← go fuel bs h
+            return .forallE n h' (← go fuel (bs.push h') b) .default
+          | none => return ← go fuel bs (b.lowerLooseBVars 1 1)
+        let t' ← go fuel bs t
+        return .forallE n t' (← go fuel (bs.push t') b) bi
+      | .lam n t b bi =>
+        if !arg && (← propOracle (← ctxEnv) bs t) && !b.hasLooseBVar 0 then return ← go fuel bs (b.lowerLooseBVars 1 1)
+        let t' ← go fuel bs t
+        return .lam n t' (← go fuel (bs.push t') b) bi
+      | .app .. =>
+        if e.isAppOfArity ``Exists 2 then
+          if let .lam _ t b _ := e.appArg! then
+            if (← propOracle (← ctxEnv) bs t) && !b.hasLooseBVar 0 then return ← go fuel bs (mkAnd t (b.lowerLooseBVars 1 1))
+        -- A chain of three or more operands of one type, rebracketed: the
+        -- notation declares it associative. A chain whose operands differ in
+        -- type (`(a, b, c)`) is bracketed as its types demand, and left.
+        for r in chains do
+          if e.getAppFn.isConstOf r.head && (← (r.tryMatch (← matchHost) e : m _)).isSome then
+            let ops ← chainOperands r e
+            let homogeneous ← chainHomogeneous (← ctxEnv) ops e bs
+            if ops.size ≥ 3 && homogeneous then
+              let ops ← ops.mapM (go fuel bs)
+              -- The outer application, with its two explicit arguments replaced.
+              let some (_, #[_, _]) := explicitArgsLoose (← read).env e | break
+              let some ci := (← read).env.find? e.getAppFn.constName! | break
+              let args := e.getAppArgs
+              let mut ty := ci.type
+              let mut idx : Array Nat := #[]
+              for i in [0:args.size] do
+                match ty with
+                | .forallE _ _ b bi =>
+                  if bi.isExplicit then idx := idx.push i
+                  ty := b
+                | _ => idx := idx.push i
+              let some i₀ := idx[0]? | break
+              let some i₁ := idx[1]? | break
+              let node (x y : Expr) : Expr := mkAppN e.getAppFn ((args.set! i₀ x).set! i₁ y)
+              if r.assoc == "right" then
+                let rev := ops.reverse
+                return rev.toList.tail!.foldl (fun acc o => node o acc) rev[0]!
+              else return ops.toList.tail!.foldl node ops[0]!
+        e.withApp fun f args => do return mkAppN (← go fuel bs f) (← args.mapM (go fuel bs · (arg := true)))
+      | .mdata _ e => go fuel bs e arg
+      | _ => pure e
+  let e ← go maxFuel #[] e
   applySynonyms (← read).synonyms e
 
 /-- What reading a formula back found, when the caller may render it
@@ -1474,12 +1502,14 @@ mutual
 
   /-- Render an expression. A formula a view renders (not a part of one) is
   read back when the context asks for it. -/
-  partial def render (e : Expr) : RenderIn m Doc := do
+  def renderF (fuel : Nat) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let ctx ← read
     if let (some problems, none) := (ctx.problems, ctx.atoms) then
       let atoms₀ : Cell m (Array Atom) ← (Host.cell #[] : m _)
       let t0 ← Host.now
-      let d ← withReader (fun c => { c with atoms := some atoms₀ }) (render e)
+      let d ← withReader (fun c => { c with atoms := some atoms₀ }) (renderF fuel e)
       let renderMs₀ := (← Host.now) - t0
       -- A formula whose text, with what the notation hides left out,
       -- denotes another term than the formula is rendered again with more
@@ -1513,7 +1543,7 @@ mutual
             level := level + 1
             let atoms' : Cell m (Array Atom) ← (Host.cell #[] : m _)
             let t1 ← Host.now
-            let d' ← withReader (fun c => { c with atoms := some atoms', explicit := level }) (render e)
+            let d' ← withReader (fun c => { c with atoms := some atoms', explicit := level }) (renderF fuel e)
             let renderMs' := (← Host.now) - t1
             unless d'.render 100000 == d.render 100000 do
               d := d'; atoms := atoms'; renderMs := renderMs'
@@ -1527,17 +1557,21 @@ mutual
       | none =>
         discard <| validate e d₀ (← atoms₀.get) problems renderMs₀
         return d₀
-    renderForm e
+    renderFormF fuel e
 
   /-- Render an expression, without reading it back. The chain of invisible
   coercions above it reaches only a coercion's rule; anything else is
   rendered with no chain above. -/
-  partial def renderForm (e : Expr) : RenderIn m Doc := do
+  def renderFormF (fuel : Nat) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let ch := (← read).chain
-    withReader (fun c => { c with chain := noChain }) (renderFormIn ch e)
+    withReader (fun c => { c with chain := noChain }) (renderFormInF fuel ch e)
 
   /-- `renderForm`, below the chain of invisible coercions `ch`. -/
-  partial def renderFormIn (ch : Validate.Chain) (e : Expr) : RenderIn m Doc := do
+  def renderFormInF (fuel : Nat) (ch : Validate.Chain) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let ctx ← read
     let e := e.consumeMData
     -- `latex_style lists := literal`: `[a, b]`, not `a :: b :: []`.
@@ -1547,7 +1581,7 @@ mutual
           let mut parts : Array Doc := #[.tex "["]
           for (x, i) in xs.toList.zip (List.range xs.size) do
             if i > 0 then parts := parts ++ #[.tex ",\\ ", .brk]
-            parts := parts.push (.child 0 (← render x))
+            parts := parts.push (.child 0 (← renderF fuel x))
           return .node Doc.maxPrec (parts.push (.tex "]"))
     -- Notation rules first: those for the head constant, or for the binder.
     let head : Name := match e with
@@ -1560,7 +1594,7 @@ mutual
     -- any rule for `∃` binds `h` as a variable and loses the hypothesis.
     if e.isAppOfArity ``Exists 2 then
       if let .lam _ t b _ := e.appArg! then
-        if (← propOracle (← ctxEnv) #[] t) && !b.hasLooseBVar 0 then return ← render (mkAnd t b)
+        if (← propOracle (← ctxEnv) #[] t) && !b.hasLooseBVar 0 then return ← renderF fuel (mkAnd t b)
     unless head.isAnonymous do
       let bare (r : NotationRule) : Bool :=
         r.pat.vars.any (fun v => r.template.trimAscii.toString == s!"#{v}")
@@ -1582,7 +1616,7 @@ mutual
           (← read).used.modify (·.push s!"{r.origin}: {r.template}")
           Host.event (.rule (← read).key r)
           if (← read).checkSignatures then checkRule r bs e
-          return some (← withReader (fun c => { c with chain := ch }) (applyRule r bs e))
+          return some (← withReader (fun c => { c with chain := ch }) (applyRuleF fuel r bs e))
         let ctx ← read
         -- With the casts shown (`Ctx.explicit`), a coercion's rule prints
         -- its argument with the type the coercion gives it, `(x : τ)`,
@@ -1599,8 +1633,8 @@ mutual
             if numeral && ctx.explicit < 2 then return none
             (← read).used.modify (·.push s!"{r.origin}: {r.template}")
             Host.event (.rule (← read).key r)
-            let da ← withReader (fun c => { c with chain := noChain }) (render a)
-            let dτ ← withReader (fun c => { c with chain := noChain }) (render (← typeOracle (← ctxEnv) e))
+            let da ← withReader (fun c => { c with chain := noChain }) (renderF fuel a)
+            let dτ ← withReader (fun c => { c with chain := noChain }) (renderF fuel (← typeOracle (← ctxEnv) e))
             return some (.node Doc.maxPrec #[.tex "(", .child 0 da, .tex " : ", .child 0 dτ, .tex ")"])
           if let some d ← tryMatchRender r e shown then return d
         if let some ch' := below ch then
@@ -1610,11 +1644,11 @@ mutual
         if let some (pre, rest) := splitAfterExplicit (← read).env e r.pat.arity then
           if let (false, some ch') := (rest.isEmpty, below noChain) then
             if let some d ← tryMatchRender r pre (fire ch' pre) then
-              let d ← apply d rest
+              let d ← applyF fuel d rest
               return d
       if head == ``Exists then
-        if let some d ← renderExists e then return d
-    if let some e' := unLet? e then return ← render e'
+        if let some d ← renderExistsF fuel e then return d
+    if let some e' := unLet? e then return ← renderF fuel e'
     match e with
     | .fvar f =>
       let fty ← scopeType f
@@ -1632,7 +1666,7 @@ mutual
       let t := s!"\\text\{``{TeX.escape s}''}"
       logAtom t "String" (expr := some e)
       return .tex t
-    | .forallE .. => renderForall e
+    | .forallE .. => renderForallF fuel e
     | .lam n t b bi =>
       -- A binder Lean named that the body does not use is `_`; one whose
       -- name is in scope already is renamed, so `λx.\,λx.` is not shown.
@@ -1651,19 +1685,19 @@ mutual
         -- Proofs are not shown, so neither is a λ that binds one: the
         -- branches of `if h : c then a else b` are `a` and `b`.
         if ← propOracle (← ctxEnv) #[] t then
-          let body ← render e'
+          let body ← renderF fuel e'
           return body
         -- `fun p => match p with | (a, b) => e` destructures its argument:
         -- it is written with the pattern for its binder, `λ (a, b).\, e`.
-        if let some d ← renderPatternLambda x e' then return d
-        let body ← render e'
+        if let some d ← renderPatternLambdaF fuel x e' then return d
+        let body ← renderF fuel e'
         logAtom (← varNameT n t) "*" (isVar := true)
         let v ← varNameT n t
         -- With the binders' types shown (`Ctx.explicit`), `λ x : T.\, e`: a
         -- type the text does not write is found from a use, or from the
         -- type expected where the λ stands, which the reading lacks.
         if (← read).explicit > 0 then
-          let ty ← render t
+          let ty ← renderF fuel t
           return .node 0 #[.text s!"\\lambda {← wrapVar v t} : " (texWidth s!"\\lambda {v} : "),
             .child 1 ty, .tex ".\\,", .child 0 body]
         return .node 0 #[.text s!"\\lambda {← wrapVar v t}.\\," (texWidth s!"\\lambda {v}.\\,"), .child 0 body]
@@ -1673,7 +1707,7 @@ mutual
       return .tex t
     | .app .. =>
       if ← Host.isMatcherApp e then
-        return ← if (← read).casesMatch then renderMatch e else delab e
+        return ← if (← read).casesMatch then renderMatchF fuel e else delabF fuel e
       let f := e.getAppFn
       match f with
       | .const h _ =>
@@ -1688,12 +1722,12 @@ mutual
           let sorts ← shown.mapM fun a => shownSortOf a
           let sort := sorts.foldr (fun a acc => s!"({a} → {acc})") (← sortOf e)
           logAtom t sort (expr := some f)
-          let d ← apply (.tex t) args
+          let d ← applyF fuel (.tex t) args
           return d
-        | none => delab e
+        | none => delabF fuel e
       | .fvar _ =>
         if (← read).subscriptVars then
-          let fd ← render f
+          let fd ← renderF fuel f
           -- A function that has a script already (`k_{1}`) is grouped, as
           -- `{k_{1}}_{x}`: TeX allows one subscript.
           let t := fd.render 100000
@@ -1703,47 +1737,53 @@ mutual
             else #[.child Doc.maxPrec fd, .tex "_{"]
           for (a, i) in e.getAppArgs.toList.zip (List.range e.getAppNumArgs) do
             if i > 0 then parts := parts.push (.tex ", ")
-            parts := parts.push (.child 0 (← render a))
+            parts := parts.push (.child 0 (← renderF fuel a))
           return .node Doc.maxPrec (parts.push (.tex "}"))
         if (← read).callVars then
-          let mut parts : Array Doc := #[.child Doc.maxPrec (← render f)]
+          let mut parts : Array Doc := #[.child Doc.maxPrec (← renderF fuel f)]
           for a in e.getAppArgs do
-            parts := parts ++ #[.tex "(", .child 0 (← render a), .tex ")"]
+            parts := parts ++ #[.tex "(", .child 0 (← renderF fuel a), .tex ")"]
           return .node Doc.maxPrec parts
-        let d ← apply (← render f) e.getAppArgs
+        let d ← applyF fuel (← renderF fuel f) e.getAppArgs
         return d
       | .lam .. =>
-        let d ← apply (← render f) e.getAppArgs
+        let d ← applyF fuel (← renderF fuel f) e.getAppArgs
         return d
-      | _ => delab e
-    | _ => delab e
+      | _ => delabF fuel e
+    | _ => delabF fuel e
 
   /-- A function applied to arguments: `f\,a\,b`. -/
-  partial def apply (f : Doc) (args : Array Expr) : RenderIn m Doc := do
+  def applyF (fuel : Nat) (f : Doc) (args : Array Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     if args.isEmpty then return f
     let mut parts : Array Doc := #[.child Doc.maxPrec f]
     for a in args do
       -- Proofs are not shown.
       if ← proofOracle (← ctxEnv) a then continue
       parts := parts.push (.tex "\\,")
-      parts := parts.push (.child Doc.maxPrec (← render a))
+      parts := parts.push (.child Doc.maxPrec (← renderF fuel a))
     if parts.size == 1 then return f
     return .node (Doc.maxPrec - 1) parts
 
   /-- Fill a rule's template. A flattened binder rule (`∃ x, p` with
   `flatten`) first folds a chain of binders into one list of variables. -/
-  partial def applyRule (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : RenderIn m Doc := do
+  def applyRuleF (fuel : Nat) (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     if r.flatten then
       if let some (x, p) := r.pat.binder? then
-        return ← foldBinders r bs x p #[] e
-    fillTemplate r bs #[] e
+        return ← foldBindersF fuel r bs x p #[] e
+    fillTemplateF fuel r bs #[] e
 
   /-- Fold `∃ a, ∃ b, p`: while the body matches the rule again, collect the
   bound variables, then fill the template with the list. -/
-  partial def foldBinders (r : NotationRule) (bs : Array (Name × Expr)) (x p : Name)
-      (xs : Array Expr) (e : Expr) : RenderIn m Doc := do
+  def foldBindersF (fuel : Nat) (r : NotationRule) (bs : Array (Name × Expr)) (x p : Name)
+      (xs : Array Expr) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let (some (_, xv), some (_, body)) := (bs.find? (·.1 == x), bs.find? (·.1 == p))
-      | fillTemplate r bs #[] e
+      | fillTemplateF fuel r bs #[] e
     let xs := xs.push xv
     let ctx ← read
     -- A binder over a proof is a hypothesis, not a variable (`renderExists`
@@ -1755,14 +1795,16 @@ mutual
           if ← propOracle env #[] (← typeOracle env xv') then return none
         -- The binder the pattern opened joins the scope for the fold below it.
         let scope := ctx.scope ++ (← scopeNow)
-        return some (← (foldBinders r bs' x p xs body).run { ctx with scope })) : m _) with
+        return some (← (foldBindersF fuel r bs' x p xs body).run { ctx with scope })) : m _) with
     | some d => return d
-    | none => fillTemplate r bs #[(x, xs)] e
+    | none => fillTemplateF fuel r bs #[(x, xs)] e
 
   /-- Fill a rule's template; `multi` gives the variables that stand for a
   list, joined by the rule's `sep`. -/
-  partial def fillTemplate (r : NotationRule) (bs : Array (Name × Expr))
-      (multi : Array (Name × Array Expr)) (e : Expr) : RenderIn m Doc := do
+  def fillTemplateF (fuel : Nat) (r : NotationRule) (bs : Array (Name × Expr))
+      (multi : Array (Name × Array Expr)) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let vars := r.pat.vars.map (·.toString)
     let some parts := (splitTemplate r.template vars).toOption | return .tex r.template
     let hidden := r.hides.map (·.1.toString)
@@ -1770,9 +1812,9 @@ mutual
     -- A template that is one variable shows that variable as it is.
     if let #[.inr v] := parts then
       if let some a := get v then
-        return ← render a
+        return ← renderF fuel a
     -- Flatten a chain: `a ∘ (b ∘ c)` becomes one n-ary node.
-    let operands ← if r.flatten && r.pat.binder?.isNone then collect r e else pure #[]
+    let operands ← if r.flatten && r.pat.binder?.isNone then collectF fuel r e else pure #[]
     let topHoles := Id.run do
       let mut d := 0
       let mut out : Array Nat := #[]
@@ -1911,39 +1953,43 @@ mutual
             if i > 0 then
               if r.breakBefore && depth == 0 then out := out.push .brk
               out := out.push (.text (wrap sep depth) (texWidth sep))
-            out := out.push (.child need (← render o))
+            out := out.push (.child need (← renderF fuel o))
         else if r.flatten && !operands.isEmpty && holeIdx == 0 then
-          out := out.push (.child need (← render operands[0]!))
+          out := out.push (.child need (← renderF fuel operands[0]!))
         else if let some (_, xs) := multi.find? (·.1.toString == v) then
           for (a, i) in xs.toList.zip (List.range xs.size) do
             if i > 0 then out := out.push (.text (wrap r.sep depth) (texWidth r.sep))
-            out := out.push (.child need (← render a))
+            out := out.push (.child need (← renderF fuel a))
         else
           match get v with
-          | some a => out := out.push (.child need (← render a))
+          | some a => out := out.push (.child need (← renderF fuel a))
           | none => out := out.push (.tex s!"?{v}")
         holeIdx := holeIdx + 1
         if depth == 0 then topIdx := topIdx + 1
     return .node r.prec out
 
   /-- The operands of a chain of a flattening rule. -/
-  partial def collect (r : NotationRule) (e : Expr) : RenderIn m (Array Expr) := do
+  def collectF (fuel : Nat) (r : NotationRule) (e : Expr) : RenderIn m (Array Expr) := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     match ← (r.tryMatch (← matchHost) e : m _) with
     | some bs =>
       let vs := r.pat.vars
       let a := (bs.find? (·.1 == vs[0]!)).map (·.2)
       let b := (bs.find? (·.1 == vs[1]!)).map (·.2)
       match a, b with
-      | some a, some b => return (← collect r a) ++ (← collect r b)
+      | some a, some b => return (← collectF fuel r a) ++ (← collectF fuel r b)
       | _, _ => return #[e]
     | none => return #[e]
 
   /-- `∃ x, p`, and `∃ x ∈ s, p`. -/
-  partial def renderExists (e : Expr) : RenderIn m (Option Doc) := do
+  def renderExistsF (fuel : Nat) (e : Expr) : RenderIn m (Option Doc) := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let some (_, #[.lam n t b bi]) := explicitArgs (← read).env e | return none
     -- `∃ h : p, q`, over a proof the body does not mention, is `p ∧ q`: the
     -- hypothesis is stated, not a vacuous "there is h".
-    if (← propOracle (← ctxEnv) #[] t) && !b.hasLooseBVar 0 then return some (← render (mkAnd t b))
+    if (← propOracle (← ctxEnv) #[] t) && !b.hasLooseBVar 0 then return some (← renderF fuel (mkAnd t b))
     withBinder n bi t fun x => do
       let body := b.instantiate1 x
       let v ← varNameT n t
@@ -1952,23 +1998,25 @@ mutual
       if body.isAppOfArity ``And 2 then
         let mem := body.appFn!.appArg!
         if mem.isAppOfArity ``Membership.mem 5 && mem.appArg! == x then
-          let s ← render mem.appFn!.appArg!
-          let p ← render body.appArg!
+          let s ← renderF fuel mem.appFn!.appArg!
+          let p ← renderF fuel body.appArg!
           return some (.node 0 #[.text s!"\\exists {← wrapVar v t} \\in " (texWidth s!"\\exists {v} \\in "),
             .child 50 s, .tex ",\\ ", .brk, .child 0 p])
-      let p ← render body
+      let p ← renderF fuel body
       -- With the binders' types shown (`Ctx.explicit`), `∃ x : T, p`, as
       -- `∀` is written: a type the text does not write is found from a
       -- use, which may find another (`∃ j : Fin 100` read at ℕ).
       if (← read).explicit > 0 then
-        let ty ← render t
+        let ty ← renderF fuel t
         return some (.node 0 #[.text s!"\\exists {← wrapVar v t} : " (texWidth s!"\\exists {v} : "),
           .child 1 ty, .tex ",\\ ", .brk, .child 0 p])
       return some (.node 0 #[.text s!"\\exists {← wrapVar v t},\\ " (texWidth s!"\\exists {v},\\ "), .brk, .child 0 p])
 
   /-- `∀` and implication. -/
-  partial def renderForall (e : Expr) : RenderIn m Doc := do
-    let .forallE n t b bi := e | delab e
+  def renderForallF (fuel : Nat) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
+    let .forallE n t b bi := e | delabF fuel e
     let isProp ← propOracle (← ctxEnv) #[] e
     if !b.hasLooseBVars then
       -- An instance binder is left out, unless it states a hypothesis
@@ -1976,43 +2024,45 @@ mutual
       let t ← if bi.isInstImplicit then
           match ← instanceHypothesis? t with
           | some h => pure h
-          | none => return ← render b
+          | none => return ← renderF fuel b
         else pure t
       -- An implication or a function type.
       let arrow := if isProp then "\\implies" else "\\to"
-      let lhs ← render t
-      let rhs ← render b
+      let lhs ← renderF fuel t
+      let rhs ← renderF fuel b
       return .node 25 #[.child 26 lhs, .brk, .tex s!" {arrow} ", .child 25 rhs]
     withBinder n bi t fun x => do
       let body := b.instantiate1 x
       -- Instance binders are not shown.
-      if bi.isInstImplicit then return ← render body
+      if bi.isInstImplicit then return ← renderF fuel body
       let v ← varNameT n t
       logAtom v "*" (isVar := true)
       -- `∀ x, x ∈ s → p` is written `∀ x ∈ s, p`.
       if let .forallE _ dom rest _ := body then
         if !rest.hasLooseBVars && dom.isAppOfArity ``Membership.mem 5 && dom.appArg! == x then
-          let s ← render dom.appFn!.appArg!
+          let s ← renderF fuel dom.appFn!.appArg!
           return .node 0 #[.text s!"\\forall {← wrapVar v t} \\in " (texWidth s!"\\forall {v} \\in "),
-            .child 50 s, .tex ",\\ ", .brk, .child 0 (← render rest)]
-      let ty ← render t
+            .child 50 s, .tex ",\\ ", .brk, .child 0 (← renderF fuel rest)]
+      let ty ← renderF fuel t
       return .node 0 #[.text s!"\\forall {← wrapVar v t} : " (texWidth s!"\\forall {v} : "),
-        .child 1 ty, .tex ",\\ ", .brk, .child 0 (← render body)]
+        .child 1 ty, .tex ",\\ ", .brk, .child 0 (← renderF fuel body)]
 
   /-- A `match` as a case analysis: `\mathsf{case}\ d\ \mathsf{of}\ p_1
   \Rightarrow e_1 \mid \dots`, a branch for each equation of the matcher,
   its patterns and its right-hand side rendered in the notation in scope.
   What cannot be read so is left to Lean's printer. -/
-  partial def renderMatch (e : Expr) : RenderIn m Doc := do
-    let some (app, eqnTypes) ← Host.matcher e | delab e
-    let some branches ← matchBranches app eqnTypes | delab e
+  def renderMatchF (fuel : Nat) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
+    let some (app, eqnTypes) ← Host.matcher e | delabF fuel e
+    let some branches ← matchBranchesF fuel app eqnTypes | delabF fuel e
     let commaJoin (ds : Array Doc) : Array Doc := Id.run do
       let mut out : Array Doc := #[]
       for (d, i) in ds.toList.zip (List.range ds.size) do
         if i > 0 then out := out.push (.tex ",\\ ")
         out := out.push (.child 1 d)
       return out
-    let discrs ← app.discrs.mapM render
+    let discrs ← app.discrs.mapM (renderF fuel)
     let mut parts : Array Doc :=
       #[.tex "\\mathsf{case}\\ "] ++ commaJoin discrs ++ #[.tex "\\ \\mathsf{of}\\ "]
     let mut first := true
@@ -2021,13 +2071,15 @@ mutual
       first := false
       parts := parts ++ commaJoin ps ++ #[.tex " \\Rightarrow ", .child 1 b]
     let d : Doc := .node 0 parts
-    if app.remaining.isEmpty then return d else apply d app.remaining
+    if app.remaining.isEmpty then return d else applyF fuel d app.remaining
 
   /-- The branches of a matcher application, from the matcher's equations:
   each alternative's patterns and its right-hand side, rendered in the
   notation in scope. `none` when an equation cannot be read. -/
-  partial def matchBranches (app : Matcher) (eqnTypes : Array Expr) :
-      RenderIn m (Option (Array (Array Doc × Doc))) := do
+  def matchBranchesF (fuel : Nat) (app : Matcher) (eqnTypes : Array Expr) :
+      RenderIn m (Option (Array (Array Doc × Doc))) := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let nParams := app.params.size
     let nDiscrs := app.discrs.size
     let mut out : Array (Array Doc × Doc) := #[]
@@ -2043,8 +2095,8 @@ mutual
         -- made distinct from the names already in scope: a nested `case`
         -- must not show two variables as one.
         withRenames (← patternRenames (app.alts[k]!) rhs.getAppArgs) do
-          let ps ← withReader (fun c => { c with inPattern := true }) (pats.mapM render)
-          let b ← render rhsBody
+          let ps ← withReader (fun c => { c with inPattern := true }) (pats.mapM (renderF fuel))
+          let b ← renderF fuel rhsBody
           return some (ps, b)
       let some branch := branch? | return none
       out := out.push branch
@@ -2055,14 +2107,16 @@ mutual
   binder, `\lambda (a, b).\, e`, in the notation in scope, whatever the
   `pattern_matching` style. The pattern reads back as the term it is (a
   pair of variables), under the λ form. `none` for any other λ. -/
-  partial def renderPatternLambda (x e : Expr) : RenderIn m (Option Doc) := do
+  def renderPatternLambdaF (fuel : Nat) (x e : Expr) : RenderIn m (Option Doc) := match fuel with
+  | 0 => pure default
+  | fuel + 1 => do
     let ctx ← read
     let (host, scopeNow) ← mkOpener
     host.destructure x e fun pat rhs => do
       let scope := ctx.scope ++ (← scopeNow)
       (do
-        let p ← withReader (fun c => { c with inPattern := true }) (render pat)
-        let b ← render rhs
+        let p ← withReader (fun c => { c with inPattern := true }) (renderF fuel pat)
+        let b ← renderF fuel rhs
         return some (.node 0 #[.tex "\\lambda ", .child Doc.maxPrec p, .tex ".\\,", .child 0 b])
         : RenderIn m (Option Doc)).run { ctx with scope }
 
@@ -2070,7 +2124,9 @@ mutual
   text is Lean's, in which the paper's notation and metavariables do not
   apply, and the read-back takes it for any subterm (DESIGN §18.4), so a
   formula that falls back is reported as not validated (#135). -/
-  partial def delab (e : Expr) : RenderIn m Doc := do
+  def delabF (fuel : Nat) (e : Expr) : RenderIn m Doc := match fuel with
+  | 0 => pure default
+  | _ + 1 => do
     let text ← Host.print #[] e
     let line := " ".intercalate ((text.splitOn "\n").map (·.trimAscii.toString))
     let t := s!"\\LeanMathCode\{{TeX.escape line}}"
@@ -2082,6 +2138,16 @@ mutual
     return .text t line.length
 
 end
+
+/-- Render an expression (`renderF`, with the fuel). -/
+def render (e : Expr) : RenderIn m Doc := renderF maxFuel e
+/-- Render an expression without reading it back (`renderFormF`). -/
+def renderForm (e : Expr) : RenderIn m Doc := renderFormF maxFuel e
+/-- A function applied to arguments (`applyF`). -/
+def apply (f : Doc) (args : Array Expr) : RenderIn m Doc := applyF maxFuel f args
+/-- Lean's own rendering of what nothing else covers (`delabF`). -/
+def delab (e : Expr) : RenderIn m Doc := delabF maxFuel e
+
 
 /-! ## Lean's host
 
