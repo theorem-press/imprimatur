@@ -493,6 +493,100 @@ Built on 2026-12-10 (branch `pure-denote`). What differs from the plan:
   denotation's elaboration that the skeleton's refinement describes: the
   host's `denote`, `wellTyped` and `agrees` (phase D, the monad).
 
+## Phase F, design (2026-12-10, for review)
+
+Written after phase D closed and the bundle package was built (decision 6),
+from a reading of `SpliceModel.Validator`, `Views`, `Basic` and `Summary`
+against the extractor as it now is. What the plan's phase F row assumed,
+and what is found:
+
+- **The abstract model's views are coarser than the extractor's.**
+  `Development.render` prints `prose` by `proseLayout` over the printed
+  parts and `rules` by `figureLayout`, which is what the extractor does
+  (both layouts are the shared module's); but every other view is "one
+  part, printed" (`formula v S`), and `document_pollack_formula` reads the
+  block's whole text back as that part. The extractor's `math` view of a
+  theorem renders each hypothesis and the conclusion as its own formula,
+  each validated on its own, and composes them as a `Doc` broken at the
+  view's width (`\LeanMath{h₁ \wedge h₂ \implies c}` with `\LeanBreak`s);
+  `grammar` and `clauses` print rows with slots (`\leanslot{id}{doc}`),
+  whose default texts are docstrings; custom views print anything. So
+  adequacy cannot be stated for those views until `Development` has their
+  shape: an anatomy per view, as `Prose` and `Rules` have, with a layout in
+  the shared module (`mathLayout` over `Doc`s, since the breaking is the
+  `Doc`'s, not the strings'), and slots as segments with their default
+  text as data. The first version of the theorem can cover `prose`, `rules`
+  and `math`, and leave `grammar`, `clauses` and custom views outside with
+  `lean` and the index views (decision 4 extended), since the paper's
+  conjectures are about statements.
+- **A part is a term in a scope.** The parts of a statement are subterms
+  under the binders the view opened: terms with free variables whose
+  names and types are the renderer's scope (`Ctx.scope`). `Part := Expr`
+  alone does not print; `Part := Scope × Expr` does, with `print` the
+  renderer at a pure host in a context with that scope.
+- **The renderer is `partial`.** 49 definitions on the formula path
+  (`render` and its mutual block, `normalise`, `withTelescope`, the
+  gatherers' telescopes) are `partial`, so Lean has no equations for them
+  and nothing can be proved of them by unfolding, which the phase F row
+  assumed ("adequacy by unfolding"). Each recurses on a term through
+  `instantiate1`, which is not structural; a fuel argument (the term's
+  depth, or `Expr.approxDepth`) makes them total. This is mechanical, and
+  it must come before any proof about the running code; without it, the
+  model's `extract` can be *defined as* the generic code at a pure host
+  and run, but not reasoned about.
+- **`validate` is more than `Accepts`.** The model's `Validator.Accepts`
+  is: the parser returns readings with no flag set, exactly one is
+  `typed`, and that one `denotes` the part. The extractor's `validate`
+  has, besides, the two further levels of explicitness, the synonym
+  rewrite of an ill-typed reading, gaps (a λ over a pattern), variables
+  that print alike, the category check, and the record for the audit. The
+  proof that "no problem reported" implies `AcceptsAll` is a proof about
+  that logic, and it needs `normalise` total.
+
+The staged plan, in the order the pieces unblock each other:
+
+1. **A pure host, and replay** (the first deliverable, and the concrete form
+   of decision 5). `Model.Host`: a state monad over a `Model.State` (the
+   cells, a counter for fresh locals, the logs), whose judgements
+   (`isProp`, `inferType`, `defEqR`, `isProof`, `typeKey`, `denote`,
+   `wellTyped`, `agrees`, `openHoles`, `instantiate`) are answered from a
+   table of recorded judgements, and whose metadata (`docString?`,
+   `eqnTypes?`, `signature`, `typeCode`, …) is data; `print` and
+   `matcher` as parameters; `fail` as `Except`. The extractor's export
+   path is run over it: `extract E R meta judgements rs`. The audit grows
+   a `--replay` mode: with the bundle's records and a table of Lean's
+   answers recorded during the export (the bundle gains them, as it gained
+   the terms), the pure host re-renders every entry and the bundle must
+   come out byte for byte. This shows, by running it, that the bundle is a
+   function of the development, the rules and the recorded judgements, and
+   it is what the adequacy theorem will later state. Two weeks.
+2. **Totality.** Fuel through the renderer's mutual block, `normalise`,
+   the telescopes and the gatherers' loops; `partial` removed on the
+   formula path; goldens unchanged (the fuel is never reached on a term's
+   own depth). One week.
+3. **The model's shape.** `Development` with an anatomy per covered view
+   (`math` added: hypotheses and conclusion as parts, `mathLayout` in the
+   shared module, and the extractor's `mathDoc` written with it, goldens
+   unchanged); `Part := Scope × Expr`; `Notation.print` to `Doc`. The
+   abstract theorems (`Development.sound`, `document_pollack_*`,
+   `Summary`) re-proved for the new shape. Two weeks.
+4. **`ofEnv`, `ofRules`, and adequacy.** `Development.ofEnv E meta` and
+   `Notation.ofRules R judgements`, defined as the pure-host run of the
+   extractor's gatherers and renderer, so that `Development.extract (ofEnv
+   E) (ofRules R) rs = extract E R meta judgements rs` holds by unfolding
+   the (now total) definitions; and `problems v S = #[] → AcceptsAll S`,
+   the proof about `validate`'s logic. Three weeks, the uncertain one.
+5. **The theorems.** `clean_paper_true_of_lean` and `block_shows` from
+   `Summary.paper_true` and `document_pollack_*` at `ofEnv`/`ofRules`;
+   `lint/axioms`; the paper's conjectures generated from the Lean. One
+   week.
+
+What stays trusted at the end: Lean's judgements as the host answers them
+(recorded, audited, replayed), the splicer's parsing of the paper
+(`checkDoc_sound`'s hypotheses), and the shared modules' totality lint. The
+estimate is nine weeks against the row's three; the difference is the
+totality step and the views' shape, which the row did not see.
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
