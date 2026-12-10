@@ -541,7 +541,10 @@ and what is found:
   rewrite of an ill-typed reading, gaps (a λ over a pattern), variables
   that print alike, the category check, and the record for the audit. The
   proof that "no problem reported" implies `AcceptsAll` is a proof about
-  that logic, and it needs `normalise` total.
+  that logic, and it needs `normalise` total. (As built: `validate` was
+  split into what is read, as data, a pure decision, and the report;
+  `typed` and `denotes` are the judgements as recorded, the synonym
+  rewrite included; see "The verdict" below.)
 
 The staged plan, in the order the pieces unblock each other:
 
@@ -746,6 +749,39 @@ above, with what it found:
   validating), where the model has one record. Still to do in this step:
   `problems v S = #[] → AcceptsAll S` (the validator as `ofRules`'s `V`),
   and the top-level statement over the export's dispatch (`renderView`).
+- **The verdict (step 4, fourth part).** `Render.validate` is three
+  functions: `readFormula` reads a formula back as data (`Read`: the text,
+  its atoms, the grammar and sort it was read in, the readings and flags
+  the shared parser returned, each reading judged, well typed or not, with
+  its gaps, whether its text leaves holes open and whether its denotation
+  agrees with the formula, and whether two free variables print alike),
+  `decide` is a pure function of it (the verdict, the problem if any, the
+  agreement for the record), and `report` says the problem and does the
+  rest as before (the log, the record, the categories). The retry over the
+  levels of explicitness is `checked`, a function of a renderer at a
+  level; `renderTop` returns the text with what was read, and `printRead`
+  a part's. Goldens and the replay unchanged. In `model/`,
+  `Validator.ofRecord R` is the splicer's validator read off the record:
+  Lean's sorts, and of each part the grammar, the sort and the judgements
+  of its final reading; the splicer's `Validator` reads a part's formula
+  in a grammar of the part (`grammar : Part → Grammar`, the notation's
+  productions and the part's atoms) where it had one grammar, since the
+  atoms are the formula's. `decide_accepts` is the decision's soundness:
+  no problem and `done`, with no two variables printing alike, means
+  exactly one reading judged well typed, no flag, and that reading judged
+  to agree. `ReadInv` is what `Read` records of its run (the text is the
+  document's, the readings and flags the parser's on the text's tokens in
+  the grammar at the sort), carried from `readFormula` through
+  `validate`, `checked`, `renderTop`, `withPart` and `isolated` by
+  `Satisfies`, the counterpart of `Returns` for a property of the answer.
+  `accepts_of_decide` concludes: a part printed under validation whose
+  decision finds no problem is accepted by `Validator.ofRecord R` as its
+  text. 139 theorems on the standard axioms. What this does not yet say:
+  that a view with an empty verdict had such a decision for each part
+  (`report` pushes the problem `decide` names; the step from "nothing
+  pushed" to "no problem decided" is about `report`, and excludes an empty
+  text, which is read as nothing), and so `AcceptsAll`; and the pruning
+  lemma, that the formula's grammar reads the same as the notation's.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

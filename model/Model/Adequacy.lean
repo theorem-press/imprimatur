@@ -269,9 +269,14 @@ theorem returns_Item_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
 /-- A part's printing returns the model's print of it. -/
 theorem returns_printPart (R : Record) (p : Part) :
     Returns R.env ((printPart p).run R.ctx) (print R p) := by
-  unfold print eval printPart
-  rw [run_renderIn_isolated, run_isolated]
-  exact returns_isolated R.env _ default
+  unfold print eval printPart printRead
+  simp only [ReaderT.run_map, run_renderIn_isolated]
+  have h := returns_map R.env (fun x : Layout.Doc × Option Read => x.1)
+    (returns_isolated R.env ((withPart p renderTop).run R.ctx) (default, none))
+  rw [run_map, run_isolated]
+  cases hr : (Replay.run R.env (initial R.env) ((withPart p renderTop).run R.ctx)).1 with
+  | ok a => simpa [hr, Except.toOption] using h
+  | error e => simpa [hr, Except.toOption] using h
 
 /-- A part printed on one line returns the model's text of it. -/
 theorem returns_printText (R : Record) (V : SpliceModel.Validator Part) (p : Part) :

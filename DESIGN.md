@@ -1753,7 +1753,13 @@ less the proof that the extractor's bundle is the model's.
   that one denoting the formula) has in the grammar no well-typed reading
   but that one (`Validator.accepts_readsPart`); which readings are well
   typed and which denote the part are Lean's judgement of the denotation,
-  and the model's parameters, as the sorts are. The model keeps the extractor's two inputs
+  and the model's parameters, as the sorts are; the grammar a part's
+  formula is read in is the notation's productions with the part's atoms,
+  a grammar of the part. The extractor's validation is sound for this
+  validator read off its record (`model/`, `accepts_of_decide`): what it
+  read back is data (`Render.Read`), its verdict a pure function of it
+  (`Render.decide`), and a part whose verdict names no problem is
+  accepted. The model keeps the extractor's two inputs
   apart: the development `L` (what each key states and proves, and which
   subterms each view shows) and the notation `N` (how a part is printed,
   and the grammar that is read as), both written by others

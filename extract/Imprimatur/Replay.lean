@@ -307,32 +307,29 @@ def isolated {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
   let (r, s') := x env { world := env.world₀ }
   (r, { world := s.world, logs := s.logs.append s'.logs })
 
-/-- Open a local and continue under it; the local context is restored after. -/
+/-- Open a local and continue under it; the local context is restored
+after, whether the continuation answers or fails. -/
 def withLocal {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → ReplayM α) : ReplayM α := do
   let f : FVarId := ⟨← freshName "pure.x"⟩
   let saved := (← get).world.locals
   modify fun s => { s with world.locals := s.world.locals.push { fvarId := f, name := n, type := t, bi } }
-  try
-    let a ← k (mkFVar f)
-    modify fun s => { s with world.locals := saved }
-    return a
-  catch e =>
-    modify fun s => { s with world.locals := saved }
-    throw e
+  let r : Except String α ← tryCatch (.ok <$> k (mkFVar f)) (fun e => pure (.error e))
+  modify fun s => { s with world.locals := saved }
+  match r with
+  | .ok a => pure a
+  | .error e => throw e
 
-/-- Rename locals and continue. -/
+/-- Rename locals and continue; the names are restored after. -/
 def withRenamed {α : Type} (rs : Array (FVarId × Name)) (k : ReplayM α) : ReplayM α := do
   let saved := (← get).world.locals
   modify fun s => { s with world.locals := s.world.locals.map fun l => match rs.find? (·.1 == l.fvarId) with
     | some (_, n) => { l with name := n }
     | none => l }
-  try
-    let a ← k
-    modify fun s => { s with world.locals := saved }
-    return a
-  catch e =>
-    modify fun s => { s with world.locals := saved }
-    throw e
+  let r : Except String α ← tryCatch (.ok <$> k) (fun e => pure (.error e))
+  modify fun s => { s with world.locals := saved }
+  match r with
+  | .ok a => pure a
+  | .error e => throw e
 
 /-- The replay, as the renderer's host: every judgement a lookup. -/
 instance : Host ReplayM where

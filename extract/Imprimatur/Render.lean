@@ -1194,24 +1194,163 @@ def leaves (atoms : Array Atom) : Array Validate.Prod := Id.run do
       leaves := leaves.push p
   return leaves
 
-/-- Read a rendered formula back (DESIGN §18.4): exactly one of its readings
-must be well typed at the formula's type, and that reading must denote the
-formula (`Denote`), up to what the notation leaves implicit and reducible
-unfolding; and its free variables must print differently. Problems go to
-the context's `problems`. With `retry`, a formula whose one well-typed
-reading denotes another term, or the formula only through holes the text
-leaves open, is not reported but answered `differs` or `open`: the caller
-renders it again with more shown and reads that back
-(docs/verified-extraction.md, phase A). -/
-def validate (e : Expr) (d : Doc) (atoms : Array Atom)
-    (problems : Cell m (Array String)) (renderMs : Nat := 0) (retry : Bool := false) :
-    RenderIn m Verdict := do
+/-- One reading of a formula, judged: whether the notation's denotation of
+it (or of its rewriting by the synonyms) is well typed at the formula's
+type; and of a well-typed reading, how many of its nodes denote no term in
+particular, whether the text leaves holes open, and whether the denotation
+agrees with the formula. -/
+structure Judged where
+  /-- The reading. -/
+  reading : Validate.Reading
+  /-- Whether its denotation is well typed at the formula's type. -/
+  typed : Bool
+  /-- How many nodes of the denotation denote no term in particular. -/
+  gaps : Nat := 0
+  /-- Whether the denotation leaves holes open (`Host.openHoles`). -/
+  holesOpen : Bool := false
+  /-- Whether the denotation agrees with the formula (`Host.agrees`). -/
+  agrees : Bool := false
+  deriving Inhabited
+
+instance : Inhabited Validate.Grammar := ⟨Validate.Grammar.of #[]⟩
+
+/-- What reading a formula back found: the data its verdict is a function
+of (`decide`), kept with the text (`renderTop`), so that the model of the
+extractor reads the validator off it (docs/verified-extraction.md, phase F). -/
+structure Read where
+  /-- The text read. -/
+  tex : String
+  /-- The formula's atoms. -/
+  atoms : Array Atom
+  /-- The sort the text is read at. -/
+  sort : String
+  /-- The grammar the text is read in: the notation's productions whose
+  tokens all occur in it, and its atoms (`Validate.formulaGrammar`). -/
+  g : Validate.Grammar
+  /-- The readings the parser found. -/
+  rs : Array Validate.Reading
+  /-- Where the parser gave up. -/
+  flags : Validate.Flags
+  /-- Each reading judged, in the parser's order; empty when judging them
+  ran out of budget. -/
+  judged : Array Judged
+  /-- Whether judging the readings ran out of budget. -/
+  timedOut : Bool
+  /-- Whether two free variables print alike. -/
+  alike : Bool
+  /-- Whether a text that denotes another term is to be rendered again. -/
+  retry : Bool
+  deriving Inhabited
+
+/-- Why a formula is not validated. -/
+inductive Problem where
+  /-- Judging the readings ran out of budget. -/
+  | tooLong
+  /-- Two readings are well typed. -/
+  | ambiguous (a b : Validate.Reading)
+  /-- The parser's budget ran out. -/
+  | over
+  /-- The parser dropped a reading. -/
+  | pruned
+  /-- The parser cut a question. -/
+  | cut
+  /-- A list of the notation takes no token. -/
+  | lists
+  /-- The notation does not read the text. -/
+  | noReading
+  /-- The readings are all ill typed. -/
+  | illTyped (r : Validate.Reading)
+  /-- The one well-typed reading has a gap, and does not agree. -/
+  | gap (r : Validate.Reading)
+  /-- The one well-typed reading denotes another term. -/
+  | misread (r : Validate.Reading)
+
+/-- The verdict on a formula read back, the problem to report, if any, and
+whether the one well-typed reading agrees with the formula, once that is
+decided. -/
+structure Decision where
+  /-- The verdict. -/
+  verdict : Verdict
+  /-- The problem, if any. -/
+  problem : Option Problem
+  /-- Whether the one well-typed reading agrees, once decided. -/
+  agreed : Option Bool
+
+/-- Whether a reading of the formula was judged well typed (the model's
+`Validator.typed`). -/
+def Read.typedOf (r : Read) (x : Validate.Reading) : Bool :=
+  r.judged.any fun j => j.reading == x && j.typed
+
+/-- The readings judged well typed, in the parser's order. -/
+def Read.typed (r : Read) : Array Validate.Reading := r.rs.filter r.typedOf
+
+/-- The decision on a formula read back: a function of what was read
+(DESIGN §18.4). A reading is well typed when it is judged so (`Read.typed`). Two well-typed readings are an ambiguity,
+whatever else was dropped; a parser that gave up, or found no reading, is not validated;
+free variables printing alike are reported apart; no well-typed reading is
+a misread, or with `retry`, `differs`; and the one well-typed reading must
+agree with the formula, where a text that agrees only by filling holes it
+leaves open is `open` under `retry`, a gap is not validated, and a
+disagreement is a misread, or with `retry`, `differs`. -/
+def decide (r : Read) : Decision :=
+  if r.timedOut then ⟨.done, some .tooLong, none⟩
+  else match r.typed[0]?, r.typed[1]? with
+  | some a, some b => ⟨.done, some (.ambiguous a b), none⟩
+  | first, _ =>
+    if r.flags.over then ⟨.done, some .over, none⟩
+    else if r.flags.pruned then ⟨.done, some .pruned, none⟩
+    else if r.flags.cut then ⟨.done, some .cut, none⟩
+    else if r.flags.lists then ⟨.done, some .lists, none⟩
+    else if r.rs.isEmpty then ⟨.done, some .noReading, none⟩
+    else if r.alike then ⟨.done, none, none⟩
+    else match first with
+    | none => if r.retry then ⟨.differs, none, none⟩ else ⟨.done, some (.illTyped (r.rs.getD 0 default)), none⟩
+    | some x =>
+      match r.judged.find? (fun j => j.reading == x && j.typed) with
+      | none => ⟨.done, some (.illTyped x), none⟩
+      | some j =>
+        if r.retry && j.gaps == 0 && j.holesOpen then ⟨if j.agrees then .open else .differs, none, none⟩
+        else if j.agrees then ⟨.done, none, some true⟩
+        else if j.gaps > 0 then ⟨.done, some (.gap x), some false⟩
+        else if r.retry then ⟨.differs, none, some false⟩
+        else ⟨.done, some (.misread x), some false⟩
+
+/-- What reading a formula back found besides `Read`, for the report: the
+term as the notation reads it, the well-typed readings' denotations, the
+free variables, the atoms' productions, and the counts and times. -/
+structure Found where
+  /-- The formula normalised: the term as the notation reads it. -/
+  e' : Expr := default
+  /-- The well-typed readings, each with its denotation. -/
+  typed : Array (Validate.Reading × Denote.Denotation) := #[]
+  /-- The free variables, with how each prints. -/
+  free : Array (FVarId × String) := #[]
+  /-- The atoms' productions. -/
+  leaves : Array Validate.Prod := #[]
+  /-- The parser's steps. -/
+  steps : Nat := 0
+  /-- The heartbeats before reading. -/
+  h₀ : Nat := 0
+  /-- When reading began. -/
+  t0 : Nat := 0
+  /-- When the parser was done. -/
+  tParsed : Nat := 0
+  /-- IMPRIMATUR_VALIDATE_DEBUG. -/
+  debug : Bool := false
+
+/-- Read a rendered formula back (DESIGN §18.4), as data: its text's tokens
+read in the formula's grammar at the formula's sort, each reading judged
+(well typed at the formula's type, up to the synonyms; the holes left
+open; agreement with the formula), and whether two free variables print
+alike. Nothing is reported here: `report` says what `decide` makes of it.
+An empty text is read as nothing; judging the readings has the entry's
+heartbeat budget afresh, and when that runs out the readings are not judged
+(`timedOut`). -/
+def readFormula (e : Expr) (d : Doc) (atoms : Array Atom) (retry : Bool) : RenderIn m (Read × Found) := do
   let ctx ← read
   let t0 ← Host.now
-  let before := (← problems.get).size
   let tex := d.render 100000
   let ts := Validate.tokenize tex
-  if ts.isEmpty then return .done
   let leaves := Render.leaves atoms
   let base := ctx.grammar.getD
     (Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
@@ -1222,8 +1361,12 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
   -- (`Validate.formulaGrammar`, which a paper's Lean may call too).
   let g := Validate.formulaGrammar (base.prods.map (·.1)) leaves ts
   let h₀ ← Host.heartbeats
-  let (rs, flags, steps) := Validate.readBackSteps g ts (← sortOf e)
+  let sort ← sortOf e
+  let (rs, flags, steps) := Validate.readBackSteps g ts sort
   let tParsed ← Host.now
+  let read₀ : Read := { tex, atoms, sort, g, rs, flags, judged := #[], timedOut := false, alike := false, retry }
+  let found₀ : Found := { leaves, steps, h₀, t0, tParsed }
+  if ts.isEmpty then return (read₀, found₀)
   let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
   let debug := (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG")
   -- The expression as the notation reads it, and its type: what the one
@@ -1262,7 +1405,54 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
           if debug then Host.eprintln s!"validate: by synonym {r.text} is {r'.text}"
           if let some d ← attempt r' then typed := typed.push (r, d)
     return (e', typed)
-  let denoted ← budgeted body
+  match ← budgeted body with
+  | .error msg =>
+    if debug then Host.eprintln s!"validate: denoting {tex} failed: {msg}"
+    return ({ read₀ with timedOut := true }, { found₀ with debug })
+  | .ok (e', typed) =>
+    -- Free variables that print alike: the text cannot be read, and is
+    -- reported for that, not as a misread.
+    let free ← atoms.filterMapM fun a => do
+      match a.fvar with
+      | some f => return if (← Host.localName? f).isSome then some (f, a.tex) else none
+      | none => return none
+    let alike := free.any fun (f, t) => free.any fun (f', t') => f != f' && t == t'
+    -- Each reading judged: a well-typed one by the holes its text leaves
+    -- open (before `agrees` may fill them) and whether its denotation
+    -- agrees with the formula.
+    let judged ← rs.toList.mapM fun r => do
+      match typed.find? (·.1 == r) with
+      | some (_, d) =>
+        let holesOpen := !(← Host.openHoles d.term).isEmpty
+        let agrees ← Host.agrees e' d
+        return { reading := r, typed := true, gaps := d.gaps, holesOpen, agrees : Judged }
+      | none => return { reading := r, typed := false : Judged }
+    return ({ read₀ with judged := judged.toArray, alike }, { found₀ with e', typed, free, debug })
+
+/-- Report on a formula read back (`readFormula`): the problem `decide`
+finds goes to `problems`, a text to be rendered again is answered (`open`,
+`differs`); then the formula's record for the audit, and the problems
+beside the reading (a metavariable standing for another type, free
+variables printing alike). The logs and the debug output are here too. -/
+def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : Read) (f : Found) :
+    RenderIn m Verdict := do
+  let ctx ← read
+  let before := (← problems.get).size
+  let tex := rd.tex
+  let ts := Validate.tokenize tex
+  if ts.isEmpty then return .done
+  let atoms := rd.atoms
+  let rs := rd.rs
+  let g := rd.g
+  let sort := rd.sort
+  let leaves := f.leaves
+  let steps := f.steps
+  let t0 := f.t0
+  let tParsed := f.tParsed
+  let e' := f.e'
+  let typed := f.typed
+  let debug := f.debug
+  let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
   -- IMPRIMATUR_VALIDATION_LOG: the formula, its readings, what the well-typed
   -- ones denote, the term it was rendered from, and the verdict, which is
   -- read off the problem this formula added, if any (`Imprimatur.ValidationLog`).
@@ -1296,20 +1486,11 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
      ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson ((← Host.now) - tParsed)),
      ("tokens", toJson ts.size), ("steps", toJson steps), ("readings", toJson rs.size),
      ("tex", toJson (String.ofList (tex.toList.take 120)))]
-  let (e', typed) ← match denoted with
-    | .ok r => pure r
-    | .error msg =>
-      if debug then Host.eprintln s!"validate: denoting {tex} failed: {msg}"
-      problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
-      logEvent #[] none false
-      return .done
-  -- Free variables that print alike: the text cannot be read, and is
-  -- reported below for that, not as a misread.
-  let free ← atoms.filterMapM fun a => do
-    match a.fvar with
-    | some f => return if (← Host.localName? f).isSome then some (f, a.tex) else none
-    | none => return none
-  let alike := free.any fun (f, t) => free.any fun (f', t') => f != f' && t == t'
+  if rd.timedOut then
+    problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
+    logEvent #[] none false
+    return .done
+  let alike := rd.alike
   -- IMPRIMATUR_VALIDATE_READINGS=1 prints each formula, as one tab-separated
   -- line: its key, its TeX, the readings the parser found, and what the
   -- well-typed ones denote (the about paper's example diagram draws them).
@@ -1320,87 +1501,80 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
   -- the heartbeats (small allocations, in thousands) reading it back took.
   if (← Host.flag "IMPRIMATUR_VALIDATE_STATS") then
     let h₁ ← Host.heartbeats
-    let log := (Validate.readBackLog g ts (← sortOf e)).2
-    Host.eprintln s!"stats {ts.size} tokens {log.size} questions {(h₁ - h₀) / 1000} kbeats key {ctx.key}: {tex}"
+    let log := (Validate.readBackLog g ts sort).2
+    Host.eprintln s!"stats {ts.size} tokens {log.size} questions {(h₁ - f.h₀) / 1000} kbeats key {ctx.key}: {tex}"
     if log.size > 100000 then for l in log do Host.eprintln s!"  read {l}"
-  -- Whether the one well-typed reading agrees with the formula, once that
-  -- is decided, for the record below.
-  let mut agreed : Option Bool := none
-  -- Two well-typed readings are two readings, whatever else was dropped.
-  if typed.size ≥ 2 then
-    -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where, and the atoms'
-    -- sorts, which are what tell two readings apart.
-    if (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG") then
-      Host.eprintln s!"validate: ambiguous {ts} as {← sortOf e}"
-      for l in (Validate.readBackLog g ts (← sortOf e)).2 do Host.eprintln s!"  read {l}"
+  let dec := decide rd
+  -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where, the atoms' sorts
+  -- (which are what tell two readings apart), the tokens and the grammar.
+  if debug then
+    match dec.problem with
+    | some (.ambiguous ..) =>
+      Host.eprintln s!"validate: ambiguous {ts} as {sort}"
+      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
       for p in leaves do Host.eprintln s!"  atom {p.name} : {p.sort}"
-    problems.modify (·.push s!"ambiguous: ${tex}$ reads as {typed[0]!.1.text} and as {typed[1]!.1.text}")
-  else if flags.over then
-    problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
-  else if flags.pruned then
-    -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where.
-    if (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG") then
-      Host.eprintln s!"validate: pruned {ts} as {← sortOf e}"
-      for l in (Validate.readBackLog g ts (← sortOf e)).2 do Host.eprintln s!"  read {l}"
-    problems.modify (·.push s!"not validated, as a reading was dropped: ${tex}$")
-  else if flags.cut then
-    problems.modify (·.push s!"not validated, as reading it back went round in a circle: ${tex}$")
-  else if flags.lists then
-    problems.modify (·.push s!"not validated, as a list of the notation takes no token: ${tex}$")
-  else if rs.isEmpty then
-    -- IMPRIMATUR_VALIDATE_DEBUG=1 shows the tokens and the grammar.
-    if (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG") then
-      Host.eprintln s!"validate: {ts} as {← sortOf e}"
-      for l in (Validate.readBackLog g ts (← sortOf e)).2 do Host.eprintln s!"  read {l}"
+    | some .pruned =>
+      Host.eprintln s!"validate: pruned {ts} as {sort}"
+      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
+    | some .noReading =>
+      Host.eprintln s!"validate: {ts} as {sort}"
+      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
       for (p, b) in g.prods do Host.eprintln s!"  {p.name} : {p.sort} @{p.prec} := {repr b}"
-    problems.modify (·.push s!"not validated, as the notation does not read it back: ${tex}$")
-  else if alike then pure ()
-  else if typed.isEmpty then
-    -- Every reading is ill typed: the text names something else, or a
-    -- cast the notation hides is what would type it (`1 / n` at ℕ for
-    -- `1 / ↑n`), which a more explicit text shows.
-    if retry then
-      if debug then Host.eprintln s!"validate: ill typed, again with the casts shown: {tex}"
-      return .differs
-    problems.modify (·.push s!"misread: ${tex}$ reads as {rs[0]!.text}, which is not well typed as \
-      `{← Host.print #[] e}` is")
-  else
-    let (r, d) := typed[0]!
-    -- A hole the text leaves open is filled by nothing but the formula: a
-    -- more explicit text may fix it (a binder's type, a cast); at the last
-    -- level, what agrees up to the hole is accepted.
-    if retry && d.gaps == 0 then
-      let holes ← Host.openHoles d.term
-      unless holes.isEmpty do
-        if debug then
+    | some (.gap r) =>
+      if let some (_, d) := typed.find? (·.1 == r) then
+        Host.eprintln s!"validate: a gap in {tex}: {← Host.print #[] (← Host.instantiate d.term)}"
+    | some (.misread r) =>
+      if let some (_, d) := typed.find? (·.1 == r) then
+        Host.eprintln s!"validate: misread\n  rendered  {← Host.print #[] e}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
+    | _ =>
+      match dec.verdict, typed[0]? with
+      | .differs, none => Host.eprintln s!"validate: ill typed, again with the casts shown: {tex}"
+      | .differs, some (_, d) =>
+        if dec.agreed.isNone then
+          let holes ← Host.openHoles d.term
           let hs ← holes.mapM fun h => do
             pure s!"{← Host.print #[] (mkMVar h)} : {← Host.print #[] ((← Host.mvarType? h).getD (mkMVar h))}"
           Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
-        return (if ← Host.agrees e' d then .open else .differs)
-    -- The one reading is not what was rendered: the emitter left out
-    -- parentheses a reader needs, the text says something else, or a cast
-    -- the notation hides is what tells the two apart, which the second
-    -- round, with the casts shown, decides.
-    let ok ← Host.agrees e' d
-    agreed := some ok
-    unless ok do
-      if d.gaps > 0 then
+        else
+          Host.eprintln s!"validate: again with the casts shown: {tex}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
+          Host.eprintln s!"  explicit  {← Host.print #[] e' true}\n  explicit' {← Host.print #[] (← Host.instantiate d.term) true}"
+      | .open, some (_, d) =>
+        let holes ← Host.openHoles d.term
+        let hs ← holes.mapM fun h => do
+          pure s!"{← Host.print #[] (mkMVar h)} : {← Host.print #[] ((← Host.mvarType? h).getD (mkMVar h))}"
+        Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
+      | _, _ => pure ()
+  -- Under `retry`, a text that denotes another term, or the formula only
+  -- through holes it leaves open, is answered, not reported.
+  unless dec.verdict == .done do return dec.verdict
+  -- The problem, reported.
+  if let some problem := dec.problem then
+    let msg ← match problem with
+      | .tooLong | .over => pure s!"not validated, as reading it back took too long: ${tex}$"
+      | .ambiguous a b => pure s!"ambiguous: ${tex}$ reads as {a.text} and as {b.text}"
+      | .pruned => pure s!"not validated, as a reading was dropped: ${tex}$"
+      | .cut => pure s!"not validated, as reading it back went round in a circle: ${tex}$"
+      | .lists => pure s!"not validated, as a list of the notation takes no token: ${tex}$"
+      | .noReading => pure s!"not validated, as the notation does not read it back: ${tex}$"
+      | .illTyped r => do
+        pure s!"misread: ${tex}$ reads as {r.text}, which is not well typed as `{← Host.print #[] e}` is"
+      | .gap r => do
         -- A λ over a pattern or a case analysis denotes no term in
         -- particular (#41's remaining gap): what the text says there is
         -- not read, and the formula is not validated rather than misread.
-        if debug then Host.eprintln s!"validate: a gap in {tex}: {← Host.print #[] (← Host.instantiate d.term)}"
-        problems.modify (·.push s!"not validated, as a λ over a pattern or a case analysis in ${tex}$ \
-          denotes no term in particular: it reads as {r.text}, which is not told from `{← Host.print #[] e}`")
-      else
-        if retry then
-          if debug then
-            Host.eprintln s!"validate: again with the casts shown: {tex}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
-            Host.eprintln s!"  explicit  {← Host.print #[] e' true}\n  explicit' {← Host.print #[] (← Host.instantiate d.term) true}"
-          return .differs
-        if debug then
-          Host.eprintln s!"validate: misread\n  rendered  {← Host.print #[] e}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
-        problems.modify (·.push s!"misread: ${tex}$ reads as {r.text}, that is \
-          `{← Host.print #[] (← Host.instantiate d.term)}`, but was rendered from `{← Host.print #[] e}`")
+        pure s!"not validated, as a λ over a pattern or a case analysis in ${tex}$ \
+          denotes no term in particular: it reads as {r.text}, which is not told from `{← Host.print #[] e}`"
+      | .misread r => do
+        -- The one reading is not what was rendered: the emitter left out
+        -- parentheses a reader needs, the text says something else, or a cast
+        -- the notation hides is what tells the two apart, which the second
+        -- round, with the casts shown, decides.
+        let den ← match typed.find? (·.1 == r) with
+          | some (_, d) => Host.print #[] (← Host.instantiate d.term)
+          | none => pure ""
+        pure s!"misread: ${tex}$ reads as {r.text}, that is `{den}`, but was rendered from `{← Host.print #[] e}`"
+    problems.modify (·.push msg)
+  let agreed := dec.agreed
   logEvent typed (some e') alike
   -- The record for the audit (`Imprimatur.Record`, docs/verified-extraction.md,
   -- phase B): the formula as rendered and as read, the one well-typed
@@ -1482,7 +1656,7 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
         unless (← problems.get).contains p do problems.modify (·.push p)
   -- Free variables that print alike.
   let mut seen : Array (FVarId × String) := #[]
-  for (f, t) in free do
+  for (f, t) in f.free do
     -- Variables nothing uses are all `_`.
     if t == "\\_" then continue
     if let some (f', _) := seen.find? fun (f', t') => t' == t && f' != f then
@@ -1493,6 +1667,70 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       unless (← problems.get).contains p do problems.modify (·.push p)
     unless seen.any (·.1 == f) do seen := seen.push (f, t)
   return .done
+
+/-- Read a rendered formula back (DESIGN §18.4): exactly one of its readings
+must be well typed at the formula's type, and that reading must denote the
+formula (`Denote`), up to what the notation leaves implicit and reducible
+unfolding; and its free variables must print differently. Problems go to
+the context's `problems`. With `retry`, a formula whose one well-typed
+reading denotes another term, or the formula only through holes the text
+leaves open, is not reported but answered `differs` or `open`: the caller
+renders it again with more shown and reads that back
+(docs/verified-extraction.md, phase A). What was read (`readFormula`)
+comes back with the verdict, which is `decide` of it (`report`). -/
+def validate (e : Expr) (d : Doc) (atoms : Array Atom)
+    (problems : Cell m (Array String)) (renderMs : Nat := 0) (retry : Bool := false) :
+    RenderIn m (Verdict × Read) := do
+  let (rd, f) ← readFormula e d atoms retry
+  let v ← report e problems renderMs rd f
+  return (v, rd)
+
+/-- Render a formula and read it back, under `problems`: the text, with
+what the notation hides left out, is read back (`validate`); one that
+denotes another term than the formula is rendered again with more shown
+(`Ctx.explicit`: the casts of what is no numeral and the binders' types,
+then the casts of numerals too), and the text that reads back as the
+formula is the result, with what reading it back found. Each text is a
+function of the term, as the first is; a text no more explicit than the
+last is not read again; a text that agrees only by filling holes it leaves
+open gives way to one that closes them, and serves when none does; a
+formula that reads back at no level keeps its first text, and is reported
+on that (docs/verified-extraction.md, phase A). `renderAt level atoms`
+renders the formula at an explicitness level, its atoms into `atoms`. -/
+def checked (e : Expr) (problems : Cell m (Array String))
+    (renderAt : Nat → Cell m (Array Atom) → RenderIn m Doc) : RenderIn m (Doc × Read) := do
+  let level := (← read).explicit
+  let atoms₀ : Cell m (Array Atom) ← (Host.atomsCell : m _)
+  let t0 ← Host.now
+  let d₀ ← renderAt level atoms₀
+  let renderMs₀ := (← Host.now) - t0
+  let (v, r) ← validate e d₀ (← atoms₀.get) problems renderMs₀ (retry := level < 2)
+  levels (d₀, atoms₀, renderMs₀) (2 - level) level d₀ atoms₀ renderMs₀ v r none
+where
+  /-- The texts at the levels left, from the one at hand with its verdict;
+  `first` is the first text, `best` the least explicit one that agrees up
+  to the holes it leaves open. With no level left, the best text, else the
+  first, is read back again and reported on. -/
+  levels (first : Doc × Cell m (Array Atom) × Nat) (left level : Nat) (d : Doc) (atoms : Cell m (Array Atom))
+      (renderMs : Nat) (v : Verdict) (r : Read) (best : Option (Doc × Cell m (Array Atom) × Nat)) :
+      RenderIn m (Doc × Read) := do
+    if v == .done then return (d, r)
+    let best := if v == .open && best.isNone then some (d, atoms, renderMs) else best
+    match left with
+    | 0 =>
+      let (db, ab, mb) := best.getD first
+      return (db, (← validate e db (← ab.get) problems mb).2)
+    | left + 1 =>
+      let level := level + 1
+      let atoms' : Cell m (Array Atom) ← (Host.atomsCell : m _)
+      let t1 ← Host.now
+      let d' ← renderAt level atoms'
+      let renderMs' := (← Host.now) - t1
+      if d'.render 100000 == d.render 100000 then levels first left level d atoms renderMs v r best
+      else
+        let (v', r') ← withReader (fun c => { c with explicit := level })
+          (validate e d' (← atoms'.get) problems renderMs' (retry := true))
+        levels first left level d' atoms' renderMs' v' r' best
 
 /-- The constant the index of notation lists a rule under, and so the target
 of its links: its head, or, for a project's rule headed by the library's
@@ -1521,56 +1759,8 @@ mutual
   | fuel + 1 => do
     let ctx ← read
     if let (some problems, none) := (ctx.problems, ctx.atoms) then
-      let atoms₀ : Cell m (Array Atom) ← (Host.atomsCell : m _)
-      let t0 ← Host.now
-      let d ← withReader (fun c => { c with atoms := some atoms₀ }) (renderF fuel e)
-      let renderMs₀ := (← Host.now) - t0
-      -- A formula whose text, with what the notation hides left out,
-      -- denotes another term than the formula is rendered again with more
-      -- shown (`Ctx.explicit`: the casts of what is no numeral and the
-      -- binders' types, then the casts of numerals too), and the text that
-      -- reads back as the formula is what the view prints and the check
-      -- reads back (docs/verified-extraction.md, phase A). Each text is a
-      -- function of the term, as the first is; a text no more explicit
-      -- than the last is not read again; a text that agrees only by
-      -- filling holes it leaves open gives way to one that closes them,
-      -- and serves when none does; a formula that reads back at no level
-      -- keeps its first text, and is reported on that.
-      let d₀ := d
-      let mut d := d
-      let mut atoms := atoms₀
-      let mut renderMs := renderMs₀
-      let mut level := ctx.explicit
-      let mut v ← validate e d (← atoms.get) problems renderMs (retry := level < 2)
-      -- The least explicit text that agrees with the formula up to the
-      -- holes it leaves open, kept in case no text closes them.
-      let mut best : Option (Doc × Cell m (Array Atom) × Nat) := none
-      let mut stop := false
-      while !stop do
-        if v == .done then
-          stop := true
-        else
-          if v == .open && best.isNone then best := some (d, atoms, renderMs)
-          if level ≥ 2 then
-            stop := true
-          else
-            level := level + 1
-            let atoms' : Cell m (Array Atom) ← (Host.atomsCell : m _)
-            let t1 ← Host.now
-            let d' ← withReader (fun c => { c with atoms := some atoms', explicit := level }) (renderF fuel e)
-            let renderMs' := (← Host.now) - t1
-            unless d'.render 100000 == d.render 100000 do
-              d := d'; atoms := atoms'; renderMs := renderMs'
-              v ← withReader (fun c => { c with explicit := level })
-                (validate e d (← atoms.get) problems renderMs (retry := true))
-      if v == .done then return d
-      match best with
-      | some (db, ab, mb) =>
-        discard <| validate e db (← ab.get) problems mb
-        return db
-      | none =>
-        discard <| validate e d₀ (← atoms₀.get) problems renderMs₀
-        return d₀
+      return (← checked e problems fun level atoms =>
+        withReader (fun c => { c with atoms := some atoms, explicit := level }) (renderF fuel e)).1
     renderFormF fuel e
 
   /-- Render an expression, without reading it back. The chain of invisible
@@ -2153,8 +2343,19 @@ mutual
 
 end
 
-/-- Render an expression (`renderF`, with the fuel). -/
-def render (e : Expr) : RenderIn m Doc := renderF maxFuel e
+/-- Render an expression at the top of a formula (`renderF`, with the
+fuel): under `problems`, with no atoms yet, the text is read back
+(`checked`) and what was read comes with it; else the rendering alone. -/
+def renderTop (e : Expr) : RenderIn m (Doc × Option Read) := do
+  let ctx ← read
+  if let (some problems, none) := (ctx.problems, ctx.atoms) then
+    let (d, r) ← checked e problems fun level atoms =>
+      withReader (fun c => { c with atoms := some atoms, explicit := level }) (renderF maxFuel e)
+    return (d, some r)
+  return (← renderFormF maxFuel e, none)
+
+/-- Render an expression: `renderTop`'s text. -/
+def render (e : Expr) : RenderIn m Doc := (·.1) <$> renderTop e
 /-- Render an expression without reading it back (`renderFormF`). -/
 def renderForm (e : Expr) : RenderIn m Doc := renderFormF maxFuel e
 /-- A function applied to arguments (`applyF`). -/

@@ -5,6 +5,26 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- Reading a formula back is data first, then a decision: `Render.readFormula`
+  gathers what was read (`Render.Read`: the text, its atoms, the grammar and
+  sort it was read in, the parser's readings and flags, each reading judged
+  well typed, agreeing, with gaps or open holes, and whether two free
+  variables print alike), `Render.decide` is a pure function of it
+  (`Decision`: the verdict, the problem if any, the agreement), and
+  `Render.report` says the problem, logs, records and checks the categories
+  as before; the retry over the levels of explicitness is a function
+  (`Render.checked`), and `renderTop` returns the text with what was read.
+  Nothing rendered or reported changes. The model reads the splicer's
+  validator off this (`model/`, `Validator.ofRecord`: a part's grammar,
+  sort and judgements are its reading's) and proves the decision sound
+  (`accepts_of_decide`): when the decision on a part's printing finds no
+  problem and no two free variables print alike, the model's validator
+  accepts the text as the part. The model's validator reads a part's
+  formula in a grammar of the part (`Validator.grammar`, the notation's
+  productions and the part's atoms) in place of one grammar for all; the
+  pure host's `withLocal` and `withRenamed` have no early return
+  (docs/verified-extraction.md, phase F, step 4). 139 model theorems on
+  the standard axioms.
 - The model of the extractor (`model/`, not shipped) reads the splicer's
   model's development and notation off the extractor's own functions run
   over the pure host (`Model.Record`: `Development.ofEnv`, with the parts a
