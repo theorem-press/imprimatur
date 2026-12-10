@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Lean
 import Imprimatur.ReadCheck
+import Imprimatur.Gather
 
 /-!
 # Notation rules
@@ -383,9 +384,9 @@ def projectCategoryArgs (env : Environment) : Array (Name × Array Name) :=
 /-- The explicit arguments of an application, given the head's type: implicit
 and instance arguments are left out. `none` if the head is not a constant or
 is under-applied. -/
-def explicitArgs (e : Expr) : MetaM (Option (Name × Array Expr)) := do
+def explicitArgs (env : Gather.Env) (e : Expr) : Option (Name × Array Expr) := Id.run do
   let .const h _ := e.getAppFn | return none
-  let some ci := (← getEnv).find? h | return none
+  let some ci := env.find? h | return none
   let args := e.getAppArgs
   let mut ty := ci.type
   let mut out := #[]
@@ -407,9 +408,9 @@ def explicitArgs (e : Expr) : MetaM (Option (Name × Array Expr)) := do
 
 /-- The explicit arguments of an application, whether or not it is fully
 applied; `none` if its head is not a constant. -/
-def explicitArgsLoose (e : Expr) : MetaM (Option (Name × Array Expr)) := do
+def explicitArgsLoose (env : Gather.Env) (e : Expr) : Option (Name × Array Expr) := Id.run do
   let .const h _ := e.getAppFn | return none
-  let some ci := (← getEnv).find? h | return none
+  let some ci := env.find? h | return none
   let mut ty := ci.type
   let mut out := #[]
   for a in e.getAppArgs do
@@ -422,9 +423,9 @@ def explicitArgsLoose (e : Expr) : MetaM (Option (Name × Array Expr)) := do
 
 /-- Split an application after its `k`-th explicit argument: the application
 up to there, and the arguments after it. `none` if it has fewer. -/
-def splitAfterExplicit (e : Expr) (k : Nat) : MetaM (Option (Expr × Array Expr)) := do
+def splitAfterExplicit (env : Gather.Env) (e : Expr) (k : Nat) : Option (Expr × Array Expr) := Id.run do
   let .const h _ := e.getAppFn | return none
-  let some ci := (← getEnv).find? h | return none
+  let some ci := env.find? h | return none
   let args := e.getAppArgs
   let mut ty := ci.type
   let mut seen := 0
@@ -683,35 +684,126 @@ partial def patternNames (alt : Expr) (xs : Array Expr) : MetaM (Array (FVarId �
     out := out.push (id, name)
   return out
 
-/-- How a pattern's binders and a `case`'s pattern variables are opened and
-named: Lean's local context alone, or, for the renderer, its scope as well
-(`Render.mkOpener`). -/
-structure Opener (α : Type) where
+/-- What the matcher asks of its host (docs/verified-extraction.md, phase D):
+the environment's view, for a constant's explicit arguments; to open the
+local of a binder pattern's binder and continue under it; to rename a
+`case`'s pattern variables; to destructure `match y with | pat => rhs`
+on a variable; and to compare a literal pattern's term with a subterm.
+Lean's, in the extractor (`leanMatchHost`); the model's are pure. -/
+structure MatchHost (m : Type → Type) [Monad m] (α : Type) where
+  /-- The environment's view. -/
+  env : Gather.Env
   /-- Open a binder's local and continue under it. -/
-  binder : Name → BinderInfo → Expr → (Expr → MetaM (Option α)) → MetaM (Option α) :=
-    fun n bi t k => withLocalDecl n bi t k
+  binder : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α)
   /-- Rename locals and continue. -/
-  rename : Array (FVarId × Name) → MetaM (Option α) → MetaM (Option α) := fun rs k => do
-    let mut lctx ← getLCtx
-    for (f, n) in rs do lctx := lctx.setUserName f n
-    withLCtx lctx (← getLocalInstances) k
+  rename : Array (FVarId × Name) → m (Option α) → m (Option α) := fun _ k => k
+  /-- `match y with | pat => rhs`, with `y` a variable: continue on the
+  pattern and the right-hand side, the pattern's variables in scope. -/
+  destructure : Expr → Expr → (Expr → Expr → m (Option α)) → m (Option α) := fun _ _ _ => pure none
+  /-- Whether a subterm is a literal pattern's term: the same term, up to α
+  and metadata. -/
+  lit : Expr → Expr → m Bool := fun e v => pure (e.consumeMData == v.consumeMData)
 
-/-- Open the binders of a `∀` type, each through the opener, and continue
+instance {m : Type → Type} [Monad m] {α : Type} : Nonempty (m (Option α)) := ⟨pure none⟩
+
+/-- Match a pattern, and continue with the bindings of its variables. The
+continuation runs inside the scope of the locals that binder patterns
+introduce (the host's `binder`): a bound variable is bound to its local,
+and a body to the expression under the binder, so that both render in
+scope. `none` if the pattern doesn't match (or the continuation returns
+`none`). -/
+partial def Pat.matchExprK {m : Type → Type} [Monad m] {α : Type} (h : MatchHost m α) (p : Pat) (e : Expr)
+    (acc : Array (Name × Expr)) (k : Array (Name × Expr) → m (Option α)) : m (Option α) := do
+  match p with
+  | .wild => k acc
+  | .var n => k (acc.push (n, e))
+  | .lit v => if ← h.lit e v then k acc else return none
+  | .constrained q cs =>
+    let args := e.consumeMData.getAppArgs
+    let rec goCs (i : Nat) : m (Option α) := do
+      if hi : i < cs.size then
+        let (j, c) := cs[i]
+        let some a := args[j]? | return none
+        Pat.matchExprK h c a #[] fun _ => goCs (i + 1)
+      else Pat.matchExprK h q e acc k
+    goCs 0
+  | .app hd ps =>
+    let e := e.consumeMData
+    -- A constant pattern with no arguments matches the constant, whatever
+    -- its implicit arguments.
+    if ps.isEmpty && e.getAppFn.isConstOf hd then
+      if let some (_, #[]) := explicitArgsLoose h.env e then return ← k acc
+    -- The pattern names the first explicit arguments; an application with
+    -- more is over-applied, and handled by the renderer.
+    let some (hd', args) := explicitArgsLoose h.env e | return none
+    if hd' != hd || args.size != ps.size then return none
+    let rec goArgs (i : Nat) (acc : Array (Name × Expr)) : m (Option α) := do
+      if hi : i < ps.size then
+        Pat.matchExprK h ps[i] args[i]! acc fun acc' => goArgs (i + 1) acc'
+      else k acc
+    goArgs 0 acc
+  | .lam x body =>
+    let .lam n t b bi := e.consumeMData | return none
+    h.binder n bi t fun y => do
+      let b := b.instantiate1 y
+      -- `fun p => match p with | (a, b) => e` binds a pattern: `x` stands for
+      -- the pattern `(a, b)`, and the body is `e`, with `a` and `b` in scope.
+      match ← h.destructure y b (fun pat rhs => Pat.matchExprK h body rhs (acc.push (x, pat)) k) with
+      | some r => return some r
+      | none => Pat.matchExprK h body b (acc.push (x, y)) k
+  | .pi x dom body =>
+    let .forallE n t b bi := e.consumeMData | return none
+    unless b.hasLooseBVar 0 do return none
+    Pat.matchExprK h dom t acc fun acc =>
+      h.binder n bi t fun y => Pat.matchExprK h body (b.instantiate1 y) (acc.push (x, y)) k
+  | .arrow dom cod =>
+    let .forallE _ t b _ := e.consumeMData | return none
+    if b.hasLooseBVar 0 then return none
+    Pat.matchExprK h dom t acc fun acc => Pat.matchExprK h cod b acc k
+
+/-- Match a pattern without binders; on success, the bindings of its
+variables. (With binder patterns, use `matchExprK`: their locals go out of
+scope here.) -/
+def Pat.matchExpr {m : Type → Type} [Monad m] (h : MatchHost m (Array (Name × Expr))) (p : Pat) (e : Expr)
+    (acc : Array (Name × Expr) := #[]) : m (Option (Array (Name × Expr))) :=
+  Pat.matchExprK h p e acc fun bs => pure (some bs)
+
+/-- Try a rule on an expression, and continue with the bindings if it matches
+and every hidden variable has its value (see `Pat.matchExprK`). The hidden
+and guard patterns bind no binder, so they are matched under a host that
+opens nothing. -/
+def NotationRule.tryMatchK {m : Type → Type} [Monad m] {α : Type} (h : MatchHost m α) (r : NotationRule)
+    (e : Expr) (k : Array (Name × Expr) → m (Option α)) : m (Option α) :=
+  Pat.matchExprK h r.pat e #[] fun bs => do
+    let plain : MatchHost m (Array (Name × Expr)) :=
+      { env := h.env, binder := fun _ _ _ _ => pure none, lit := h.lit }
+    for (x, p) in r.hides ++ r.guards do
+      match bs.find? (·.1 == x) with
+      | some (_, a) =>
+        if (← Pat.matchExpr plain p a).isNone then return none
+      | none => return none
+    k bs
+
+/-- Open the binders of a `∀` type, each through the host, and continue
 with the body. -/
-partial def openTelescope {α : Type} (opener : Opener α) (ty : Expr) (k : Expr → MetaM (Option α)) :
-    MetaM (Option α) :=
+partial def openTelescope {m : Type → Type} [Monad m] {α : Type}
+    (binder : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α)) (ty : Expr)
+    (k : Expr → m (Option α)) : m (Option α) :=
   match ty with
-  | .forallE n t b bi => opener.binder n bi t fun x => openTelescope opener (b.instantiate1 x) k
-  | .mdata _ e => openTelescope opener e k
+  | .forallE n t b bi => binder n bi t fun x => openTelescope binder (b.instantiate1 x) k
+  | .mdata _ e => openTelescope binder e k
   | _ => k ty
 
 /-- `match y with | pat => rhs`: a matcher applied to the variable `y` alone,
 with one alternative, `y` nowhere else. Runs `k` on the pattern and the
 right-hand side, with the pattern's variables in scope, named as the
 alternative names them; `none` for any other expression. So `fun p => match
-p with | (a, b) => e` is a λ that binds the pattern `(a, b)`. -/
-def withDestructuring {α : Type} (y e : Expr) (k : Expr → Expr → MetaM (Option α))
-    (opener : Opener α := {}) : MetaM (Option α) := do
+p with | (a, b) => e` is a λ that binds the pattern `(a, b)`. Lean's
+matcher: the `destructure` of `leanMatchHost`. -/
+def leanDestructure {α : Type}
+    (binder : Name → BinderInfo → Expr → (Expr → MetaM (Option α)) → MetaM (Option α))
+    (rename : Array (FVarId × Name) → MetaM (Option α) → MetaM (Option α))
+    (y e : Expr) (k : Expr → Expr → MetaM (Option α)) : MetaM (Option α) := do
   unless ← isMatcherApp e do return none
   let some app ← matchMatcherApp? e | return none
   let .fvar yid := y | return none
@@ -721,97 +813,40 @@ def withDestructuring {α : Type} (y e : Expr) (k : Expr → Expr → MetaM (Opt
     | return none
   let some eqn := eqns.eqnNames[0]? | return none
   let nParams := app.params.size
-  openTelescope opener (← getConstInfo eqn).type fun body => do
+  openTelescope binder (← getConstInfo eqn).type fun body => do
     let some (_, lhs, rhs) := body.eq? | return none
     let args := lhs.getAppArgs
     let some pat := args[nParams + 1]? | return none
     unless rhs.getAppFn == args[nParams + 2]! do return none
     let rhsBody := (app.alts[0]!).beta rhs.getAppArgs
-    opener.rename (← patternNames (app.alts[0]!) rhs.getAppArgs) (k pat rhsBody)
+    rename (← patternNames (app.alts[0]!) rhs.getAppArgs) (k pat rhsBody)
 
-/-- Match a pattern, and continue with the bindings of its variables. The
-continuation runs inside the scope of the locals that binder patterns
-introduce (`opener`): a bound variable is bound to its local, and a body to
-the expression under the binder, so that both render in scope. `none` if
-the pattern doesn't match (or the continuation returns `none`). -/
-partial def Pat.matchExprK {α : Type} (p : Pat) (e : Expr) (acc : Array (Name × Expr))
-    (k : Array (Name × Expr) → MetaM (Option α)) (opener : Opener α := {}) : MetaM (Option α) := do
-  match p with
-  | .wild => k acc
-  | .var n => k (acc.push (n, e))
-  | .lit v =>
-    -- The same term, syntactically (up to α and metadata); Lean's `isDefEq`
-    -- is asked only to compare, in the check mode (`Imprimatur.ReadCheck`).
-    let same := (← instantiateMVars e).consumeMData == (← instantiateMVars v).consumeMData
-    if ← ReadCheck.on then
-      let lean ← withNewMCtxDepth (isDefEq e v)
-      ReadCheck.note "literal" true (same != lean) s!"the terms say {same} and Lean says {lean} of {e} against {v}"
-    else ReadCheck.note "literal" true
-    if same then k acc else return none
-  | .constrained q cs =>
-    let args := e.consumeMData.getAppArgs
-    let rec goCs (i : Nat) : MetaM (Option α) := do
-      if h : i < cs.size then
-        let (j, c) := cs[i]
-        let some a := args[j]? | return none
-        c.matchExprK a #[] (fun _ => goCs (i + 1)) opener
-      else q.matchExprK e acc k opener
-    goCs 0
-  | .app h ps =>
-    let e := e.consumeMData
-    -- A constant pattern with no arguments matches the constant, whatever
-    -- its implicit arguments.
-    if ps.isEmpty && e.getAppFn.isConstOf h then
-      if let some (_, #[]) ← explicitArgsLoose e then return ← k acc
-    -- The pattern names the first explicit arguments; an application with
-    -- more is over-applied, and handled by the renderer.
-    let some (h', args) ← explicitArgsLoose e | return none
-    if h' != h || args.size != ps.size then return none
-    let rec goArgs (i : Nat) (acc : Array (Name × Expr)) : MetaM (Option α) := do
-      if h : i < ps.size then
-        ps[i].matchExprK args[i]! acc (fun acc' => goArgs (i + 1) acc') opener
-      else k acc
-    goArgs 0 acc
-  | .lam x body =>
-    let .lam n t b bi := e.consumeMData | return none
-    opener.binder n bi t fun y => do
-      let b := b.instantiate1 y
-      -- `fun p => match p with | (a, b) => e` binds a pattern: `x` stands for
-      -- the pattern `(a, b)`, and the body is `e`, with `a` and `b` in scope.
-      match ← withDestructuring y b (fun pat rhs => body.matchExprK rhs (acc.push (x, pat)) k opener) opener with
-      | some r => return some r
-      | none => body.matchExprK b (acc.push (x, y)) k opener
-  | .pi x dom body =>
-    let .forallE n t b bi := e.consumeMData | return none
-    unless b.hasLooseBVar 0 do return none
-    dom.matchExprK t acc (fun acc =>
-      opener.binder n bi t fun y => body.matchExprK (b.instantiate1 y) (acc.push (x, y)) k opener) opener
-  | .arrow dom cod =>
-    let .forallE _ t b _ := e.consumeMData | return none
-    if b.hasLooseBVar 0 then return none
-    dom.matchExprK t acc (fun acc => cod.matchExprK b acc k opener) opener
+/-- Whether a subterm is a literal pattern's term: the same term, up to α
+and metadata, with `isDefEq` asked only to compare in the check mode
+(`Imprimatur.ReadCheck`). The `lit` of `leanMatchHost`. -/
+def leanLit (e v : Expr) : MetaM Bool := do
+  let same := (← instantiateMVars e).consumeMData == (← instantiateMVars v).consumeMData
+  if ← ReadCheck.on then
+    let lean ← withNewMCtxDepth (isDefEq e v)
+    ReadCheck.note "literal" true (same != lean) s!"the terms say {same} and Lean says {lean} of {e} against {v}"
+  else ReadCheck.note "literal" true
+  return same
 
-/-- Match a pattern without binders; on success, the bindings of its
-variables. (With binder patterns, use `matchExprK`: their locals go out of
-scope here.) -/
-def Pat.matchExpr (p : Pat) (e : Expr) (acc : Array (Name × Expr) := #[]) :
-    MetaM (Option (Array (Name × Expr))) :=
-  p.matchExprK e acc fun bs => pure (some bs)
-
-/-- Try a rule on an expression, and continue with the bindings if it matches
-and every hidden variable has its value (see `Pat.matchExprK`). -/
-def NotationRule.tryMatchK {α : Type} (r : NotationRule) (e : Expr)
-    (k : Array (Name × Expr) → MetaM (Option α)) (opener : Opener α := {}) : MetaM (Option α) :=
-  r.pat.matchExprK e #[] (opener := opener) fun bs => do
-    for (x, p) in r.hides ++ r.guards do
-      match bs.find? (·.1 == x) with
-      | some (_, a) =>
-        if (← p.matchExpr a).isNone then return none
-      | none => return none
-    k bs
+/-- The matcher's host in Lean: locals opened with `withLocalDecl`, renamed
+in the local context, Lean's matcher for a destructuring, and a literal
+compared syntactically (`leanLit`). -/
+def leanMatchHost {α : Type} (env : Gather.Env)
+    (binder : Name → BinderInfo → Expr → (Expr → MetaM (Option α)) → MetaM (Option α) :=
+      fun n bi t k => withLocalDecl n bi t k)
+    (rename : Array (FVarId × Name) → MetaM (Option α) → MetaM (Option α) := fun rs k => do
+      let mut lctx ← getLCtx
+      for (f, n) in rs do lctx := lctx.setUserName f n
+      withLCtx lctx (← getLocalInstances) k) : MatchHost MetaM α :=
+  { env, binder, rename, destructure := fun y e k => leanDestructure binder rename y e k, lit := leanLit }
 
 /-- Try a rule without binders on an expression: the bindings, if it matches. -/
-def NotationRule.tryMatch (r : NotationRule) (e : Expr) : MetaM (Option (Array (Name × Expr))) :=
-  r.tryMatchK e fun bs => pure (some bs)
+def NotationRule.tryMatch {m : Type → Type} [Monad m] (h : MatchHost m (Array (Name × Expr)))
+    (r : NotationRule) (e : Expr) : m (Option (Array (Name × Expr))) :=
+  r.tryMatchK h e fun bs => pure (some bs)
 
 end Imprimatur

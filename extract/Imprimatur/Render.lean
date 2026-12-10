@@ -20,6 +20,7 @@ import Imprimatur.Gather
 import Imprimatur.Typing
 import Imprimatur.Skeleton
 import Imprimatur.ReadCheck
+import Imprimatur.Synonyms
 
 /-!
 # Rendering expressions as mathematics
@@ -49,6 +50,13 @@ read back (DESIGN §18.4, `Imprimatur.Validate`): the renderer logs the atoms
 it writes (variables, literals, constants without notation), and the
 formula must parse, in the grammar of the notation in scope, as exactly one
 expression. Two variables that print alike are reported too.
+
+Rendering is written over a host (`Host`, docs/verified-extraction.md,
+phase D): what it asks of Lean is a class of operations, Lean's judgements
+and its local context among them, and `RenderIn m` is the renderer's monad
+over any host `m`. The extractor renders in `RenderM`, over `MetaM`, whose
+instance is at the end of this module; a model renders over a pure host,
+with the judgements as its parameters.
 -/
 
 namespace Imprimatur.Render
@@ -85,25 +93,125 @@ def coercionOf (r : NotationRule) : Option (Validate.Prod × String) :=
   | some p => if p.coercion then match p.syms with | [.hole s' _] => some (p, s') | _ => none else none
   | none => none
 
-/-- Lean's printer, for a subterm nothing renders and a tooltip's type, with
-the document's namespaces stripped: the one call into Lean's elaborator the
-rendering keeps, as a parameter of the context (`Ctx.printer`). -/
-def leanPrinter (strip : Array Name) (e : Expr) : MetaM Format := do
-  let openDecls := strip.toList.map (OpenDecl.simple · [])
-  withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr e)
+/-- A mutable cell of the host: a reference in Lean (`Cell.ofRef`), a slot of
+the state in a pure host. The renderer's logs (the rules used, a formula's
+atoms, the problems found) live in cells, so that the context is data of
+the host's monad and nothing else. -/
+structure Cell (m : Type → Type) (α : Type) where
+  /-- Its contents. -/
+  get : m α
+  /-- Update its contents. -/
+  modify : (α → α) → m Unit
 
-/-- Lean's matcher, for a `case`: the application, and the types of its
-equations, which the branches are read from (`Ctx.matcher`). -/
-def leanMatcher (e : Expr) : MetaM (Option (MatcherApp × Array Expr)) := do
-  unless ← isMatcherApp e do return none
-  let some app ← matchMatcherApp? e | return none
-  let some eqns ← (try some <$> Match.getEquationsFor app.matcherName catch _ => pure none)
-    | return none
-  let tys ← eqns.eqnNames.mapM fun n => do return (← getConstInfo n).type
-  return some (app, tys)
+/-- A cell over a reference. -/
+def Cell.ofRef {m : Type → Type} [MonadLiftT IO m] {α : Type} (r : IO.Ref α) : Cell m α :=
+  { get := monadLift (r.get : IO α), modify := fun f => monadLift (r.modify f : IO Unit) }
 
-/-- What rendering needs. -/
-structure Ctx where
+/-- What rendering asks of its host (docs/verified-extraction.md, phase D):
+Lean's local context, for the judgements and its printer (the renderer's
+own scope is the context's); the judgements themselves, `E ⊢ t : Prop`,
+`E ⊢ e : τ` and `E ⊢ a ≡ b`, which the readings off the term fall back
+to; the elaboration of a reading (`denote`, `wellTyped`, `agrees`), which
+validation asks of; Lean's printer and matcher; and the extractor's logs
+and clocks. Lean's host is `instHostMetaM`, at the end of this module; a
+model's host answers the judgements from its parameters and keeps the
+logs as state. -/
+class Host (m : Type → Type) [Monad m] where
+  /-- A fresh cell holding `a`. -/
+  cell {α : Type} : α → m (Cell m α)
+  /-- Open a local of type `t` and continue under it. -/
+  withLocal {α : Type} : Name → BinderInfo → Expr → (Expr → m α) → m α
+  /-- Rename locals and continue. -/
+  withRenamed {α : Type} : Array (FVarId × Name) → m α → m α
+  /-- A local's name, when the host has it. -/
+  localName? : FVarId → m (Option Name)
+  /-- A local's type, likewise. -/
+  localType? : FVarId → m (Option Expr)
+  /-- A term with its metavariables instantiated. -/
+  instantiate : Expr → m Expr
+  /-- Run; `none` on failure. -/
+  attempt {α : Type} : m α → m (Option α)
+  /-- Run under the budget a formula has (Lean's heartbeats and recursion
+  depth); the error on failure. -/
+  guard {α : Type} : m α → m (Except String α)
+  /-- The judgement `E ⊢ t : Prop`. -/
+  isProp : Expr → m Bool
+  /-- The judgement `E ⊢ e : τ`: the type inferred. -/
+  inferType : Expr → m Expr
+  /-- The judgement `E ⊢ a ≡ b`, with reducible definitions unfolded. -/
+  defEqR : Expr → Expr → m Bool
+  /-- Whether a term is a proof. -/
+  isProof : Expr → m Bool
+  /-- The sort key of a type (`Notation.sortKey`), by elaboration. -/
+  typeKey : Expr → m String
+  /-- The printer, for a subterm nothing renders and a tooltip's type, with
+  the namespaces given stripped; `explicit` shows what is implicit (debug
+  output). -/
+  print : Array Name → Expr → (explicit : Bool := false) → m Format
+  /-- The matcher, for a `case`: the application and the types of its
+  equations, which the branches are read from. -/
+  matcher : Expr → m (Option (MatcherApp × Array Expr))
+  /-- Whether a term is a matcher's application. -/
+  isMatcherApp : Expr → m Bool
+  /-- The module a constant is declared in. -/
+  moduleOf? : Name → m (Option Name)
+  /-- `match y with | pat => rhs`, with `y` a variable: continue on the
+  pattern and the right-hand side, the pattern's variables opened and named
+  with the hooks given (`MatchHost.destructure`). -/
+  destructure {α : Type} : (Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α)) →
+    (Array (FVarId × Name) → m (Option α) → m (Option α)) → Expr → Expr → (Expr → Expr → m (Option α)) →
+    m (Option α)
+  /-- Whether a subterm is a literal pattern's term (`MatchHost.lit`). -/
+  litEq : Expr → Expr → m Bool
+  /-- A rule's signature against a match (`Pat.signatureMismatch`,
+  docs/notation-types.md): what fails, by the types inferred. -/
+  signatureMismatch : Pat → Array (Name × Expr) → Expr → m (Option String)
+  /-- A term rewritten top down: at each subterm, `pre` may replace it, and
+  the rewriting goes on into the result's children. -/
+  transform : Expr → (Expr → m (Option Expr)) → m Expr
+  /-- A synonym's equation (`Imprimatur.Synonyms`) opened afresh and applied. -/
+  applyEquation : AbstractMVarsResult → Array Expr → m Expr
+  /-- A reading's denotation at the type expected (`Denote.run`). -/
+  denote : Array NotationRule → Array Atom → Validate.Reading → Option Expr → m (Except String Denote.Denotation)
+  /-- Whether a denotation is well typed at the type expected (`Denote.wellTyped`). -/
+  wellTyped : Expr → Array MVarId → Option Expr → m Bool
+  /-- Whether a denotation is the formula, up to what the notation leaves
+  implicit (`Denote.agrees`). -/
+  agrees : Expr → Denote.Denotation → m Bool
+  /-- The holes of a denotation the text left open (`openHoles`). -/
+  openHoles : Expr → m (Array MVarId)
+  /-- A metavariable's type. -/
+  mvarType? : MVarId → m (Option Expr)
+  /-- Record a formula for the audit (`Record.formula`): its TeX, how much
+  is shown, the verdict, the part and the part as read, the denotation,
+  whether it agrees, and the skeleton. -/
+  record : String → Nat → String → Expr → Expr → Option Expr → Bool → Option Expr → m (Except String Unit)
+  /-- An event for the views that index the document. -/
+  event : IndexEvent → m Unit
+  /-- The clock, in milliseconds, for the timing log. -/
+  now : m Nat
+  /-- The heartbeats so far, for the statistics. -/
+  heartbeats : m Nat
+  /-- Whether a debug variable (`IMPRIMATUR_VALIDATE_DEBUG`) is set to `1`. -/
+  flag : String → m Bool
+  /-- Debug output. -/
+  eprintln : String → m Unit
+  /-- A step of a denotation, traced under `IMPRIMATUR_DENOTE_TRACE`. -/
+  trace : m String → m Unit
+  /-- Whether the readings are compared with the judgements (`ReadCheck.on`). -/
+  checking : m Bool
+  /-- Count a reading: its kind, whether it was decided from the term,
+  whether against the judgement, and what (`ReadCheck.note`). -/
+  note : String → Bool → Bool → String → m Unit
+  /-- A timing event, when timing is on (`Timing.event`). -/
+  timing : String → Nat → List (String × Json) → m Unit
+  /-- Whether the validation log is on (`ValidationLog.on`). -/
+  logging : m Bool
+  /-- A validation log event (`ValidationLog.event`). -/
+  log : List (String × Json) → m Unit
+
+/-- What rendering needs: data, and the host's cells for its logs. -/
+structure Ctx (m : Type → Type) where
   /-- The rules, project first, then packs. -/
   rules : Array NotationRule
   /-- Metavariable names. -/
@@ -113,7 +221,7 @@ structure Ctx where
   /-- Namespaces left out of constant names. -/
   strip : Array Name := #[]
   /-- The rules used so far, by `origin: template` (for tests). -/
-  used : IO.Ref (Array String)
+  used : Cell m (Array String)
   /-- Renderings of particular variables, from metavariable conventions. -/
   overrides : Array (FVarId × String) := #[]
   /-- The variables a metavariable convention names, each with the predicate
@@ -163,12 +271,12 @@ structure Ctx where
   imports : Array Name := #[]
   /-- Where to report formulas that do not read back faithfully, when they
   are to be checked (DESIGN §18.4). -/
-  problems : Option (IO.Ref (Array String)) := none
+  problems : Option (Cell m (Array String)) := none
   /-- Check each rule that fires against its signature and its sorts
   (docs/notation-types.md, properties 1 and 2), reporting what fails. -/
   checkSignatures : Bool := false
   /-- The atoms written in the formula being rendered. -/
-  atoms : Option (IO.Ref (Array Atom)) := none
+  atoms : Option (Cell m (Array Atom)) := none
   /-- The binders the renderer has opened, outermost first: each variable's
   id, its name as the text writes it, and its type. The renderer's view of
   the local context (docs/verified-extraction.md, phase D): what it reads
@@ -180,10 +288,19 @@ structure Ctx where
   env : Gather.Env := { find? := fun _ => none }
   /-- The coercion functions, Lean's and the notation's (`Skeleton.coercions`). -/
   coe : Name → Option (Nat × Nat) := fun _ => none
-  /-- Lean's printer, for a subterm nothing renders and a tooltip's type. -/
-  printer : Array Name → Expr → MetaM Format := leanPrinter
-  /-- Lean's matcher, for a `case`. -/
-  matcher : Expr → MetaM (Option (MatcherApp × Array Expr)) := leanMatcher
+  /-- The grammar categories (`latex_category`): each type with its metavariable. -/
+  categories : Array (Name × String) := #[]
+  /-- How strictly the categories' metavariables are read (`latex_style
+  categories`): `loose`, `unique` (a metavariable stands for one type) or
+  `strict` (and a variable of a category's type is written with its
+  metavariable). -/
+  categoriesStyle : String := "loose"
+  /-- The synonym rules' equations (`Imprimatur.Synonyms`), computed once
+  per notation by the host and applied by `normalise`. -/
+  synonyms : Array (NotationRule × AbstractMVarsResult) := #[]
+  /-- The synonym rules' templates read back (`Imprimatur.Synonyms`), for a
+  reading that is ill typed as read. -/
+  synonymTemplates : Array (NotationRule × Validate.Reading) := #[]
   /-- Record each formula read back for the audit (`Imprimatur.Record`). -/
   record : Bool := true
   /-- The grammar of the notation in scope (`Validate.notationGrammar`),
@@ -201,21 +318,103 @@ structure Ctx where
   numerals too. -/
   explicit : Nat := 0
 
-/-- The renderer's monad. -/
-abbrev RenderM := ReaderT Ctx MetaM
+/-- The renderer's monad over a host: a reader of its context. -/
+abbrev RenderIn (m : Type → Type) := ReaderT (Ctx m) m
+
+/-- The renderer's monad in the extractor: over Lean's host (`instHostMetaM`). -/
+abbrev RenderM := RenderIn MetaM
+
+instance instNonemptyMonad {m : Type → Type} [Monad m] {α : Type} [Nonempty α] : Nonempty (m α) :=
+  ⟨pure Classical.ofNonempty⟩
+
+instance {m : Type → Type} [Monad m] {α : Type} [Nonempty α] : Nonempty (RenderIn m α) :=
+  ⟨fun _ => pure Classical.ofNonempty⟩
+
+/-- A reader over a host is a host: each operation runs in the host, with
+the context passed along, so that the renderer's code asks the host
+directly. -/
+instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
+  cell a := fun _ => do
+    let c ← Host.cell a
+    return { get := fun _ => c.get, modify := fun f _ => c.modify f }
+  withLocal n bi t k := fun c => Host.withLocal n bi t fun x => k x c
+  withRenamed rs k := fun c => Host.withRenamed rs (k c)
+  localName? f := fun _ => Host.localName? f
+  localType? f := fun _ => Host.localType? f
+  instantiate e := fun _ => Host.instantiate e
+  attempt x := fun c => Host.attempt (x c)
+  guard x := fun c => Host.guard (x c)
+  isProp t := fun _ => Host.isProp t
+  inferType e := fun _ => Host.inferType e
+  defEqR a b := fun _ => Host.defEqR a b
+  isProof e := fun _ => Host.isProof e
+  typeKey t := fun _ => Host.typeKey t
+  print strip e explicit := fun _ => Host.print strip e explicit
+  matcher e := fun _ => Host.matcher e
+  isMatcherApp e := fun _ => Host.isMatcherApp e
+  moduleOf? n := fun _ => Host.moduleOf? n
+  destructure binder rename y e k := fun c =>
+    Host.destructure (fun n bi t k' => binder n bi t (fun x _ => k' x) c) (fun rs k' => rename rs (fun _ => k') c)
+      y e (fun p r => k p r c)
+  litEq e v := fun _ => Host.litEq e v
+  signatureMismatch p bs e := fun _ => Host.signatureMismatch p bs e
+  transform e pre := fun c => Host.transform e fun s => pre s c
+  applyEquation ab args := fun _ => Host.applyEquation ab args
+  denote rules atoms r τ := fun _ => Host.denote rules atoms r τ
+  wellTyped e insts τ := fun _ => Host.wellTyped e insts τ
+  agrees e d := fun _ => Host.agrees e d
+  openHoles e := fun _ => Host.openHoles e
+  mvarType? h := fun _ => Host.mvarType? h
+  record tex explicit verdict e e' den agreed skeleton := fun _ =>
+    Host.record tex explicit verdict e e' den agreed skeleton
+  event ev := fun _ => Host.event ev
+  now := fun _ => Host.now
+  heartbeats := fun _ => Host.heartbeats
+  flag name := fun _ => Host.flag name
+  eprintln s := fun _ => Host.eprintln s
+  trace msg := fun c => Host.trace (msg c)
+  checking := fun _ => Host.checking
+  note kind decided against what := fun _ => Host.note kind decided against what
+  timing kind ms fields := fun _ => Host.timing kind ms fields
+  logging := fun _ => Host.logging
+  log fields := fun _ => Host.log fields
+
+variable {m : Type → Type} [Monad m] [Host m]
+
+/-- Run; `none` on failure (`Host.attempt`). -/
+def attempt {α : Type} (x : RenderIn m α) : RenderIn m (Option α) := fun c => Host.attempt (x c)
+
+/-- Run under a formula's budget (`Host.guard`). -/
+def budgeted {α : Type} (x : RenderIn m α) : RenderIn m (Except String α) := fun c => Host.guard (x c)
+
+/-- Count a reading, as `ReadCheck.note` does, through the host. -/
+def noteRead (kind : String) (decided : Bool) (against : Bool := false) (what : String := "") : m Unit :=
+  Host.note kind decided against what
 
 /-- The environment's view as the renderer has it (`Ctx.env`), with the
 scope's variables' types (`Ctx.scope`). -/
-def ctxEnv : RenderM Gather.Env := do
+def ctxEnv : RenderIn m Gather.Env := do
   let c ← read
   return { c.env with fvarType? := fun f => (c.scope.find? (·.1 == f)).map (·.2.2) }
+
+/-- The matcher's host for the renderer (`MatchHost`), over the context's
+view, with the hooks given for opening and renaming binders: the host's
+destructuring and literals. -/
+def matchHostWith {α : Type} (binder : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α))
+    (rename : Array (FVarId × Name) → m (Option α) → m (Option α)) : RenderIn m (MatchHost m α) := do
+  return { env := ← ctxEnv, binder, rename, destructure := Host.destructure binder rename, lit := Host.litEq }
+
+/-- The matcher's host for the renderer, its binders opened as the host
+opens them. -/
+def matchHost {α : Type} : RenderIn m (MatchHost m α) :=
+  matchHostWith (fun n bi t k => Host.withLocal n bi t k) (fun rs k => Host.withRenamed rs k)
 
 
 /-- Record that the block being rendered displays the declaration `n`: a
 grammar's type, or a definition. The table of conventions says where each
 category's type is shown. -/
-def noteShown (n : Name) : RenderM Unit := do
-  indexEvents.modify (·.push (.shows (← read).key n))
+def noteShown (n : Name) : RenderIn m Unit := do
+  Host.event (.shows (← read).key n)
 
 /-- Unicode subscript digits, and their values. -/
 def subscripts : List (Char × Char) :=
@@ -264,7 +463,7 @@ def varTeX (metavars : Array MetavarRule) (n : Name) (raw : Bool := false) : Str
     baseTeX ++ sub ++ String.ofList (List.replicate primes '\'')
 
 /-- The TeX of a variable, under the style in force. -/
-def varName (n : Name) : RenderM String := do
+def varName (n : Name) : RenderIn m String := do
   let ctx ← read
   return varTeX ctx.metavars n ctx.rawVars
 
@@ -272,18 +471,17 @@ def varName (n : Name) : RenderM String := do
 (`latex_style categories`): `loose`, `unique` (a metavariable stands for one
 type) or `strict` (and a variable of a category's type is written with its
 metavariable). -/
-def categoriesStyle : MetaM String := do
-  return ((projectStyles (← getEnv)).find? (·.1 == "categories")).map (·.2) |>.getD "loose"
+def categoriesStyle : RenderIn m String := return (← read).categoriesStyle
 
 /-- The metavariable of the category a type belongs to: its head's, or, for a
 type that unfolds (`abbrev`), the head's of what it unfolds to. -/
-def categoryLetter? (ty : Expr) : RenderM (Option String) := do
-  let cats := projectCategories (← getEnv)
+def categoryLetter? (ty : Expr) : RenderIn m (Option String) := do
+  let cats := (← read).categories
   let of (t : Expr) : Option String := match t.getAppFn with
     | .const h _ => (cats.find? (·.1 == h)).map (·.2)
     | _ => none
-  let ty ← instantiateMVars ty
-  if let some m := of ty then return some m
+  let ty ← Host.instantiate ty
+  if let some letter := of ty then return some letter
   -- A type that unfolds (`abbrev`): read with the view, not Lean's `whnfR`.
   return (Typing.whnfR (← ctxEnv) ty).bind of
 
@@ -303,7 +501,7 @@ def nameDecorations (n : Name) : String :=
 strict`, a variable of a category's type is written with the category's
 metavariable and its own decorations (`t : Ty` as $\tau$, `t₁` as
 $\tau_{1}$), so the reader knows its type from its letter. -/
-def varNameT (n : Name) (ty : Expr) : RenderM String := do
+def varNameT (n : Name) (ty : Expr) : RenderIn m String := do
   if (← categoriesStyle) == "strict" then
     if let some m ← categoryLetter? ty then
       return m ++ nameDecorations n
@@ -324,7 +522,7 @@ def templateWord (t : String) : Option String := Id.run do
 /-- The types the notation writes as one word (`Ctx` as `\mathit{Context}`):
 each constant as the document names it, with its word. A tooltip's text is
 plain, so it can say the paper's word where the type is one. -/
-def wordNotations : RenderM (Array (String × String)) := do
+def wordNotations : RenderIn m (Array (String × String)) := do
   let strip := (← read).strip
   return (← read).rules.filterMap fun r =>
     match r.pat with
@@ -355,21 +553,21 @@ def withWords (line : String) (words : Array (String × String)) : String := Id.
 /-- A type as text for a tooltip: Lean's pretty-printing on one line, with
 the document's namespaces stripped, the paper's word for a type the
 notation writes as one (`withWords`), escaped for TeX. -/
-def typeText (ty : Expr) : RenderM String := do
+def typeText (ty : Expr) : RenderIn m String := do
   let strip := (← read).strip
-  let fmt ← (← read).printer strip ty
+  let fmt ← Host.print strip ty
   let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
   return TeX.escape (withWords line (← wordNotations))
 
 /-- A variable's name with its type, `\LeanVar{type}{name}`, under
 `variable_types` (docs/variable-types.md); the name alone otherwise. -/
-def wrapVar (t : String) (ty : Expr) : RenderM String := do
+def wrapVar (t : String) (ty : Expr) : RenderIn m String := do
   unless (← read).variableTypes do return t
   return s!"\\LeanVar\{{← typeText ty}}\{{t}}"
 
 /-- A variable's name as a document, wrapped (`wrapVar`), at the width of
 the name: the wrapper and the type set nothing. -/
-def varDoc (t : String) (ty : Expr) : RenderM Doc := do
+def varDoc (t : String) (ty : Expr) : RenderIn m Doc := do
   return .text (← wrapVar t ty) (texWidth t)
 
 /-- The TeX of a constant without notation. -/
@@ -377,7 +575,7 @@ def constTeX (strip : Array Name) (n : Name) : String :=
   s!"\\LeanMathConst\{{TeX.escape (Views.stripName strip n).toString}}"
 
 /-- The rules that could render an application of `head`, best first. -/
-def candidates (head : Name) : RenderM (Array NotationRule) := do
+def candidates (head : Name) : RenderIn m (Array NotationRule) := do
   let ctx ← read
   let rs := ctx.rules.filter (·.head == head)
   -- A stable sort: variant first, then project before packs (already in
@@ -393,84 +591,74 @@ def candidates (head : Name) : RenderM (Array NotationRule) := do
 
 /-- Whether a notation rule in scope writes `e`: what earns an instance
 binder a place among the hypotheses (DESIGN §7.6). -/
-def hasRule (e : Expr) : RenderM Bool := do
+def hasRule (e : Expr) : RenderIn m Bool := do
   let .const head _ := e.getAppFn | return false
   for r in ← candidates head do
-    if (← r.tryMatch e).isSome then return true
+    if (← (r.tryMatch (← matchHost) e : m _)).isSome then return true
   return false
 
-/-- The environment and local context as the gatherer reads them
-(`Imprimatur.Gather.Env`). -/
-def gatherEnv : MetaM Gather.Env := do
-  let env ← getEnv
-  let lctx ← getLCtx
-  return { find? := env.find?,
-           fields := fun n => ((getStructureInfo? env n).map (·.fieldNames)).getD #[],
-           fvarType? := fun f => (lctx.find? f).map (·.type),
-           reducible := fun n => getReducibilityStatusCore env n matches .reducible }
-
 /-- `k` under local variables of the types `ctx`, each over those before it. -/
-partial def withBinderTypes {α : Type} (ctx : List Expr) (xs : Array Expr) (k : Array Expr → MetaM α) :
-    MetaM α :=
+partial def withBinderTypes {α : Type} [Nonempty α] (ctx : List Expr) (xs : Array Expr)
+    (k : Array Expr → m α) : m α :=
   match ctx with
   | [] => k xs
-  | d :: rest => withLocalDeclD `x (d.instantiateRev xs) fun x => withBinderTypes rest (xs.push x) k
+  | d :: rest => Host.withLocal `x .default (d.instantiateRev xs) fun x => withBinderTypes rest (xs.push x) k
 
 /-- Whether the type `t`, over the binder types `ctx`, is a proposition: the
 gatherer's oracle (`Imprimatur.Gather`). Decided from the syntax where that
 can be (`Gather.isProp?`), else by Lean's `isProp`, the judgement `E ⊢ t :
 Prop`; the counts go to `ReadCheck` under `prop`. -/
-def propOracle (env : Gather.Env) (ctx : Array Expr) (t : Expr) : MetaM Bool := do
-  let lean : MetaM Bool := withBinderTypes ctx.toList #[] fun xs => isProp (t.instantiateRev xs)
+def propOracle (env : Gather.Env) (ctx : Array Expr) (t : Expr) : m Bool := do
+  let lean : m Bool := withBinderTypes ctx.toList #[] fun xs => Host.isProp (t.instantiateRev xs)
   match Gather.isProp? env ctx t with
   | some b =>
-    if ← ReadCheck.on then
+    if ← Host.checking then
       let b' ← lean
-      ReadCheck.note "prop" true (b != b') s!"the syntax says {b} and Lean says {b'} of {t}"
-    else ReadCheck.note "prop" true
+      noteRead "prop" true (b != b') s!"the syntax says {b} and Lean says {b'} of {t}"
+    else noteRead "prop" true
     return b
   | none =>
-    ReadCheck.note "prop" false
-    if ← ReadCheck.on then IO.eprintln s!"read: prop: left to Lean: {t}"
+    noteRead "prop" false
+    if ← Host.checking then Host.eprintln s!"read: prop: left to Lean: {t}"
     lean
 
 /-- The type of `e`, over the binder types `ctx` (outermost first, for a
 term under binders it is not instantiated into), read off the term
 (`Typing.typeOf`), else Lean's `inferType` under locals of those types; the
 counts go to `ReadCheck` under `type`. -/
-def typeOracle (env : Gather.Env) (e : Expr) (ctx : Array Expr := #[]) : MetaM Expr := do
-  let lean : MetaM Expr := withBinderTypes ctx.toList #[] fun xs => do
-    let t ← inferType (e.instantiateRev xs)
+def typeOracle (env : Gather.Env) (e : Expr) (ctx : Array Expr := #[]) : m Expr := do
+  let lean : m Expr := withBinderTypes ctx.toList #[] fun xs => do
+    let t ← Host.inferType (e.instantiateRev xs)
     return t.abstract xs
   match Typing.typeOf env ctx e with
   | some t =>
-    if ← ReadCheck.on then
+    if ← Host.checking then
       let t' ← lean
       let same ← withBinderTypes ctx.toList #[] fun xs =>
-        withNewMCtxDepth <| withReducible (isDefEq (t.instantiateRev xs) (t'.instantiateRev xs))
-      ReadCheck.note "type" true (!same) s!"the term says {t} and Lean says {t'} of {e}"
-    else ReadCheck.note "type" true
+        Host.defEqR (t.instantiateRev xs) (t'.instantiateRev xs)
+      noteRead "type" true (!same) s!"the term says {t} and Lean says {t'} of {e}"
+    else noteRead "type" true
     return t
   | none =>
-    ReadCheck.note "type" false
-    if ← ReadCheck.on then IO.eprintln s!"read: type: left to Lean: {e}"
+    noteRead "type" false
+    if ← Host.checking then Host.eprintln s!"read: type: left to Lean: {e}"
     lean
 
 /-- The sort of `e` (`sortKey`), read off the term (`Typing.sortKey` of
 `Typing.typeOf`), else by Lean's `inferType`; the counts go to `ReadCheck`
 under `sort`. -/
-def sortOracle (env : Gather.Env) (e : Expr) : MetaM String := do
-  let lean : MetaM String := do try sortKey (← inferType e) catch _ => pure "*"
+def sortOracle (env : Gather.Env) (e : Expr) : m String := do
+  let lean : m String := do return (← Host.attempt (do Host.typeKey (← Host.inferType e))).getD "*"
   match Typing.typeOf env #[] e >>= Typing.sortKey env #[] with
   | some k =>
-    if ← ReadCheck.on then
+    if ← Host.checking then
       let k' ← lean
-      ReadCheck.note "sort" true (k != k') s!"the term says {k} and Lean says {k'} of {e}"
-    else ReadCheck.note "sort" true
+      noteRead "sort" true (k != k') s!"the term says {k} and Lean says {k'} of {e}"
+    else noteRead "sort" true
     return k
   | none =>
-    ReadCheck.note "sort" false
-    if ← ReadCheck.on then IO.eprintln s!"read: sort: left to Lean: {e}"
+    noteRead "sort" false
+    if ← Host.checking then Host.eprintln s!"read: sort: left to Lean: {e}"
     lean
 
 /-- Whether a chain's operands all have the chain's type, with reducible
@@ -478,24 +666,24 @@ definitions unfolded: read off the terms (`Typing.typeOf`, `Typing.whnfR`),
 else by Lean's `isDefEq` of the types it infers; the counts go to
 `ReadCheck` under `chain`. -/
 def chainHomogeneous (env : Gather.Env) (ops : Array Expr) (e : Expr) (ctx : Array Expr := #[]) :
-    MetaM Bool := do
-  let lean : MetaM Bool := withBinderTypes ctx.toList #[] fun xs => do
-    let ty ← inferType (e.instantiateRev xs)
-    ops.allM fun o => do withReducible <| isDefEq (← inferType (o.instantiateRev xs)) ty
+    m Bool := do
+  let lean : m Bool := withBinderTypes ctx.toList #[] fun xs => do
+    let ty ← Host.inferType (e.instantiateRev xs)
+    ops.allM fun o => do Host.defEqR (← Host.inferType (o.instantiateRev xs)) ty
   let read : Option Bool := do
     let ty ← Typing.typeOf env ctx e >>= Typing.whnfR env
     let tys ← ops.mapM fun o => Typing.typeOf env ctx o >>= Typing.whnfR env
     return tys.all (· == ty)
   match read with
   | some b =>
-    if ← ReadCheck.on then
+    if ← Host.checking then
       let b' ← lean
-      ReadCheck.note "chain" true (b != b') s!"the terms say {b} and Lean says {b'} of {e}"
-    else ReadCheck.note "chain" true
+      noteRead "chain" true (b != b') s!"the terms say {b} and Lean says {b'} of {e}"
+    else noteRead "chain" true
     return b
   | none =>
-    ReadCheck.note "chain" false
-    if ← ReadCheck.on then IO.eprintln s!"read: chain: left to Lean: {e}"
+    noteRead "chain" false
+    if ← Host.checking then Host.eprintln s!"read: chain: left to Lean: {e}"
     lean
 
 /-- The hypothesis an instance binder `[C a]` states, if any (DESIGN §7.6):
@@ -504,15 +692,14 @@ finite"); otherwise, for a class in `Prop` with one field and nothing else,
 that field's statement (`[NeZero n]` as `n ≠ 0`, `[Fact p]` as `p`), since
 the instance is that statement and no more. Any other instance binder,
 which fixes structure a paper does not state, is `none`: left out. -/
-def instanceHypothesis? (t : Expr) (ctx : Array Expr := #[]) : RenderM (Option Expr) := do
+def instanceHypothesis? (t : Expr) (ctx : Array Expr := #[]) : RenderIn m (Option Expr) := do
   if ← hasRule t then return some t
   let .const c us := t.getAppFn | return none
-  let env ← getEnv
-  let some info := getStructureInfo? env c | return none
-  let #[field] := info.fieldNames | return none
-  let some proj := getProjFnForField? env c field | return none
+  -- A structure's one field, and its projection, `C.field`.
+  let #[field] := (← read).env.fields c | return none
+  let proj := c ++ field
   unless ← propOracle (← ctxEnv) ctx t do return none
-  let projTy ← try typeOracle (← ctxEnv) (mkAppN (mkConst proj us) t.getAppArgs) ctx catch _ => return none
+  let some projTy ← attempt (typeOracle (← ctxEnv) (mkAppN (mkConst proj us) t.getAppArgs) ctx) | return none
   let projTy := (Typing.whnfR (← ctxEnv) projTy).getD projTy
   let .forallE _ _ body _ := projTy | return none
   -- The statement must not mention the instance itself; the term's outer
@@ -524,34 +711,33 @@ def instanceHypothesis? (t : Expr) (ctx : Array Expr := #[]) : RenderM (Option E
 /-- A variable's name, from the scope. A variable the scope does not hold
 (one Lean opened: a matcher's pattern variable) is read from the local
 context, and counted as left to Lean. -/
-def scopeName (f : FVarId) : RenderM Name := do
+def scopeName (f : FVarId) : RenderIn m Name := do
   match (← read).scope.find? (·.1 == f) with
-  | some (_, n, _) => ReadCheck.note "scope" true; return n
+  | some (_, n, _) => noteRead "scope" true; return n
   | none =>
-    ReadCheck.note "scope" false
-    if ← ReadCheck.on then IO.eprintln s!"read: scope: the name of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
-    f.getUserName
+    noteRead "scope" false
+    if ← Host.checking then Host.eprintln s!"read: scope: the name of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
+    return (← Host.localName? f).getD f.name
 
 /-- A variable's type, from the scope, likewise. -/
-def scopeType (f : FVarId) : RenderM Expr := do
+def scopeType (f : FVarId) : RenderIn m Expr := do
   match (← read).scope.find? (·.1 == f) with
-  | some (_, _, t) => ReadCheck.note "scope" true; return t
+  | some (_, _, t) => noteRead "scope" true; return t
   | none =>
-    ReadCheck.note "scope" false
-    if ← ReadCheck.on then IO.eprintln s!"read: scope: the type of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
-    f.getType
+    noteRead "scope" false
+    if ← Host.checking then Host.eprintln s!"read: scope: the type of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
+    return (← Host.localType? f).getD (mkSort .zero)
 
-/-- Open a binder to render under it: a local for Lean (validation's
+/-- Open a binder to render under it: the host's local (validation's
 judgements and its printer), and the scope's entry for the renderer. -/
-def withBinder {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → RenderM α) : RenderM α :=
-  withLocalDecl n bi t fun x =>
-    withReader (fun c => { c with scope := c.scope.push (x.fvarId!, n, t) }) (k x)
+def withBinder {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → RenderIn m α) : RenderIn m α :=
+  fun c => Host.withLocal n bi t fun x => k x { c with scope := c.scope.push (x.fvarId!, n, t) }
 
 /-- Open the binders of a `∀` type, up to `max` of them, each as
 `withBinder` does, and continue with the variables and the body
 (`forallTelescope`). -/
-partial def withTelescope {α : Type} (ty : Expr) (max : Option Nat) (k : Array Expr → Expr → RenderM α)
-    (xs : Array Expr := #[]) : RenderM α := do
+partial def withTelescope {α : Type} [Nonempty α] (ty : Expr) (max : Option Nat) (k : Array Expr → Expr → RenderIn m α)
+    (xs : Array Expr := #[]) : RenderIn m α := do
   if max == some xs.size then return ← k xs ty
   match ty with
   | .forallE n t b bi => withBinder n bi t fun x => withTelescope (b.instantiate1 x) max k (xs.push x)
@@ -560,57 +746,53 @@ partial def withTelescope {α : Type} (ty : Expr) (max : Option Nat) (k : Array 
 
 /-- Open the binders of a λ, each as `withBinder` does, and continue with
 the variables and the body (`lambdaTelescope`). -/
-partial def withLambdaTelescope {α : Type} (e : Expr) (k : Array Expr → Expr → RenderM α)
-    (xs : Array Expr := #[]) : RenderM α := do
+partial def withLambdaTelescope {α : Type} [Nonempty α] (e : Expr) (k : Array Expr → Expr → RenderIn m α)
+    (xs : Array Expr := #[]) : RenderIn m α := do
   match e with
   | .lam n t b bi => withBinder n bi t fun x => withLambdaTelescope (b.instantiate1 x) k (xs.push x)
   | .mdata _ e => withLambdaTelescope e k xs
   | _ => k xs e
 
-/-- Rename variables in the scope, and in Lean's local context for its
+/-- Rename variables in the scope, and in the host's local context for its
 printer. -/
-def withRenames {α : Type} (rs : Array (FVarId × Name)) (k : RenderM α) : RenderM α := do
-  let mut lctx ← getLCtx
-  for (f, n) in rs do lctx := lctx.setUserName f n
+def withRenames {α : Type} (rs : Array (FVarId × Name)) (k : RenderIn m α) : RenderIn m α :=
   let rename (entry : FVarId × Name × Expr) : FVarId × Name × Expr :=
     match rs.find? (·.1 == entry.1) with
     | some (_, n') => (entry.1, n', entry.2.2)
     | none => entry
-  withLCtx lctx (← getLocalInstances) <| withReader (fun c => { c with scope := c.scope.map rename }) k
+  fun c => Host.withRenamed rs (k { c with scope := c.scope.map rename })
 
-/-- The renderer's opener for a pattern's binders and a `case`'s pattern
-variables (`Opener`): Lean's locals, and a record of each, with its renames,
-for the scope; `scopeNow` is what the record says so far. -/
-def mkOpener : RenderM (Opener Doc × MetaM (Array (FVarId × Name × Expr))) := do
-  let opened : IO.Ref (Array (FVarId × Name × Expr)) ← IO.mkRef #[]
-  let opener : Opener Doc := {
-    binder := fun n bi t k' => withLocalDecl n bi t fun x => do
+/-- The matcher's host for a rule's rendering: the host's locals, and a
+record of each binder it opens, with its renames, for the scope; `scopeNow`
+is what the record says so far. -/
+def mkOpener : RenderIn m (MatchHost m Doc × m (Array (FVarId × Name × Expr))) := do
+  let opened : Cell m (Array (FVarId × Name × Expr)) ← (Host.cell #[] : m _)
+  let binder : Name → BinderInfo → Expr → (Expr → m (Option Doc)) → m (Option Doc) :=
+    fun n bi t k' => Host.withLocal n bi t fun x => do
       opened.modify (·.push (x.fvarId!, n, t))
       k' x
-    rename := fun rs k' => do
-      opened.modify (·.map fun (f, n, t) => match rs.find? (·.1 == f) with
-        | some (_, n') => (f, n', t)
-        | none => (f, n, t))
-      let mut lctx ← getLCtx
-      for (f, n) in rs do lctx := lctx.setUserName f n
-      withLCtx lctx (← getLocalInstances) k' }
-  return (opener, opened.get)
+  let rename : Array (FVarId × Name) → m (Option Doc) → m (Option Doc) := fun rs k' => do
+    opened.modify (·.map fun (f, n, t) => match rs.find? (·.1 == f) with
+      | some (_, n') => (f, n', t)
+      | none => (f, n, t))
+    Host.withRenamed rs k'
+  return (← matchHostWith binder rename, opened.get)
 
 /-- Match a rule's pattern and render on a match, the binders the pattern
-opened taken into the scope (`Pat.matchExprK`'s `opener`). -/
-def tryMatchRender (r : NotationRule) (e : Expr) (k : Array (Name × Expr) → RenderM (Option Doc)) :
-    RenderM (Option Doc) := do
+opened taken into the scope (`mkOpener`). -/
+def tryMatchRender (r : NotationRule) (e : Expr) (k : Array (Name × Expr) → RenderIn m (Option Doc)) :
+    RenderIn m (Option Doc) := do
   let ctx ← read
-  let (opener, scopeNow) ← mkOpener
-  r.tryMatchK e (opener := opener) fun bs => do
+  let (host, scopeNow) ← mkOpener
+  (r.tryMatchK host e fun bs => do
     let os ← scopeNow
     let scope := ctx.scope ++ os.filter fun (f, _, _) => bs.any fun (_, b) => b.containsFVar f
-    (k bs).run { ctx with scope }
+    (k bs).run { ctx with scope } : m _)
 
 /-- The names a `case` alternative's variables take (`patternNames`, over
 the scope): the alternative's own, where it has one, made distinct from the
 names in scope; a variable the branch does not use is `_`. -/
-def patternRenames (alt : Expr) (xs : Array Expr) : RenderM (Array (FVarId × Name)) := do
+def patternRenames (alt : Expr) (xs : Array Expr) : RenderIn m (Array (FVarId × Name)) := do
   let scope := (← read).scope
   let mut out : Array (FVarId × Name) := #[]
   let mut body := alt
@@ -639,7 +821,7 @@ def patternRenames (alt : Expr) (xs : Array Expr) : RenderM (Array (FVarId × Na
 
 /-- Log an atom of the formula being rendered. -/
 def logAtom (tex : String) (sort : String) (isVar : Bool := false) (fvar : Option FVarId := none)
-    (name : String := "") (expr : Option Expr := none) : RenderM Unit := do
+    (name : String := "") (expr : Option Expr := none) : RenderIn m Unit := do
   if let some r := (← read).atoms then r.modify (·.push { tex, sort, isVar, fvar, name, expr })
 
 /-- A metavariable's base: its TeX without trailing primes and subscript, so
@@ -662,12 +844,12 @@ partial def listLiteral? (e : Expr) : Option (Array Expr) :=
 
 /-- The sort of an expression, for reading back: read off the term where it
 can be (`sortOracle`). -/
-def sortOf (e : Expr) : RenderM String := do sortOracle (← ctxEnv) e
+def sortOf (e : Expr) : RenderIn m String := do sortOracle (← ctxEnv) e
 
 /-- The sort of what is shown for an argument: a λ over a proof is shown as
 its body (`⋂ n ∈ s, f n` is `iInter fun n => iInter fun _ : n ∈ s => f n`),
 so its sort is the body's, not the function's from the proof. -/
-partial def shownSortOf (e : Expr) : RenderM String := do
+partial def shownSortOf (e : Expr) : RenderIn m String := do
   match e with
   | .lam n t b bi =>
     if ← propOracle (← ctxEnv) #[] t then withBinder n bi t fun x => shownSortOf (b.instantiate1 x)
@@ -681,10 +863,10 @@ its fillers and its result (property 2), as the parser will ask: each
 hole's sort under the type variables the fillers before it bound, and the
 rule's sort of the whole. What fails is a warning of the export
 (`imprimatur-export: warning: signature: …`). -/
-def checkRule (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : RenderM Unit := do
-  let report (what : String) : RenderM Unit := do
-    IO.eprintln s!"imprimatur-export: warning: signature: {(← read).key}: {r.origin}: {r.template}: {what}"
-  if let some m ← r.pat.signatureMismatch bs e then report m
+def checkRule (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : RenderIn m Unit := do
+  let report (what : String) : RenderIn m Unit := do
+    Host.eprintln s!"imprimatur-export: warning: signature: {(← read).key}: {r.origin}: {r.template}: {what}"
+  if let some what ← Host.signatureMismatch r.pat bs e then report what
   let A := Validate.leanSorts
   let hidden := r.hides.map (·.1)
   let mut env : Validate.Env := #[]
@@ -694,7 +876,7 @@ def checkRule (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : Render
     let found ← shownSortOf b
     let want := A.expected env so
     unless A.compat found want do
-      report s!"{v} is {← ppExpr b}, of sort {found}, where the hole expects {want}"
+      report s!"{v} is {← Host.print #[] b}, of sort {found}, where the hole expects {want}"
     env := A.bind env so found
   let found ← sortOf e
   let want := A.expected env r.sort
@@ -713,184 +895,34 @@ def unLet? (e : Expr) : Option Expr :=
     some (match f with | .lam _ _ b _ => b.instantiate1 v | _ => .app f v)
   | _ => none
 
-/-- A synonym rule as an equation (DESIGN §18.4): a λ over the variables
-its pattern shows, whose body is the denotation of its template read back
-in the rest of the notation, with the metavariables of that denotation
-abstracted, to be opened afresh at each use. The variables have the types
-the pattern gives them, and the reading taken is the one well typed at the
-pattern's type. `none` if the template does not read back as one thing. -/
-def synonymEquation (g : Validate.Grammar) (r : NotationRule) : RenderM (Option AbstractMVarsResult) := do
-  let ctx ← read
-  let debug := (← (IO.getEnv "IMPRIMATUR_VALIDATE_DEBUG" : IO _)) == some "1"
-  let vars := Denote.shownVars r
-  let names := vars.map (·.toString)
-  let some parts := (splitTemplate r.template (r.pat.vars.map (·.toString))).toOption | return none
-  let text := String.join (parts.toList.map fun | .inl t => t | .inr v => s!" {v} ")
-  let ts := Validate.tokenize text
-  let numerals := (ts.filter fun t => t.all Char.isDigit).toList.eraseDups.toArray
-  let atomProds : Array Validate.Prod := names.map (fun n =>
-    { name := n, sort := "*", prec := Doc.maxPrec, syms := (Validate.tokenize n).toList.map .tok }) ++
-    numerals.map fun n => { name := n, sort := "Nat", prec := Doc.maxPrec, syms := [.tok n] }
-  let (rs, flags) := Validate.readBack (g.extend atomProds) ts "*"
-  if rs.isEmpty || flags.any then
-    if debug then IO.eprintln s!"validate: synonym {r.pat.head}: {rs.size} readings of {text}"
-    return none
-  let rules := ctx.rules.filter fun r' => r'.variant.isNone || r'.variant == ctx.variant
-  -- The variables' types, from the pattern: `Fintype a` makes `a` a type.
-  let insts ← IO.mkRef #[]
-  let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
-  let gaps ← IO.mkRef 0
-  let ascribed : IO.Ref (Array (Expr × Expr × Expr)) ← IO.mkRef #[]
-  let dctx : Denote.Ctx := { rules, coercions := rules.filter Denote.isCoercion, atoms := #[], insts, postponed, gaps, ascribed }
-  let mvars ← vars.mapM fun _ => mkFreshExprMVar none
-  -- The pattern's variables take the types the pattern gives them: what
-  -- `ofPat` put off is resolved before they are read.
-  let lhs ← try (do
-      let lhs ← Denote.ofPat r.pat (vars.zip mvars)
-      Denote.resolvePostponed (force := true)
-      instantiateMVars lhs : Denote.DenoteM Expr).run dctx catch ex =>
-    if debug then IO.eprintln s!"validate: synonym {r.pat.head}: pattern: {← ex.toMessageData.toString}"
-    return none
-  discard <| inferType lhs
-  let decls : Array (Name × (Array Expr → RenderM Expr)) :=
-    (names.zip mvars).map fun (n, m) => (Name.mkSimple n, fun _ => do instantiateMVars (← inferType m))
-  withLocalDeclsD decls fun fvs => do
-    let atoms : Array Atom := (names.zip fvs).map (fun (n, fv) =>
-      { tex := n, sort := "*", fvar := some fv.fvarId!, name := n, expr := some fv }) ++
-      numerals.map fun n => { tex := n, sort := "Nat", expr := some (mkRawNatLit n.toNat!) }
-    let mut found : Array Expr := #[]
-    for rd in rs do
-      match ← Denote.run rules atoms rd with
-      | .error msg => if debug then IO.eprintln s!"validate: synonym {r.pat.head}: {rd.text}: {msg}"
-      | .ok d =>
-        -- A synonym may write a class (a type) as a proposition: any type will do.
-        if ← Denote.wellTyped d.term d.insts none then found := found.push d.term
-    let #[rhs] := found
-      | if debug then IO.eprintln s!"validate: synonym {r.pat.head}: {found.size} well-typed readings of {text}"
-        return none
-    -- The pattern's variables are the metavariables; the equation is over the locals.
-    for (m, fv) in mvars.zip fvs do discard <| isDefEq m fv
-    let lam ← mkLambdaFVars fvs (← instantiateMVars rhs)
-    return some (← abstractMVars lam)
-
-/-- A synonym rule's template read back in the rest of the notation, with
-its shown variables as leaves named `?v`: the shape of text the rule
-writes, for `rewriteSynonyms`. `none` if the template does not read back
-as one thing. -/
-def synonymTemplate (g : Validate.Grammar) (r : NotationRule) : Option Validate.Reading := Id.run do
-  let names := (Denote.shownVars r).map (·.toString)
-  let some parts := (splitTemplate r.template (r.pat.vars.map (·.toString))).toOption | return none
-  let text := String.join (parts.toList.map fun | .inl t => t | .inr v => s!" {v} ")
-  let ts := Validate.tokenize text
-  let numerals := (ts.filter fun t => t.all Char.isDigit).toList.eraseDups.toArray
-  let atomProds : Array Validate.Prod := names.map (fun n =>
-    { name := s!"?{n}", sort := "*", prec := Doc.maxPrec, syms := (Validate.tokenize n).toList.map .tok }) ++
-    numerals.map fun n => { name := n, sort := "Nat", prec := Doc.maxPrec, syms := [.tok n] }
-  let (rs, flags) := Validate.readBack (g.extend atomProds) ts "*"
-  if flags.any then return none
-  let #[rd] := rs | return none
-  return some rd
-
-/-- A reading matched against a synonym's template reading, whose `?v`
-leaves are holes: what fills each hole, by the hole's name, or nothing
-where they differ. -/
-partial def matchTemplate (t r : Validate.Reading) (acc : List (String × Validate.Reading) := []) :
-    Option (List (String × Validate.Reading)) :=
-  match t, r with
-  | .node n [], r =>
-    if n.startsWith "?" then some ((n, r) :: acc)
-    else if r == .node n [] then some acc else none
-  | .node n ks, .node n' ks' =>
-    if n != n' || ks.length != ks'.length then none
-    else (ks.zip ks').foldlM (init := acc) fun acc (k, k') => matchTemplate k k' acc
-
-/-- A reading with each subtree shaped as a synonym's template rewritten to
-the synonym's pattern, children in the order the pattern shows them: `v ∈
-Val` read as `Membership.mem[Val; v]`, where no instance makes that well
-typed, is `IsValue[v]`, which the synonym declares it to mean. -/
-partial def rewriteSynonyms (syns : Array (NotationRule × Validate.Reading)) : Validate.Reading → Validate.Reading
-  | .node n ks => Id.run do
-    let r := Validate.Reading.node n (ks.map (rewriteSynonyms syns))
-    for (rule, t) in syns do
-      if let some bs := matchTemplate t r then
-        let kids := (Denote.shownVars rule).toList.filterMap fun v => (bs.find? (·.1 == s!"?{v}")).map (·.2)
-        return .node rule.pat.shape kids
-    return r
-
-/-- The synonym template readings computed so far, by notation variant. -/
-initialize synonymTemplateCache : IO.Ref (Array (String × Array (NotationRule × Validate.Reading))) ← IO.mkRef #[]
-
-/-- The synonym equations computed so far, by notation variant: they are
-closed terms, the same for every view and entry of a run. -/
-initialize synonymCache : IO.Ref (Array (String × Array (NotationRule × AbstractMVarsResult))) ← IO.mkRef #[]
-
-/-- The synonym equations of the notation in scope, computed once per
-variant (`synonymCache`). -/
-def synonymEquations (g : Validate.Grammar) : RenderM (Array (NotationRule × AbstractMVarsResult)) := do
-  let ctx ← read
-  -- Keyed by the variant and the rules, for the tests, which run several
-  -- notations in one process.
-  let variant := s!"{ctx.variant.getD ""}|{ctx.rules.size}|{hash (ctx.rules.map fun r => (r.template, r.pat.head.toString))}"
-  if let some (_, eqs) := (← synonymCache.get).find? (·.1 == variant) then return eqs
-  let mut eqs := #[]
-  let mctx ← readThe Meta.Context
-  for r in ctx.rules do
-    if r.synonym && (r.variant.isNone || r.variant == ctx.variant) then
-      -- A synonym whose equation exhausts the budget is left out, with a
-      -- note under IMPRIMATUR_VALIDATE_DEBUG; the view's formulas go on.
-      let mst ← getThe Meta.State
-      let r? : Except Exception (Option AbstractMVarsResult × Meta.State) ←
-        (Core.tryCatchRuntimeEx (do return .ok (← ((synonymEquation g r).run ctx).run mctx mst))
-          (fun ex => return .error ex) : CoreM _)
-      match r? with
-      | .ok (some ab, st) => set st; eqs := eqs.push (r, ab)
-      | .ok (none, st) => set st
-      | .error ex =>
-        if (← (IO.getEnv "IMPRIMATUR_VALIDATE_DEBUG" : IO _)) == some "1" then
-          IO.eprintln s!"validate: synonym {r.pat.head}: {← ex.toMessageData.toString}"
-  synonymCache.modify (·.push (variant, eqs))
-  return eqs
-
-/-- The synonym template readings of the notation in scope, computed once
-per variant (`synonymTemplateCache`). -/
-def synonymTemplates (g : Validate.Grammar) : RenderM (Array (NotationRule × Validate.Reading)) := do
-  let ctx ← read
-  let variant := s!"{ctx.variant.getD ""}|{ctx.rules.size}|{hash (ctx.rules.map fun r => (r.template, r.pat.head.toString))}"
-  if let some (_, ts) := (← synonymTemplateCache.get).find? (·.1 == variant) then return ts
-  let ts := ctx.rules.filterMap fun r =>
-    if r.synonym && (r.variant.isNone || r.variant == ctx.variant) then (synonymTemplate g r).map (r, ·) else none
-  synonymTemplateCache.modify (·.push (variant, ts))
-  return ts
-
 /-- An expression with the synonym equations applied: each subterm a synonym
 rule matches becomes what the rule writes it as. -/
-def applySynonyms (eqs : Array (NotationRule × AbstractMVarsResult)) (e : Expr) : RenderM Expr := do
+def applySynonyms (eqs : Array (NotationRule × AbstractMVarsResult)) (e : Expr) : RenderIn m Expr := do
   if eqs.isEmpty then return e
   -- The synonym applies where the renderer would have used it: where no
   -- rule it prefers (`candidates`) matches first.
   let eqs ← eqs.mapM fun (r, ab) => do return (r, ab, ← candidates r.head)
-  Meta.transform e (pre := fun sub => do
+  Host.transform e fun sub => do
     for (r, ab, preferred) in eqs do
       unless sub.getAppFn.isConstOf r.head do continue
       let mut taken := false
       for r' in preferred do
         if r'.pat == r.pat && r'.template == r.template && r'.variant == r.variant then break
-        if (← r'.tryMatch sub).isSome then taken := true; break
+        if (← (r'.tryMatch (← matchHost) sub : m _)).isSome then taken := true; break
       if taken then continue
-      if let some bs ← r.tryMatch sub then
+      if let some bs ← (r.tryMatch (← matchHost) sub : m _) then
         let vars := Denote.shownVars r
         if vars.all fun v => bs.any (·.1 == v) then
           let args := vars.map fun v => ((bs.find? (·.1 == v)).map (·.2)).getD sub
-          let (_, _, lam) ← openAbstractMVarsResult ab
           -- Once at this node, then its children: a synonym whose template
           -- reads back to its own head would otherwise rewrite for ever.
-          return .continue (lam.beta args)
-    return .continue)
+          return some (← Host.applyEquation ab args)
+    return none
 
 /-- The operands of a chain of a flattening rule, as the renderer collects
 them (`collect`). -/
-partial def chainOperands (r : NotationRule) (e : Expr) : MetaM (Array Expr) := do
-  match ← r.tryMatch e with
+partial def chainOperands (r : NotationRule) (e : Expr) : RenderIn m (Array Expr) := do
+  match ← (r.tryMatch (← matchHost) e : m _) with
   | some bs =>
     let vs := r.pat.vars
     match vs[0]?.bind (fun v => bs.find? (·.1 == v)), vs[1]?.bind (fun v => bs.find? (·.1 == v)) with
@@ -903,9 +935,9 @@ unfolded, an instance binder left out or stated as the hypothesis it is
 (`instanceHypothesis?`), a λ over a proof as its body, `∃ h : p, q` over a
 proof as `p ∧ q`, and a chain of a flattening rule bracketed as the rule's
 associativity has it, the notation having declared the operation
-associative; then the synonym equations. These are what the renderer does
-to the expression besides writing it in the notation. -/
-partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
+associative; then the synonym equations (`Ctx.synonyms`). These are what
+the renderer does to the expression besides writing it in the notation. -/
+partial def normalise (e : Expr) : RenderIn m Expr := do
   let ctx ← read
   let chains := ctx.rules.filter fun r =>
     r.flatten && r.pat.binder?.isNone && !r.synonym && (r.variant.isNone || r.variant == ctx.variant)
@@ -917,8 +949,8 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
   -- never written); as an argument it is what a rule's pattern binds
   -- (`if h : c then t else e`), and the reading's denotation rebuilds it,
   -- so it stays.
-  let rec go (bs : Array Expr) (e : Expr) (arg : Bool := false) : RenderM Expr := do
-    Denote.trace do return s!"normalise {e.getAppFn.constName?.getD `_} ({e.approxDepth})"
+  let rec go (bs : Array Expr) (e : Expr) (arg : Bool := false) : RenderIn m Expr := do
+    Host.trace do return s!"normalise {e.getAppFn.constName?.getD `_} ({e.approxDepth})"
     if let some e' := unLet? e then return ← go bs e' arg
     match e with
     | .forallE n t b bi =>
@@ -944,14 +976,14 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
       -- notation declares it associative. A chain whose operands differ in
       -- type (`(a, b, c)`) is bracketed as its types demand, and left.
       for r in chains do
-        if e.getAppFn.isConstOf r.head && (← r.tryMatch e).isSome then
+        if e.getAppFn.isConstOf r.head && (← (r.tryMatch (← matchHost) e : m _)).isSome then
           let ops ← chainOperands r e
           let homogeneous ← chainHomogeneous (← ctxEnv) ops e bs
           if ops.size ≥ 3 && homogeneous then
             let ops ← ops.mapM (go bs)
             -- The outer application, with its two explicit arguments replaced.
-            let some (_, #[_, _]) ← explicitArgsLoose e | break
-            let some ci := (← getEnv).find? e.getAppFn.constName! | break
+            let some (_, #[_, _]) := explicitArgsLoose (← read).env e | break
+            let some ci := (← read).env.find? e.getAppFn.constName! | break
             let args := e.getAppArgs
             let mut ty := ci.type
             let mut idx : Array Nat := #[]
@@ -972,25 +1004,7 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
     | .mdata _ e => go bs e arg
     | _ => pure e
   let e ← go #[] e
-  applySynonyms (← synonymEquations g) e
-
-/-- The holes of a denotation the text left open: its metavariables that
-stand for neither a proof nor an instance, which the notation never
-writes, but for a type, an implicit argument or a bound variable's type
-that the text does not determine (`∃ j, …` over `Fin ?n`). Unification
-with the formula would fill them, and so would take the text for the
-formula whatever it said there; the renderer shows more instead
-(`Ctx.explicit`). -/
-def openHoles (t : Expr) : MetaM (Array MVarId) := do
-  let t ← instantiateMVars t
-  let mut out := #[]
-  for m in (t.collectMVars {}).result do
-    if ← m.isAssigned then continue
-    let ty ← instantiateMVars (← m.getType)
-    if ← (try isProp ty catch _ => pure false) then continue
-    if (← isClass? ty).isSome then continue
-    out := out.push m
-  return out
+  applySynonyms (← read).synonyms e
 
 /-- What reading a formula back found, when the caller may render it
 again more explicitly (`validate`'s `retry`). -/
@@ -1026,10 +1040,10 @@ leaves open, is not reported but answered `differs` or `open`: the caller
 renders it again with more shown and reads that back
 (docs/verified-extraction.md, phase A). -/
 def validate (e : Expr) (d : Doc) (atoms : Array Atom)
-    (problems : IO.Ref (Array String)) (renderMs : Nat := 0) (retry : Bool := false) :
-    RenderM Verdict := do
+    (problems : Cell m (Array String)) (renderMs : Nat := 0) (retry : Bool := false) :
+    RenderIn m Verdict := do
   let ctx ← read
-  let t0 ← IO.monoMsNow
+  let t0 ← Host.now
   let before := (← problems.get).size
   let tex := d.render 100000
   let ts := Validate.tokenize tex
@@ -1043,59 +1057,54 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
   -- atoms, so a large notation costs a formula only what it could read as
   -- (`Validate.formulaGrammar`, which a paper's Lean may call too).
   let g := Validate.formulaGrammar (base.prods.map (·.1)) leaves ts
-  let h₀ ← IO.getNumHeartbeats
+  let h₀ ← Host.heartbeats
   let (rs, flags, steps) := Validate.readBackSteps g ts (← sortOf e)
-  let tParsed ← IO.monoMsNow
+  let tParsed ← Host.now
   let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
-  let debug := (← (IO.getEnv "IMPRIMATUR_VALIDATE_DEBUG" : IO _)) == some "1"
+  let debug := (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG")
   -- The expression as the notation reads it, and its type: what the one
   -- reading must denote, and the type it must have. Then each reading's
   -- denotation, kept if it is well typed; one whose denotation fails (a
   -- type that fits nothing) is ill typed too. Each formula has the entry's
   -- heartbeat budget afresh; one that exhausts it is not validated, as for
   -- the parser.
-  let body : RenderM (Expr × Array (Validate.Reading × Denote.Denotation)) := do
-    Denote.trace do return s!"formula {tex}"
-    let e' ← normalise base e
-    Denote.trace do return "normalised"
-    let τ ← inferType e'
-    Denote.trace do return s!"type {← ppExpr τ}"
+  let body : RenderIn m (Expr × Array (Validate.Reading × Denote.Denotation)) := do
+    Host.trace do return s!"formula {tex}"
+    let e' ← normalise e
+    Host.trace do return "normalised"
+    let τ ← Host.inferType e'
+    Host.trace do return s!"type {← Host.print #[] τ}"
     let mut typed : Array (Validate.Reading × Denote.Denotation) := #[]
-    let attempt (r : Validate.Reading) : RenderM (Option Denote.Denotation) := do
-      match ← Denote.run rules atoms r (some τ) with
+    let attempt (r : Validate.Reading) : RenderIn m (Option Denote.Denotation) := do
+      match ← Host.denote rules atoms r (some τ) with
       | .ok d =>
-        Denote.trace do return "denoted; typing"
-        if ← Denote.wellTyped d.term d.insts (some τ) then return some { d with reading := r }
+        Host.trace do return "denoted; typing"
+        if ← Host.wellTyped d.term d.insts (some τ) then return some { d with reading := r }
         if debug then
-          IO.eprintln s!"validate: ill typed {r.text} = {← withOptions (pp.explicit.set · true) (ppExpr (← instantiateMVars d.term))} : {← ppExpr τ}"
+          Host.eprintln s!"validate: ill typed {r.text} = {← Host.print #[] (← Host.instantiate d.term) true} : {← Host.print #[] τ}"
         return none
       | .error msg =>
-        if debug then IO.eprintln s!"validate: no denotation of {r.text}: {msg}"
+        if debug then Host.eprintln s!"validate: no denotation of {r.text}: {msg}"
         return none
-    let syns ← synonymTemplates base
+    let syns := ctx.synonymTemplates
     for r in rs do
       match ← attempt r with
       | some d => typed := typed.push (r, d)
       | none =>
         -- Ill typed as read: as the synonyms say the text means, if that
         -- is another reading (`v ∈ Val` for `IsValue v`).
-        let r' := rewriteSynonyms syns r
+        let r' := Synonyms.rewriteSynonyms syns r
         if r' != r then
-          if debug then IO.eprintln s!"validate: by synonym {r.text} is {r'.text}"
+          if debug then Host.eprintln s!"validate: by synonym {r.text} is {r'.text}"
           if let some d ← attempt r' then typed := typed.push (r, d)
     return (e', typed)
-  let mctx ← readThe Meta.Context
-  let mst ← getThe Meta.State
-  let denoted : Except Exception ((Expr × Array (Validate.Reading × Denote.Denotation)) × Meta.State) ←
-    (Core.tryCatchRuntimeEx
-      (do return .ok (← withCurrHeartbeats (Denote.withDepth (body.run ctx) |>.run mctx mst)))
-      (fun ex => return .error ex) : CoreM _)
+  let denoted ← budgeted body
   -- IMPRIMATUR_VALIDATION_LOG: the formula, its readings, what the well-typed
   -- ones denote, the term it was rendered from, and the verdict, which is
   -- read off the problem this formula added, if any (`Imprimatur.ValidationLog`).
   let logEvent (typed : Array (Validate.Reading × Denote.Denotation)) (e' : Option Expr) (alike : Bool) :
-      RenderM Unit := do
-    unless ← ValidationLog.on do return
+      RenderIn m Unit := do
+    unless ← Host.logging do return
     let ps ← problems.get
     let news := ps.extract before ps.size
     let (verdict, reason) := match news[0]? with
@@ -1103,54 +1112,53 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
         (if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
          else "not validated", p)
       | none => if alike then ("skipped", "two free variables print alike") else ("validated", "")
-    let dens ← typed.mapM fun (_, d) => do return toJson (← ppExpr (← instantiateMVars d.term)).pretty
-    let now ← IO.monoMsNow
+    let dens ← typed.mapM fun (_, d) => do return toJson (← Host.print #[] (← Host.instantiate d.term)).pretty
+    let now ← Host.now
     let mut fields : List (String × Json) :=
       [("key", toJson ctx.key), ("view", toJson ctx.view), ("tex", toJson tex), ("verdict", toJson verdict)]
     unless reason.isEmpty do fields := fields ++ [("reason", toJson reason)]
     fields := fields ++ [("readings", toJson (rs.map (·.text))), ("typed", toJson (typed.map (·.1.text))),
-      ("denotes", Json.arr dens), ("rendered", toJson (← ppExpr e).pretty)]
+      ("denotes", Json.arr dens), ("rendered", toJson (← Host.print #[] e).pretty)]
     if let some e' := e' then
-      if e' != e then fields := fields ++ [("normalised", toJson (← ppExpr e').pretty)]
+      if e' != e then fields := fields ++ [("normalised", toJson (← Host.print #[] e').pretty)]
     fields := fields ++ [("tokens", toJson ts.size), ("steps", toJson steps), ("ms", toJson (now - t0)),
       ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson (now - tParsed))]
     if ctx.explicit > 0 then fields := fields ++ [("explicit", toJson ctx.explicit)]
-    ValidationLog.event fields
+    Host.log fields
   -- IMPRIMATUR_TIMING: the formula, its sizes, and the time rendering,
   -- reading it back and denoting it took (`Imprimatur.Timing`).
-  if ← Timing.on then
-    Timing.event "formula" ((← IO.monoMsNow) - t0)
-      [("key", toJson ctx.key), ("view", toJson ctx.view), ("render_ms", toJson renderMs),
-       ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson ((← IO.monoMsNow) - tParsed)),
-       ("tokens", toJson ts.size), ("steps", toJson steps), ("readings", toJson rs.size),
-       ("tex", toJson (String.ofList (tex.toList.take 120)))]
+  Host.timing "formula" ((← Host.now) - t0)
+    [("key", toJson ctx.key), ("view", toJson ctx.view), ("render_ms", toJson renderMs),
+     ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson ((← Host.now) - tParsed)),
+     ("tokens", toJson ts.size), ("steps", toJson steps), ("readings", toJson rs.size),
+     ("tex", toJson (String.ofList (tex.toList.take 120)))]
   let (e', typed) ← match denoted with
-    | .ok (r, st) => set st; pure r
-    | .error ex =>
-      if debug then IO.eprintln s!"validate: denoting {tex} failed: {← ex.toMessageData.toString}"
+    | .ok r => pure r
+    | .error msg =>
+      if debug then Host.eprintln s!"validate: denoting {tex} failed: {msg}"
       problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
       logEvent #[] none false
       return .done
   -- Free variables that print alike: the text cannot be read, and is
   -- reported below for that, not as a misread.
-  let lctx ← getLCtx
-  let free := atoms.filterMap fun a => match a.fvar with
-    | some f => if lctx.contains f then some (f, a.tex) else none
-    | none => none
+  let free ← atoms.filterMapM fun a => do
+    match a.fvar with
+    | some f => return if (← Host.localName? f).isSome then some (f, a.tex) else none
+    | none => return none
   let alike := free.any fun (f, t) => free.any fun (f', t') => f != f' && t == t'
   -- IMPRIMATUR_VALIDATE_READINGS=1 prints each formula, as one tab-separated
   -- line: its key, its TeX, the readings the parser found, and what the
   -- well-typed ones denote (the about paper's example diagram draws them).
-  if (← (IO.getEnv "IMPRIMATUR_VALIDATE_READINGS" : IO _)) == some "1" then
-    let dens ← typed.mapM fun (r, d) => do pure s!"{r.text} = {← ppExpr (← instantiateMVars d.term)}"
-    IO.eprintln s!"reading\t{ctx.key}\t{tex}\t{" | ".intercalate (rs.toList.map (·.text))}\t{" | ".intercalate dens.toList}"
+  if (← Host.flag "IMPRIMATUR_VALIDATE_READINGS") then
+    let dens ← typed.mapM fun (r, d) => do pure s!"{r.text} = {← Host.print #[] (← Host.instantiate d.term)}"
+    Host.eprintln s!"reading\t{ctx.key}\t{tex}\t{" | ".intercalate (rs.toList.map (·.text))}\t{" | ".intercalate dens.toList}"
   -- IMPRIMATUR_VALIDATE_STATS=1 counts the questions each formula asks, and
   -- the heartbeats (small allocations, in thousands) reading it back took.
-  if (← (IO.getEnv "IMPRIMATUR_VALIDATE_STATS" : IO _)) == some "1" then
-    let h₁ ← IO.getNumHeartbeats
+  if (← Host.flag "IMPRIMATUR_VALIDATE_STATS") then
+    let h₁ ← Host.heartbeats
     let log := (Validate.readBackLog g ts (← sortOf e)).2
-    IO.eprintln s!"stats {ts.size} tokens {log.size} questions {(h₁ - h₀) / 1000} kbeats key {ctx.key}: {tex}"
-    if log.size > 100000 then for l in log do IO.eprintln s!"  read {l}"
+    Host.eprintln s!"stats {ts.size} tokens {log.size} questions {(h₁ - h₀) / 1000} kbeats key {ctx.key}: {tex}"
+    if log.size > 100000 then for l in log do Host.eprintln s!"  read {l}"
   -- Whether the one well-typed reading agrees with the formula, once that
   -- is decided, for the record below.
   let mut agreed : Option Bool := none
@@ -1158,18 +1166,18 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
   if typed.size ≥ 2 then
     -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where, and the atoms'
     -- sorts, which are what tell two readings apart.
-    if (← (IO.getEnv "IMPRIMATUR_VALIDATE_DEBUG" : IO _)) == some "1" then
-      IO.eprintln s!"validate: ambiguous {ts} as {← sortOf e}"
-      for l in (Validate.readBackLog g ts (← sortOf e)).2 do IO.eprintln s!"  read {l}"
-      for p in leaves do IO.eprintln s!"  atom {p.name} : {p.sort}"
+    if (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG") then
+      Host.eprintln s!"validate: ambiguous {ts} as {← sortOf e}"
+      for l in (Validate.readBackLog g ts (← sortOf e)).2 do Host.eprintln s!"  read {l}"
+      for p in leaves do Host.eprintln s!"  atom {p.name} : {p.sort}"
     problems.modify (·.push s!"ambiguous: ${tex}$ reads as {typed[0]!.1.text} and as {typed[1]!.1.text}")
   else if flags.over then
     problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
   else if flags.pruned then
     -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where.
-    if (← (IO.getEnv "IMPRIMATUR_VALIDATE_DEBUG" : IO _)) == some "1" then
-      IO.eprintln s!"validate: pruned {ts} as {← sortOf e}"
-      for l in (Validate.readBackLog g ts (← sortOf e)).2 do IO.eprintln s!"  read {l}"
+    if (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG") then
+      Host.eprintln s!"validate: pruned {ts} as {← sortOf e}"
+      for l in (Validate.readBackLog g ts (← sortOf e)).2 do Host.eprintln s!"  read {l}"
     problems.modify (·.push s!"not validated, as a reading was dropped: ${tex}$")
   else if flags.cut then
     problems.modify (·.push s!"not validated, as reading it back went round in a circle: ${tex}$")
@@ -1177,10 +1185,10 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     problems.modify (·.push s!"not validated, as a list of the notation takes no token: ${tex}$")
   else if rs.isEmpty then
     -- IMPRIMATUR_VALIDATE_DEBUG=1 shows the tokens and the grammar.
-    if (← (IO.getEnv "IMPRIMATUR_VALIDATE_DEBUG" : IO _)) == some "1" then
-      IO.eprintln s!"validate: {ts} as {← sortOf e}"
-      for l in (Validate.readBackLog g ts (← sortOf e)).2 do IO.eprintln s!"  read {l}"
-      for (p, b) in g.prods do IO.eprintln s!"  {p.name} : {p.sort} @{p.prec} := {repr b}"
+    if (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG") then
+      Host.eprintln s!"validate: {ts} as {← sortOf e}"
+      for l in (Validate.readBackLog g ts (← sortOf e)).2 do Host.eprintln s!"  read {l}"
+      for (p, b) in g.prods do Host.eprintln s!"  {p.name} : {p.sort} @{p.prec} := {repr b}"
     problems.modify (·.push s!"not validated, as the notation does not read it back: ${tex}$")
   else if alike then pure ()
   else if typed.isEmpty then
@@ -1188,46 +1196,47 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     -- cast the notation hides is what would type it (`1 / n` at ℕ for
     -- `1 / ↑n`), which a more explicit text shows.
     if retry then
-      if debug then IO.eprintln s!"validate: ill typed, again with the casts shown: {tex}"
+      if debug then Host.eprintln s!"validate: ill typed, again with the casts shown: {tex}"
       return .differs
     problems.modify (·.push s!"misread: ${tex}$ reads as {rs[0]!.text}, which is not well typed as \
-      `{← ppExpr e}` is")
+      `{← Host.print #[] e}` is")
   else
     let (r, d) := typed[0]!
     -- A hole the text leaves open is filled by nothing but the formula: a
     -- more explicit text may fix it (a binder's type, a cast); at the last
     -- level, what agrees up to the hole is accepted.
     if retry && d.gaps == 0 then
-      let holes ← openHoles d.term
+      let holes ← Host.openHoles d.term
       unless holes.isEmpty do
         if debug then
-          let hs ← holes.mapM fun m => do pure s!"{← ppExpr (mkMVar m)} : {← ppExpr (← instantiateMVars (← m.getType))}"
-          IO.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← ppExpr (← instantiateMVars d.term)}"
-        return (if ← Denote.agrees e' d then .open else .differs)
+          let hs ← holes.mapM fun h => do
+            pure s!"{← Host.print #[] (mkMVar h)} : {← Host.print #[] ((← Host.mvarType? h).getD (mkMVar h))}"
+          Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
+        return (if ← Host.agrees e' d then .open else .differs)
     -- The one reading is not what was rendered: the emitter left out
     -- parentheses a reader needs, the text says something else, or a cast
     -- the notation hides is what tells the two apart, which the second
     -- round, with the casts shown, decides.
-    let ok ← Denote.agrees e' d
+    let ok ← Host.agrees e' d
     agreed := some ok
     unless ok do
       if d.gaps > 0 then
         -- A λ over a pattern or a case analysis denotes no term in
         -- particular (#41's remaining gap): what the text says there is
         -- not read, and the formula is not validated rather than misread.
-        if debug then IO.eprintln s!"validate: a gap in {tex}: {← ppExpr (← instantiateMVars d.term)}"
+        if debug then Host.eprintln s!"validate: a gap in {tex}: {← Host.print #[] (← Host.instantiate d.term)}"
         problems.modify (·.push s!"not validated, as a λ over a pattern or a case analysis in ${tex}$ \
-          denotes no term in particular: it reads as {r.text}, which is not told from `{← ppExpr e}`")
+          denotes no term in particular: it reads as {r.text}, which is not told from `{← Host.print #[] e}`")
       else
         if retry then
           if debug then
-            IO.eprintln s!"validate: again with the casts shown: {tex}\n  as read   {← ppExpr e'}\n  denotes   {← ppExpr (← instantiateMVars d.term)}"
-            IO.eprintln s!"  explicit  {← withOptions (pp.explicit.set · true) (ppExpr e')}\n  explicit' {← withOptions (pp.explicit.set · true) (ppExpr (← instantiateMVars d.term))}"
+            Host.eprintln s!"validate: again with the casts shown: {tex}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
+            Host.eprintln s!"  explicit  {← Host.print #[] e' true}\n  explicit' {← Host.print #[] (← Host.instantiate d.term) true}"
           return .differs
         if debug then
-          IO.eprintln s!"validate: misread\n  rendered  {← ppExpr e}\n  as read   {← ppExpr e'}\n  denotes   {← ppExpr (← instantiateMVars d.term)}"
+          Host.eprintln s!"validate: misread\n  rendered  {← Host.print #[] e}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
         problems.modify (·.push s!"misread: ${tex}$ reads as {r.text}, that is \
-          `{← ppExpr (← instantiateMVars d.term)}`, but was rendered from `{← ppExpr e}`")
+          `{← Host.print #[] (← Host.instantiate d.term)}`, but was rendered from `{← Host.print #[] e}`")
   logEvent typed (some e') alike
   -- The record for the audit (`Imprimatur.Record`, docs/verified-extraction.md,
   -- phase B): the formula as rendered and as read, the one well-typed
@@ -1248,28 +1257,28 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     let skeleton ← match typed[0]? with
       | some (_, d) =>
         if typed.size != 1 then pure none else do
-          let den ← instantiateMVars d.term
+          let den ← Host.instantiate d.term
           let inputs : Skeleton.Inputs := { env := ← ctxEnv, rules, atoms }
           let coe := (← read).coe
           let skels := Skeleton.candidates inputs d.reading
           let found := skels.find? (Skeleton.refines coe · den)
-          ReadCheck.note "skeleton" found.isSome
-          if found.isNone && (← ReadCheck.on) then
+          noteRead "skeleton" found.isSome
+          if found.isNone && (← Host.checking) then
             let at_ := match skels.head? with
               | some s => match Skeleton.mismatch coe s den with
                 | some (a, b) => s!"\n  at skeleton {a}\n  denoted     {b}"
                 | none => ""
               | none => ""
-            IO.eprintln s!"read: skeleton: none of {skels.length} refined by the denotation of {tex}\n  denoted  {← ppExpr den}{at_}"
+            Host.eprintln s!"read: skeleton: none of {skels.length} refined by the denotation of {tex}\n  denoted  {← Host.print #[] den}{at_}"
           pure found
       | none => pure none
-    match ← Record.formula tex ctx.explicit verdict e e' den (agreed.getD false) skeleton with
+    match ← Host.record tex ctx.explicit verdict e e' den (agreed.getD false) skeleton with
     | .ok () => pure ()
-    | .error msg => if debug then IO.eprintln s!"validate: {msg}"
+    | .error msg => if debug then Host.eprintln s!"validate: {msg}"
   -- A grammar category's metavariable stands for that category (the BNF
   -- convention: `e ::= e₁\;e₂`), so a variable of another type must not
   -- print as it.
-  let cats := projectCategories (← getEnv)
+  let cats := (← read).categories
   for a in atoms do
     if a.fvar.isNone || a.sort == "*" || Validate.isTyVar a.sort || a.sort.startsWith "'" then continue
     -- A letter may stand for several types (the paper's programs, and a
@@ -1282,11 +1291,10 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       -- A type with parameters (`PlanMatrix Δ d`) is compared at its
       -- parameters, as a variable's type is that type applied.
       let keys ← tys.mapM fun t => do
-        try
-          let ci ← getConstInfo t
-          let c := Expr.const t (ci.levelParams.map Level.param)
-          forallTelescope ci.type fun xs _ => do pure (head (← sortKey (mkAppN c xs)))
-        catch _ => pure t.toString
+        let some ci := (← read).env.find? t | return t.toString
+        let c := Expr.const t (ci.levelParams.map Level.param)
+        let key? ← attempt (withTelescope ci.type none fun xs _ => do pure (head (← Host.typeKey (mkAppN c xs))))
+        return key?.getD t.toString
       -- A metavariable stands for one type (`latex_style categories := unique`
       -- or `strict`): types that unfold to the same head are one.
       let style ← categoriesStyle
@@ -1300,7 +1308,7 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       -- The categories that appear, for the table of conventions.
       for (t, k) in tys.zip keys do
         if t.toString == head a.sort || k == head a.sort then
-          indexEvents.modify (·.push (.category (← read).key t))
+          Host.event (.category (← read).key t)
       unless tys.any (·.toString == head a.sort) || keys.contains (head a.sort) do
         let p := s!"{pre}the variable {a.name} prints as ${a.tex}$, which stands for {ty} \
           (latex_category), but has type {a.sort}: name it differently, or change the metavariable ${metavarBase a.tex}$"
@@ -1311,8 +1319,8 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     -- Variables nothing uses are all `_`.
     if t == "\\_" then continue
     if let some (f', _) := seen.find? fun (f', t') => t' == t && f' != f then
-      let n₁ := (lctx.find? f').map (·.userName.eraseMacroScopes.toString) |>.getD "?"
-      let n₂ := (lctx.find? f).map (·.userName.eraseMacroScopes.toString) |>.getD "?"
+      let n₁ := ((← Host.localName? f').map (·.eraseMacroScopes.toString)).getD "?"
+      let n₂ := ((← Host.localName? f).map (·.eraseMacroScopes.toString)).getD "?"
       let pre := if (← categoriesStyle) == "strict" then "category: " else ""
       let p := s!"{pre}variables {n₁} and {n₂} both print as ${t}$, in ${tex}$"
       unless (← problems.get).contains p do problems.modify (·.push p)
@@ -1323,17 +1331,17 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
 of its links: its head, or, for a project's rule headed by the library's
 constant (`Γ(x) = τ`, an equation), the project's constant the pattern
 mentions first. -/
-def indexHead (r : NotationRule) : RenderM Name := do
-  let env ← getEnv
+def indexHead (r : NotationRule) : RenderIn m Name := do
   let roots := (← read).imports.map (·.getRoot)
-  let modOf (n : Name) : Option Name := do
-    let idx ← env.getModuleIdxFor? n
-    Compat.moduleName? env idx
   let head := r.pat.head
-  let own := r.pat.consts.findSome? fun n => match modOf n with
-    | some m => if roots.contains m.getRoot then some n else none
-    | none => none
-  return match own, (modOf head).any (roots.contains ·.getRoot) with
+  let own ← r.pat.consts.findSomeM? fun n => do
+    return match ← Host.moduleOf? n with
+      | some md => if roots.contains md.getRoot then some n else none
+      | none => none
+  let headOwn := match ← Host.moduleOf? head with
+    | some md => roots.contains md.getRoot
+    | none => false
+  return match own, headOwn with
     | some n, false => n
     | _, _ => head
 
@@ -1341,13 +1349,13 @@ mutual
 
   /-- Render an expression. A formula a view renders (not a part of one) is
   read back when the context asks for it. -/
-  partial def render (e : Expr) : RenderM Doc := do
+  partial def render (e : Expr) : RenderIn m Doc := do
     let ctx ← read
     if let (some problems, none) := (ctx.problems, ctx.atoms) then
-      let atoms₀ ← IO.mkRef #[]
-      let t0 ← IO.monoMsNow
+      let atoms₀ : Cell m (Array Atom) ← (Host.cell #[] : m _)
+      let t0 ← Host.now
       let d ← withReader (fun c => { c with atoms := some atoms₀ }) (render e)
-      let renderMs₀ := (← IO.monoMsNow) - t0
+      let renderMs₀ := (← Host.now) - t0
       -- A formula whose text, with what the notation hides left out,
       -- denotes another term than the formula is rendered again with more
       -- shown (`Ctx.explicit`: the casts of what is no numeral and the
@@ -1367,7 +1375,7 @@ mutual
       let mut v ← validate e d (← atoms.get) problems renderMs (retry := level < 2)
       -- The least explicit text that agrees with the formula up to the
       -- holes it leaves open, kept in case no text closes them.
-      let mut best : Option (Doc × IO.Ref (Array Atom) × Nat) := none
+      let mut best : Option (Doc × Cell m (Array Atom) × Nat) := none
       let mut stop := false
       while !stop do
         if v == .done then
@@ -1378,10 +1386,10 @@ mutual
             stop := true
           else
             level := level + 1
-            let atoms' ← IO.mkRef #[]
-            let t1 ← IO.monoMsNow
+            let atoms' : Cell m (Array Atom) ← (Host.cell #[] : m _)
+            let t1 ← Host.now
             let d' ← withReader (fun c => { c with atoms := some atoms', explicit := level }) (render e)
-            let renderMs' := (← IO.monoMsNow) - t1
+            let renderMs' := (← Host.now) - t1
             unless d'.render 100000 == d.render 100000 do
               d := d'; atoms := atoms'; renderMs := renderMs'
               v ← withReader (fun c => { c with explicit := level })
@@ -1399,12 +1407,12 @@ mutual
   /-- Render an expression, without reading it back. The chain of invisible
   coercions above it reaches only a coercion's rule; anything else is
   rendered with no chain above. -/
-  partial def renderForm (e : Expr) : RenderM Doc := do
+  partial def renderForm (e : Expr) : RenderIn m Doc := do
     let ch := (← read).chain
     withReader (fun c => { c with chain := noChain }) (renderFormIn ch e)
 
   /-- `renderForm`, below the chain of invisible coercions `ch`. -/
-  partial def renderFormIn (ch : Validate.Chain) (e : Expr) : RenderM Doc := do
+  partial def renderFormIn (ch : Validate.Chain) (e : Expr) : RenderIn m Doc := do
     let ctx ← read
     let e := e.consumeMData
     -- `latex_style lists := literal`: `[a, b]`, not `a :: b :: []`.
@@ -1445,9 +1453,9 @@ mutual
         let below (ch : Validate.Chain) : Option Validate.Chain := match coe with
           | some (p, s') => if ch.allows Validate.algebra p s' then some (ch.push Validate.algebra p s') else none
           | none => some noChain
-        let fire (ch : Validate.Chain) (e : Expr) (bs : Array (Name × Expr)) : RenderM (Option Doc) := do
+        let fire (ch : Validate.Chain) (e : Expr) (bs : Array (Name × Expr)) : RenderIn m (Option Doc) := do
           (← read).used.modify (·.push s!"{r.origin}: {r.template}")
-          indexEvents.modify (·.push (.rule (← read).key r))
+          Host.event (.rule (← read).key r)
           if (← read).checkSignatures then checkRule r bs e
           return some (← withReader (fun c => { c with chain := ch }) (applyRule r bs e))
         let ctx ← read
@@ -1456,7 +1464,7 @@ mutual
         -- Lean's own ascription, which the grammar's `ascription` form
         -- reads back; a numeral's cast only at the second level.
         if ctx.explicit > 0 && coe.isSome then
-          let shown (bs : Array (Name × Expr)) : RenderM (Option Doc) := do
+          let shown (bs : Array (Name × Expr)) : RenderIn m (Option Doc) := do
             let some v := r.pat.vars.find? (fun v => r.template.trimAscii.toString == s!"#{v}")
               | return none
             let some (_, a) := bs.find? (·.1 == v) | return none
@@ -1465,7 +1473,7 @@ mutual
               | a => a.isAppOfArity ``OfNat.ofNat 3
             if numeral && ctx.explicit < 2 then return none
             (← read).used.modify (·.push s!"{r.origin}: {r.template}")
-            indexEvents.modify (·.push (.rule (← read).key r))
+            Host.event (.rule (← read).key r)
             let da ← withReader (fun c => { c with chain := noChain }) (render a)
             let dτ ← withReader (fun c => { c with chain := noChain }) (render (← typeOracle (← ctxEnv) e))
             return some (.node Doc.maxPrec #[.tex "(", .child 0 da, .tex " : ", .child 0 dτ, .tex ")"])
@@ -1474,7 +1482,7 @@ mutual
           if let some d ← tryMatchRender r e (fire ch' e) then return d
         -- Over-applied, as `(f ∘ g) x`: match a prefix, then apply the rest.
         -- The prefix is the function of an application, so starts a chain.
-        if let some (pre, rest) ← splitAfterExplicit e r.pat.arity then
+        if let some (pre, rest) := splitAfterExplicit (← read).env e r.pat.arity then
           if let (false, some ch') := (rest.isEmpty, below noChain) then
             if let some d ← tryMatchRender r pre (fire ch' pre) then
               let d ← apply d rest
@@ -1539,19 +1547,19 @@ mutual
       logAtom t (← sortOf e) (expr := some e)
       return .tex t
     | .app .. =>
-      if ← isMatcherApp e then
+      if ← Host.isMatcherApp e then
         return ← if (← read).casesMatch then renderMatch e else delab e
       let f := e.getAppFn
       match f with
       | .const h _ =>
-        match ← explicitArgsLoose e with
+        match explicitArgsLoose (← read).env e with
         | some (_, args) =>
           let t := constTeX (← read).strip h
           -- The constant's sort as applied here: a function from its shown
           -- arguments' sorts to the result's, so that the application reads
           -- back with a known sort, and `|f x|` is the cardinality of what
           -- `f x` is (#90). Proofs are not shown, so not counted.
-          let shown ← args.filterM fun a => do return !(← isProof a)
+          let shown ← args.filterM fun a => do return !(← Host.isProof a)
           let sorts ← shown.mapM fun a => shownSortOf a
           let sort := sorts.foldr (fun a acc => s!"({a} → {acc})") (← sortOf e)
           logAtom t sort (expr := some f)
@@ -1586,12 +1594,12 @@ mutual
     | _ => delab e
 
   /-- A function applied to arguments: `f\,a\,b`. -/
-  partial def apply (f : Doc) (args : Array Expr) : RenderM Doc := do
+  partial def apply (f : Doc) (args : Array Expr) : RenderIn m Doc := do
     if args.isEmpty then return f
     let mut parts : Array Doc := #[.child Doc.maxPrec f]
     for a in args do
       -- Proofs are not shown.
-      if ← isProof a then continue
+      if ← Host.isProof a then continue
       parts := parts.push (.tex "\\,")
       parts := parts.push (.child Doc.maxPrec (← render a))
     if parts.size == 1 then return f
@@ -1599,7 +1607,7 @@ mutual
 
   /-- Fill a rule's template. A flattened binder rule (`∃ x, p` with
   `flatten`) first folds a chain of binders into one list of variables. -/
-  partial def applyRule (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : RenderM Doc := do
+  partial def applyRule (r : NotationRule) (bs : Array (Name × Expr)) (e : Expr) : RenderIn m Doc := do
     if r.flatten then
       if let some (x, p) := r.pat.binder? then
         return ← foldBinders r bs x p #[] e
@@ -1608,28 +1616,28 @@ mutual
   /-- Fold `∃ a, ∃ b, p`: while the body matches the rule again, collect the
   bound variables, then fill the template with the list. -/
   partial def foldBinders (r : NotationRule) (bs : Array (Name × Expr)) (x p : Name)
-      (xs : Array Expr) (e : Expr) : RenderM Doc := do
+      (xs : Array Expr) (e : Expr) : RenderIn m Doc := do
     let (some (_, xv), some (_, body)) := (bs.find? (·.1 == x), bs.find? (·.1 == p))
       | fillTemplate r bs #[] e
     let xs := xs.push xv
     let ctx ← read
     -- A binder over a proof is a hypothesis, not a variable (`renderExists`
     -- writes `∃ h : p, q` as `p ∧ q`): the fold stops before it.
-    let (opener, scopeNow) ← mkOpener
-    match ← r.tryMatchK body (opener := opener) (fun bs' => do
+    let (host, scopeNow) ← mkOpener
+    match ← (r.tryMatchK host body (fun bs' => do
         if let some (_, xv') := bs'.find? (·.1 == x) then
           let env ← ctxEnv.run ctx
           if ← propOracle env #[] (← typeOracle env xv') then return none
         -- The binder the pattern opened joins the scope for the fold below it.
         let scope := ctx.scope ++ (← scopeNow)
-        return some (← (foldBinders r bs' x p xs body).run { ctx with scope })) with
+        return some (← (foldBinders r bs' x p xs body).run { ctx with scope })) : m _) with
     | some d => return d
     | none => fillTemplate r bs #[(x, xs)] e
 
   /-- Fill a rule's template; `multi` gives the variables that stand for a
   list, joined by the rule's `sep`. -/
   partial def fillTemplate (r : NotationRule) (bs : Array (Name × Expr))
-      (multi : Array (Name × Array Expr)) (e : Expr) : RenderM Doc := do
+      (multi : Array (Name × Array Expr)) (e : Expr) : RenderIn m Doc := do
     let vars := r.pat.vars.map (·.toString)
     let some parts := (splitTemplate r.template vars).toOption | return .tex r.template
     let hidden := r.hides.map (·.1.toString)
@@ -1736,7 +1744,7 @@ mutual
           d := TeX.braceDepth t d
       return any
     let links := (← read).links && (!r.origin.startsWith "pack " || (← read).packLinks) &&
-      (← getEnv).contains indexed
+      ((← read).env.find? indexed).isSome
     let wrap (t : String) (depth : Nat) : String :=
       match (if links then toWrap t depth else none) with
       | some (lead, core, rest) =>
@@ -1794,8 +1802,8 @@ mutual
     return .node r.prec out
 
   /-- The operands of a chain of a flattening rule. -/
-  partial def collect (r : NotationRule) (e : Expr) : RenderM (Array Expr) := do
-    match ← r.tryMatch e with
+  partial def collect (r : NotationRule) (e : Expr) : RenderIn m (Array Expr) := do
+    match ← (r.tryMatch (← matchHost) e : m _) with
     | some bs =>
       let vs := r.pat.vars
       let a := (bs.find? (·.1 == vs[0]!)).map (·.2)
@@ -1806,8 +1814,8 @@ mutual
     | none => return #[e]
 
   /-- `∃ x, p`, and `∃ x ∈ s, p`. -/
-  partial def renderExists (e : Expr) : RenderM (Option Doc) := do
-    let some (_, #[.lam n t b bi]) ← explicitArgs e | return none
+  partial def renderExists (e : Expr) : RenderIn m (Option Doc) := do
+    let some (_, #[.lam n t b bi]) := explicitArgs (← read).env e | return none
     -- `∃ h : p, q`, over a proof the body does not mention, is `p ∧ q`: the
     -- hypothesis is stated, not a vacuous "there is h".
     if (← propOracle (← ctxEnv) #[] t) && !b.hasLooseBVar 0 then return some (← render (mkAnd t b))
@@ -1834,7 +1842,7 @@ mutual
       return some (.node 0 #[.text s!"\\exists {← wrapVar v t},\\ " (texWidth s!"\\exists {v},\\ "), .brk, .child 0 p])
 
   /-- `∀` and implication. -/
-  partial def renderForall (e : Expr) : RenderM Doc := do
+  partial def renderForall (e : Expr) : RenderIn m Doc := do
     let .forallE n t b bi := e | delab e
     let isProp ← propOracle (← ctxEnv) #[] e
     if !b.hasLooseBVars then
@@ -1870,8 +1878,8 @@ mutual
   \Rightarrow e_1 \mid \dots`, a branch for each equation of the matcher,
   its patterns and its right-hand side rendered in the notation in scope.
   What cannot be read so is left to Lean's printer. -/
-  partial def renderMatch (e : Expr) : RenderM Doc := do
-    let some (app, eqnTypes) ← (← read).matcher e | delab e
+  partial def renderMatch (e : Expr) : RenderIn m Doc := do
+    let some (app, eqnTypes) ← Host.matcher e | delab e
     let some branches ← matchBranches app eqnTypes | delab e
     let commaJoin (ds : Array Doc) : Array Doc := Id.run do
       let mut out : Array Doc := #[]
@@ -1894,7 +1902,7 @@ mutual
   each alternative's patterns and its right-hand side, rendered in the
   notation in scope. `none` when an equation cannot be read. -/
   partial def matchBranches (app : MatcherApp) (eqnTypes : Array Expr) :
-      RenderM (Option (Array (Array Doc × Doc))) := do
+      RenderIn m (Option (Array (Array Doc × Doc))) := do
     let nParams := app.params.size
     let nDiscrs := app.discrs.size
     let mut out : Array (Array Doc × Doc) := #[]
@@ -1922,23 +1930,23 @@ mutual
   binder, `\lambda (a, b).\, e`, in the notation in scope, whatever the
   `pattern_matching` style. The pattern reads back as the term it is (a
   pair of variables), under the λ form. `none` for any other λ. -/
-  partial def renderPatternLambda (x e : Expr) : RenderM (Option Doc) := do
+  partial def renderPatternLambda (x e : Expr) : RenderIn m (Option Doc) := do
     let ctx ← read
-    let (opener, scopeNow) ← mkOpener
-    withDestructuring x e (opener := opener) fun pat rhs => do
+    let (host, scopeNow) ← mkOpener
+    host.destructure x e fun pat rhs => do
       let scope := ctx.scope ++ (← scopeNow)
       (do
         let p ← withReader (fun c => { c with inPattern := true }) (render pat)
         let b ← render rhs
         return some (.node 0 #[.tex "\\lambda ", .child Doc.maxPrec p, .tex ".\\,", .child 0 b])
-        : RenderM (Option Doc)).run { ctx with scope }
+        : RenderIn m (Option Doc)).run { ctx with scope }
 
   /-- Lean's own rendering, in monospace, for what nothing else covers. The
   text is Lean's, in which the paper's notation and metavariables do not
   apply, and the read-back takes it for any subterm (DESIGN §18.4), so a
   formula that falls back is reported as not validated (#135). -/
-  partial def delab (e : Expr) : RenderM Doc := do
-    let text := toString (← (← read).printer #[] e)
+  partial def delab (e : Expr) : RenderIn m Doc := do
+    let text := toString (← Host.print #[] e)
     let line := " ".intercalate ((text.splitOn "\n").map (·.trimAscii.toString))
     let t := s!"\\LeanMathCode\{{TeX.escape line}}"
     if let some problems := (← read).problems then
@@ -1949,5 +1957,120 @@ mutual
     return .text t line.length
 
 end
+
+/-! ## Lean's host
+
+The extractor renders over `MetaM`: the judgements are Lean's, the locals
+are its local context, the printer and the matcher are Lean's, and the logs
+are the extractor's references. -/
+
+/-- Lean's printer, for a subterm nothing renders and a tooltip's type, with
+the document's namespaces stripped: the one call into Lean's elaborator the
+rendering keeps, as a parameter of the context (`Ctx.printer`). -/
+def leanPrinter (strip : Array Name) (e : Expr) : MetaM Format := do
+  let openDecls := strip.toList.map (OpenDecl.simple · [])
+  withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr e)
+
+/-- Lean's matcher, for a `case`: the application, and the types of its
+equations, which the branches are read from (`Ctx.matcher`). -/
+def leanMatcher (e : Expr) : MetaM (Option (MatcherApp × Array Expr)) := do
+  unless ← isMatcherApp e do return none
+  let some app ← matchMatcherApp? e | return none
+  let some eqns ← (try some <$> Match.getEquationsFor app.matcherName catch _ => pure none)
+    | return none
+  let tys ← eqns.eqnNames.mapM fun n => do return (← getConstInfo n).type
+  return some (app, tys)
+
+/-- The environment and local context as the gatherer reads them
+(`Imprimatur.Gather.Env`). -/
+def gatherEnv : MetaM Gather.Env := do
+  let env ← getEnv
+  let lctx ← getLCtx
+  return { find? := env.find?,
+           fields := fun n => ((getStructureInfo? env n).map (·.fieldNames)).getD #[],
+           fvarType? := fun f => (lctx.find? f).map (·.type),
+           reducible := fun n => getReducibilityStatusCore env n matches .reducible }
+
+/-- The holes of a denotation the text left open: its metavariables that
+stand for neither a proof nor an instance, which the notation never
+writes, but for a type, an implicit argument or a bound variable's type
+that the text does not determine (`∃ j, …` over `Fin ?n`). Unification
+with the formula would fill them, and so would take the text for the
+formula whatever it said there; the renderer shows more instead
+(`Ctx.explicit`). -/
+def openHoles (t : Expr) : MetaM (Array MVarId) := do
+  let t ← instantiateMVars t
+  let mut out := #[]
+  for m in (t.collectMVars {}).result do
+    if ← m.isAssigned then continue
+    let ty ← instantiateMVars (← m.getType)
+    if ← (try isProp ty catch _ => pure false) then continue
+    if (← isClass? ty).isSome then continue
+    out := out.push m
+  return out
+
+/-- Run under a formula's budget: Lean's heartbeats counted afresh
+(`withCurrHeartbeats`), the recursion depth a denotation needs
+(`Denote.withDepth`), and a runtime exception (the budget exhausted) caught
+as the error it reports. -/
+def leanGuard {α : Type} (x : MetaM α) : MetaM (Except String α) := do
+  let mctx ← readThe Meta.Context
+  let mst ← getThe Meta.State
+  let r : Except Exception (α × Meta.State) ←
+    (Core.tryCatchRuntimeEx (do return .ok (← withCurrHeartbeats (Denote.withDepth x |>.run mctx mst)))
+      (fun ex => return .error ex) : CoreM _)
+  match r with
+  | .ok (a, st) => set st; return .ok a
+  | .error ex => return .error (← ex.toMessageData.toString)
+
+/-- Lean as the renderer's host. -/
+instance instHostMetaM : Host MetaM where
+  cell a := do return Cell.ofRef (← IO.mkRef a)
+  withLocal n bi t k := withLocalDecl n bi t k
+  withRenamed rs k := do
+    let mut lctx ← getLCtx
+    for (f, n) in rs do lctx := lctx.setUserName f n
+    withLCtx lctx (← getLocalInstances) k
+  localName? f := do return ((← getLCtx).find? f).map (·.userName)
+  localType? f := do return ((← getLCtx).find? f).map (·.type)
+  instantiate := instantiateMVars
+  attempt x := try some <$> x catch _ => pure none
+  guard := leanGuard
+  isProp := Meta.isProp
+  inferType := Meta.inferType
+  defEqR a b := withReducible (isDefEq a b)
+  isProof := Meta.isProof
+  typeKey := sortKey
+  print strip e explicit :=
+    if explicit then withOptions (pp.explicit.set · true) (leanPrinter strip e) else leanPrinter strip e
+  matcher := leanMatcher
+  isMatcherApp := Meta.isMatcherApp
+  moduleOf? n := do
+    let env ← getEnv
+    return env.getModuleIdxFor? n >>= Compat.moduleName? env
+  destructure binder rename y e k := leanDestructure binder rename y e k
+  litEq := leanLit
+  signatureMismatch p bs e := p.signatureMismatch bs e
+  transform e pre := Meta.transform e (pre := fun sub => do return .continue (← pre sub))
+  applyEquation ab args := do
+    let (_, _, lam) ← openAbstractMVarsResult ab
+    return lam.beta args
+  denote rules atoms r τ := Denote.run rules atoms r τ
+  wellTyped := Denote.wellTyped
+  agrees := Denote.agrees
+  openHoles := openHoles
+  mvarType? h := try some <$> instantiateMVars (← h.getType) catch _ => pure none
+  record tex explicit verdict e e' den agreed skeleton := Record.formula tex explicit verdict e e' den agreed skeleton
+  event ev := indexEvents.modify (·.push ev)
+  now := IO.monoMsNow
+  heartbeats := IO.getNumHeartbeats
+  flag name := do return (← IO.getEnv name) == some "1"
+  eprintln s := IO.eprintln s
+  trace := Denote.trace
+  checking := ReadCheck.on
+  note kind decided against what := ReadCheck.note kind decided against what
+  timing kind ms fields := do if ← Timing.on then Timing.event kind ms fields
+  logging := ValidationLog.on
+  log fields := ValidationLog.event fields
 
 end Imprimatur.Render

@@ -5,10 +5,29 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The renderer is written over a host (`Render.Host`, `RenderIn m`): what
+  rendering asks of Lean is a class of operations, the judgements the
+  readings fall back to, the locals it opens, its printer and matcher, the
+  elaboration of a reading for validation, the record for the audit, and
+  the extractor's logs and clocks, with Lean's instance in the extractor
+  (`RenderM` is `RenderIn MetaM`). The context's references become cells
+  of the host (`Render.Cell`); the printer and the matcher move from the
+  context's fields to the host; the synonym equations are elaborated once
+  per notation (`Imprimatur.Synonyms`) and handed to the renderer as data
+  (`Render.Ctx.synonyms`), as the grammar categories are. Nothing rendered
+  changes (docs/verified-extraction.md, phase D, the monad).
+- The pattern matcher is a function of its host (`MatchHost`): the
+  environment's view, how a binder pattern's local is opened, how a
+  `case`'s pattern variables are renamed, how a `match` on a variable is
+  destructured, and how a literal pattern's term is compared; written over
+  any monad, with Lean's host (`leanMatchHost`) in the extractor. A
+  constant's explicit arguments are read off the environment's view
+  (docs/verified-extraction.md, phase D, the monad).
 - The renderer's context carries what the rendering asks of Lean: the
   environment's view, the coercion functions, Lean's printer (for a
   subterm nothing renders and a tooltip's type) and Lean's matcher (for a
-  `case`), as fields (`Render.Ctx.env`, `coe`, `printer`, `matcher`); the
+  `case`), as fields (`Render.Ctx.env`, `coe`; `printer` and `matcher`,
+  since moved to the host); the
   readings of types and propositions consult the view, with the scope's
   variables, rather than Lean's state. A category's type unfolds by the
   view's `whnfR`. Nothing rendered changes (docs/verified-extraction.md,

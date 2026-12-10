@@ -115,7 +115,7 @@ partial def toPat (vars : Array (Name × Expr)) (e : Expr) : MetaM Pat := do
   | _ => pure ()
   -- A constant applied to its explicit arguments, fully or partly (a rule
   -- for `f a` applies to the function `f a`, as in `Summable (f a)`).
-  match ← explicitArgsLoose e with
+  match explicitArgsLoose { find? := (← getEnv).find? } e with
   | some (h, args) =>
     let pat : Pat := .app h (← args.mapM (toPat vars))
     -- Implicit arguments the pattern fixes, such as the type `Set ?α` in

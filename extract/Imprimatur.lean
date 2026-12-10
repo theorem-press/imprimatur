@@ -23,6 +23,7 @@ import Imprimatur.Commands
 import Imprimatur.Packs
 import Imprimatur.Denote
 import Imprimatur.Skeleton
+import Imprimatur.Synonyms
 import Imprimatur.Render
 import Imprimatur.Views.Math
 import Imprimatur.Views.Rules

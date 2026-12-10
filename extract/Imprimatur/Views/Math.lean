@@ -107,7 +107,7 @@ def withConventions {α : Type} (hyps : Array (Name × Expr))
   for (n, h) in hyps do
     let mut hidden := false
     for cv in conventions do
-      if let some bs ← cv.pat.matchExpr h then
+      if let some bs ← (cv.pat.matchExpr (← matchHost) h : MetaM _) then
         hidden := true
         if let some (v, tex) := cv.metavar then
           if let some (_, .fvar f) := bs.find? (·.1 == v) then

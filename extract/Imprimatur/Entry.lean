@@ -211,9 +211,10 @@ def packRules (packs : Array String) : MetaM (Array NotationRule × Array String
 /-- The rendering context for the notation in scope: the project's rules and
 the selected packs. `used` collects the rules that fire. -/
 def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array String))
-    (key : String := "") (root : System.FilePath := ".") : MetaM Render.Ctx := do
+    (key : String := "") (root : System.FilePath := ".") : MetaM (Render.Ctx MetaM) := do
   let env ← getEnv
   let style (k v : String) := (projectStyles env).find? (·.1 == k) == some (k, v)
+  let categoriesStyle := ((projectStyles env).find? (·.1 == "categories")).map (·.2) |>.getD "loose"
   let rawVars := style "names" "raw"
   let callVars := style "applied_variables" "call"
   let subscriptVars := style "applied_variables" "subscript"
@@ -242,25 +243,35 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let genv ← Render.gatherEnv
   let coe := Skeleton.coercions env (projectRules env ++ packs)
   return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes, env := genv, coe,
-           metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
-           callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links, document := s.document, key,
-           root, imports := s.imports }
+           metavars := projectMetavars env, variant, strip := s.stripNamespaces, used := Render.Cell.ofRef used,
+           rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links,
+           document := s.document, key, root, imports := s.imports,
+           categories := projectCategories env, categoriesStyle }
+
+/-- The context for a view whose formulas are read back: with the grammar of
+the notation in scope (`Validate.notationGrammar`) and the synonym rules'
+equations and templates (`Imprimatur.Synonyms`), which Lean elaborates once
+per notation and the renderer takes as data. -/
+def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
+  let g := Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
+    ctx.listLiterals
+  return { ctx with grammar := some g,
+                    synonyms := ← Synonyms.synonymEquations ctx.rules ctx.variant g,
+                    synonymTemplates := ← Synonyms.synonymTemplates ctx.rules ctx.variant g }
 
 /-- Run a view that renders mathematics. The formulas it renders are read
 back unless the configuration says not to (DESIGN §18.4); the problems
 found come back with the view's text. -/
 def runRendered (s : Settings) (variant : Option String) (used : IO.Ref (Array String))
-    (key : String) (act : Render.Ctx → MetaM String) (root : System.FilePath := ".")
+    (key : String) (act : Render.Ctx MetaM → MetaM String) (root : System.FilePath := ".")
     (view : String := "") :
     MetaM (Except String String × Array String) := do
   let t0 ← IO.monoMsNow
   let ctx ← renderCtx s variant used key root
   let problems ← IO.mkRef #[]
-  let ctx := if s.validate then
-      { ctx with problems := some problems,
-                 grammar := some (Validate.notationGrammar ctx.rules variant ctx.callVars
-                   ctx.subscriptVars ctx.casesMatch ctx.listLiterals) }
-    else ctx
+  let ctx ← if s.validate then
+      validatingCtx { ctx with problems := some (Render.Cell.ofRef problems) }
+    else pure ctx
   let ctx := { ctx with view }
   -- The context and the grammar are the view's setup; the rest is rendering.
   let tSetup ← IO.monoMsNow
@@ -405,7 +416,7 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
       let spec := { spec with opts := spec.opts ++ extra }
       let base := spec.base
       let variant := spec.variant
-      let run (act : Render.Ctx → MetaM String) := runRendered s variant used r.key act (view := other)
+      let run (act : Render.Ctx MetaM → MetaM String) := runRendered s variant used r.key act (view := other)
       if let some (_, fn) := (projectViews (← getEnv)).find? (·.1 == base) then
         let (res, ps) ← run (runCustomView fn r.key (some c) spec.opts).run
         validation := validation.push (other, ps)
@@ -444,7 +455,7 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
       else if base == "math" || base == "prose" then
         -- `unfold` (DESIGN §9.1): the statement with its head definition
         -- unfolded, for a theorem whose statement is a named proposition.
-        let act : Render.Ctx → MetaM String := fun ctx => do
+        let act : Render.Ctx MetaM → MetaM String := fun ctx => do
           let c ← if spec.opts.any (·.1 == "unfold") then (Views.unfoldConst c).run ctx else pure c
           if base == "math" then (Views.mathViewWith c s.width spec.opts).run ctx
           else (Views.proseView c s.width spec.opts).run ctx
