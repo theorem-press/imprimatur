@@ -111,16 +111,18 @@ def exportEntries (env : Environment) (root : System.FilePath) (s : Settings)
     Timing.event "entry" ((← IO.monoMsNow) - t0) [("key", Lean.toJson r.key)]
   return (entries, warnings ++ (← packWarnings.get))
 
-/-- The text of a bundle: the file is the JSON of the type (`Imprimatur.Bundle`). -/
+/-- The text of a bundle: the file is the JSON of the type (`Imprimatur.Bundle`),
+with the table of terms recorded for the audit (`Imprimatur.Record`). -/
 def renderBundle (entries : Array (String × Entry (Image TeX) Verdict)) (project? : Option String) :
-    String :=
-  Bundle.render { producer := producer project?, entries := entries.qsort (·.1 < ·.1) }
+    IO String := do
+  return Bundle.render {
+    producer := producer project?, entries := entries.qsort (·.1 < ·.1), terms := ← Record.table }
 
 /-- Render every requested entry from `env`, except `@challenge` keys. -/
 def exportBundle (env : Environment) (root : System.FilePath) (s : Settings)
     (reqs : Array Request) (project? : Option String := none) : IO ExportResult := do
   let (entries, warnings) ← exportEntries env root s (reqs.filter (!·.key.endsWith challengeSuffix))
-  return { bundle := renderBundle entries project?, entries := entries.size, warnings }
+  return { bundle := ← renderBundle entries project?, entries := entries.size, warnings }
 
 /-- Render the `@challenge` keys: each challenge module is imported on its
 own, because it declares the same names as the solution (DESIGN §10.5). -/

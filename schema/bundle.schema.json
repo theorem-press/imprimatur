@@ -1,84 +1,306 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/theorem-press/imprimatur/schema/bundle.schema.json",
-  "title": "imprimatur bundle, schema 1 (DESIGN §8)",
-  "description": "Draft written in M0 from DESIGN §8; M1 settles it. Within a major version, fields are only added, so objects allow unknown properties.",
-  "type": "object",
-  "required": ["schema", "producer", "entries"],
-  "properties": {
-    "schema": { "const": "imprimatur-bundle/1" },
-    "producer": {
-      "type": "object",
-      "required": ["tool", "version"],
-      "properties": {
-        "tool": { "type": "string" },
-        "version": { "type": "string" },
-        "lean": { "type": "string", "pattern": "^v4\\." },
-        "project": { "type": "string" }
-      }
-    },
-    "checker": {
-      "description": "A verified checker's verdict on the development the entries are about: the import closure of `modules`, checked as one stream (DESIGN §7.8).",
-      "type": "object",
-      "required": ["tool", "verdict"],
-      "properties": {
-        "tool": { "type": "string" },
-        "verdict": { "enum": ["accepted", "rejected", "declined"] },
-        "modules": { "type": "array", "items": { "type": "string" } },
-        "report": { "type": "string" }
-      }
-    },
-    "entries": {
-      "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/entry" }
-    }
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/theorem-press/imprimatur/schema/bundle.schema.json",
+ "title": "imprimatur bundle, schema 1 (DESIGN §8)",
+ "description": "Draft written in M0 from DESIGN §8; M1 settles it. Within a major version, fields are only added, so objects allow unknown properties.",
+ "type": "object",
+ "required": [
+  "schema",
+  "producer",
+  "entries"
+ ],
+ "properties": {
+  "schema": {
+   "const": "imprimatur-bundle/1"
   },
-  "$defs": {
-    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-    "relativePath": {
-      "type": "string",
-      "not": { "pattern": "^(/|[A-Za-z]:|~)" }
+  "producer": {
+   "type": "object",
+   "required": [
+    "tool",
+    "version"
+   ],
+   "properties": {
+    "tool": {
+     "type": "string"
     },
-    "entry": {
-      "type": "object",
-      "required": ["kind", "decl", "views"],
-      "properties": {
-        "kind": {
-          "enum": ["theorem", "definition", "instance", "axiom", "opaque", "inductive",
-                   "constructor", "recursor", "quotient", "structure", "group",
-                   "challenge"]
-        },
-        "decl": { "type": "string" },
-        "source": {
-          "type": "object",
-          "required": ["path", "line"],
-          "properties": {
-            "path": { "$ref": "#/$defs/relativePath" },
-            "line": { "type": "integer", "minimum": 1 }
-          }
-        },
-        "doc": { "type": "string" },
-        "axioms": { "type": "array", "items": { "type": "string" } },
-        "sorry": { "type": "boolean" },
-        "cone": {
-          "type": "object",
-          "required": ["size", "untrusted"],
-          "properties": {
-            "size": { "type": "integer", "minimum": 0 },
-            "untrusted": { "type": "array", "items": { "type": "string" } }
-          }
-        },
-        "stmtHash": { "$ref": "#/$defs/hash" },
-        "sigHash": { "$ref": "#/$defs/hash" },
-        "macros": { "type": "array", "items": { "type": "string", "pattern": "^\\\\" } },
-        "views": { "type": "object", "additionalProperties": { "type": "string" } },
-        "errors": { "type": "object", "additionalProperties": { "type": "string" } },
-        "validation": {
-          "description": "For each view read back, the formulas in it that do not read back faithfully, an empty list when none; a view not read back has no entry (DESIGN §18.4).",
-          "type": "object",
-          "additionalProperties": { "type": "array", "items": { "type": "string" } }
-        }
-      }
+    "version": {
+     "type": "string"
+    },
+    "lean": {
+     "type": "string",
+     "pattern": "^v4\\."
+    },
+    "project": {
+     "type": "string"
     }
+   }
+  },
+  "checker": {
+   "description": "A verified checker's verdict on the development the entries are about: the import closure of `modules`, checked as one stream (DESIGN §7.8).",
+   "type": "object",
+   "required": [
+    "tool",
+    "verdict"
+   ],
+   "properties": {
+    "tool": {
+     "type": "string"
+    },
+    "verdict": {
+     "enum": [
+      "accepted",
+      "rejected",
+      "declined"
+     ]
+    },
+    "modules": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "report": {
+     "type": "string"
+    }
+   }
+  },
+  "entries": {
+   "type": "object",
+   "additionalProperties": {
+    "$ref": "#/$defs/entry"
+   }
+  },
+  "terms": {
+   "description": "The table of terms the entries' statements and formula records refer to (DESIGN §18.4, docs/verified-extraction.md): each a node, an array of scalars whose first element is its tag, and whose children are indices into this table. Universe levels: [\"0\"], [\"S\", l], [\"M\", l1, l2], [\"I\", l1, l2], [\"u\", name] (a parameter), [\"?u\", name] (a hole). Terms: [\"b\", i] (a bound variable), [\"v\", i] (the i-th variable of the formula's scope), [\"?\", name] (a hole), [\"sort\", l], [\"c\", name, l...] (a constant), [\"a\", f, x] (an application), [\"fun\", x, bi, t, b], [\"pi\", x, bi, t, b], [\"let\", x, t, v, b] (or \"have\" for a non-dependent let), [\"n\", k] (a natural number), [\"s\", str] (a string), [\"p\", struct, i, e] (a projection). A binder info bi is d, i, s or c (default, implicit, strict implicit, instance implicit).",
+   "type": "array",
+   "items": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": [
+      "string",
+      "integer"
+     ]
+    }
+   }
   }
+ },
+ "$defs": {
+  "hash": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{64}$"
+  },
+  "relativePath": {
+   "type": "string",
+   "not": {
+    "pattern": "^(/|[A-Za-z]:|~)"
+   }
+  },
+  "entry": {
+   "type": "object",
+   "required": [
+    "kind",
+    "decl",
+    "views"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "theorem",
+      "definition",
+      "instance",
+      "axiom",
+      "opaque",
+      "inductive",
+      "constructor",
+      "recursor",
+      "quotient",
+      "structure",
+      "group",
+      "challenge"
+     ]
+    },
+    "decl": {
+     "type": "string"
+    },
+    "source": {
+     "type": "object",
+     "required": [
+      "path",
+      "line"
+     ],
+     "properties": {
+      "path": {
+       "$ref": "#/$defs/relativePath"
+      },
+      "line": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    },
+    "doc": {
+     "type": "string"
+    },
+    "axioms": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "sorry": {
+     "type": "boolean"
+    },
+    "cone": {
+     "type": "object",
+     "required": [
+      "size",
+      "untrusted"
+     ],
+     "properties": {
+      "size": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "untrusted": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "stmtHash": {
+     "$ref": "#/$defs/hash"
+    },
+    "sigHash": {
+     "$ref": "#/$defs/hash"
+    },
+    "macros": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^\\\\"
+     }
+    },
+    "views": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "errors": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "validation": {
+     "description": "For each view read back, the formulas in it that do not read back faithfully, an empty list when none; a view not read back has no entry (DESIGN §18.4).",
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "stmt": {
+     "description": "The statement as a term of `terms`, when the key names one declaration: the type of the constant.",
+     "type": "integer",
+     "minimum": 0
+    },
+    "levels": {
+     "description": "The statement's universe parameters, in order.",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "formulas": {
+     "description": "For each view read back, what was recorded of each formula, in the order read (DESIGN §18.4): what `imprimatur audit` judges again.",
+     "type": "object",
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/formula"
+      }
+     }
+    }
+   }
+  },
+  "formula": {
+   "type": "object",
+   "required": [
+    "tex",
+    "verdict",
+    "part",
+    "normalised"
+   ],
+   "properties": {
+    "tex": {
+     "description": "The formula's TeX, as read back.",
+     "type": "string"
+    },
+    "explicit": {
+     "description": "How much of what the notation hides the text shows: 1, the casts of what is no numeral and the binders' types; 2, the numerals' casts too. Absent when 0.",
+     "type": "integer",
+     "minimum": 1
+    },
+    "verdict": {
+     "enum": [
+      "validated",
+      "misread",
+      "ambiguous",
+      "not validated",
+      "skipped"
+     ]
+    },
+    "scope": {
+     "description": "The variables in scope, outermost first: [name, type, bi] or, for a let, [name, type, bi, value], the type and value terms over the variables before.",
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4
+     }
+    },
+    "level_holes": {
+     "description": "The universe metavariables the denotation leaves open.",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "holes": {
+     "description": "The metavariables the denotation leaves open, each [name, type], a type mentioning only the holes before it.",
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+     }
+    },
+    "part": {
+     "description": "The term the formula was rendered from.",
+     "type": "integer",
+     "minimum": 0
+    },
+    "normalised": {
+     "description": "The term as the notation reads it: what the denotation must be definitionally equal to.",
+     "type": "integer",
+     "minimum": 0
+    },
+    "denotation": {
+     "description": "The one well-typed reading's denotation, when there is exactly one.",
+     "type": "integer",
+     "minimum": 0
+    },
+    "agrees": {
+     "description": "Lean's verdict: the denotation is definitionally equal to `normalised`, with reducible definitions and instances unfolded.",
+     "type": "boolean"
+    }
+   }
+  }
+ }
 }

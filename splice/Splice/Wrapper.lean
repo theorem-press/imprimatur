@@ -15,7 +15,10 @@ import Splice.ValidationLog
 extractor, then `apply`. `imprimatur check` and `imprimatur accept` do the
 same with `check` or `accept` instead of `apply`. `imprimatur show KEY`
 runs the extractor for one key and prints its renderings, writing nothing.
-Every other command is the splicer's.
+`imprimatur audit` runs the extractor on the last bundle in audit mode,
+which judges again, in the development, what the bundle records of Lean's
+verdicts on each formula (DESIGN §18.4, docs/verified-extraction.md), and
+writes nothing. Every other command is the splicer's.
 
 With `[trust].checker` set, the verified checker runs alongside the
 extractor, on the same modules, and its verdict is written into the bundle
@@ -52,6 +55,7 @@ def usage : String :=
        imprimatur [--config FILE] check [--timing] [--log] [--no-checker] [--no-install] [check options]
        imprimatur [--config FILE] accept KEY... | --all
        imprimatur [--config FILE] show KEY [--view VIEW]... [--timing] [--log] [--no-checker] [--no-install]
+       imprimatur [--config FILE] audit [--no-install]   (judge again what .imprimatur/bundle.json records)
        imprimatur toolchain install VERSION   (external mode; build does it when none is cached)
        imprimatur [--config FILE] scan|apply|check|strip|migrate-slots ...  (see imprimatur-splice --help)"
 
@@ -192,6 +196,70 @@ def logSummary (root : System.FilePath) (a : Args) : IO String := do
   let text ← if ← (root / logFile).pathExists then IO.FS.readFile (root / logFile) else pure ""
   return ValidationLog.summary text logFile
 
+/-- External mode's extractor (DESIGN §6.3 A): the one cached for the host's
+toolchain, built now if there is none, or built again if it was built from
+other sources than this imprimatur's (#86), unless `--no-install`; announced
+on stderr at once, since it takes a while. None in the other modes. -/
+def externalExtractor (cfg : Config) (leanDir : System.FilePath) (a : Args) :
+    ExceptT String IO (Option System.FilePath) := do
+  unless cfg.mode == "external" do return none
+  let tcFile := leanDir / "lean-toolchain"
+  unless ← tcFile.pathExists do throw s!"{cfg.leanProject} has no lean-toolchain file"
+  let version := toolchainVersion (← IO.FS.readFile tcFile)
+  let exe ← cachedExtractor version
+  let install := s!"imprimatur toolchain install {version}"
+  if !(← exe.pathExists) then
+    if a.noInstall then throw s!"no extractor for Lean {version}; run: {install}"
+    IO.eprintln s!"imprimatur: no extractor for Lean {version}; building one in \
+      {← (cacheDir : IO _)}, once per version ({install} does it ahead of time)"
+    IO.eprint (← installToolchain version)
+  else if ← extractorStale version then
+    if a.noInstall then
+      IO.eprintln s!"imprimatur: warning: the extractor for Lean {version} was built from other \
+        sources than this imprimatur; run: {install}"
+    else
+      IO.eprintln s!"imprimatur: the extractor for Lean {version} was built from other sources \
+        than this imprimatur; rebuilding it in {← (cacheDir : IO _)}"
+      IO.eprint (← installToolchain version)
+  return some exe
+
+/-- `imprimatur audit`: run the extractor in audit mode on the last bundle,
+`.imprimatur/bundle.json`, which judges again in the development what the
+bundle records of Lean's verdicts on each formula, and prints what
+disagrees (DESIGN §18.4, docs/verified-extraction.md, phase B). Nothing is
+written but the requests, which carry the settings. The exit code is the
+extractor's: 1 when anything disagrees. -/
+def runAudit (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × String) := do
+  let cfgFile := a.config.getD "imprimatur.toml"
+  let cfgText ← (IO.FS.readFile (root / cfgFile) : IO String)
+  let cfg ← match Config.parse cfgText with
+    | .ok c => pure c
+    | .error e => throw s!"{cfgFile}: {e}"
+  let doc ← (Doc.loadIO cfg root : IO Doc)
+  if cfg.imports.isEmpty && doc.manifests.all (·.solutionModule.isNone) then
+    throw s!"{cfgFile}: set imports, the Lean modules to read declarations from"
+  if hasErrors doc.diags then
+    return (1, "\n".intercalate (doc.diags.map (·.render)).toList ++ "\n")
+  let work := root / ".imprimatur"
+  IO.FS.createDirAll work
+  let workAbs ← IO.FS.realPath work
+  let bundle := workAbs / "bundle.json"
+  unless ← bundle.pathExists do
+    throw "no bundle to audit at .imprimatur/bundle.json: run imprimatur build or check first"
+  let reqs := workAbs / "requests.json"
+  writeAtomic reqs (requests doc none)
+  let leanDir := root / cfg.leanProject
+  unless ← leanDir.pathExists do throw s!"lean_project {cfg.leanProject} does not exist"
+  let external ← externalExtractor cfg leanDir a
+  let args := #["--requests", reqs.toString, "--audit", bundle.toString,
+    "--base", (← IO.FS.realPath root).toString]
+  let lakeArgs := match external with
+    | some exe => #["env", exe.toString] ++ args
+    | none => #["exe", "imprimatur-export"] ++ args
+  let out ← IO.Process.output { cmd := "lake", args := lakeArgs, cwd := leanDir }
+  let code : UInt32 := if out.exitCode == 0 then 0 else if out.exitCode == 1 then 1 else 2
+  return (code, out.stdout ++ (if out.stderr.isEmpty then "" else out.stderr))
+
 /-- Load the document, write requests (all of the document's, or `only`
 one key's), and run the extractor. Returns the bundle's path relative to
 `root`, and the extractor's warnings; or, if the document has errors, those
@@ -232,32 +300,9 @@ def runExport (root : System.FilePath) (a : Args) (only : Option (String × Arra
   writeAtomic reqs (requests doc only)
   let leanDir := root / cfg.leanProject
   unless ← leanDir.pathExists do throw s!"lean_project {cfg.leanProject} does not exist"
-  -- External mode's extractor (DESIGN §6.3 A): the one cached for the host's
-  -- toolchain, built now if there is none, or built again if it was built
-  -- from other sources than this imprimatur's (#86), unless `--no-install`.
   -- Before the export phase is timed, so that a first run's build does not
-  -- count as export; and announced on stderr at once, since it takes a while.
-  let external : Option System.FilePath ← if cfg.mode == "external" then do
-      let tcFile := leanDir / "lean-toolchain"
-      unless ← tcFile.pathExists do throw s!"{cfg.leanProject} has no lean-toolchain file"
-      let version := toolchainVersion (← IO.FS.readFile tcFile)
-      let exe ← cachedExtractor version
-      let install := s!"imprimatur toolchain install {version}"
-      if !(← exe.pathExists) then
-        if a.noInstall then throw s!"no extractor for Lean {version}; run: {install}"
-        IO.eprintln s!"imprimatur: no extractor for Lean {version}; building one in \
-          {← (cacheDir : IO _)}, once per version ({install} does it ahead of time)"
-        IO.eprint (← installToolchain version)
-      else if ← extractorStale version then
-        if a.noInstall then
-          IO.eprintln s!"imprimatur: warning: the extractor for Lean {version} was built from other \
-            sources than this imprimatur; run: {install}"
-        else
-          IO.eprintln s!"imprimatur: the extractor for Lean {version} was built from other sources \
-            than this imprimatur; rebuilding it in {← (cacheDir : IO _)}"
-          IO.eprint (← installToolchain version)
-      pure (some exe)
-    else pure none
+  -- count as export.
+  let external ← externalExtractor cfg leanDir a
   let exportArgs := #["--requests", reqs.toString, "--out", bundle.toString,
     "--base", (← IO.FS.realPath root).toString]
   let tExport ← IO.monoMsNow
@@ -395,6 +440,12 @@ def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) :=
     else if a.command == "build" || ((a.command == "check" || a.command == "accept") && a.bundle.isNone) then
       try
         match ← (flow root a).run with
+        | .ok r => return r
+        | .error e => return (2, s!"error: {e}\n")
+      catch e => return (2, s!"error: {e}\n")
+    else if a.command == "audit" then
+      try
+        match ← (runAudit root a).run with
         | .ok r => return r
         | .error e => return (2, s!"error: {e}\n")
       catch e => return (2, s!"error: {e}\n")

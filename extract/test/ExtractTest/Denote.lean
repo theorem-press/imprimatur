@@ -154,11 +154,65 @@ unsafe def cases (env : Environment) : IO (Array (String × Bool)) := runMeta en
       return out
     return out ++ more
 
+/-- Terms interned into the bundle's table and decoded again are the terms
+they were (`Imprimatur.Record`, `Imprimatur.Audit`): closed terms, terms
+over a scope, a `let`, a literal, a projection, a universe parameter, and
+a hole with its type. -/
+unsafe def codec (env : Environment) : IO (Array (String × Bool)) := runMeta env do
+  Record.reset
+  let nat := mkConst ``Nat
+  let u := Level.param `u
+  let samples : Array (String × Expr) := #[
+    ("extract/record/round-trip/app", mkAppN (mkConst ``Nat.add) #[mkNatLit 1, mkNatLit 2]),
+    ("extract/record/round-trip/lambda", .lam `x nat (mkAppN (mkConst ``Nat.succ) #[.bvar 0]) .default),
+    ("extract/record/round-trip/pi-implicit",
+      .forallE `α (.sort (.succ u)) (.forallE `a (.bvar 0) (.bvar 1) .instImplicit) .implicit),
+    ("extract/record/round-trip/let", .letE `y nat (mkNatLit 3) (mkAppN (mkConst ``Nat.add) #[.bvar 0, .bvar 0]) false),
+    ("extract/record/round-trip/have", .letE `y nat (mkNatLit 3) (mkAppN (mkConst ``Nat.add) #[.bvar 0, .bvar 0]) true),
+    ("extract/record/round-trip/string", .lit (.strVal "a \"quoted\" string")),
+    ("extract/record/round-trip/proj",
+      .proj ``_root_.Prod 0 (mkAppN (mkConst ``_root_.Prod.mk [.zero, .zero]) #[nat, nat, mkNatLit 1, mkNatLit 2])),
+    ("extract/record/round-trip/const-levels", mkConst ``List.nil [.max u .zero])]
+  let mut out := #[]
+  for (name, e) in samples do
+    let (i, _) ← (Record.term e).run {}
+    let memo ← IO.mkRef {}
+    let e' ← Audit.term { terms := ← Record.table } memo i
+    out := out.push (name, e.equal e')
+  -- Over a scope: a formula with free variables, recorded as its binders.
+  let inScope ← withLocalDeclD `a nat fun a => withLocalDecl `b .implicit nat fun b => do
+    let e := mkAppN (mkConst ``Nat.add) #[a, b]
+    let (f, _) ← (do
+        let scope ← Record.scope
+        let t ← Record.term e
+        pure (scope, t) : Record.InternM _).run {}
+    let (scope, t) := f
+    let memo ← IO.mkRef {}
+    let back ← Audit.withScope { terms := ← Record.table } memo scope.toList fun c => do
+      let e' ← Audit.term c memo t
+      -- The decoded term is over the audit's own variables: compare abstracted.
+      return (← mkLambdaFVars c.fvars e').equal (← mkLambdaFVars #[a, b] e)
+    return back && scope.size == 2 && scope[1]!.bi == "i"
+  out := out.push ("extract/record/scope", inScope)
+  -- A hole: recorded with its type, decoded as a fresh metavariable of it.
+  let m ← mkFreshExprMVar nat
+  let (i, l) ← (Record.term (mkAppN (mkConst ``Nat.succ) #[m])).run {}
+  let memo ← IO.mkRef {}
+  let mut c : Audit.Ctx := { terms := ← Record.table }
+  for (n, t) in l.holes do
+    c := { c with holes := c.holes.insert n (← mkFreshExprMVar (← Audit.term c memo t)) }
+  let e' ← Audit.term c memo i
+  out := out.push ("extract/record/hole", l.holes.size == 1 && e'.isApp && e'.appArg!.isMVar &&
+    (← inferType e'.appArg!).equal nat)
+  return out
+
 /-- All the denotation tests. -/
 unsafe def tests : TestM Unit := group "denote" do
   initSearchPath (← findSysroot)
   let env ← Compat.importPrivate #[`Init]
   for (name, ok) in ← cases env do
+    check name ok
+  for (name, ok) in ← codec env do
     check name ok
 
 end ExtractTest.DenoteTests

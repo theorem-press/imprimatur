@@ -17,6 +17,7 @@
         "line": 11,
         "path": "Manifests/Solution.lean"
       },
+      "stmt": 31,
       "stmtHash": "dfaa326e1653f830e5c1c89e0109d65cf3c974efe73293cbb9cbbedd22b0dc59",
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{IsEven} (\\LeanBound{n} : \\LeanConst{Nat}) : \\LeanSort{Prop}}",
@@ -40,6 +41,7 @@
         "line": 20,
         "path": "Manifests/Solution.lean"
       },
+      "stmt": 30,
       "stmtHash": "e336700b3d061020ebf2060fcebd87cf730ea8876cf0485f02cab204edf17375",
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{classical} (\\LeanBound{p} : \\LeanSort{Prop}) : \\LeanBound{p} ∨ ¬\\LeanBound{p}}",
@@ -63,6 +65,7 @@
         "line": 14,
         "path": "Manifests/Solution.lean"
       },
+      "stmt": 23,
       "stmtHash": "07538357e68811f85eb98410baf65c5412e93764dc2ce0521f0c6e289396fd96",
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{main} (\\LeanBound{n} : \\LeanConst{Nat}) : \\LeanConst{IsEven} (\\LeanNumber{2} * \\LeanBound{n})}",
@@ -75,5 +78,39 @@
     "tool": "imprimatur-export",
     "version": "0.0.0"
   },
-  "schema": "imprimatur-bundle/1"
+  "schema": "imprimatur-bundle/1",
+  "terms": [
+    ["c", "Nat"],
+    ["c", "Cat.IsEven"],
+    ["0"],
+    ["c", "HMul.hMul", 2, 2, 2],
+    ["a", 3, 0],
+    ["a", 4, 0],
+    ["a", 5, 0],
+    ["c", "instHMul", 2],
+    ["a", 7, 0],
+    ["c", "instMulNat"],
+    ["a", 8, 9],
+    ["a", 6, 10],
+    ["c", "OfNat.ofNat", 2],
+    ["a", 12, 0],
+    ["n", 2],
+    ["a", 13, 14],
+    ["c", "instOfNatNat"],
+    ["a", 16, 14],
+    ["a", 15, 17],
+    ["a", 11, 18],
+    ["b", 0],
+    ["a", 19, 20],
+    ["a", 1, 21],
+    ["pi", "n", "d", 0, 22],
+    ["sort", 2],
+    ["c", "Or"],
+    ["a", 25, 20],
+    ["c", "Not"],
+    ["a", 27, 20],
+    ["a", 26, 28],
+    ["pi", "p", "d", 24, 29],
+    ["pi", "n", "d", 0, 24]
+  ]
 }

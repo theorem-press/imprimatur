@@ -10,6 +10,12 @@ import Imprimatur
 The extractor's command line (DESIGN §12):
 
     imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME]
+    imprimatur-export --requests requests.json --audit bundle.json [--base DIR]
+
+With `--audit`, nothing is exported: the bundle is read, and what it
+records of Lean's judgements is judged again in the development
+(`Imprimatur.Audit`, docs/verified-extraction.md); the exit code is 1 when
+anything disagrees.
 
 Notation files named in the requests are relative to `--base`, the directory
 of `imprimatur.toml`. It runs in the Lean project, under `lake env` or `lake exe`, so that the
@@ -22,6 +28,7 @@ open Imprimatur
 /-- The usage message. -/
 def usage : String :=
   "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose]\n\
+   \x20      imprimatur-export --requests requests.json --audit bundle.json [--base DIR]\n\
    \x20      imprimatur-export --version"
 
 /-- Parse `--flag value` pairs. -/
@@ -35,7 +42,8 @@ unsafe def main (args : List String) : IO UInt32 := do
   if args == ["--version"] then
     IO.println s!"imprimatur-export {version} (Lean {leanVersion})"
     return 0
-  let (some reqPath, some outPath) := (flag args "--requests", flag args "--out")
+  let audit := flag args "--audit"
+  let (some reqPath, some outPath) := (flag args "--requests", (flag args "--out").orElse fun _ => audit)
     | IO.eprintln usage; return 2
   let text ← match ← (IO.FS.readFile reqPath).toBaseIO with
     | .ok t => pure t
@@ -49,6 +57,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   -- IMPRIMATUR_TIMING=FILE logs where the time goes (`Imprimatur.Timing`).
   Timing.start
   ValidationLog.start
+  Record.reset
   let tStart ← IO.monoMsNow
   -- The host's search path (from `lake env`), then this program's own library,
   -- which a notation module may import (external mode, DESIGN §6.3 A). The
@@ -79,6 +88,23 @@ unsafe def main (args : List String) : IO UInt32 := do
     else Compat.elaborateNotation (settings.notationFiles.map fun f => base / System.FilePath.mk f) settings.imports
       (names := settings.notationFiles)
   let tLoad ← IO.monoMsNow
+  -- `--audit`: judge again what the bundle recorded, in this environment.
+  if let some bundlePath := audit then
+    let env ← match ← load.toBaseIO with
+      | .ok env => pure env
+      | .error e =>
+        IO.eprintln s!"imprimatur-export: cannot import {settings.imports}: {e}\n\
+          (is the Lean project built? run `lake build` in it)"
+        return (1 : UInt32)
+    let text ← match ← (IO.FS.readFile bundlePath).toBaseIO with
+      | .ok t => pure t
+      | .error e => IO.eprintln s!"imprimatur-export: cannot read {bundlePath}: {e}"; return (2 : UInt32)
+    let b ← match Bundle.parse text with
+      | .ok b => pure b
+      | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
+    let r ← Audit.run env b settings.maxHeartbeats
+    IO.print r.render
+    return if r.problems.isEmpty then 0 else 1
   let (entries, warnings) ← match ← load.toBaseIO with
     | .ok env =>
       Timing.event "load" ((← IO.monoMsNow) - tLoad)
@@ -99,7 +125,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   let all := entries ++ chEntries
   let tWrite ← IO.monoMsNow
   let tmp := outPath ++ ".imprimatur-tmp"
-  IO.FS.writeFile tmp (renderBundle all (flag args "--project"))
+  IO.FS.writeFile tmp (← renderBundle all (flag args "--project"))
   IO.FS.rename tmp outPath
   Timing.event "write" ((← IO.monoMsNow) - tWrite) [("entries", Lean.toJson all.size)]
   Timing.event "extractor" ((← IO.monoMsNow) - tStart)

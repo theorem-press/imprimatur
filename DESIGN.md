@@ -748,6 +748,17 @@ and cone are theirs, united.
 - **Schema evolution.** Changes within a major version only add fields. A
   view that fails to render is recorded under `errors.<view>`, and is an
   error only if a block asks for that view.
+- **Terms.** The bundle also records, for the audit (§18.4,
+  docs/verified-extraction.md), what Lean judged: a table of terms,
+  `terms`, Lean's `Expr` as data with children by index, so that a shared
+  subterm is written once; each entry's statement as a term, `stmt`, with
+  its universe parameters, `levels`; and for each view read back, under
+  `formulas`, a record per formula: its TeX, the term it was rendered from
+  (`part`), that term as the notation reads it (`normalised`), the one
+  well-typed reading's denotation when there is one, and Lean's verdict on
+  the two (`agrees`), with the variables in scope and the holes the
+  denotation leaves open. A bundle from an extractor before these fields
+  has none of them, and the audit says so.
 
 ## 9. TeX syntax
 
@@ -1095,10 +1106,12 @@ repository URL.
 | `imprimatur check [--profile p] [--diff] [--check-fail-msg m] [--keep-stale] [--no-checker] [--no-install]` | the checks in §10.3 |
 | `imprimatur accept <key>… \| --all` | record the current statement hash in `\leancheck` |
 | `imprimatur show <key> [--view v]…` | print one key's renderings and their validation problems, writing nothing; for working on notation |
+| `imprimatur audit [--no-install]` | judge again, in the development, what the last bundle records of Lean's verdicts on each formula read back, and that each recorded statement is its constant's type (§18.4); print what disagrees; exit 1 if anything does |
 | `imprimatur strip -o dir` | write a copy with the markers removed |
 | `imprimatur migrate-slots` | rewrite slots declared by position into `\leanslot` form (§9.5) |
 | `imprimatur-splice scan\|apply\|check\|strip\|migrate-slots\|accept` | the splicer on its own |
 | `imprimatur-export --requests r.json --out b.json` | the extractor on its own |
+| `imprimatur-export --requests r.json --audit b.json` | the audit on its own |
 
 Planned for M6:
 
@@ -1450,6 +1463,25 @@ validated and found clean from one never read back, `lean`, `meta`, or any
 under `validate = false`, which has none). `imprimatur check` reports each
 problem in a typeset block as a warning, `unfaithful-rendering`, where the
 block is.
+
+**What the bundle records, and the audit.** The check rests on two of
+Lean's judgements: that the one reading's denotation has the formula's
+type, and that it is definitionally equal to the formula as the notation
+reads it, with reducible definitions and instances unfolded. The bundle
+records what they were asked of (§8, `terms`, `formulas`): for each
+formula, the term it was rendered from, that term as read, the denotation,
+and the verdict, each a term of the bundle's table, closed over the
+variables in scope, with the metavariables the denotation leaves open as
+named holes with their types; and for each entry, its statement as a term.
+`imprimatur audit` (§12) loads the development, decodes the terms, and
+asks Lean again: that each recorded statement is the type of the constant
+its key names, and that each denotation has its formula's type and is
+definitionally equal to the formula exactly when the bundle says so. What
+disagrees is printed, and the end-to-end tests run the audit on every
+example. The audit is the residue of the end-to-end theorem made
+inspectable before the proofs (docs/verified-extraction.md, phase B): a
+reader who trusts Lean and reads the audit has what the theorem will give,
+less the proof that the extractor's bundle is the model's.
 
 - **The grammar** is `G_N` over TeX tokens: a production for each rule, with
   its holes at the precedences the emitter gives them; the built-in forms

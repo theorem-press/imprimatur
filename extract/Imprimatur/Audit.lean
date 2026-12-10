@@ -1,0 +1,230 @@
+/-
+Copyright (c) 2026 The imprimatur authors.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Lean
+import Imprimatur.Bundle
+import Imprimatur.Record
+
+/-!
+# The audit (`imprimatur audit`)
+
+A bundle records what Lean judged of each formula read back: the term the
+formula was rendered from, that term as the notation reads it, the one
+well-typed reading's denotation, and whether the two are definitionally
+equal (`Imprimatur.Record`, docs/verified-extraction.md, phase B). The
+audit loads the development the bundle is about, decodes the terms from
+the bundle's table, and asks Lean again: that each entry's recorded
+statement is the type of the constant the key names, that each
+denotation has the formula's type, and that it is definitionally equal to
+the formula as read, with reducible definitions and instances unfolded,
+exactly when the bundle says so. What disagrees is reported. A reader
+who trusts Lean and reads the audit has what the end-to-end theorem will
+give, less the adequacy proof.
+-/
+
+namespace Imprimatur.Audit
+
+open Lean Meta
+
+/-- What the audit found. -/
+structure Report where
+  /-- Entries examined. -/
+  entries : Nat := 0
+  /-- Statements compared with the environment's. -/
+  statements : Nat := 0
+  /-- Formula records read. -/
+  recorded : Nat := 0
+  /-- Formulas whose denotation was judged again. -/
+  judged : Nat := 0
+  /-- What disagrees with the bundle, or could not be checked. -/
+  problems : Array String := #[]
+  /-- Entries passed over, and why. -/
+  skipped : Array String := #[]
+
+/-- A formula's decoding: the table, its scope's variables, its holes. -/
+structure Ctx where
+  /-- The bundle's table. -/
+  terms : Array Node
+  /-- The scope's variables, by position. -/
+  fvars : Array Expr := #[]
+  /-- The holes, by name. -/
+  holes : Std.HashMap String Expr := {}
+  /-- The universe holes, by name. -/
+  levelHoles : Std.HashMap String Level := {}
+
+/-- An expression without its metadata nodes, which the table does not
+record: they annotate elaboration and are no part of a term's meaning. -/
+partial def stripMData (e : Expr) : Expr :=
+  e.replace fun
+    | .mdata _ b => some (stripMData b)
+    | _ => none
+
+/-- The node at an index. -/
+def node (c : Ctx) (i : Nat) : MetaM Node := do
+  let some n := c.terms[i]? | throwError "term {i} is not in the bundle's table of {c.terms.size}"
+  return n
+
+/-- A universe level from the table. -/
+partial def level (c : Ctx) (i : Nat) : MetaM Level := do
+  match ← node c i with
+  | .lzero => pure .zero
+  | .lsucc l => .succ <$> level c l
+  | .lmax a b => return .max (← level c a) (← level c b)
+  | .limax a b => return .imax (← level c a) (← level c b)
+  | .lparam n => pure (.param (nameOfString n))
+  | .lhole n =>
+    let some l := c.levelHoles[n]? | throwError "the universe hole {n} is not declared"
+    pure l
+  | _ => throwError "term {i} is not a universe level"
+
+/-- A term from the table, in a scope. The memo is one per scope: a node
+decodes to one expression wherever it occurs. -/
+partial def term (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr)) (i : Nat) : MetaM Expr := do
+  if let some e := (← memo.get)[i]? then return e
+  let e ← match ← node c i with
+    | .bvar k => pure (.bvar k)
+    | .fvar k =>
+      let some f := c.fvars[k]? | throwError "variable {k} is not in the formula's scope"
+      pure f
+    | .hole n =>
+      let some m := c.holes[n]? | throwError "the hole {n} is not declared"
+      pure m
+    | .sort l => .sort <$> level c l
+    | .const n ls => return .const (nameOfString n) (← ls.toList.mapM (level c))
+    | .app f a => return .app (← term c memo f) (← term c memo a)
+    | .lam x bi t b =>
+      return .lam (nameOfString x) (← term c memo t) (← term c memo b) (Record.binderInfoOf bi)
+    | .pi x bi t b =>
+      return .forallE (nameOfString x) (← term c memo t) (← term c memo b) (Record.binderInfoOf bi)
+    | .letE x t v b nonDep =>
+      return .letE (nameOfString x) (← term c memo t) (← term c memo v) (← term c memo b) nonDep
+    | .natLit k => pure (.lit (.natVal k))
+    | .strLit s => pure (.lit (.strVal s))
+    | .proj s k e => return .proj (nameOfString s) k (← term c memo e)
+    | _ => throwError "term {i} is a universe level, not a term"
+  memo.modify (·.insert i e)
+  return e
+
+/-- Open a formula's scope, one variable at a time, and run `k` with the
+context that names them. -/
+partial def withScope {α : Type} (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr)) (bs : List Binder)
+    (k : Ctx → MetaM α) : MetaM α :=
+  match bs with
+  | [] => k c
+  | b :: rest => do
+    let t ← term c memo b.type
+    let n := nameOfString b.name
+    match b.value with
+    | some v =>
+      let v ← term c memo v
+      withLetDecl n t v fun x => withScope { c with fvars := c.fvars.push x } memo rest k
+    | none =>
+      withLocalDecl n (Record.binderInfoOf b.bi) t fun x =>
+        withScope { c with fvars := c.fvars.push x } memo rest k
+
+/-- Judge one formula again: in its scope, with fresh metavariables for its
+holes, the denotation has the formula's type, and is definitionally equal
+to the formula as read exactly when the bundle says so. Returns the
+problems, and whether a denotation was judged. -/
+def formula (terms : Array Node) (key view : String) (f : Formula) : MetaM (Array String × Bool) := do
+  let memo ← IO.mkRef {}
+  let at_ := s!"{key} ({view}): ${f.tex}$"
+  try
+    withScope { terms } memo f.scope.toList fun c => do
+      let mut c := c
+      for n in f.levelHoles do
+        c := { c with levelHoles := c.levelHoles.insert n (← mkFreshLevelMVar) }
+      for (n, t) in f.holes do
+        let ty ← term c memo t
+        c := { c with holes := c.holes.insert n (← mkFreshExprMVar ty) }
+      let normalised ← term c memo f.normalised
+      let τ ← inferType normalised
+      let mut problems := #[]
+      match f.denotation with
+      | none =>
+        if f.verdict == "validated" then
+          problems := problems.push s!"{at_} is recorded as validated, with no denotation"
+        return (problems, false)
+      | some di =>
+        let den ← term c memo di
+        let typed ← try
+            check den
+            isDefEq (← inferType den) τ
+          catch _ => pure false
+        unless typed do
+          problems := problems.push s!"{at_}: the denotation is not of the formula's type"
+        let agrees ← try withReducibleAndInstances (isDefEq den normalised) catch _ => pure false
+        if agrees != f.agrees then
+          problems := problems.push s!"{at_}: the bundle says the denotation \
+            {if f.agrees then "is" else "is not"} definitionally equal to the formula; Lean says it \
+            {if agrees then "is" else "is not"}"
+        if f.verdict == "validated" && !(typed && f.agrees) then
+          problems := problems.push s!"{at_} is recorded as validated, but not as well typed and agreeing"
+        return (problems, true)
+  catch e => return (#[s!"{at_} could not be decoded: {← e.toMessageData.toString}"], false)
+
+/-- Audit one entry: its statement against the environment's, and each
+formula recorded for it. -/
+def entry (terms : Array Node) (key : String) (e : Entry (Image TeX) Verdict) :
+    MetaM (Report → Report) := do
+  let mut problems := #[]
+  let mut statements := 0
+  let mut recorded := 0
+  let mut judged := 0
+  if let some si := e.statement.stmt then
+    let memo ← IO.mkRef {}
+    let name := e.decl.name.toName
+    match (← getEnv).find? name with
+    | none => problems := problems.push s!"{key}: the environment has no constant {e.decl.name}"
+    | some ci =>
+      try
+        let t ← term { terms } memo si
+        statements := statements + 1
+        unless stripMData ci.type == t do
+          problems := problems.push s!"{key}: the statement recorded is not the type of {e.decl.name}: \
+            {← ppExpr t} against {← ppExpr ci.type}"
+        unless ci.levelParams.toArray.map nameToString == e.statement.levels do
+          problems := problems.push s!"{key}: the universe parameters recorded, {e.statement.levels}, \
+            are not {e.decl.name}'s, {ci.levelParams}"
+      catch ex => problems := problems.push s!"{key}: the statement could not be decoded: {← ex.toMessageData.toString}"
+  for (view, fs) in e.statement.formulas do
+    for f in fs do
+      recorded := recorded + 1
+      let (ps, j) ← formula terms key view f
+      problems := problems ++ ps
+      if j then judged := judged + 1
+  return fun r => { r with entries := r.entries + 1, statements := r.statements + statements,
+                           recorded := r.recorded + recorded, judged := r.judged + judged,
+                           problems := r.problems ++ problems }
+
+/-- Audit a bundle against an environment. The core context is the
+export's, with its heartbeat limit per entry. -/
+def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Nat := 1000000) :
+    IO Report := do
+  let options := Lean.maxHeartbeats.set ({} : Options) maxHeartbeats
+  let coreCtx : Core.Context := {
+    fileName := "<imprimatur-audit>", fileMap := default, maxHeartbeats := maxHeartbeats * 1000, options }
+  let mut r : Report := {}
+  if b.terms.isEmpty then
+    return { r with problems := #["the bundle records no terms: rebuild it with this imprimatur \
+      (imprimatur build or check), then audit it"] }
+  for (key, e) in b.entries do
+    if e.decl.kind == .challenge then
+      r := { r with skipped := r.skipped.push s!"{key}: a challenge, exported from its own environment" }
+      continue
+    let act : CoreM (Report → Report) := (entry b.terms key e).run' {} {}
+    match ← (act.toIO coreCtx { env }).toBaseIO with
+    | .ok (f, _) => r := f r
+    | .error ex => r := { r with entries := r.entries + 1, problems := r.problems.push s!"{key}: {ex}" }
+  return r
+
+/-- The report, as `imprimatur audit` prints it: each problem, then one
+line of counts. -/
+def Report.render (r : Report) : String :=
+  String.join (r.problems.toList.map (· ++ "\n")) ++
+  String.join (r.skipped.toList.map fun s => s!"skipped: {s}\n") ++
+  s!"audit: {r.entries} entries, {r.statements} statements, {r.recorded} formulas recorded, \
+     {r.judged} judged again, {r.problems.size} disagree\n"
+
+end Imprimatur.Audit

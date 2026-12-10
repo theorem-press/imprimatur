@@ -26,6 +26,17 @@ def testTeX : TestM Unit := group "tex" do
   checkEq "extract/markdown/unclosed" (TeX.markdown "a `b and *c") "a `b and *c"
   check "extract/tex/balanced" (TeX.balanced "{a\\}b}" && !TeX.balanced "}{" && !TeX.balanced "{")
 
+/-- The names of the bundle's table read back as they were written. -/
+def testNames : TestM Unit := group "names" do
+  let names : Array Name := #[`Nat.add, `x, .anonymous, Name.mkStr (Name.mkStr .anonymous "a.b") "c",
+    Name.mkNum (Name.mkStr .anonymous "_private") 0, Name.mkStr .anonymous "1",
+    Name.mkStr (Name.mkNum (Name.mkStr .anonymous "Foo") 12) "", `«term_+_»]
+  check "extract/names/round-trip" (names.all fun n => nameOfString (nameToString n) == n)
+    (toString (names.filter fun n => nameOfString (nameToString n) != n))
+  checkEq "extract/names/plain" (nameToString `Nat.add) "Nat.add"
+  checkEq "extract/names/numeric-component" (nameToString (Name.mkNum (Name.mkStr .anonymous "p") 3)) "p.3"
+  checkEq "extract/names/escaped-digits" (nameToString (Name.mkStr .anonymous "3")) "«3»"
+
 /-- Tokens of printed Lean. -/
 def testTokens : TestM Unit := group "tokens" do
   let toks := Views.tokenize "  ∀ (x : Nat.succ 0), «weird name».y = \"s\\\"t\" ∧ h.1"
@@ -84,6 +95,7 @@ def testLayout : TestM Unit := group "layout" do
 def tests : TestM Unit := do
   testLayout
   testTeX
+  testNames
   testTokens
   testJson
   testSource

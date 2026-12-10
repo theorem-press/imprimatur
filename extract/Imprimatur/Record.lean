@@ -1,0 +1,219 @@
+/-
+Copyright (c) 2026 The imprimatur authors.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Lean
+import Imprimatur.Bundle
+
+/-!
+# Recording terms for the audit
+
+The bundle records what Lean judged, as terms of a table the bundle
+carries (`Imprimatur.Node`, docs/verified-extraction.md, phase B): each
+entry's statement, and for each formula read back, the term it was
+rendered from, that term as the notation reads it, and the one well-typed
+reading's denotation, with the verdicts. `imprimatur audit`
+(`Imprimatur.Audit`) decodes them and asks Lean again.
+
+The table is one per export (`tableRef`): a node is added once, so a
+subterm several terms share is written once, and a closed subterm
+interned for one formula is found again for the next. A term with free
+variables or holes is interned in a formula's `Local` state: its free
+variables are the local context's declarations, by position, and a
+metavariable it leaves open is a named hole, recorded with its type.
+-/
+
+namespace Imprimatur.Record
+
+open Lean Meta
+
+/-- An expression as a key of a memo: equal when the same term, binder
+names and annotations included (`Expr.equal`), not up to α. -/
+structure Key where
+  /-- The expression. -/
+  e : Expr
+
+instance : BEq Key := ⟨fun a b => a.e.equal b.e⟩
+instance : Hashable Key := ⟨fun k => k.e.hash⟩
+
+/-- The table being built: its nodes, each's index, and the index of
+each closed term interned so far. -/
+structure Table where
+  /-- The nodes, in the order added. -/
+  nodes : Array Node := #[]
+  /-- Each node's index. -/
+  index : Std.HashMap Node Nat := {}
+  /-- Closed terms interned, which no formula's scope affects. -/
+  closed : Std.HashMap Key Nat := {}
+  deriving Inhabited
+
+/-- The table of this export. -/
+initialize tableRef : IO.Ref Table ← IO.mkRef {}
+
+/-- The formulas recorded while a view was rendered, until `takeFormulas`. -/
+initialize pendingRef : IO.Ref (Array Formula) ← IO.mkRef #[]
+
+/-- The views' formulas recorded while an entry was rendered, until `takeViews`. -/
+initialize viewsRef : IO.Ref (Array (String × Array Formula)) ← IO.mkRef #[]
+
+/-- Forget the table and what was recorded: an export is starting. -/
+def reset : IO Unit := do
+  tableRef.set {}
+  pendingRef.set #[]
+  viewsRef.set #[]
+
+/-- The table's nodes, for the bundle. -/
+def table : IO (Array Node) := return (← tableRef.get).nodes
+
+/-- The formulas recorded since the last take. -/
+def takeFormulas : IO (Array Formula) := pendingRef.modifyGet fun fs => (fs, #[])
+
+/-- The views recorded since the last take. -/
+def takeViews : IO (Array (String × Array Formula)) := viewsRef.modifyGet fun vs => (vs, #[])
+
+/-- A view's formulas, recorded for the entry being rendered. -/
+def recordView (view : String) (fs : Array Formula) : IO Unit :=
+  viewsRef.modify (·.push (view, fs))
+
+/-- Add a node, or find it. -/
+def add (n : Node) : IO Nat := do
+  let t ← tableRef.get
+  if let some i := t.index[n]? then return i
+  let i := t.nodes.size
+  tableRef.set { t with nodes := t.nodes.push n, index := t.index.insert n i }
+  return i
+
+/-- A binder's name as the file writes it: without macro scopes, which
+the elaborator numbers as it goes, so that the file is the same on every
+run; a binder's name is not part of a term's meaning. -/
+def binderName (n : Name) : String := nameToString n.eraseMacroScopes
+
+/-- A binder's info as the file writes it. -/
+def binderInfo : BinderInfo → String
+  | .default => "d" | .implicit => "i" | .strictImplicit => "s" | .instImplicit => "c"
+
+/-- The binder info the file wrote. -/
+def binderInfoOf : String → BinderInfo
+  | "i" => .implicit | "s" => .strictImplicit | "c" => .instImplicit | _ => .default
+
+/-- A formula's interning: its scope's variables by position, the holes
+found so far, and the open subterms interned, which hold only in this
+scope. -/
+structure Local where
+  /-- The scope's variables. -/
+  fvars : Array FVarId := #[]
+  /-- The holes found, each with its type, in the order found: a hole's type
+  is interned before the hole, so it mentions only holes before it. -/
+  holes : Array (String × Nat) := #[]
+  /-- The universe holes found. -/
+  levelHoles : Array String := #[]
+  /-- The holes' names, `?0`, `?1`, … in the order found: a metavariable's
+  own name is a counter of the process, the same in no two runs. -/
+  holeNames : Std.HashMap MVarId String := {}
+  /-- The universe holes' names, `?u0`, `?u1`, … likewise. -/
+  levelHoleNames : Std.HashMap LMVarId String := {}
+  /-- Open subterms interned in this scope. -/
+  memo : Std.HashMap Key Nat := {}
+
+/-- Interning in a formula's scope. -/
+abbrev InternM := StateT Local MetaM
+
+/-- A universe level's node. -/
+partial def level : Level → InternM Nat
+  | .zero => add .lzero
+  | .succ l => do add (.lsucc (← level l))
+  | .max a b => do add (.lmax (← level a) (← level b))
+  | .imax a b => do add (.limax (← level a) (← level b))
+  | .param n => add (.lparam (nameToString n))
+  | .mvar m => do
+    let n ← match (← get).levelHoleNames[m]? with
+      | some n => pure n
+      | none =>
+        let n := s!"?u{(← get).levelHoles.size}"
+        modify fun l => { l with levelHoles := l.levelHoles.push n, levelHoleNames := l.levelHoleNames.insert m n }
+        pure n
+    add (.lhole n)
+
+/-- A term's node. Metavariables are instantiated first; one left open is a
+hole, recorded with its type. A free variable outside the scope is an
+error, and the formula is not recorded. -/
+partial def term (e : Expr) : InternM Nat := do
+  let e ← instantiateMVars e
+  let closed := !e.hasFVar && !e.hasMVar
+  if closed then
+    if let some i := (← tableRef.get).closed[Key.mk e]? then return i
+  else
+    if let some i := (← get).memo[Key.mk e]? then return i
+  let i ← match e with
+    | .bvar i => add (.bvar i)
+    | .fvar f =>
+      let some i := (← get).fvars.findIdx? (· == f)
+        | throwError "the variable {mkFVar f} is not in the formula's scope"
+      add (.fvar i)
+    | .mvar m =>
+      let n ← match (← get).holeNames[m]? with
+        | some n => pure n
+        | none =>
+          -- The type first, so that a hole's type mentions only holes
+          -- before it; the name is taken once the type's holes have theirs.
+          let t ← term (← instantiateMVars (← m.getType))
+          let n := s!"?{(← get).holes.size}"
+          modify fun l => { l with holes := l.holes.push (n, t), holeNames := l.holeNames.insert m n }
+          pure n
+      add (.hole n)
+    | .sort l => do add (.sort (← level l))
+    | .const n ls => do add (.const (nameToString n) (← ls.toArray.mapM level))
+    | .app f a => do add (.app (← term f) (← term a))
+    | .lam x t b bi => do add (.lam (binderName x) (binderInfo bi) (← term t) (← term b))
+    | .forallE x t b bi => do add (.pi (binderName x) (binderInfo bi) (← term t) (← term b))
+    | .letE x t v b nonDep => do add (.letE (binderName x) (← term t) (← term v) (← term b) nonDep)
+    | .lit (.natVal n) => add (.natLit n)
+    | .lit (.strVal s) => add (.strLit s)
+    | .mdata _ e => term e
+    | .proj s i e => do add (.proj (nameToString s) i (← term e))
+  if closed then tableRef.modify fun t => { t with closed := t.closed.insert ⟨e⟩ i }
+  else modify fun l => { l with memo := l.memo.insert ⟨e⟩ i }
+  return i
+
+/-- The local context as the formula's scope: each declaration that is not
+an implementation detail, outermost first, its type and value over the
+variables before it. -/
+def scope : InternM (Array Binder) := do
+  let mut out := #[]
+  for d in ← getLCtx do
+    if d.isImplementationDetail then continue
+    let type ← term d.type
+    let value ← match d.value? with
+      | some v => some <$> term v
+      | none => pure none
+    out := out.push { name := binderName d.userName, type, bi := binderInfo d.binderInfo, value }
+    modify fun l => { l with fvars := l.fvars.push d.fvarId }
+  return out
+
+/-- A closed statement: its term, over its universe parameters. -/
+def statement (levelParams : List Name) (type : Expr) : MetaM (Nat × Array String) := do
+  let (i, _) ← (term type).run {}
+  return (i, levelParams.toArray.map nameToString)
+
+/-- Record a formula read back, in the local context it was read in; a
+formula whose terms cannot be interned (a variable outside the scope) is
+not recorded, and the reason is returned. -/
+def formula (tex : String) (explicit : Nat) (verdict : String) (part normalised : Expr)
+    (denotation : Option Expr) (agrees : Bool) : MetaM (Except String Unit) := do
+  let act : InternM Formula := do
+    let scope ← scope
+    let part ← term part
+    let normalised ← term normalised
+    let denotation ← match denotation with
+      | some d => some <$> term d
+      | none => pure none
+    let l ← get
+    return { tex, explicit, verdict, scope, levelHoles := l.levelHoles, holes := l.holes,
+             part, normalised, denotation, agrees }
+  try
+    let f ← act.run' {}
+    pendingRef.modify (·.push f)
+    return .ok ()
+  catch e => return .error s!"the terms of ${tex}$ could not be recorded: {← e.toMessageData.toString}"
+
+end Imprimatur.Record

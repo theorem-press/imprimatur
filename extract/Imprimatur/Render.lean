@@ -15,6 +15,7 @@ import Imprimatur.Views.Lean
 import Imprimatur.Requests
 import Imprimatur.Validate
 import Imprimatur.Denote
+import Imprimatur.Record
 
 /-!
 # Rendering expressions as mathematics
@@ -147,6 +148,8 @@ structure Ctx where
   checkSignatures : Bool := false
   /-- The atoms written in the formula being rendered. -/
   atoms : Option (IO.Ref (Array Atom)) := none
+  /-- Record each formula read back for the audit (`Imprimatur.Record`). -/
+  record : Bool := true
   /-- The grammar of the notation in scope (`Validate.notationGrammar`),
   built once for the formulas a view renders. -/
   grammar : Option Validate.Grammar := none
@@ -880,6 +883,9 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     let log := (Validate.readBackLog g ts (← sortOf e)).2
     IO.eprintln s!"stats {ts.size} tokens {log.size} questions {(h₁ - h₀) / 1000} kbeats key {ctx.key}: {tex}"
     if log.size > 100000 then for l in log do IO.eprintln s!"  read {l}"
+  -- Whether the one well-typed reading agrees with the formula, once that
+  -- is decided, for the record below.
+  let mut agreed : Option Bool := none
   -- Two well-typed readings are two readings, whatever else was dropped.
   if typed.size ≥ 2 then
     -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where, and the atoms'
@@ -934,7 +940,9 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     -- parentheses a reader needs, the text says something else, or a cast
     -- the notation hides is what tells the two apart, which the second
     -- round, with the casts shown, decides.
-    unless ← Denote.agrees e' d do
+    let ok ← Denote.agrees e' d
+    agreed := some ok
+    unless ok do
       if d.gaps > 0 then
         -- A λ over a pattern or a case analysis denotes no term in
         -- particular (#41's remaining gap): what the text says there is
@@ -953,6 +961,23 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
         problems.modify (·.push s!"misread: ${tex}$ reads as {r.text}, that is \
           `{← ppExpr (← instantiateMVars d.term)}`, but was rendered from `{← ppExpr e}`")
   logEvent typed (some e') alike
+  -- The record for the audit (`Imprimatur.Record`, docs/verified-extraction.md,
+  -- phase B): the formula as rendered and as read, the one well-typed
+  -- reading's denotation, and the verdicts. A formula reaches here when its
+  -- text is final: reported, or accepted, or the caller will not render it
+  -- again.
+  if ctx.record then
+    let ps ← problems.get
+    let news := ps.extract before ps.size
+    let verdict := match news[0]? with
+      | some p =>
+        if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
+        else "not validated"
+      | none => if alike then "skipped" else "validated"
+    let den := if typed.size == 1 then some typed[0]!.2.term else none
+    match ← Record.formula tex ctx.explicit verdict e e' den (agreed.getD false) with
+    | .ok () => pure ()
+    | .error msg => if debug then IO.eprintln s!"validate: {msg}"
   -- A grammar category's metavariable stands for that category (the BNF
   -- convention: `e ::= e₁\;e₂`), so a variable of another type must not
   -- print as it.
