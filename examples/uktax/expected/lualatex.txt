@@ -231,19 +231,19 @@ at adjusted net income £60,000 + £200 j on child benefit cb in pence, so the
 steps are £13 or £14 for one child and £40 or £41 for four, and the larger step
 occurs in each case.
 Definition 12 (The charge at the jth step).
-HICBCcb(j) = HICBC(£(60000 + 200 · j), cb)/100
+HICBCcb(j) = HICBC(£(60000 + 200 · (j : Z)), cb)/100
 Theorem 20 (The steps of the charge).
-(∀j : N<100, HICBC135460(j + 1) − HICBC135460(j) ∈ [13, 14])
-∧(∀j : N<100, HICBC225160(j + 1) − HICBC225160(j) ∈ [22, 23])
-∧(∀j : N<100, HICBC314860(j + 1) − HICBC314860(j) ∈ [31, 32])
-∧(∀j : N<100, HICBC404560(j + 1) − HICBC404560(j) ∈ [40, 41])
+(∀j : N<100, HICBC135460((j : N) + 1) − HICBC135460((j : N)) ∈ [13, 14])
+∧(∀j : N<100, HICBC225160((j : N) + 1) − HICBC225160((j : N)) ∈ [22, 23])
+∧(∀j : N<100, HICBC314860((j : N) + 1) − HICBC314860((j : N)) ∈ [31, 32])
+∧(∀j : N<100, HICBC404560((j : N) + 1) − HICBC404560((j : N)) ∈ [40, 41])
 ∧HICBC135460(100) = 1354 ∧ HICBC404560(100) = 4045 ∧ HICBC404560(0)
 = 0
 Theorem 21 (The larger step occurs).
-(∃j, HICBC135460(j + 1) − HICBC135460(j) = 14) ∧ (∃j,
-HICBC225160(j + 1) − HICBC225160(j) = 23) ∧ (∃j, HICBC314860(j + 1)
-−HICBC314860(j) = 32) ∧ (∃j, HICBC404560(j + 1) − HICBC404560(j)
-= 41)
+(∃j : N<100, HICBC135460((j : N) + 1) − HICBC135460((j : N)) = 14)
+∧(∃j : N<100, HICBC225160((j : N) + 1) − HICBC225160((j : N)) = 23)
+∧(∃j : N<100, HICBC314860((j : N) + 1) − HICBC314860((j : N)) = 32)
+∧(∃j : N<100, HICBC404560((j : N) + 1) − HICBC404560((j : N)) = 41)
 The steps are notches: the pound that takes one child’s claimant from
 £60,199 to £60,200 of adjusted net income costs £13 of charge, and the pound
 to £80,000 costs a family of four £41.
@@ -258,9 +258,10 @@ employee family meets.
 Theorem 23 (Income tax and Class 1 over £200 in the charge’s band). Let
 y ∈ Z. Assume 60000 ≤ y and y + 200 ≤ 80000. Then T(£(y + 200)) + NI (y +
 200) − (T(£y) + NI (y)) = 84000000.
-Theorem 24 (The steepest band). Let y ∈ Z. Assume 100000 ≤ y and y +
-200 ≤ 125140. Then (1) T(£(y + 200)) + NI (y + 200) − (T(£y) + NI (y)) =
-124000000 and (2) ∃j, 84 + (HICBC404560(j + 1) − HICBC404560(j)) = 125.
+Theorem 24 (The steepest band). Let y ∈ Z. Assume 100000 ≤ y and
+y + 200 ≤ 125140. Then (1) T(£(y + 200)) + NI (y + 200) − (T(£y) +
+NI (y)) = 124000000 and (2) ∃j : N<100, 84 + (HICBC404560((j :
+N) + 1) − HICBC404560((j : N))) = 125.
 7 Tax never exceeds income, and when it does
 For any wages and any child benefit up to £28,000, more than thirty children’s
 worth, an employee’s income tax, Class 1 and child benefit charge together never
@@ -726,6 +727,9 @@ min(a, b) Min.min {α : Type u} →
 Returns the lesser
 of its two argu-
 ments
+N Nat Type The natural num-
+bers, starting at
+zero
 a Nat.cast {R : Type u} →
 [NatCast R] →
 Nat → R

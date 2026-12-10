@@ -901,7 +901,7 @@
         "line": 96,
         "path": "Semantics/Paper.lean"
       },
-      "stmtHash": "727a78a364440e11baeee4a26ae496dfcc48fe27b16b5f07ac640338aa73b549",
+      "stmtHash": "bc80699891d52807f8bcf755dbf276981812bec9c9a48ef8f6ea03b1d314ec2e",
       "validation": {
         "clauses": [],
         "clauses|types=": [],
@@ -958,7 +958,7 @@
         "line": 106,
         "path": "Semantics/Paper.lean"
       },
-      "stmtHash": "75d7c1d35ff37b95908680481fe0c1d9f1f6a76c704aaa9c757b89b28897253a",
+      "stmtHash": "cd40d53f60d9911466d807602b13285ba3dd4dc5e182a9c65660894fe4d84a47",
       "validation": {
         "clauses": [],
         "clauses|types=": [],

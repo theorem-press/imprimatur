@@ -47,6 +47,15 @@ theorem arith (a b c : Nat) (i : Int) (spec : Nat) (xs : Array Nat) :
       (⟨a, rfl⟩ : {x : Nat // x = a}).val = a ∧ xs[a]? = some b := by
   sorry
 
+/-- Casts the notation hides, shown where hiding them would make the text
+denote another term (docs/verified-extraction.md, phase A): a cast of a
+variable, a chain of casts, the type of a numeral, and the type of an `∃`
+binder, each its own formula in the prose view. -/
+theorem casts (a b c : Nat) :
+    (a : Int) - b + b = a ∧ (a : Int) + b + c = c + b + a ∧ (2 : Int) / 4 * 4 = 0 ∧
+      (∃ j : Fin 5, (j : Nat) + 1 = 3) ∧ a + b = b + a := by
+  sorry
+
 /-- Logic: every connective of the logic pack. -/
 theorem logic (p q : Prop) : (p ∧ q ∨ ¬ p) ↔ (True ∨ False) := by
   sorry

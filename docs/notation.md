@@ -259,7 +259,13 @@ paper.tex:58:1: warning[unfaithful-rendering]: Stlc.Tm.swap (math|def=): ambiguo
   `synonym` if it is the other by definition, or give it its own symbol.
 - **Coercions.** A template that is a bare variable (`Tm.var x => #x`) is
   invisible. Coercions in both directions between two sorts make every
-  formula over them ambiguous.
+  formula over them ambiguous. Where hiding a coercion would make a
+  formula's text denote another term than the formula (`n = m` for
+  `(↑n : ℝ) = ↑m`; `↑(a / b)`, the naturals' division, for `↑a / ↑b`), the
+  renderer shows it, as Lean's own `(n : ℝ)`, and reads that back; the
+  casts of numerals, `(2 : ℝ)`, only where the others do not suffice; the
+  types of `∃` and `λ` binders likewise. The least explicit text that denotes the
+  formula is printed (docs/verified-extraction.md, phase A).
 
 **A variable that prints as a category's letter** is reported too. With
 `latex_category Seg => "s"`, a grammar `s ::= gen(s)` would say that `gen`

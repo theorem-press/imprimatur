@@ -1510,7 +1510,9 @@ block is.
   `v ∈ Val`, read as membership in a predicate, which no instance types,
   means `IsValue v`, as the synonym says. A λ over a pattern and a `case`
   analysis denote a metavariable, which takes whatever the formula has
-  there, so the rest of the formula is still checked (#41's remaining gap).
+  there, so the rest of the formula is still checked (#41's remaining gap);
+  a formula whose metavariable does not unify with the formula's subterm is
+  *not validated*, not misread.
 - **The one well-typed reading must denote the formula.** The formula is
   first taken as the notation reads it (`Render.normalise`): `let`s
   unfolded, an instance binder left out or stated as the hypothesis it is
@@ -1519,13 +1521,27 @@ block is.
   associativity has it, and each `synonym` rule applied as an equation
   (its pattern rewritten to what its template reads back as, where the
   renderer would have used it). The denotation must then be definitionally
-  equal to it at reducible transparency, which identifies `a ≠ b` with
-  `¬ a = b` and refuses `n + 0` for `n`; or, failing that, have the same
-  *skeleton*, the term with its implicit arguments, instances, universe
-  levels, binder types, proofs, invisible coercions and the types of
-  numerals left out, since the text does not write the coercions and
-  numeral types that tell `(n : ℝ) = m` from `n = m`. A reading that does
-  not is a *misread*, reported with what it denotes and what was rendered:
+  equal to it with reducible definitions and instances unfolded, which
+  identifies `a ≠ b` with `¬ a = b` and `Int.cast i` at `ℤ` with `i`, as
+  Lean's own `(i : ℤ)` elaborates it, and refuses `n · 1` for `n`. What
+  the text leaves open is not filled from the formula: the denotation
+  gives the instances still open at its end Lean's default instances, as
+  the elaborator would for the text on its own, so `2 / 4 = 0` is the
+  naturals' division and `k + 1` has `k` a natural; a hole that remains (a
+  binder's type nothing uses, an implicit argument) is filled by
+  unification with the formula only when no more explicit text closes it.
+  Where the text, with the notation's casts hidden, denotes another term
+  than the formula (`n = m` for `(↑n : ℝ) = ↑m`, `↑(a / b)` for `↑a / ↑b`),
+  or determines it only through such holes, the renderer prints the
+  formula again more explicitly (`Render.Ctx.explicit`): first the casts
+  of what is no numeral, as `(x : τ)`, Lean's own ascription, which the
+  grammar's `ascription` form reads back as `x` fit to `τ` through the
+  coercion Lean finds, and the types of `∃` and `λ` binders; then the casts
+  of numerals. The least explicit text that denotes the formula is what the
+  view prints and the check reads back, so a paper is as plain as its
+  terms allow and no plainer (docs/verified-extraction.md, phase A). A
+  reading that denotes another term at every level is a *misread*,
+  reported with what it denotes and what was rendered, on the first text:
   the emitter left out parentheses a reader needs, or the text says
   something else. **Two** well-typed readings are an ambiguity, reported
   with both; a reading the type checker rejects is no reading, so `|S\,n|`

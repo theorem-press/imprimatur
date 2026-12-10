@@ -70,13 +70,21 @@ structure Ctx where
   atoms : Array Atom
   /-- The instance metavariables made so far. -/
   insts : IO.Ref (Array MVarId)
-  /-- The coercions Lean inserted: each result with its argument, so that a
-  skeleton can see through them (`skeleton`). -/
-  coerced : IO.Ref (Array (Expr × Expr))
   /-- The fits put off until a sibling fixes a type (`fit`,
   `resolvePostponed`): a placeholder, the term it stands for, the depth of
   the fit, and whether it waits past the end of its node (`late`). -/
   postponed : IO.Ref (Array (Expr × Expr × Nat × Bool))
+  /-- The ascriptions put off until their term's type is known (`node`,
+  `"ascription"`): a placeholder of the type written, the term, and that
+  type. `(N : ℝ)` on a bound `N` whose type nothing has fixed yet would
+  make `N` real, where a later use, `F N` with `F : ℕ → ℕ`, makes it a
+  natural and the ascription a cast. -/
+  ascribed : IO.Ref (Array (Expr × Expr × Expr))
+  /-- How many nodes denote no term in particular, a metavariable standing
+  for any subterm: a λ over a pattern, a case analysis (#41's remaining
+  gap). A formula with one is not validated when the metavariable does not
+  unify with the formula's subterm, rather than misread. -/
+  gaps : IO.Ref Nat
   /-- Whether `fit` may put a fit off; not while the postponed are resolved. -/
   postpone : Bool := true
   /-- Whether a fit put off for an open type expected waits past its node:
@@ -106,9 +114,12 @@ partial def underBinder : Pat → Array Name
   | _ => #[]
 
 /-- Whether a rule's production is a coercion: it shows one variable and
-nothing else. -/
+nothing else. The rule that writes a numeral as its value (`OfNat.ofNat n`
+as `n`) is no coercion: a variable is not a numeral, and `OfNat.ofNat a`
+at a type with `OfNat` for every `n` would be well typed, and not the cast
+`↑a` the text stands for. -/
 def isCoercion (r : NotationRule) : Bool :=
-  (Validate.ofRule r).any (·.coercion)
+  (Validate.ofRule r).any (·.coercion) && r.pat.head != ``OfNat.ofNat
 
 /-- Whether an instance problem is ready to be solved: its arguments other
 than the class's out-parameters are known. Searching with an open argument
@@ -120,8 +131,24 @@ def readyToSynth (t : Expr) : MetaM Bool := do
   let args := t.getAppArgs
   for i in [0:args.size] do
     unless outs.contains i do
-      if args[i]!.hasExprMVar then return false
+      -- An argument with a head constant is enough to search by, as Lean's
+      -- resolution does for `Membership ℤ (List ?β)`, whose one instance
+      -- fixes `?β`; a bare hole is not.
+      let a := args[i]!
+      if a.hasExprMVar && !(a.getAppFn.isConst && !a.getAppFn.hasExprMVar) then return false
   return true
+
+/-- The hole an instance's hole stands for: itself; or, once a binder it was
+made under has closed, the hole over the binder's variable that
+`elimMVarDeps` made of it and assigned it to (`?m' n`). -/
+def pendingHole (m : MVarId) : MetaM (Option MVarId) := do
+  if ← m.isAssigned then
+    let e ← instantiateMVars (mkMVar m)
+    match e.getAppFn with
+    | .mvar m' =>
+      if e.getAppArgs.all (·.isFVar) && !(← m'.isAssigned) then pure (some m') else pure none
+    | _ => pure none
+  else pure (some m)
 
 /-- Find the instances made so far whose problems are ready; a stuck one
 waits. As Lean's elaborator does, this fixes the out-parameters (`HAdd ℕ ℕ
@@ -131,12 +158,16 @@ def synthPendingInsts : DenoteM Unit := do
   let mctx ← getMCtx
   (← read).insts.modify (·.filter fun m => (mctx.findDecl? m).isSome)
   for m in ← (← read).insts.get do
-    if ← m.isAssigned then continue
-    let t ← instantiateMVars (← m.getType)
-    unless ← readyToSynth t do continue
-    match ← (observing? (synthInstance? t) : MetaM (Option (Option Expr))) with
-    | some (some v) => discard <| isDefEq (mkMVar m) v
-    | _ => pure ()
+    let some m' ← pendingHole m | continue
+    -- Under the binders it was abstracted over, in its own context.
+    discard <| m'.withContext do forallTelescope (← instantiateMVars (← m'.getType)) fun xs t => do
+      unless ← readyToSynth t do return false
+      match ← (observing? (synthInstance? t) : MetaM (Option (Option Expr))) with
+      | some (some v) =>
+        if xs.isEmpty then discard <| isDefEq (mkMVar m') v
+        else m'.assign (← mkLambdaFVars xs v)
+        return true
+      | _ => return false
 
 /-- IMPRIMATUR_DENOTE_TRACE=1 prints each step of a denotation, to see
 where one that exhausts its budget was. -/
@@ -161,6 +192,12 @@ def implicitMVar (d : Expr) (bi : BinderInfo) : DenoteM Expr := do
 over one is filled by a metavariable. -/
 def isPropDomain (d : Expr) : DenoteM Bool := do
   try isProp d catch _ => pure false
+
+/-- A node the denotation does not read: a metavariable for any subterm,
+counted (`Ctx.gaps`). -/
+def gap : DenoteM Expr := do
+  (← read).gaps.modify (· + 1)
+  mkFreshExprMVar none
 
 mutual
   /-- `a` where `d` is expected: as it is when its type unifies with `d`; as
@@ -242,9 +279,7 @@ mutual
       (restoreState s : MetaM Unit)
     if !ta.hasExprMVar && !d.hasExprMVar then
       match ← coerce? a d with
-      | .some a' =>
-        (← read).coerced.modify (·.push (a', a))
-        return a'
+      | .some a' => return a'
       | _ => pure ()
     throwError "{← ppExpr a} : {← ppExpr ta} where {← ppExpr d} is expected"
 
@@ -298,6 +333,37 @@ mutual
         throwError "{← ppExpr f} is applied, but is not a function"
 end
 
+/-- What Lean makes of an ascription `(a : τ)`: `a` as it is when its type
+unifies with `τ`; else through the coercion Lean finds, as the source that
+wrote `(a : τ)` or `↑a` was elaborated; failing that, fit as an argument is
+to its binder's type, through the notation's rules. -/
+def ascribe (a τ : Expr) : DenoteM Expr := do
+  let ta ← instantiateMVars (← inferType a)
+  let τ' ← instantiateMVars τ
+  if ← isDefEq ta τ' then return a
+  if !ta.hasExprMVar && !τ'.hasExprMVar then
+    if let .some a' ← coerce? a τ' then return a'
+  withReader (fun c => { c with postpone := false }) (fit a τ')
+
+/-- Resolve the ascriptions put off (`Ctx.ascribed`) whose placeholder `may`
+be, in the order they were met, once the fits put off have fixed the types
+they can. -/
+def resolveAscriptions (may : MVarId → Bool := fun _ => true) : DenoteM Unit := do
+  let ref := (← read).ascribed
+  let entries ← ref.get
+  ref.set #[]
+  let mut keep := #[]
+  for (m, a, τ) in entries do
+    let m' ← instantiateMVars m
+    unless m'.isMVar do continue
+    unless may m.mvarId! do
+      keep := keep.push (m, a, τ)
+      continue
+    trace do return s!"ascribe ({← ppExpr a} : {← ppExpr τ})"
+    let a' ← ascribe a τ
+    unless ← isDefEq m' a' do throwError "({← ppExpr a} : {← ppExpr τ}) is not of that type"
+  ref.modify (keep ++ ·)
+
 /-- Resolve the fits put off (`fit`), at the end of a node: each whose
 types are now known, each that waited for this node's arguments, and, when
 `force`, each that `may` be forced, is fit as it stands, through a coercion
@@ -341,7 +407,11 @@ def resolvePostponed (force : Bool) (may : MVarId → Bool := fun _ => true) : D
         else (restoreState st : MetaM Unit)
     pending := pending.filter fun (m, _, _, _) => !solved.contains m.mvarId!
   for (m, a, depth, late) in pending do
-    if ← m.mvarId!.isAssigned then continue
+    -- A placeholder unified with another hole (`Fin ?n` against `Fin ?n'`)
+    -- is that hole now, and the fit is still to do; one assigned a term
+    -- is decided.
+    let m ← instantiateMVars m
+    unless m.isMVar do continue
     let ta ← instantiateMVars (← inferType a)
     let d ← instantiateMVars (← inferType m)
     if (d.isMVar || ta.isMVar) && late && !(force && may m.mvarId!) then
@@ -358,8 +428,10 @@ def resolvePostponed (force : Bool) (may : MVarId → Bool := fun _ => true) : D
 before the binder closes, since they may mention its variable. -/
 def inScope (x : DenoteM Expr) : DenoteM Expr := do
   let before := (← (← read).postponed.get).map (·.1.mvarId!)
+  let beforeA := (← (← read).ascribed.get).map (·.1.mvarId!)
   let e ← x
   resolvePostponed (force := true) (may := fun m => !before.contains m)
+  resolveAscriptions (may := fun m => !beforeA.contains m)
   instantiateMVars e
 
 /-- A variable's denotation, to be computed when the binder it is under has
@@ -574,6 +646,14 @@ mutual
       withLocalDeclD (Name.mkSimple v) (← mkFreshTypeMVar) fun x => do
         let p ← mkLambdaFVars #[x] (← inScope (denote body ((v, x) :: bound)))
         applyArgs (← mkConstWithFreshMVarLevels ``Exists) [p]
+    | "∃", [.node v [], t, body] =>
+      let ty ← denote t bound
+      -- A binder over a class (`∃ (_ : Finite P), …`) is a local instance,
+      -- as Lean makes it, so that what the body needs of it is found.
+      let bi := if (← isClass? (← instantiateMVars ty)).isSome then BinderInfo.instImplicit else .default
+      withLocalDecl (Name.mkSimple v) bi ty fun x => do
+        let p ← mkLambdaFVars #[x] (← inScope (denote body ((v, x) :: bound)))
+        applyArgs (← mkConstWithFreshMVarLevels ``Exists) [p]
     | "bounded ∃", [.node v [], s, body] =>
       let s ← denote s bound
       withLocalDeclD (Name.mkSimple v) (← mkFreshTypeMVar) fun x => do
@@ -583,10 +663,26 @@ mutual
     | "λ", [.node v [], body] =>
       withLocalDeclD (Name.mkSimple v) (← mkFreshTypeMVar) fun x =>
         do mkLambdaFVars #[x] (← inScope (denote body ((v, x) :: bound)))
+    | "λ", [.node v [], t, body] =>
+      let ty ← denote t bound
+      withLocalDeclD (Name.mkSimple v) ty fun x =>
+        do mkLambdaFVars #[x] (← inScope (denote body ((v, x) :: bound)))
     -- A λ over a pattern and a case analysis stand for any subterm: the
     -- metavariable takes what the formula has there (#41's remaining gap).
-    | "λ", _ => mkFreshExprMVar none
-    | "case", _ => mkFreshExprMVar none
+    | "λ", _ => gap
+    | "case", _ => gap
+    -- A cast shown, `(x : τ)`: what Lean makes of the ascription
+    -- (`ascribe`), once `x`'s type is known; put off while it is open.
+    | "ascription", [a, t] =>
+      let τ ← denote t bound
+      let a ← denote a bound
+      let ta ← instantiateMVars (← inferType a)
+      if ta.isMVar && (← read).postpone then
+        let m ← mkFreshExprMVar τ
+        (← read).ascribed.modify (·.push (m, a, τ))
+        trace do return s!"put off ({← ppExpr a} : {← ppExpr τ}), its type open"
+        return m
+      ascribe a τ
     | "list", elems =>
       let es ← elems.mapM (denote · bound)
       let u ← mkFreshLevelMVar
@@ -669,7 +765,7 @@ mutual
     -- A binder that is a pattern (`λ (a, b). e`) makes the node stand for
     -- any subterm, as the built-in λ does.
     if pairs.any fun (v, k) => binders.contains v && (match k with | .node _ [] => false | _ => true) then
-      return ← mkFreshExprMVar none
+      return ← gap
     let binderPairs ← pairs.filterMapM fun (v, k) =>
       if binders.contains v then
         match k with
@@ -724,6 +820,56 @@ mutual
         ofPat r.pat ((← hiddenBindings r) ++ #[(x, fv), (p, inner)])
 end
 
+/-- What Lean's elaborator makes of the text on its own: the instances
+still open at the end are given Lean's default instances, by priority,
+until none applies, as `synthesizeUsingDefault` does. `k + 1` with `k`'s
+type open takes `instHAdd`, which ties the operands' types, and the
+numeral then takes `instOfNatNat`: `2 / 4 = 0` means the naturals'
+division unless the text says otherwise, and the renderer shows the type
+where it must (`Render.Ctx.explicit`). An instance a default needs is
+another to find or default. -/
+partial def applyDefaultInstances : DenoteM Unit := do
+  -- A hole made under a binder is, once the binder closes, assigned `?m' n`
+  -- for a new hole `?m'` over the binder's variable (`elimMVarDeps`): `?m'`
+  -- is then the one to fill, under its binders.
+  let pending := pendingHole
+  -- The default instance `inst` for the hole `m'`, under its binders; the
+  -- instances it needs are holes to find or default in turn.
+  let apply (m' : MVarId) (inst : Name) : DenoteM Bool := do
+    let s ← (saveState : MetaM Meta.SavedState)
+    let ok ← try m'.withContext do
+        forallTelescope (← instantiateMVars (← m'.getType)) fun xs body => do
+          let c ← mkConstWithFreshMVarLevels inst
+          let (args, bis, ty) ← forallMetaTelescope (← inferType c)
+          if ← isDefEq ty body then
+            m'.assign (← mkLambdaFVars xs (mkAppN c args))
+            for (a, bi) in args.zip bis do
+              if bi.isInstImplicit then (← read).insts.modify (·.push a.mvarId!)
+            return true
+          return false
+      catch _ => pure false
+    unless ok do (restoreState s : MetaM Unit)
+    return ok
+  let mut progress := true
+  while progress do
+    progress := false
+    -- Every default that could apply, the highest priority first across
+    -- all the holes: `instHMul`, which ties an operator's types, before
+    -- `instOfNatNat`, which would make the numeral a natural first.
+    let mut cands : Array (MVarId × Name × Nat) := #[]
+    for m in ← (← read).insts.get do
+      let some m' ← pending m | continue
+      let ty ← m'.withContext do forallTelescope (← instantiateMVars (← m'.getType)) fun _ body => pure body
+      let .const cls _ := ty.getAppFn | continue
+      for (inst, prio) in ← getDefaultInstances cls do
+        cands := cands.push (m', inst, prio)
+    let sorted := cands.qsort (fun a b => a.2.2 > b.2.2)
+    for (m', inst, _) in sorted do
+      if ← apply m' inst then
+        progress := true
+        break
+  synthPendingInsts
+
 /-- With room to unfold: Lean's own elaborator is given more than its
 default recursion depth for a statement over a large library. -/
 def withDepth {α : Type} (x : MetaM α) : MetaM α :=
@@ -736,8 +882,8 @@ structure Denotation where
   term : Expr
   /-- The instance metavariables. -/
   insts : Array MVarId
-  /-- Each coercion inserted, with its argument. -/
-  coerced : Array (Expr × Expr)
+  /-- How many nodes denote no term in particular (`Ctx.gaps`). -/
+  gaps : Nat := 0
   deriving Inhabited
 
 /-- The denotation of a reading; or why the denotation does not cover it,
@@ -745,8 +891,9 @@ the metavariable context then as it was. -/
 def run (rules : Array NotationRule) (atoms : Array Atom) (r : Reading) (τ : Option Expr := none) :
     MetaM (Except String Denotation) := do
   let insts ← IO.mkRef #[]
-  let coerced ← IO.mkRef #[]
   let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
+  let gaps ← IO.mkRef 0
+  let ascribed : IO.Ref (Array (Expr × Expr × Expr)) ← IO.mkRef #[]
   let coercions := rules.filter isCoercion
   trace do return s!"coercions: {coercions.map (·.pat.head)}"
   let s ← saveState
@@ -761,140 +908,14 @@ def run (rules : Array NotationRule) (atoms : Array Atom) (r : Reading) (τ : Op
         | some τ => fit e τ
         | none => pure e
       resolvePostponed (force := true)
-      instantiateMVars e).run { rules, coercions, atoms, insts, coerced, postponed }
-    return .ok { term := e, insts := ← insts.get, coerced := ← coerced.get }
+      resolveAscriptions
+      applyDefaultInstances
+      instantiateMVars e).run { rules, coercions, atoms, insts, postponed, gaps, ascribed }
+    return .ok { term := e, insts := ← insts.get, gaps := ← gaps.get }
   catch ex =>
     let msg ← ex.toMessageData.toString
     restoreState s
     return .error msg
-
-/-! ## Skeletons
-
-What a reader sees of a term: its heads and explicit arguments, with the
-implicit arguments, instances, universe levels, binder types, proofs,
-invisible coercions and the types of numerals left out. Two terms with the
-same skeleton say the same thing up to what the notation does not write. -/
-
-/-- A skeleton. -/
-inductive Skel where
-  /-- A node: a head, and its explicit arguments. -/
-  | node (head : String) (kids : List Skel)
-  /-- A metavariable, which stands for anything. -/
-  | any
-  deriving Inhabited, Repr
-
-mutual
-  /-- Skeletons equal, `any` for anything. -/
-  partial def Skel.eq : Skel → Skel → Bool
-    | .any, _ | _, .any => true
-    | .node h ks, .node h' ks' => h == h' && Skel.eqList ks ks'
-  /-- See `Skel.eq`. -/
-  partial def Skel.eqList : List Skel → List Skel → Bool
-    | [], [] => true
-    | k :: ks, k' :: ks' => Skel.eq k k' && Skel.eqList ks ks'
-    | _, _ => false
-end
-
-/-- The operands of a chain of a flattening rule, however it is bracketed. -/
-partial def chainOperands (r : NotationRule) (e : Expr) : MetaM (Array Expr) := do
-  match ← r.tryMatch e with
-  | some bs =>
-    let vs := r.pat.vars
-    match vs[0]?.bind (fun v => bs.find? (·.1 == v)), vs[1]?.bind (fun v => bs.find? (·.1 == v)) with
-    | some (_, a), some (_, b) => return (← chainOperands r a) ++ (← chainOperands r b)
-    | _, _ => return #[e]
-  | none => return #[e]
-
-/-- The rules that flatten a chain, which the notation declares associative. -/
-def chainRules (rules : Array NotationRule) : Array NotationRule :=
-  rules.filter fun r => r.flatten && r.pat.binder?.isNone && !r.synonym
-
-/-- The skeleton of a term, under the notation's coercion rules, its chain
-rules and the coercions `coerced` inserted. Bound variables are de Bruijn
-indices, so skeletons are equal up to renaming; a chain is flat, however
-it was bracketed. -/
-partial def skeleton (coercions : Array NotationRule) (e : Expr) (coerced : Array (Expr × Expr) := #[])
-    (chains : Array NotationRule := #[]) : MetaM Skel := do
-  let e := e.consumeMData
-  -- A coercion Lean inserted is its argument.
-  for (c, a) in coerced do
-    if (← instantiateMVars c) == e then return ← skeleton coercions (← instantiateMVars a) coerced chains
-  -- A chain is its operands, flat.
-  if !e.hasLooseBVars then
-    for r in chains do
-      if (← r.tryMatch e).isSome then
-        let ops ← chainOperands r e
-        if ops.size ≥ 3 then
-          return .node s!"chain {r.pat.head}" (← ops.toList.mapM (skeleton coercions · coerced chains))
-  match e with
-  | .mvar _ => return .any
-  | .bvar i => return .node s!"#{i}" []
-  | .fvar f => return .node s!"{f.name}" []
-  | .sort _ => return .node "Sort" []
-  | .lit (.natVal n) => return .node s!"{n}" []
-  | .lit (.strVal v) => return .node s!"\"{v}\"" []
-  | .const c _ => return .node c.toString []
-  | .lam _ t b _ =>
-    -- A λ over a proof is its body, as the renderer writes it: the proof
-    -- is not written where the body uses it either, so a reading has a
-    -- metavariable there, which is left out of the skeleton as proofs are.
-    if !t.hasLooseBVars && (← (try Meta.isProp t catch _ => pure false)) then
-      return ← skeleton coercions b coerced chains
-    return .node "λ" [← skeleton coercions b coerced chains]
-  | .forallE _ t b _ => return .node "∀" [← skeleton coercions t, ← skeleton coercions b coerced chains]
-  | .letE _ _ v b _ => skeleton coercions (b.instantiate1 v) coerced chains
-  | .proj _ i x => return .node s!".{i}" [← skeleton coercions x coerced chains]
-  | .app .. =>
-    let f := e.getAppFn
-    if let .mvar _ := f then return .any
-    -- A numeral is its value.
-    if e.isAppOfArity ``OfNat.ofNat 3 then
-      if let .lit (.natVal n) := e.getArg! 1 |>.consumeMData then return .node s!"{n}" []
-    let shown ← match f with
-      | .const h _ =>
-        -- An invisible coercion is its argument.
-        if coercions.any (·.pat.head == h) then
-          if let some (_, #[a]) ← explicitArgsLoose e then return ← skeleton coercions a coerced chains
-        -- The explicit arguments that are not proofs, by the binders'
-        -- types: a proof the notation hides is a metavariable, which says
-        -- nothing of itself.
-        match (← getEnv).find? h with
-        | some ci =>
-          let mut ty := ci.type
-          let mut out := #[]
-          for a in e.getAppArgs do
-            match ty with
-            | .forallE _ d b bi =>
-              if bi.isExplicit then
-                let isProp ← (try Meta.isProp d catch _ => pure false)
-                unless isProp do out := out.push a
-              ty := b.instantiate1 a
-            | _ => out := out.push a
-          pure out
-        | none => pure e.getAppArgs
-      | _ =>
-        -- Proofs are not written.
-        e.getAppArgs.filterM fun a => do
-          if a.hasLooseBVars then pure true else return !(← (try isProof a catch _ => pure false))
-    let head ← match f with
-      | .const h _ => pure h.toString
-      | _ => pure ""
-    let kids ← shown.toList.mapM (skeleton coercions · coerced chains)
-    let fk ← match f with
-      | .const .. => pure []
-      | _ => pure [← skeleton coercions f coerced chains]
-    return .node head (fk ++ kids)
-  | _ => return .node "?" []
-
-/-- Whether two terms have the same skeleton, the second under the
-coercions inserted in it. -/
-def sameSkeleton (rules : Array NotationRule) (a b : Expr) (coerced : Array (Expr × Expr)) :
-    MetaM Bool := do
-  let coercions := rules.filter isCoercion
-  let chains := chainRules rules
-  let a ← instantiateMVars a
-  let b ← instantiateMVars b
-  return Skel.eq (← skeleton coercions a #[] chains) (← skeleton coercions b coerced chains)
 
 /-- Whether a denotation is well typed at `τ`: it type-checks, its type
 unifies with `τ`, and each instance whose type is known is found. The
@@ -916,18 +937,17 @@ def wellTyped (e : Expr) (insts : Array MVarId) (τ : Option Expr) : MetaM Bool 
   return r.isSome
 
 /-- Whether the expression rendered and a denotation agree: definitionally
-equal at reducible transparency; or, failing that, of the same skeleton,
-since the text does not write the coercions and the types of numerals that
-tell `(n : ℝ) = m` from `n = m`. -/
-def agrees (rules : Array NotationRule) (orig : Expr) (d : Denotation) : MetaM Bool := do
+equal with reducible definitions and instances unfolded, which identifies
+`a ≠ b` with `¬ a = b` and `Int.cast i` at `ℤ` with `i`, as Lean's own
+`(i : ℤ)` elaborates it, and refuses `n + 0` for `n`. Instances are the
+notation's: what `+` or a cast is on a type is never written. Nothing
+less: where the text left out a cast that tells `(n : ℝ) = m` from
+`n = m`, the renderer shows the cast and the formula is read again
+(`Render.validate`, docs/verified-extraction.md). -/
+def agrees (orig : Expr) (d : Denotation) : MetaM Bool := do
   let r ← observing? <| withDepth <| approxDefEq do
-    unless ← withReducible (isDefEq orig d.term) do throwError "differ"
-  if r.isSome then return true
-  let bySkeleton ← sameSkeleton rules orig d.term d.coerced
-  -- IMPRIMATUR_VALIDATE_DEBUG=1 names the formulas the skeleton alone accepts.
-  if bySkeleton && (← (IO.getEnv "IMPRIMATUR_VALIDATE_DEBUG" : IO _)) == some "1" then
-    IO.eprintln s!"validate: by skeleton: {← ppExpr orig}\n  denoted {← ppExpr (← instantiateMVars d.term)}"
-  return bySkeleton
+    unless ← withReducibleAndInstances (isDefEq orig d.term) do throwError "differ"
+  return r.isSome
 
 end Denote
 

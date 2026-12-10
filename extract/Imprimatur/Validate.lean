@@ -66,10 +66,18 @@ def builtins (call subscript : Bool := false) (cases : Bool := false) (lists : B
     syms := [.tok "\\forall", .var, .tok "\\in", .hole "*" 50, .tok ",", .tok "\\ ", .hole "Prop" 0] },
   { name := "∃", sort := "Prop", prec := 0,
     syms := [.tok "\\exists", .var, .tok ",", .tok "\\ ", .hole "Prop" 0] },
+  -- The same with the binder's type, written when the type is shown
+  -- (`Render.Ctx.explicit`); the same reading, with the type.
+  { name := "∃", sort := "Prop", prec := 0,
+    syms := [.tok "\\exists", .var, .tok ":", .hole "Sort" 1, .tok ",", .tok "\\ ", .hole "Prop" 0] },
   { name := "bounded ∃", sort := "Prop", prec := 0,
     syms := [.tok "\\exists", .var, .tok "\\in", .hole "*" 50, .tok ",", .tok "\\ ", .hole "Prop" 0] },
   { name := "λ", sort := "*", prec := 0,
     syms := [.tok "\\lambda", .var, .tok ".", .tok "\\,", .hole "*" 0] },
+  -- The same with the binder's type, written when the type is shown
+  -- (`Render.Ctx.explicit`); the same reading, with the type.
+  { name := "λ", sort := "*", prec := 0,
+    syms := [.tok "\\lambda", .var, .tok ":", .hole "Sort" 1, .tok ".", .tok "\\,", .hole "*" 0] },
   -- A λ over a pair may bind a pattern, `\lambda (a, b).\, e`, which reads as
   -- the pair of its variables: the same form, its binder an atom. A plain
   -- binder reads both ways to the same text, so it is one reading.
@@ -81,7 +89,14 @@ def builtins (call subscript : Bool := false) (cases : Bool := false) (lists : B
   -- sort is an arrow. A function of a named type, or of unknown sort,
   -- binds nothing, and its result is of unknown sort.
   { name := "application", sort := "?β", prec := Doc.maxPrec - 1,
-    syms := [.hole "(?α → ?β)" (Doc.maxPrec - 1), .tok "\\,", .hole "?α" Doc.maxPrec] }]
+    syms := [.hole "(?α → ?β)" (Doc.maxPrec - 1), .tok "\\,", .hole "?α" Doc.maxPrec] },
+  -- A cast the notation hides, shown where hiding it would make the text
+  -- denote another term than the formula (docs/verified-extraction.md,
+  -- phase A): Lean's own ascription, `(x : τ)`. It is read at any sort,
+  -- since the sort is the type written, which a production cannot name;
+  -- what it denotes is `x` fit to `τ`, through the coercion the types need.
+  { name := "ascription", sort := "*", prec := Doc.maxPrec,
+    syms := [.tok "(", .hole "*" 0, .tok ":", .hole "Sort" 0, .tok ")"] }]
   let callForm : Prod :=
   { name := "application f(a)", sort := "?β", prec := Doc.maxPrec,
     syms := [.hole "(?α → ?β)" Doc.maxPrec, .tok "(", .hole "?α" 0, .tok ")"] }
