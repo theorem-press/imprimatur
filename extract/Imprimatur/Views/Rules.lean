@@ -108,21 +108,26 @@ rendered. -/
 partial def gatherRule (c : ConstantInfo) (style : Option RulesStyle) :
     RenderM (Layout.Rule (List Char)) := do
   let (label, key) ← ruleLabel c.name style
-  go c.type #[] #[] fun premises concl overrides => do
+  let parts ← Gather.statement (m := RenderM) (fun ctx t => propOracle ctx t) c.type
+  go parts parts.binders.toList #[] #[] #[] fun premises concl overrides => do
     withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides }) do
       let ps ← premises.mapM fun p => do return ((← render p).render 100000).toList
       let cs := ((← render concl).render 100000).toList
       let mark := (style.bind (·.labelMacro)).map fun m => { name := m.toList, key := key.toList }
       return { mark, label := label.toList, premises := ps.toList, concl := cs }
 where
-  /-- Walk the binders: premises, and variables a convention renders. -/
-  go {α : Type} (e : Expr) (premises : Array Expr) (overrides : Array (FVarId × String))
+  /-- Open the binders the gatherer sorted: a premise is an explicit binder
+  whose type is a proposition (`Gather.premises`), unless a convention hides
+  it; a variable a convention renders gets its rendering. -/
+  go {α : Type} (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (premises : Array Expr)
+      (overrides : Array (FVarId × String))
       (k : Array Expr → Expr → Array (FVarId × String) → RenderM α) : RenderM α := do
-    match e with
-    | .forallE n t b bi =>
-      withLocalDecl n bi t fun x => do
-        let body := b.instantiate1 x
-        if bi.isExplicit && (← isProp t) then
+    match bs with
+    | [] => k premises (parts.concl.instantiateRev xs) overrides
+    | b :: rest =>
+      let t := b.type.instantiateRev xs
+      withLocalDecl b.name b.bi t fun x => do
+        if b.bi.isExplicit && b.role == .hyp then
           -- A premise, unless a convention hides it.
           let mut hidden := false
           let mut overrides := overrides
@@ -133,9 +138,8 @@ where
                 if let some (_, .fvar f) := bs.find? (·.1 == v) then
                   overrides := overrides.push (f, conventionTeX tex (← f.getUserName))
                   indexEvents.modify (·.push (.convention (← read).key cv.pat.head tex))
-          go body (if hidden then premises else premises.push t) overrides k
-        else go body premises overrides k
-    | _ => k premises e overrides
+          go parts rest (xs.push x) (if hidden then premises else premises.push t) overrides k
+        else go parts rest (xs.push x) premises overrides k
 
 /-- The constructors a `rules` block shows: an inductive's, or a group's,
 less any `exclude`d, or only the `include`d. Names match on their last

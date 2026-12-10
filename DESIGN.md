@@ -1464,6 +1464,26 @@ under `validate = false`, which has none). `imprimatur check` reports each
 problem in a typeset block as a warning, `unfaithful-rendering`, where the
 block is.
 
+**Gathering.** What a view shows of a statement is read off the term by
+`Imprimatur.Gather`, a module of the extractor that is a function of
+`Expr`s and a pure view of the environment: the outer binders sorted into variables, hypotheses and instance binders
+(the notation decides whether an instance binder is said, §7.6), the
+conclusion over them; the conclusion's shape as the prose view says it (a
+conjunction numbered, `↔` as *if and only if*, `∃` as *there is*, an `∃`
+over a proof the body does not mention as a conjunction); a constructor's
+premises, its explicit binders that are propositions; a structure's
+fields' types, the projections' types instantiated. Whether a binder's
+type is a proposition is decided from its syntax where the type of its
+head says so: a `Sort`, a `∀` (a proposition when its body is), a constant
+or a variable applied, whose type with as many binders stripped, at the
+arguments, is a `Sort`, a `∀`, a variable or a type headed by an
+inductive, a constructor, an axiom or an opaque. Where only unfolding a
+definition would tell, the gatherer asks its oracle, Lean's `isProp`,
+which is the typing judgement `E ⊢ t : Prop`; `IMPRIMATUR_GATHER_DEBUG=1`
+compares every syntactic decision with Lean's and counts both kinds. The
+gatherers are written over any monad, so the model's oracle is pure
+(docs/verified-extraction.md, phase C).
+
 **What the bundle records, and the audit.** The check rests on two of
 Lean's judgements: that the one reading's denotation has the formula's
 type, and that it is definitionally equal to the formula as the notation

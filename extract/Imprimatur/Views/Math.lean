@@ -40,28 +40,32 @@ namespace Imprimatur.Views
 open Lean Meta Render
 
 /-- The outer binders of a statement, sorted into variables, hypotheses and
-the conclusion, inside a telescope. -/
+the conclusion, inside a telescope. The sorting is the gatherer's
+(`Gather.statement`, docs/verified-extraction.md, phase C), a function of
+the term with `propOracle` for what its syntax leaves undecided; this opens
+the binders it found. -/
 partial def statementParts {α : Type} (type : Expr)
-    (k : Array (Name × Expr × Expr) → Array (Name × Expr) → Expr → RenderM α) : RenderM α :=
-  go type #[] #[]
+    (k : Array (Name × Expr × Expr) → Array (Name × Expr) → Expr → RenderM α) : RenderM α := do
+  let parts ← Gather.statement (m := RenderM) (fun ctx t => propOracle ctx t) type
+  go parts parts.binders.toList #[] #[] #[]
 where
-  go (e : Expr) (vars : Array (Name × Expr × Expr)) (hyps : Array (Name × Expr)) : RenderM α := do
-    match e with
-    | .forallE n t b bi =>
-      withLocalDecl n bi t fun x => do
-        let body := b.instantiate1 x
-        -- An instance binder is a hypothesis when a notation rule writes it
-        -- (`[Fintype V]` as "V is finite") or its class is one statement
-        -- (`[NeZero N]` as `N ≠ 0`), and is left out otherwise (DESIGN §7.6).
-        if bi.isInstImplicit then
+  go (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (vars : Array (Name × Expr × Expr))
+      (hyps : Array (Name × Expr)) : RenderM α := do
+    match bs with
+    | [] => k vars hyps (parts.concl.instantiateRev xs)
+    | b :: rest =>
+      let t := b.type.instantiateRev xs
+      withLocalDecl b.name b.bi t fun x => do
+        match b.role with
+        | .inst =>
+          -- An instance binder is a hypothesis when a notation rule writes it
+          -- (`[Fintype V]` as "V is finite") or its class is one statement
+          -- (`[NeZero N]` as `N ≠ 0`), and is left out otherwise (DESIGN §7.6).
           match ← instanceHypothesis? t with
-          | some h => go body vars (hyps.push (n, h))
-          | none => go body vars hyps
-        else if (← isProp t) then go body vars (hyps.push (n, t))
-        else go body (vars.push (n, x, t)) hyps
-    | _ => match unLet? e with
-      | some e' => go e' vars hyps
-      | none => k vars hyps e
+          | some h => go parts rest (xs.push x) vars (hyps.push (b.name, h))
+          | none => go parts rest (xs.push x) vars hyps
+        | .hyp => go parts rest (xs.push x) vars (hyps.push (b.name, t))
+        | .var => go parts rest (xs.push x) (vars.push (b.name, x, t)) hyps
 
 /-- The statement with its head definition unfolded once, under its outer
 binders (the `unfold` modifier, DESIGN §9.1): `theorem rh : RiemannHypothesis`
@@ -350,21 +354,15 @@ def formulaChars (e : Expr) : RenderM (List Char) := do
 the sentence or, `listed` (`prose|items=list`), one under another; `↔`
 reads "if and only if", and `∃ x, p` reads "there is x such that p". -/
 partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderM (Layout.Concl (List Char)) := do
-  if let some e := unLet? concl then return ← gatherConcl e listed
-  if concl.isAppOfArity ``Exists 2 then
-    if let .lam n t b bi := concl.appArg! then
-      -- `∃ h : p, q` over a proof the body does not mention is `p ∧ q`, not
-      -- "there is h such that q".
-      if (← isProp t) && !b.hasLooseBVar 0 then return ← gatherConcl (mkAnd t b) listed
-      return ← withLocalDecl n bi t fun x => do
-        let body := b.instantiate1 x
-        return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl body listed)
-  let cs := conjuncts concl
-  if cs.size > 1 then
-    return .conjuncts (← cs.toList.mapM formulaChars) listed
-  if concl.isAppOfArity ``Iff 2 then
-    return .iff (← formulaChars concl.appFn!.appArg!) (← formulaChars concl.appArg!)
-  return .formula (← formulaChars concl)
+  -- The shape is the gatherer's (`Gather.conclStep`): `∃ h : p, q` over a
+  -- proof the body does not mention is `p ∧ q`, not "there is h such that q".
+  match ← Gather.conclStep (m := RenderM) (fun ctx t => propOracle ctx t) #[] concl with
+  | .exists_ n t bi b =>
+    withLocalDecl n bi t fun x => do
+      return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl (b.instantiate1 x) listed)
+  | .conjuncts cs => return .conjuncts (← cs.toList.mapM formulaChars) listed
+  | .iff l r => return .iff (← formulaChars l) (← formulaChars r)
+  | .formula e => return .formula (← formulaChars e)
 
 /-- What the `prose` view of a constant says (`Layout.Prose`): the formulas
 of its sentence, each rendered, and which part each plays. The layout,

@@ -58,6 +58,10 @@ unsafe def main (args : List String) : IO UInt32 := do
   Timing.start
   ValidationLog.start
   Record.reset
+  -- IMPRIMATUR_GATHER_DEBUG=1: compare the gatherer's syntactic decisions with
+  -- Lean's, and count them at the end (docs/verified-extraction.md, phase C).
+  let gatherDebug := (← IO.getEnv "IMPRIMATUR_GATHER_DEBUG") == some "1"
+  Render.gatherCheck.set gatherDebug
   let tStart ← IO.monoMsNow
   -- The host's search path (from `lake env`), then this program's own library,
   -- which a notation module may import (external mode, DESIGN §6.3 A). The
@@ -130,4 +134,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   Timing.event "write" ((← IO.monoMsNow) - tWrite) [("entries", Lean.toJson all.size)]
   Timing.event "extractor" ((← IO.monoMsNow) - tStart)
   IO.println s!"imprimatur-export: {all.size} entries written to {outPath}"
+  if gatherDebug then
+    let (d, u, x) ← Render.gatherStats.get
+    IO.eprintln s!"gather: {d} binders decided from the syntax, {u} left to Lean, {x} decided against Lean"
   return 0

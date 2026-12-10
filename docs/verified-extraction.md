@@ -246,6 +246,55 @@ Built on 2026-12-10 (branch `audit`). What differs from the plan:
   judgements on recorded terms, which is what the end-to-end theorem takes
   as its parameters.
 
+## Phase C, as built
+
+Built on 2026-12-10 (branch `gather`). What differs from the plan:
+
+- **The oracle is Lean's judgement, not a refusal.** The plan had a binder
+  the syntactic rule cannot decide reported as not rendered. The rule's
+  question is whether `E ⊢ t : Prop`, Lean's typing judgement, which the
+  end-to-end theorem already takes as a parameter (it is what `typed`
+  asks of a denotation); so where the syntax is silent, the gatherer asks
+  Lean, and nothing is refused and no hypothesis is added. The gatherers
+  are written over any monad with the oracle as a parameter
+  (`Gather.statement`, `Gather.conclStep`): the extractor's is
+  `Render.propOracle`, the syntax first and `Meta.isProp` after; the
+  model's will be pure.
+- **The syntactic rule.** `Gather.isProp?`: a `Sort` is not a proposition;
+  a `∀` is one when its body is; a `let` is read through; a constant or a
+  bound or free variable applied has the type of its head with as many
+  binders stripped, at the arguments (`@id Prop True : Prop`, which an
+  uninstantiated body would misjudge), and that type decides: a `Sort` by
+  its level, a `∀` or a variable or a type headed by an inductive, a
+  constructor, an axiom or an opaque is no `Sort`, and a head that is a
+  definition, a recursor, a projection or a redex may unfold to one and
+  is undecided. The extractor's local context is part of the pure view
+  (`Env.fvarType?`), since the views gather under binders they have
+  opened.
+- **Where it is used.** `statementParts` (the `math`, `prose` and `clauses`
+  views and quoting), `gatherConcl`, the rules view's premises, the
+  `clauses` signature row, the grammar view's predicate test
+  (`conclusionSort?`) and its fields' types (`fieldTypes`, the
+  projections' types instantiated, in place of `inferType`). The views
+  open the binders the gatherer sorted, with `withLocalDecl`, and render
+  as before; the rendering is phase D.
+- **The measure.** Every fixture's export compares each syntactic
+  decision with Lean's (`gatherCheck`), and the goldens are byte for byte
+  what they were: 775 binders decided, 0 left to Lean, 0 against Lean.
+  The formal-conjectures sample (100 statements, `IMPRIMATUR_GATHER_DEBUG=1`
+  on the three batches): 343 binders decided, 0 left to Lean, 0 against.
+  The examples (external 1, minimal 7, semantics 88, uktax 110 binders):
+  all decided, 0 left to Lean, 0 against. The rule decides every binder
+  met so far; the oracle is there for the one it cannot.
+- **Not in `bundle/`.** The plan put the gatherer in the shared module.
+  The splicer may import nothing of Lean beyond `Lean.Data.Json`
+  (`lint/splice-imports`, DESIGN §4), and `Expr` is Lean's, so
+  `Imprimatur.Gather` is the extractor's. The same goes for phase F: a
+  model that takes `Expr`s and an environment, `Development.ofEnv`, cannot
+  live in `splice/SpliceModel`; it needs a home that imports both the
+  model and Lean, the extractor's test package or a package of its own,
+  and the adequacy theorem with it (decision 5, below).
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
@@ -429,7 +478,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | 0 | **Gate.** `IMPRIMATUR_VALIDATE_DEBUG=1` on the paper, LLMbda, every example, and the formal-conjectures sweep: count the formulas accepted by skeleton alone and the binders `isProp` decides that the syntactic rule would not; record the counts here. Fixtures for each: a hidden cast, a numeral at ℝ, a chain through a coercion, a `Sort u` binder. | **Done for the sweep's sample, 2026-12-09** (imprimatur-paper `sweep/results/2026-12-09-skeleton.md`, by `sweep/skeleton.py`): 100 statements, 515 formulas, 476 validated, 37 misread, 2 ambiguous; **52 accepted by skeleton alone** (10 %), in 27 statements: 26 casts placed elsewhere (about 22 of them a different proposition, ℕ-division for real division the commonest), 13 variables read as numerals (`OfNat.ofNat N` for `↑N`), 12 open metavariables from a cast's fit put off, 1 `∃` over instance binders. Showing the casts repairs 51 by construction; the one left is a normalisation case for phase A. The about paper has 1 of about 1,077; LLMbda 6 of 345. The `isProp` count and the fixtures are still to do. |
 | A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/2026-12-10-casts-shown.md`: 495 of 515 validated, against 476 before. |
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | **Built, 2026-12-10** (branch `audit`); "Phase B, as built" below records what differs from this row. The audit is clean on the Notation fixture and on every example, and the end-to-end tests run it; the schema gains fields rather than a version; the golden bundles grow by their tables of terms. |
-| C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | Goldens byte-identical; the undecided binders reported, their count as the gate measured. |
+| C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | **Built, 2026-12-10** (branch `gather`); "Phase C, as built" below. Goldens byte-identical, the examples' papers too; on the fixtures 775 binders decided from the syntax, the examples 206, the sample 343: 0 left to Lean, 0 against Lean. |
 | D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | Goldens byte-identical, or each difference reviewed (brackets on an undecidable chain); extraction time on the paper and LLMbda within 10 %. |
 | E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | Goldens byte-identical; the audit still agrees. |
 | F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
@@ -503,3 +552,9 @@ concrete, and are worth doing first whatever follows.
    `imprimatur-export` itself, so one binary serves both.*
 4. **Order**: 0, A, B first, as the plan says, then C–E in order, F, G.
    A and B are useful on their own and are the measure of the rest.
+5. **Where the model over `Expr` lives** (phase F): the splicer's model
+   cannot import Lean's `Expr` (`lint/splice-imports`), so `ofEnv`,
+   `ofRules`, `extract` and the adequacy theorem need a package that
+   imports both `SpliceModel` and Lean: the extractor's test package, or a
+   new `model/` package. Recommended: a new package, `model/`, built in CI
+   as `SpliceModel` is, not shipped.

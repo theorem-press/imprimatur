@@ -47,17 +47,24 @@ each projection of `self` becomes a local variable named after its field, so
 opened from the projection's type. -/
 def withFieldsNamed {α : Type} (structName : Name) (params : Array Expr) (self : Expr)
     (body : Expr) (k : Expr → RenderM α) : RenderM α := do
-  let lvls := (← inferType self).getAppFn.constLevels!
-  go (getStructureFields (← getEnv) structName).toList 0 #[] lvls
+  -- The structure's universe levels are `self`'s type's, read off the binder.
+  let selfTy ← match self with
+    | .fvar f => pure (← f.getDecl).type
+    | _ => inferType self
+  let lvls := selfTy.getAppFn.constLevels!
+  -- The fields' types at the parameters and `self` (`Gather.fieldTypes`):
+  -- the projections' types instantiated, which needs no elaboration.
+  let fields := ((Gather.fieldTypes (← gatherEnv) structName lvls params self).map (·.toList)).getD []
+  go fields 0 #[] lvls
 where
-  go (fields : List Name) (idx : Nat) (subst : Array (Expr × Expr)) (lvls : List Level) :
+  go (fields : List (Name × Expr)) (idx : Nat) (subst : Array (Expr × Expr)) (lvls : List Level) :
       RenderM α :=
     let replace (e : Expr) := e.replace fun t => (subst.find? (·.1 == t)).map (·.2)
     match fields with
     | [] => k (replace body)
-    | f :: fs => do
+    | (f, fty) :: fs => do
       let proj := mkAppN (.const (structName ++ f) lvls) (params.push self)
-      let ty := replace (← inferType proj)
+      let ty := replace fty
       withLocalDeclD f ty fun v =>
         go fs (idx + 1) (subst.push (proj, v) |>.push (.proj structName idx self, v)) lvls
 
@@ -119,7 +126,11 @@ def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderM S
   let env ← getEnv
   let .inductInfo i := c | throwError "the grammar view needs an inductive type"
   noteShown c.name
-  let isPred ← forallTelescopeReducing c.type fun _ body => return body.isProp
+  -- A predicate ends in `Prop`: read off the type (`Gather.conclusionSort?`),
+  -- or, where the type ends in a definition, by unfolding it.
+  let isPred ← match Gather.conclusionSort? c.type with
+    | some l => pure (Gather.isPropSort l)
+    | none => forallTelescopeReducing c.type fun _ body => return body.isProp
   if isPred then
     throwError "{c.name} is an inductive predicate; the rules view shows predicates, \
       the grammar view shows inductive types"
