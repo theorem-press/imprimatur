@@ -821,10 +821,20 @@ def leanDestructure {α : Type}
     let rhsBody := (app.alts[0]!).beta rhs.getAppArgs
     rename (← patternNames (app.alts[0]!) rhs.getAppArgs) (k pat rhsBody)
 
+/-- Whether a subterm is a literal pattern's term: the same term, up to α
+and metadata, with `isDefEq` asked only to compare in the check mode
+(`Imprimatur.ReadCheck`). The `lit` of `leanMatchHost`. -/
+def leanLit (e v : Expr) : MetaM Bool := do
+  let same := (← instantiateMVars e).consumeMData == (← instantiateMVars v).consumeMData
+  if ← ReadCheck.on then
+    let lean ← withNewMCtxDepth (isDefEq e v)
+    ReadCheck.note "literal" true (same != lean) s!"the terms say {same} and Lean says {lean} of {e} against {v}"
+  else ReadCheck.note "literal" true
+  return same
+
 /-- The matcher's host in Lean: locals opened with `withLocalDecl`, renamed
 in the local context, Lean's matcher for a destructuring, and a literal
-compared syntactically, with `isDefEq` asked only to compare in the check
-mode (`Imprimatur.ReadCheck`). -/
+compared syntactically (`leanLit`). -/
 def leanMatchHost {α : Type} (env : Gather.Env)
     (binder : Name → BinderInfo → Expr → (Expr → MetaM (Option α)) → MetaM (Option α) :=
       fun n bi t k => withLocalDecl n bi t k)
@@ -832,15 +842,7 @@ def leanMatchHost {α : Type} (env : Gather.Env)
       let mut lctx ← getLCtx
       for (f, n) in rs do lctx := lctx.setUserName f n
       withLCtx lctx (← getLocalInstances) k) : MatchHost MetaM α :=
-  { env, binder, rename,
-    destructure := fun y e k => leanDestructure binder rename y e k,
-    lit := fun e v => do
-      let same := (← instantiateMVars e).consumeMData == (← instantiateMVars v).consumeMData
-      if ← ReadCheck.on then
-        let lean ← withNewMCtxDepth (isDefEq e v)
-        ReadCheck.note "literal" true (same != lean) s!"the terms say {same} and Lean says {lean} of {e} against {v}"
-      else ReadCheck.note "literal" true
-      return same }
+  { env, binder, rename, destructure := fun y e k => leanDestructure binder rename y e k, lit := leanLit }
 
 /-- Try a rule without binders on an expression: the bindings, if it matches. -/
 def NotationRule.tryMatch {m : Type → Type} [Monad m] (h : MatchHost m (Array (Name × Expr)))

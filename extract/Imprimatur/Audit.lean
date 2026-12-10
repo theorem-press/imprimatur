@@ -133,12 +133,12 @@ partial def withScope {α : Type} (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr
 /-- The renderer's context and the grammar for a notation variant, as the
 export has them, for normalising a part as the notation reads it
 (`Render.normalise`). -/
-def viewContext (s : Settings) (variant : Option String) : MetaM (Render.Ctx × Validate.Grammar) := do
+def viewContext (s : Settings) (variant : Option String) : MetaM (Render.Ctx MetaM × Validate.Grammar) := do
   let used ← IO.mkRef #[]
-  let ctx ← renderCtx s variant used
+  let ctx ← validatingCtx (← renderCtx s variant used)
   let g := Validate.notationGrammar ctx.rules variant ctx.callVars ctx.subscriptVars ctx.casesMatch
     ctx.listLiterals
-  return ({ ctx with grammar := some g }, g)
+  return (ctx, g)
 
 /-- Judge one formula again: in its scope, with fresh metavariables for its
 holes, the part as the notation reads it is the recorded term, the
@@ -146,7 +146,7 @@ denotation has the formula's type, is definitionally equal to the formula
 as read exactly when the bundle says so, and refines the recorded
 skeleton. Returns the problems, whether a denotation was judged, and
 whether the part was normalised again. -/
-def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (view : Render.Ctx × Validate.Grammar)
+def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (view : Render.Ctx MetaM × Validate.Grammar)
     (key viewName : String) (f : Formula) : MetaM (Array String × Bool × Bool) := do
   let memo ← IO.mkRef {}
   let at_ := s!"{key} ({viewName}): ${f.tex}$"
@@ -164,8 +164,8 @@ def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (view : Re
       -- The part as the notation reads it, computed again, is the recorded
       -- term, up to the holes the synonym equations leave open.
       let part ← term c memo f.part
-      let (rctx, g) := view
-      let again ← try some <$> (Render.normalise g part).run rctx catch _ => pure none
+      let (rctx, _) := view
+      let again ← try some <$> (Render.normalise part).run rctx catch _ => pure none
       let renormalised ← match again with
         | some n' =>
           let noCoe : Name → Option (Nat × Nat) := fun _ => none
@@ -213,7 +213,7 @@ def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (view : Re
 /-- Audit one entry: its statement against the environment's, and each
 formula recorded for it. -/
 def entry (terms : Array Node) (coe : Name → Option (Nat × Nat))
-    (viewOf : String → MetaM (Render.Ctx × Validate.Grammar)) (key : String)
+    (viewOf : String → MetaM (Render.Ctx MetaM × Validate.Grammar)) (key : String)
     (e : Entry (Image TeX) Verdict) : MetaM (Report → Report) := do
   let mut problems := #[]
   let mut statements := 0
@@ -254,8 +254,8 @@ def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Na
     (rules : Array NotationRule := #[]) (settings : Settings := {}) : IO Report := do
   let coe := Skeleton.coercions env rules
   -- The renderer's context and grammar, once per notation variant.
-  let views : IO.Ref (Array (Option String × Render.Ctx × Validate.Grammar)) ← IO.mkRef #[]
-  let viewOf (view : String) : MetaM (Render.Ctx × Validate.Grammar) := do
+  let views : IO.Ref (Array (Option String × Render.Ctx MetaM × Validate.Grammar)) ← IO.mkRef #[]
+  let viewOf (view : String) : MetaM (Render.Ctx MetaM × Validate.Grammar) := do
     let variant := (parseViewSpec view).variant
     if let some (_, c, g) := (← views.get).find? (·.1 == variant) then return (c, g)
     let (c, g) ← viewContext settings variant

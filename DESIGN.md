@@ -1513,16 +1513,39 @@ validation's judgements and Lean's printer, and a telescope with
 letter, a `case`'s pattern variables as the alternative names them) is a
 renaming of the scope, mirrored in the local context for the printer. A
 rule's pattern binders and a `case`'s pattern variables enter the scope
-through the matcher's opener (`Opener`, `Render.mkOpener`). With this, the
-rendering of a statement is a function of the term, the rules, the
+through the matcher's opener (`MatchHost`, `Render.mkOpener`). With this,
+the rendering of a statement is a function of the term, the rules, the
 environment's view and the scope, with Lean asked for what the readings
 above leave undecided, for its pretty-printer where nothing renders a
 subterm (`delab`, which the check reports) and for a tooltip's type, and
-for a matcher's equations (a `case`). These are fields of the renderer's
-context (`Ctx.env`, `Ctx.coe`, `Ctx.printer`, `Ctx.matcher`), taken once
-per entry, so what the rendering asks of Lean is what the context names;
-`IMPRIMATUR_GATHER_DEBUG=1` counts the variables read from the scope and
-the few left to the local context.
+for a matcher's equations (a `case`). The environment's view and the
+coercion functions are fields of the renderer's context (`Ctx.env`,
+`Ctx.coe`), taken once per entry; `IMPRIMATUR_GATHER_DEBUG=1` counts the
+variables read from the scope and the few left to the local context.
+
+**The renderer's host.** Everything else the rendering asks of Lean is an
+operation of a class, `Render.Host`, and the renderer is written over any
+monad that is a host (`RenderIn m`, a reader of the context over `m`;
+`RenderM` is `RenderIn MetaM`, the extractor's, whose instance is Lean).
+The host opens and renames locals (for the judgements and its printer; the
+scope is the renderer's own), instantiates metavariables, answers the
+judgements the readings fall back to (`isProp`, `inferType`, `defEqR`,
+`isProof`, a type's sort key), prints (a subterm nothing renders, a
+tooltip's type), reads a `case`'s equations and destructures a `match` on
+a variable (the matcher's host, `MatchHost`, is built from the renderer's
+host), rewrites a term top down and opens a synonym's equation (for
+`normalise`), elaborates a reading and judges it (`denote`, `wellTyped`,
+`agrees`, `openHoles`, for validation), records a formula for the audit,
+and keeps the extractor's logs and clocks (the rules used, a formula's
+atoms and the problems found are cells of the host, `Render.Cell`, in the
+context; the index's events, the timing and validation logs, the check
+mode's counts, the debug flags). The synonym equations are elaborated once
+per notation by Lean (`Imprimatur.Synonyms`) and handed to the renderer as
+data (`Ctx.synonyms`, `Ctx.synonymTemplates`), as the categories and their
+style are (`Ctx.categories`). A model of the extractor renders over a pure
+host whose judgements are its parameters and whose cells are its state
+(docs/verified-extraction.md, phase F); the views, which are written in
+`RenderM`, are the next to be made generic.
 
 **The skeleton of a reading.** Before Lean elaborates it, a reading
 denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at
