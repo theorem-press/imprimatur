@@ -24,6 +24,15 @@ All notable changes to imprimatur are recorded here. Versions follow
   written as the category's elements with dots, `name[rd_1, …, rd_n]`,
   read back as one leaf; `latex_style grammar_lists := overline` writes
   `\overline{rd}`, and `names` the binder's name as before.
+- A paper's Lean can quote the validator's objects (docs/quoting.md):
+  `imprimatur_production% C`, `imprimatur_productions% NS`,
+  `imprimatur_builtins%`, `imprimatur_tex% STMT` and `imprimatur_atoms%
+  STMT` elaborate to the production of a rule, a namespace's rules'
+  productions, the built-in forms, and a conclusion's TeX and atoms; the
+  validator's recipe is in the shared module as `atomProd`, `present` and
+  `formulaGrammar`; `Sym`, `Prod` and `Grammar` are decidably equal, and
+  `leanSorts` computes by `decide`; a constant a notation file defines has
+  its source there and a row in the index with the project's.
 - `grammar` and `grammar|display` take `include=` and `exclude=`, by a
   constructor's or a field's last name, as `rules` does; the core pack
   writes `xs[i]?` and `xs[i]` as `xs[i]`; `STerm.arrow`'s binders carry

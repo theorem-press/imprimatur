@@ -69,10 +69,14 @@ an absolute path (DESIGN §8). -/
 def sourceOf (root : System.FilePath) (n : Name) : MetaM (Option Source) := do
   let some ranges ← findDeclarationRanges? n | return none
   let env ← getEnv
-  let some idx := env.getModuleIdxFor? n | return none
+  let line := ranges.selectionRange.pos.line
+  let some idx := env.getModuleIdxFor? n
+    | -- A constant a notation file defines (`Compat.elaborateNotation`): its
+      -- file as the configuration names it, relative to the document.
+      let some (_, path) := (← Compat.notationSources.get).find? (·.1 == n) | return none
+      return some { path, line }
   let some mod := Compat.moduleName? env idx | return none
   let byModule := "/".intercalate (mod.components.map (·.toString)) ++ ".lean"
-  let line := ranges.selectionRange.pos.line
   let sp ← getSrcSearchPath
   match ← sp.findModuleWithExt "lean" mod with
   | some p =>

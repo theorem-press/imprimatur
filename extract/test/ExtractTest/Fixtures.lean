@@ -70,6 +70,7 @@ def fixtures : Array Fixture := #[
   { dir := "Semantics", module := `Semantics, strip := #[`Stlc],
     keys := #["Stlc.HasType", "Stlc.Step", "Typing and evaluation", "Stlc.Tm", "Stlc.Ty",
       "Lookup and size", "Types and terms", "Prod", "Stlc.Claim", "Stlc.Run", "Run", "Stlc.Tree",
+      "stepProd", "stepTeX", "stepAtoms", "stepGrammar", "stepGrammar_eq",
       "Stlc.size", "Stlc.step_app", "Preservation", "Stlc.size_pos"],
     views := #["rules", "rules|include=beta,app_right", "rules|exclude=beta", "grammar",
       "math|rule=", "math|forall=", "math|def=", "math|names=full", "fixture.rulelist",
@@ -497,6 +498,17 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       (let d := view "Run" "grammar|display|exclude=len"
        (d.splitOn "\\LeanEntry{\\mathit{len}").length == 1 && (d.splitOn "\\LeanEntry{\\mathit{step}").length == 2)
       (view "Run" "grammar|display|exclude=len")
+    -- Quoting the validator's objects (docs/quoting.md): the rule's
+    -- production, the formula's TeX and atoms, as the `clauses` view shows
+    -- the definitions made from them; the fixture's theorems check the values.
+    check "extract/quote/production"
+      (((view "stepProd" "clauses").splitOn "\\text{``\\textbackslash{}longrightarrow''}").length == 2 &&
+        ((view "stepProd" "clauses").splitOn "\\text{``Stlc.Tm''}").length == 3)
+      (view "stepProd" "clauses")
+    check "extract/quote/tex"
+      (((view "stepTeX" "clauses").splitOn "LeanVar").length == 3) (view "stepTeX" "clauses")
+    check "extract/quote/atoms"
+      (((view "stepAtoms" "clauses").splitOn "\\text{``Stlc.Tm''}").length == 3) (view "stepAtoms" "clauses")
     -- A constructor's list of a category is written as its elements with
     -- dots (`latex_style grammar_lists`), read back as one leaf; here the
     -- categories are loose and the names raw, so the binder's name is the base.

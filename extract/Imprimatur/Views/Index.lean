@@ -205,9 +205,13 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
   let env ← getEnv
   let types := !opts.any (· == ("types", "false"))
   let roots := (← read).imports.map (·.getRoot)
-  let modOf (n : Name) : Option Name := do
-    let idx ← env.getModuleIdxFor? n
-    Compat.moduleName? env idx
+  -- A constant a notation file defines has no module: it is the project's,
+  -- under its name's root (`Compat.notationSources`).
+  let fromNotation ← Compat.notationSources.get
+  let modOf (n : Name) : Option Name :=
+    match env.getModuleIdxFor? n with
+    | some idx => Compat.moduleName? env idx
+    | none => if fromNotation.any (·.1 == n) then some n.getRoot else none
   let packs := opts.any (· == ("packs", "true"))
   let scope := ((opts.find? (·.1 == "scope")).map (·.2)).getD "library"
   let cats := projectCategories env
