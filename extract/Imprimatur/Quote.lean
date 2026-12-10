@@ -77,8 +77,11 @@ def renderStatement (stx : Syntax) (strip : Array Name) : TermElabM (String × A
   let ctx ← Imprimatur.renderCtx { stripNamespaces := strip } none used
   let atoms ← IO.mkRef #[]
   let ctx := { ctx with atoms := some (Render.Cell.ofRef atoms) }
-  let tex ← ((statementParts ty fun _ hyps concl => withConventions hyps fun _ => do
-    return (← render concl).render 100000).run ctx : MetaM String)
+  -- The rendering, in the renderer's monad: named, so that every toolchain
+  -- elaborates the `do` under the monad it is in, not this elaborator's.
+  let act : RenderM String := statementParts ty fun _ hyps concl => withConventions hyps fun _ => do
+    return (← render concl).render 100000
+  let tex ← act.run ctx
   return (tex, ← atoms.get)
 
 /-- `imprimatur_tex% STMT`, `imprimatur_tex% STMT stripping [NS, …]`: the
