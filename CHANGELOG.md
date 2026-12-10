@@ -5,6 +5,15 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A reading's skeleton: the term it denotes before Lean elaborates it, a
+  hole at every position the text does not write, computed as a pure
+  function of the reading, the rules and the atoms (`Imprimatur.Skeleton`,
+  every choice the elaborator could make). The denotation refines one of
+  them: holes filled, a coercion inserted where a type did not fit, a value
+  wrapped as a function from a proof. The bundle records the skeleton the
+  denotation refines (`skeleton`, per formula) and `imprimatur audit`
+  checks the refinement again (docs/verified-extraction.md, phase E, first
+  part).
 - The renderer reads what it needs of a term's type off the term
   (`Imprimatur.Typing`): the sort of a subterm for the grammar's holes, a
   chain's operands' types, the target of a cast it shows, a projection's

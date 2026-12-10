@@ -13,25 +13,28 @@
         "math": [
           {
             "agrees": true,
-            "denotation": 40,
-            "normalised": 40,
-            "part": 40,
+            "denotation": 75,
+            "normalised": 75,
+            "part": 75,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 75,
             "tex": "\\LeanMathConst{Bounded}\\,\\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 38,
-            "normalised": 38,
-            "part": 38,
+            "denotation": 73,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 73,
+            "part": 73,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 81,
             "tex": "\\LeanVar{Nat}{n} = 3",
             "verdict": "validated"
           }
@@ -39,9 +42,11 @@
         "math|forall=": [
           {
             "agrees": true,
-            "denotation": 53,
-            "normalised": 51,
-            "part": 51,
+            "denotation": 98,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 96,
+            "part": 96,
+            "skeleton": 102,
             "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanVar{Nat}{n} = 3 \\implies \\LeanMathConst{Bounded}\\,\\LeanVar{Nat}{n}",
             "verdict": "validated"
           }
@@ -49,9 +54,11 @@
         "math|forall=|unfold=": [
           {
             "agrees": true,
-            "denotation": 59,
-            "normalised": 57,
-            "part": 57,
+            "denotation": 108,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 106,
+            "part": 106,
+            "skeleton": 120,
             "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanVar{Nat}{n} = 3 \\implies \\LeanVar{Nat}{n} < 10",
             "verdict": "validated"
           }
@@ -59,25 +66,29 @@
         "math|unfold=": [
           {
             "agrees": true,
-            "denotation": 46,
-            "normalised": 46,
-            "part": 46,
+            "denotation": 87,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 87,
+            "part": 87,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 91,
             "tex": "\\LeanVar{Nat}{n} < 10",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 38,
-            "normalised": 38,
-            "part": 38,
+            "denotation": 73,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 73,
+            "part": 73,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 81,
             "tex": "\\LeanVar{Nat}{n} = 3",
             "verdict": "validated"
           }
@@ -90,8 +101,9 @@
             "part": 15,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 15,
             "tex": "\\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
@@ -102,32 +114,36 @@
             "part": 1,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 1,
             "tex": "\\mathbb{N}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 38,
-            "normalised": 38,
-            "part": 38,
+            "denotation": 73,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 73,
+            "part": 73,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 81,
             "tex": "\\LeanVar{Nat}{n} = 3",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 40,
-            "normalised": 40,
-            "part": 40,
+            "denotation": 75,
+            "normalised": 75,
+            "part": 75,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 75,
             "tex": "\\LeanMathConst{Bounded}\\,\\LeanVar{Nat}{n}",
             "verdict": "validated"
           }
@@ -140,8 +156,9 @@
             "part": 15,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 15,
             "tex": "\\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
@@ -152,32 +169,37 @@
             "part": 1,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 1,
             "tex": "\\mathbb{N}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 38,
-            "normalised": 38,
-            "part": 38,
+            "denotation": 73,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 73,
+            "part": 73,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 81,
             "tex": "\\LeanVar{Nat}{n} = 3",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 46,
-            "normalised": 46,
-            "part": 46,
+            "denotation": 87,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 87,
+            "part": 87,
             "scope": [
               ["n", 1, "d"],
-              ["h", 38, "d"]
+              ["h", 73, "d"]
             ],
+            "skeleton": 91,
             "tex": "\\LeanVar{Nat}{n} < 10",
             "verdict": "validated"
           }
@@ -191,7 +213,7 @@
         "line": 23,
         "path": "Statements/Defs.lean"
       },
-      "stmt": 51,
+      "stmt": 96,
       "stmtHash": "786106e9a4c3d65d7d0b9d61a9aead82edcae772d14a792fee16600467bf6e9c",
       "validation": {
         "math": [],
@@ -228,6 +250,7 @@
             "denotation": 0,
             "normalised": 0,
             "part": 0,
+            "skeleton": 0,
             "tex": "\\LeanMathConst{Named}",
             "verdict": "validated"
           }
@@ -238,6 +261,7 @@
             "denotation": 0,
             "normalised": 0,
             "part": 0,
+            "skeleton": 0,
             "tex": "\\LeanMathConst{Named}",
             "verdict": "validated"
           }
@@ -245,9 +269,11 @@
         "math|forall=|unfold=": [
           {
             "agrees": true,
-            "denotation": 30,
-            "normalised": 28,
-            "part": 28,
+            "denotation": 49,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 47,
+            "part": 47,
+            "skeleton": 65,
             "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ 0 < \\LeanVar{Nat}{n} \\implies \\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           }
@@ -256,24 +282,28 @@
           {
             "agrees": true,
             "denotation": 21,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 21,
             "part": 21,
             "scope": [
               ["n", 1, "d"],
               ["a", 16, "d"]
             ],
+            "skeleton": 34,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 16,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 16,
             "part": 16,
             "scope": [
               ["n", 1, "d"],
               ["a", 16, "d"]
             ],
+            "skeleton": 40,
             "tex": "0 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           }
@@ -284,6 +314,7 @@
             "denotation": 0,
             "normalised": 0,
             "part": 0,
+            "skeleton": 0,
             "tex": "\\LeanMathConst{Named}",
             "verdict": "validated"
           }
@@ -298,6 +329,7 @@
               ["n", 1, "d"],
               ["a", 16, "d"]
             ],
+            "skeleton": 15,
             "tex": "\\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
@@ -310,30 +342,35 @@
               ["n", 1, "d"],
               ["a", 16, "d"]
             ],
+            "skeleton": 1,
             "tex": "\\mathbb{N}",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 16,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 16,
             "part": 16,
             "scope": [
               ["n", 1, "d"],
               ["a", 16, "d"]
             ],
+            "skeleton": 40,
             "tex": "0 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 21,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 21,
             "part": 21,
             "scope": [
               ["n", 1, "d"],
               ["a", 16, "d"]
             ],
+            "skeleton": 34,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           }
@@ -382,42 +419,47 @@
           {
             "agrees": true,
             "denotation": 21,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 21,
             "part": 21,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 34,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 61,
-            "normalised": 61,
-            "part": 61,
+            "denotation": 122,
+            "normalised": 122,
+            "part": 122,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 122,
             "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 16,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 16,
             "part": 16,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 40,
             "tex": "0 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           }
@@ -425,9 +467,11 @@
         "math|forall=": [
           {
             "agrees": true,
-            "denotation": 85,
-            "normalised": 82,
-            "part": 76,
+            "denotation": 146,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 143,
+            "part": 137,
+            "skeleton": 152,
             "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n}) \\implies 0 < \\LeanVar{Nat}{n} \\implies \\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           }
@@ -435,9 +479,11 @@
         "math|forall=|unfold=": [
           {
             "agrees": true,
-            "denotation": 85,
-            "normalised": 82,
-            "part": 76,
+            "denotation": 146,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 143,
+            "part": 137,
+            "skeleton": 152,
             "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n}) \\implies 0 < \\LeanVar{Nat}{n} \\implies \\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           }
@@ -446,42 +492,47 @@
           {
             "agrees": true,
             "denotation": 21,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 21,
             "part": 21,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 34,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 61,
-            "normalised": 61,
-            "part": 61,
+            "denotation": 122,
+            "normalised": 122,
+            "part": 122,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 122,
             "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 16,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 16,
             "part": 16,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 40,
             "tex": "0 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           }
@@ -494,10 +545,11 @@
             "part": 15,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 15,
             "tex": "\\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
@@ -508,52 +560,58 @@
             "part": 1,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 1,
             "tex": "\\mathbb{N}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 61,
-            "normalised": 61,
-            "part": 61,
+            "denotation": 122,
+            "normalised": 122,
+            "part": 122,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 122,
             "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 16,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 16,
             "part": 16,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 40,
             "tex": "0 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 21,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 21,
             "part": 21,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 34,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           }
@@ -566,10 +624,11 @@
             "part": 15,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 15,
             "tex": "\\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
@@ -580,52 +639,58 @@
             "part": 1,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 1,
             "tex": "\\mathbb{N}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 61,
-            "normalised": 61,
-            "part": 61,
+            "denotation": 122,
+            "normalised": 122,
+            "part": 122,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 122,
             "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 16,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 16,
             "part": 16,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 40,
             "tex": "0 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
           {
             "agrees": true,
             "denotation": 21,
+            "level_holes": ["?u0", "?u1"],
             "normalised": 21,
             "part": 21,
             "scope": [
               ["n", 1, "d"],
-              ["inst", 61, "c"],
-              ["inst", 63, "c"],
-              ["inst", 65, "c"]
+              ["inst", 122, "c"],
+              ["inst", 124, "c"],
+              ["inst", 126, "c"]
             ],
+            "skeleton": 34,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           }
@@ -639,7 +704,7 @@
         "line": 42,
         "path": "Statements/Defs.lean"
       },
-      "stmt": 76,
+      "stmt": 137,
       "stmtHash": "446336a4aec4c054d05171694c7d7d9ddea8ca440d6103861614883a087ebb6b",
       "validation": {
         "math": [],
@@ -690,69 +755,136 @@
     ["a", 18, 1],
     ["a", 19, 15],
     ["a", 20, 13],
-    ["b", 0],
-    ["a", 14, 22],
-    ["b", 1],
-    ["a", 19, 24],
-    ["a", 25, 13],
-    ["pi", "a", "d", 23, 26],
-    ["pi", "n", "d", 1, 27],
-    ["pi", "x", "d", 23, 26],
-    ["pi", "n", "d", 1, 29],
-    ["c", "Eq", 17],
-    ["a", 31, 1],
-    ["a", 32, 15],
-    ["n", 3],
-    ["a", 8, 34],
-    ["a", 11, 34],
-    ["a", 35, 36],
-    ["a", 33, 37],
-    ["c", "Statements.Bounded"],
+    ["?u", "?u0"],
+    ["c", "Ne", 22],
+    ["?", "h.4"],
+    ["a", 23, 24],
+    ["a", 25, 15],
+    ["?u", "?u1"],
+    ["c", "OfNat.ofNat", 27],
+    ["?", "h.1"],
+    ["a", 28, 29],
+    ["a", 30, 9],
+    ["?", "h.2"],
+    ["a", 31, 32],
+    ["a", 26, 33],
+    ["c", "LT.lt", 22],
+    ["a", 35, 24],
+    ["?", "h.5"],
+    ["a", 36, 37],
+    ["a", 38, 33],
     ["a", 39, 15],
+    ["b", 0],
+    ["a", 14, 41],
+    ["b", 1],
+    ["a", 19, 43],
+    ["a", 44, 13],
+    ["pi", "a", "d", 42, 45],
+    ["pi", "n", "d", 1, 46],
+    ["pi", "x", "d", 42, 45],
+    ["pi", "n", "d", 1, 48],
+    ["a", 39, 41],
+    ["?u", "?u2"],
+    ["c", "Ne", 51],
+    ["?", "h.10"],
+    ["a", 52, 53],
+    ["a", 54, 43],
+    ["?u", "?u3"],
+    ["c", "OfNat.ofNat", 56],
+    ["?", "h.7"],
+    ["a", 57, 58],
+    ["a", 59, 9],
+    ["?", "h.8"],
+    ["a", 60, 61],
+    ["a", 55, 62],
+    ["pi", "a", "d", 50, 63],
+    ["pi", "n", "d", 1, 64],
+    ["c", "Eq", 17],
+    ["a", 66, 1],
+    ["a", 67, 15],
+    ["n", 3],
+    ["a", 8, 69],
+    ["a", 11, 69],
+    ["a", 70, 71],
+    ["a", 68, 72],
+    ["c", "Statements.Bounded"],
+    ["a", 74, 15],
+    ["c", "Eq", 22],
+    ["a", 76, 24],
+    ["a", 77, 15],
+    ["a", 30, 69],
+    ["a", 79, 32],
+    ["a", 78, 80],
     ["a", 6, 15],
     ["n", 10],
-    ["a", 8, 42],
-    ["a", 11, 42],
-    ["a", 43, 44],
-    ["a", 41, 45],
-    ["a", 32, 22],
-    ["a", 47, 37],
-    ["a", 39, 24],
-    ["pi", "h", "d", 48, 49],
-    ["pi", "n", "d", 1, 50],
-    ["pi", "x", "d", 48, 49],
-    ["pi", "n", "d", 1, 52],
-    ["a", 6, 24],
-    ["a", 54, 45],
-    ["pi", "h", "d", 48, 55],
-    ["pi", "n", "d", 1, 56],
-    ["pi", "x", "d", 48, 55],
-    ["pi", "n", "d", 1, 58],
+    ["a", 8, 83],
+    ["a", 11, 83],
+    ["a", 84, 85],
+    ["a", 82, 86],
+    ["a", 38, 15],
+    ["a", 30, 83],
+    ["a", 89, 32],
+    ["a", 88, 90],
+    ["a", 67, 41],
+    ["a", 92, 72],
+    ["a", 74, 43],
+    ["pi", "h", "d", 93, 94],
+    ["pi", "n", "d", 1, 95],
+    ["pi", "x", "d", 93, 94],
+    ["pi", "n", "d", 1, 97],
+    ["a", 77, 41],
+    ["a", 99, 80],
+    ["pi", "a", "d", 100, 94],
+    ["pi", "n", "d", 1, 101],
+    ["a", 6, 43],
+    ["a", 103, 86],
+    ["pi", "h", "d", 93, 104],
+    ["pi", "n", "d", 1, 105],
+    ["pi", "x", "d", 93, 104],
+    ["pi", "n", "d", 1, 107],
+    ["c", "LT.lt", 51],
+    ["?", "h.9"],
+    ["a", 109, 110],
+    ["a", 111, 53],
+    ["a", 112, 43],
+    ["?", "h.6"],
+    ["a", 57, 114],
+    ["a", 115, 83],
+    ["a", 116, 58],
+    ["a", 113, 117],
+    ["pi", "a", "d", 100, 118],
+    ["pi", "n", "d", 1, 119],
     ["c", "Statements.Positive"],
-    ["a", 60, 15],
+    ["a", 121, 15],
     ["c", "Statements.Quiet"],
-    ["a", 62, 15],
+    ["a", 123, 15],
     ["c", "Statements.Loud"],
-    ["a", 64, 15],
-    ["a", 60, 22],
-    ["a", 62, 24],
+    ["a", 125, 15],
+    ["a", 121, 41],
+    ["a", 123, 43],
     ["b", 2],
-    ["a", 64, 68],
+    ["a", 125, 129],
     ["b", 3],
-    ["a", 19, 70],
-    ["a", 71, 13],
-    ["pi", "inst", "c", 69, 72],
-    ["pi", "inst", "c", 67, 73],
-    ["pi", "inst", "c", 66, 74],
-    ["pi", "n", "d", 1, 75],
-    ["a", 14, 24],
-    ["a", 19, 68],
-    ["a", 78, 13],
-    ["pi", "inst", "d", 77, 79],
-    ["pi", "inst", "d", 66, 80],
-    ["pi", "n", "d", 1, 81],
-    ["pi", "x", "d", 77, 79],
-    ["pi", "x", "d", 66, 83],
-    ["pi", "n", "d", 1, 84]
+    ["a", 19, 131],
+    ["a", 132, 13],
+    ["pi", "inst", "c", 130, 133],
+    ["pi", "inst", "c", 128, 134],
+    ["pi", "inst", "c", 127, 135],
+    ["pi", "n", "d", 1, 136],
+    ["a", 14, 43],
+    ["a", 19, 129],
+    ["a", 139, 13],
+    ["pi", "inst", "d", 138, 140],
+    ["pi", "inst", "d", 127, 141],
+    ["pi", "n", "d", 1, 142],
+    ["pi", "x", "d", 138, 140],
+    ["pi", "x", "d", 127, 144],
+    ["pi", "n", "d", 1, 145],
+    ["a", 39, 43],
+    ["a", 54, 129],
+    ["a", 148, 62],
+    ["pi", "a", "d", 147, 149],
+    ["pi", "a", "d", 127, 150],
+    ["pi", "n", "d", 1, 151]
   ]
 }

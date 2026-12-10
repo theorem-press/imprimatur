@@ -84,7 +84,7 @@ partial def typeOf (env : Env) (ctx : Array Expr) (e : Expr) : Option Expr :=
   match e with
   | .bvar i => (ctx[ctx.size - 1 - i]?).map (·.liftLooseBVars 0 (i + 1))
   | .fvar f => env.fvarType? f
-  | .mvar _ => none
+  | .mvar m => env.mvarType? m
   | .sort l => some (.sort (.succ l))
   | .const c us => (env.find? c).map fun ci => ci.type.instantiateLevelParams ci.levelParams us
   | .app .. => do

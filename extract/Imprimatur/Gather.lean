@@ -48,6 +48,9 @@ structure Env where
   fvarType? : FVarId → Option Expr := fun _ => none
   /-- Whether a constant is `@[reducible]`, for `Typing.whnfR`. -/
   reducible : Name → Bool := fun _ => false
+  /-- A metavariable's type, when the terms have holes whose types are
+  known (a skeleton's, `Imprimatur.Skeleton`); none otherwise. -/
+  mvarType? : MVarId → Option Expr := fun _ => none
 
 /-- What a binder of a statement is to the sentence. -/
 inductive Role where
@@ -136,7 +139,7 @@ partial def isProp? (env : Env) (ctx : Array Expr) (t : Expr) : Option Bool :=
   | .forallE _ d b _ => isProp? env (ctx.push d) b
   | .letE _ _ v b _ => isProp? env ctx (b.instantiate1 v)
   | .lam .. | .lit _ => some false
-  | .mvar _ => none
+  | .mvar m => (env.mvarType? m).bind (propOfType env)
   | _ =>
     -- The head's type with as many binders stripped as there are arguments,
     -- at the arguments: the type of `t`, unless the head's type needs
@@ -151,6 +154,7 @@ partial def isProp? (env : Env) (ctx : Array Expr) (t : Expr) : Option Bool :=
       | none => none
     | .bvar i => (ctx[ctx.size - 1 - i]?).bind typeOf
     | .fvar f => (env.fvarType? f).bind typeOf
+    | .mvar m => (env.mvarType? m).bind typeOf
     | _ => none
 
 /-- The sort a type ends in, when its binders end in a `Sort` without

@@ -243,6 +243,55 @@ unsafe def propCases (env : Environment) : IO (Array (String × Bool)) := runMet
       out := out.push (name ++ "/lean-agrees", b == lean)
   return out
 
+/-- A reading's skeleton (`Imprimatur.Skeleton`, docs/verified-extraction.md,
+phase E): the denotation refines one of the reading's candidates; another
+reading's does not; a hole is refined by anything; a coercion around the
+term, and a value wrapped as a function from a proof, are allowed. -/
+unsafe def skeletonCases (env : Environment) : IO (Array (String × Bool)) := runMeta env do
+  let rules := Packs.core ++ Packs.logic
+  let nat := mkConst ``Nat
+  let int := mkConst ``Int
+  withLocalDeclD `a nat fun a => withLocalDeclD `b nat fun b => do
+    let atoms : Array Atom := #[
+      { tex := "a", sort := "Nat", fvar := some a.fvarId!, name := "a", expr := some a },
+      { tex := "b", sort := "Nat", fvar := some b.fvarId!, name := "b", expr := some b },
+      { tex := "1", sort := "Nat", name := "1", expr := some (mkNatLit 1) }]
+    let inputs : Skeleton.Inputs := { env := ← Render.gatherEnv, rules, atoms }
+    let coe := Skeleton.coercions (← getEnv) rules
+    let mut out := #[]
+    let add := n "HAdd.hAdd" [l "a", l "b"]
+    let mul := n "HMul.hMul" [l "a", l "b"]
+    let skels := Skeleton.candidates inputs add
+    out := out.push ("extract/skeleton/candidates", !skels.isEmpty)
+    match ← Denote.run rules atoms add (some nat) with
+    | .ok d =>
+      let den ← instantiateMVars d.term
+      out := out.push ("extract/skeleton/add-refines", skels.any (Skeleton.refines coe · den))
+      out := out.push ("extract/skeleton/mul-does-not",
+        !(Skeleton.candidates inputs mul).any (Skeleton.refines coe · den))
+    | .error e => out := out.push (s!"extract/skeleton/add-refines ({e})", false)
+    -- A hole is refined by anything; a constant only by itself.
+    out := out.push ("extract/skeleton/hole", Skeleton.refines coe (.mvar ⟨`h⟩) (mkApp2 (mkConst ``Nat.add) a b))
+    out := out.push ("extract/skeleton/const", Skeleton.refines coe nat nat && !Skeleton.refines coe nat int)
+    -- A coercion around the term: `↑a : ℤ` refines `a`, by Lean's registry
+    -- of coercions; a function declared one refines likewise, undeclared not.
+    let cast ← mkAppOptM ``Nat.cast #[some int, none, some a]
+    let succ := mkApp (mkConst ``Nat.succ) a
+    let coe' : Name → Option (Nat × Nat) := fun c => if c == ``Nat.succ then some (1, 0) else coe c
+    out := out.push ("extract/skeleton/coercion",
+      Skeleton.refines coe a cast && Skeleton.refines coe' a succ && !Skeleton.refines coe a succ)
+    -- A value wrapped as a function from a proof.
+    let wrapped := Expr.lam `h (mkConst ``True) a .default
+    out := out.push ("extract/skeleton/proof-function", Skeleton.refines coe a wrapped)
+    -- A numeral's skeleton is `OfNat.ofNat` at holes; the denotation fills them.
+    match ← Denote.run rules atoms (n "HAdd.hAdd" [l "a", l "1"]) (some nat) with
+    | .ok d =>
+      let den ← instantiateMVars d.term
+      out := out.push ("extract/skeleton/numeral",
+        (Skeleton.candidates inputs (n "HAdd.hAdd" [l "a", l "1"])).any (Skeleton.refines coe · den))
+    | .error e => out := out.push (s!"extract/skeleton/numeral ({e})", false)
+    return out
+
 /-- All the denotation tests. -/
 unsafe def tests : TestM Unit := group "denote" do
   initSearchPath (← findSysroot)
@@ -252,6 +301,8 @@ unsafe def tests : TestM Unit := group "denote" do
   for (name, ok) in ← codec env do
     check name ok
   for (name, ok) in ← propCases env do
+    check name ok
+  for (name, ok) in ← skeletonCases env do
     check name ok
 
 end ExtractTest.DenoteTests

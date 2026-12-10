@@ -299,6 +299,11 @@
     "agrees": {
      "description": "Lean's verdict: the denotation is definitionally equal to `normalised`, with reducible definitions and instances unfolded.",
      "type": "boolean"
+    },
+    "skeleton": {
+     "description": "The skeleton of the one well-typed reading that the denotation refines: the term before elaboration, its holes (`[\"?\", name]` nodes named in no list) standing for anything (docs/verified-extraction.md, phase E).",
+     "type": "integer",
+     "minimum": 0
     }
    }
   }

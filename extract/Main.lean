@@ -107,7 +107,8 @@ unsafe def main (args : List String) : IO UInt32 := do
     let b ← match Bundle.parse text with
       | .ok b => pure b
       | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
-    let r ← Audit.run env b settings.maxHeartbeats
+    let rules ← Audit.rulesFor env settings.notationPacks
+    let r ← Audit.run env b settings.maxHeartbeats rules
     IO.print r.render
     return if r.problems.isEmpty then 0 else 1
   let (entries, warnings) ← match ← load.toBaseIO with

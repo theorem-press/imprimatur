@@ -343,6 +343,50 @@ readings, built here, and the monad, to come.
   of this phase replaces `RenderM`'s `MetaM` by a pure reader and state,
   the local context included, and moves `Expr → Doc` beside the emitter.
 
+## Phase E, as built (first part)
+
+Built on 2026-12-10 (branch `pure-denote`). What differs from the plan:
+
+- **The skeleton, not a pure `Denote.run`.** The plan had the denotation
+  built purely with holes as data and `fit` reduced to `coerce?`. The
+  denotation as it stands is elaboration through and through: a fit
+  decides by unification where a coercion goes, a fit put off waits for a
+  sibling to fix a type, the operands of `a ++ b` are brought to one type,
+  the instances left open take Lean's defaults. That is what the elaborator
+  does with the text, and it is what the theorem's `typed` oracle stands
+  for. What is pure is the term *before* elaboration: the skeleton
+  (`Imprimatur.Skeleton`), a hole at every position the text does not
+  write, every choice the elaborator could make given (rules of one shape,
+  a chain's two bracketings), a function of the reading, the rules, the
+  atoms and the environment's view (`candidates`).
+- **Refinement.** The denotation refines a skeleton (`refines`): holes
+  filled; a coercion inserted around a subterm, by Lean's registered
+  coercion functions (`coeExt`) or the notation's coercion rules, applied
+  further where a function was coerced (`⇑f x`); a value wrapped as
+  `fun h : p => a` where a function from a proof was expected; the rest the
+  same term up to binder names, universe levels and metadata. On the
+  fixtures every one of 1,073 denotations refines a skeleton, on the
+  examples every one of 299, on the formal-conjectures sample every one of
+  503. Two things had to be learnt on the way: the skeleton's holes carry
+  their binders' types (`Gather.Env.mvarType?`), since `Subtype.mk a` has a
+  proof binder whose type, `?p a`, is a proposition only once `?p`'s type is
+  known; and a hole the elaborator left open in the denotation, applied to
+  the binders it was made under (`?m O O' N`, a formula validated up to its
+  open holes or not validated), is consistent with anything, as a hole of
+  the skeleton is.
+- **Recorded and audited.** Each formula's record carries the skeleton its
+  denotation refines (`skeleton`; a skeleton's holes are `?` nodes named
+  in no list, standing for anything), and `imprimatur audit` decodes both
+  and checks `refines` again. The conjecture's ⟦rd⟧ is then precise: a
+  term that refines a skeleton of `rd` and that Lean types at the part's
+  type and finds definitionally equal to the part as read. That the
+  skeleton is one of `candidates(rd)` is the extractor's claim, pure, for
+  the model of phase F; the audit does not recompute the reading.
+- **Still to do in this phase.** `Render.normalise` total and shared, and
+  the synonym equations as data (`synonymEquation` elaborates a template's
+  reading, which is the denotation again); both are what still tie the
+  renderer's monad to `MetaM` (phase D, second part).
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
@@ -528,7 +572,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | **Built, 2026-12-10** (branch `audit`); "Phase B, as built" below records what differs from this row. The audit is clean on the Notation fixture and on every example, and the end-to-end tests run it; the schema gains fields rather than a version; the golden bundles grow by their tables of terms. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | **Built, 2026-12-10** (branch `gather`); "Phase C, as built" below. Goldens byte-identical, the examples' papers too; on the fixtures 775 binders decided from the syntax, the examples 206, the sample 343: 0 left to Lean, 0 against Lean. |
 | D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | **First part built, 2026-12-10** (branch `pure-render`): the readings (`Imprimatur.Typing`), "Phase D, as built" below; goldens and the examples' papers byte-identical; every reading on the fixtures decided from the term, none against Lean. Second part, the monad: to do. |
-| E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | Goldens byte-identical; the audit still agrees. |
+| E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | **First part built, 2026-12-10** (branch `pure-denote`): the skeleton and the refinement, "Phase E, as built" below; goldens gain the skeleton, nothing rendered changes; every denotation on the fixtures refines a skeleton; the audit checks it. `normalise` and the synonym equations: to do. |
 | F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
 | G | **Paper and docs.** As above. | `check` clean; the conjectures are generated theorems. |
 
