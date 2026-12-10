@@ -799,11 +799,51 @@ above, with what it found:
   tokens, when `decide` names a problem, the report grows the problems. The
   proofs are by two tactics, `keeps` and `grows`, over laws that bring a
   renderer computation to the host's level (`simp_run`), and run in a few
-  minutes. Still to do: the renderer's own rendering and `readFormula` keep
-  the problems too (they read none; the plan is a `framed` run, as
-  `isolated` is, so that this holds by definition), and with that the
-  statement for a view: its problems empty means each part's decision
-  found none, hence `AcceptsAll`.
+  minutes.
+- **A view with no problem is accepted (step 4, sixth part).** The host
+  gains `framed`: in Lean the computation itself; in the pure host, the
+  computation with the problems after it taken as those before, then what
+  it added, which is what it leaves when it only adds problems, as the
+  renderer does (one place, `delabF`, pushes). `checked` runs the rendering
+  of a formula framed (`atLevel`: a fresh cell for the atoms, the rendering
+  at an explicitness level, the atoms read; `checked` and `levels` carry the
+  atoms as data), and `validate` runs `readFormula` framed, so both keep
+  the problems by definition: this is the one step about the renderer's
+  core the model takes without proof, and the replay exercises it (the
+  frame is the identity on every example). `Model.Clean`: `Marks x` says
+  `x` leaves a problem logged whenever it answers; `Passes x P` says that
+  when `x` ends with no problem logged, none was logged before and `P`
+  holds of its answer; what keeps passes with nothing said, what marks with
+  anything, a bind with what its second part says given its first.
+  `passes_report`: for a text with tokens, the report clean means `decide`
+  found no problem and the verdict is the decision's; `decide_not_done`
+  and `decide_done_of_not_retry` for the retry's verdicts; then
+  `validate`, `levels`, `checked`, `renderTop`, `withPart`, `isolated`
+  (`passes_printRead`: the context's problems cell the host's, no atoms
+  yet), and `decided_of_clean`, `accepts_of_clean`: a part printed with no
+  problem, for a text with tokens and no two variables printing alike, the
+  record's validator accepts. `Model.Accepted`: `Checked R q` (the part's
+  printing succeeds with a read and logs none, both functions of the
+  record), `Passes` through the layouts' monadic maps, and `math_accepts`,
+  `prose_accepts`, `rules_accepts`: the view run over the pure host from
+  any state, answering with no problem logged, has every part the
+  development says it shows accepted as the notation's text, and the
+  sentence or rules plain (the views push a problem for one that is not).
+  These are `AcceptsAll`'s three clauses for the view run; `AcceptsAll`
+  itself quantifies over every `math` view `v`, including ones the
+  document never runs and `names=full`, whose print is another notation's,
+  so the statement for the document (step 5) should take the views run,
+  not all. Two side conditions came out of the proof: an empty text is
+  read as nothing and answered `done` with no problem, where the model's
+  validator has no reading of it; and a formula with two free variables
+  printing alike is skipped, not validated (`decide` answers `done` with no
+  problem; the report names the pair unless both print as `\_`, which it
+  does not report at all), so such a formula passes the extractor with
+  nothing said. Both are hypotheses of the theorems (`Readable`); the
+  second is a gap to close in the extractor. 332 theorems on the standard
+  axioms. Still to do: the pruning lemma (`formulaGrammar` reads the same
+  as the notation's grammar), groups and displays, the per-view context,
+  and the document-level statement of step 5.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

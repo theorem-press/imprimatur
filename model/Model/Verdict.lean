@@ -92,6 +92,31 @@ theorem satisfies_isolated {α : Type} (env : Env) {x : ReplayM α} {P : α → 
     exact hx _ _ _ hr
   | error e => cases h1
 
+/-- Running a framed computation: the computation itself, its answer, and
+the problems before it, then what it added. This is `framed`'s definition. -/
+theorem run_framed {α : Type} (env : Env) (s : State) (x : ReplayM α) :
+    Replay.run env s (Replay.framed x) =
+      ((Replay.run env s x).1,
+       { (Replay.run env s x).2 with logs.problems :=
+           s.logs.problems ++ (Replay.run env s x).2.logs.problems.extract s.logs.problems.size }) := rfl
+
+theorem run_renderIn_framed {α : Type} (c : Ctx ReplayM) (x : RenderIn ReplayM α) :
+    (Host.framed x).run c = Replay.framed (x.run c) := rfl
+
+theorem satisfies_framed {α : Type} (env : Env) {x : ReplayM α} {P : α → Prop} (hx : Satisfies env x P) :
+    Satisfies env (Replay.framed x) P := by
+  intro s b s' h
+  rw [run_framed] at h
+  have h1 := congrArg Prod.fst h
+  simp only at h1
+  rcases hr : Replay.run env s x with ⟨r, s₁⟩
+  rw [hr] at h1
+  cases r with
+  | ok a =>
+    cases h1
+    exact hx _ _ _ hr
+  | error e => cases h1
+
 /-- Any answer of a computation of `Unit` is `()`. -/
 theorem satisfies_true {α : Type} (env : Env) (x : ReplayM α) : Satisfies env x fun _ => True :=
   fun _ _ _ _ => trivial
@@ -192,14 +217,14 @@ theorem validate_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc) (
     (problems : Cell ReplayM (Array String)) (renderMs : Nat) (retry : Bool) :
     Satisfies env ((validate e d atoms problems renderMs retry).run c) fun p => ReadInv d p.2 := by
   unfold validate
-  refine satisfies_bind env (readFormula_inv env c e d atoms retry) fun ⟨rd, f⟩ hrd => ?_
+  simp only [ReaderT.run_bind, run_renderIn_framed]
+  refine satisfies_bind env (satisfies_framed env (readFormula_inv env c e d atoms retry)) fun ⟨rd, f⟩ hrd => ?_
   exact satisfies_bind env (satisfies_true env _) fun v _ => satisfies_pure env hrd
 
 theorem levels_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell ReplayM (Array String))
-    (renderAt : Nat → Cell ReplayM (Array Atom) → RenderIn ReplayM Layout.Doc)
-    (first : Layout.Doc × Cell ReplayM (Array Atom) × Nat) :
-    ∀ (left level : Nat) (d : Layout.Doc) (atoms : Cell ReplayM (Array Atom)) (renderMs : Nat) (v : Render.Verdict)
-      (r : Read) (best : Option (Layout.Doc × Cell ReplayM (Array Atom) × Nat)), ReadInv d r →
+    (renderAt : Nat → RenderIn ReplayM (Layout.Doc × Array Atom)) (first : Layout.Doc × Array Atom × Nat) :
+    ∀ (left level : Nat) (d : Layout.Doc) (atoms : Array Atom) (renderMs : Nat) (v : Render.Verdict)
+      (r : Read) (best : Option (Layout.Doc × Array Atom × Nat)), ReadInv d r →
       Satisfies env ((checked.levels e problems renderAt first left level d atoms renderMs v r best).run c)
         fun p => ReadInv p.1 p.2
   | 0, level, d, atoms, renderMs, v, r, best, hr => by
@@ -207,34 +232,28 @@ theorem levels_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell Rep
     refine satisfies_run_ite env _ _ (satisfies_pure env hr) ?_
     rcases hb : (if v == .open && best.isNone then some (d, atoms, renderMs) else best).getD first with ⟨db, ab, mb⟩
     simp only [hb, ReaderT.run_bind]
-    refine satisfies_bind env (satisfies_true env _) fun as _ => ?_
-    exact satisfies_bind env (validate_inv env c e db as problems mb false) fun p hp => satisfies_pure env hp
+    exact satisfies_bind env (validate_inv env c e db ab problems mb false) fun p hp => satisfies_pure env hp
   | left + 1, level, d, atoms, renderMs, v, r, best, hr => by
     unfold checked.levels
     refine satisfies_run_ite env _ _ (satisfies_pure env hr) ?_
     simp only [ReaderT.run_bind]
-    refine satisfies_bind env (satisfies_true env _) fun atoms' _ => ?_
     refine satisfies_bind env (satisfies_true env _) fun t1 _ => ?_
-    refine satisfies_bind env (satisfies_true env _) fun d' _ => ?_
+    refine satisfies_bind env (satisfies_true env _) fun ⟨d', atoms'⟩ _ => ?_
     refine satisfies_bind env (satisfies_true env _) fun now _ => ?_
     refine satisfies_run_ite env _ _ (levels_inv env c e problems renderAt first left _ d atoms renderMs v r _ hr) ?_
-    simp only [ReaderT.run_bind]
-    refine satisfies_bind env (satisfies_true env _) fun as _ => ?_
-    simp only [run_withReader]
-    refine satisfies_bind env (validate_inv env _ e d' as problems _ true) fun ⟨v', r'⟩ hr' => ?_
+    simp only [ReaderT.run_bind, run_withReader]
+    refine satisfies_bind env (validate_inv env _ e d' atoms' problems _ true) fun ⟨v', r'⟩ hr' => ?_
     exact levels_inv env c e problems renderAt first left _ d' atoms' _ v' r' _ hr'
 
 theorem checked_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell ReplayM (Array String))
-    (renderAt : Nat → Cell ReplayM (Array Atom) → RenderIn ReplayM Layout.Doc) :
+    (renderAt : Nat → RenderIn ReplayM (Layout.Doc × Array Atom)) :
     Satisfies env ((checked e problems renderAt).run c) fun p => ReadInv p.1 p.2 := by
   unfold checked
   simp only [ReaderT.run_bind, run_read, pure_bind]
-  refine satisfies_bind env (satisfies_true env _) fun atoms₀ _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun t0 _ => ?_
-  refine satisfies_bind env (satisfies_true env _) fun d₀ _ => ?_
+  refine satisfies_bind env (satisfies_true env _) fun ⟨d₀, atoms₀⟩ _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun now _ => ?_
-  refine satisfies_bind env (satisfies_true env _) fun as _ => ?_
-  refine satisfies_bind env (validate_inv env c e d₀ as problems _ _) fun ⟨v, r⟩ hr => ?_
+  refine satisfies_bind env (validate_inv env c e d₀ atoms₀ problems _ _) fun ⟨v, r⟩ hr => ?_
   exact levels_inv env c e problems renderAt _ _ _ d₀ atoms₀ _ v r none hr
 
 theorem renderTop_inv (env : Env) (c : Ctx ReplayM) (e : Expr) :

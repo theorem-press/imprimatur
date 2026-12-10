@@ -1571,9 +1571,13 @@ and running it is a function. One operation of the host, `isolated`, runs
 a computation on its own, in the record's own world from empty logs, its
 logs appended after; a part's printing and a view's gathering run
 isolated, so that over the pure host each is a function of the record and
-its argument, which the model of the extractor takes them as. In Lean's
-host `isolated` is the computation itself (docs/verified-extraction.md,
-phase F).
+its argument, which the model of the extractor takes them as. Another,
+`framed`, runs a computation as one that keeps the problems reported: the
+problems after it are those before, then what it added, which is what the
+renderer's own rendering of a formula, and the reading back, leave; the
+model has that they keep the problems by this definition. In Lean's host
+`isolated` and `framed` are the computation itself
+(docs/verified-extraction.md, phase F).
 
 **The skeleton of a reading.** Before Lean elaborates it, a reading
 denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at
@@ -1759,7 +1763,10 @@ less the proof that the extractor's bundle is the model's.
   validator read off its record (`model/`, `accepts_of_decide`): what it
   read back is data (`Render.Read`), its verdict a pure function of it
   (`Render.decide`), and a part whose verdict names no problem is
-  accepted. The model keeps the extractor's two inputs
+accepted; a view that reports no problem has every part it shows accepted
+(`math_accepts`, `prose_accepts`, `rules_accepts`: the parts' texts with
+tokens, no two free variables printing alike). The model keeps the
+extractor's two inputs
   apart: the development `L` (what each key states and proves, and which
   subterms each view shows) and the notation `N` (how a part is printed,
   and the grammar that is read as), both written by others

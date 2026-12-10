@@ -144,6 +144,13 @@ class Host (m : Type → Type) [Monad m] where
   is a function of the record and the computation alone; in Lean, the
   computation itself. -/
   isolated {α : Type} : m α → m α
+  /-- Run a computation as one that keeps the problems: in Lean, the
+  computation itself; in a pure host, the computation, with the problems
+  after it taken as those before it, then those it added, after them, which
+  is what the computation leaves when it only adds problems, as the
+  renderer does. The problems before a framed computation are a prefix of
+  those after by definition. -/
+  framed {α : Type} : m α → m α
   /-- Open a local of type `t` and continue under it. -/
   withLocal {α : Type} : Name → BinderInfo → Expr → (Expr → m α) → m α
   /-- Rename locals and continue. -/
@@ -391,6 +398,7 @@ instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
   atomsCell := fun _ => do return Cell.lift (← Host.atomsCell)
   openedCell := fun _ => do return Cell.lift (← Host.openedCell)
   isolated x := fun c => Host.isolated (x c)
+  framed x := fun c => Host.framed (x c)
   withLocal n bi t k := fun c => Host.withLocal n bi t fun x => k x c
   withRenamed rs k := fun c => Host.withRenamed rs (k c)
   localName? f := fun _ => Host.localName? f
@@ -1723,7 +1731,7 @@ comes back with the verdict, which is `decide` of it (`report`). -/
 def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     (problems : Cell m (Array String)) (renderMs : Nat := 0) (retry : Bool := false) :
     RenderIn m (Verdict × Read) := do
-  let (rd, f) ← readFormula e d atoms retry
+  let (rd, f) ← Host.framed (readFormula e d atoms retry)
   let v ← report e problems renderMs rd f
   return (v, rd)
 
@@ -1737,41 +1745,40 @@ function of the term, as the first is; a text no more explicit than the
 last is not read again; a text that agrees only by filling holes it leaves
 open gives way to one that closes them, and serves when none does; a
 formula that reads back at no level keeps its first text, and is reported
-on that (docs/verified-extraction.md, phase A). `renderAt level atoms`
-renders the formula at an explicitness level, its atoms into `atoms`. -/
+on that (docs/verified-extraction.md, phase A). `renderAt level` renders
+the formula at an explicitness level, with its atoms; it is run framed
+(`Host.framed`), as what keeps the problems. -/
 def checked (e : Expr) (problems : Cell m (Array String))
-    (renderAt : Nat → Cell m (Array Atom) → RenderIn m Doc) : RenderIn m (Doc × Read) := do
+    (renderAt : Nat → RenderIn m (Doc × Array Atom)) : RenderIn m (Doc × Read) := do
   let level := (← read).explicit
-  let atoms₀ : Cell m (Array Atom) ← (Host.atomsCell : m _)
   let t0 ← Host.now
-  let d₀ ← renderAt level atoms₀
+  let (d₀, atoms₀) ← Host.framed (renderAt level)
   let renderMs₀ := (← Host.now) - t0
-  let (v, r) ← validate e d₀ (← atoms₀.get) problems renderMs₀ (retry := level < 2)
+  let (v, r) ← validate e d₀ atoms₀ problems renderMs₀ (retry := level < 2)
   levels (d₀, atoms₀, renderMs₀) (2 - level) level d₀ atoms₀ renderMs₀ v r none
 where
   /-- The texts at the levels left, from the one at hand with its verdict;
   `first` is the first text, `best` the least explicit one that agrees up
   to the holes it leaves open. With no level left, the best text, else the
   first, is read back again and reported on. -/
-  levels (first : Doc × Cell m (Array Atom) × Nat) (left level : Nat) (d : Doc) (atoms : Cell m (Array Atom))
-      (renderMs : Nat) (v : Verdict) (r : Read) (best : Option (Doc × Cell m (Array Atom) × Nat)) :
+  levels (first : Doc × Array Atom × Nat) (left level : Nat) (d : Doc) (atoms : Array Atom)
+      (renderMs : Nat) (v : Verdict) (r : Read) (best : Option (Doc × Array Atom × Nat)) :
       RenderIn m (Doc × Read) := do
     if v == .done then return (d, r)
     let best := if v == .open && best.isNone then some (d, atoms, renderMs) else best
     match left with
     | 0 =>
       let (db, ab, mb) := best.getD first
-      return (db, (← validate e db (← ab.get) problems mb).2)
+      return (db, (← validate e db ab problems mb).2)
     | left + 1 =>
       let level := level + 1
-      let atoms' : Cell m (Array Atom) ← (Host.atomsCell : m _)
       let t1 ← Host.now
-      let d' ← renderAt level atoms'
+      let (d', atoms') ← Host.framed (renderAt level)
       let renderMs' := (← Host.now) - t1
       if d'.render 100000 == d.render 100000 then levels first left level d atoms renderMs v r best
       else
         let (v', r') ← withReader (fun c => { c with explicit := level })
-          (validate e d' (← atoms'.get) problems renderMs' (retry := true))
+          (validate e d' atoms' problems renderMs' (retry := true))
         levels first left level d' atoms' renderMs' v' r' best
 
 /-- The constant the index of notation lists a rule under, and so the target
@@ -1792,6 +1799,13 @@ def indexHead (r : NotationRule) : RenderIn m Name := do
     | some n, false => n
     | _, _ => head
 
+/-- A rendering at an explicitness level, with the atoms it printed: the
+atoms go to a fresh cell, read after (`checked`'s `renderAt`). -/
+def atLevel (render : RenderIn m Doc) (level : Nat) : RenderIn m (Doc × Array Atom) := do
+  let atoms : Cell m (Array Atom) ← (Host.atomsCell : m _)
+  let d ← withReader (fun c => { c with atoms := some atoms, explicit := level }) render
+  return (d, ← atoms.get)
+
 mutual
 
   /-- Render an expression. A formula a view renders (not a part of one) is
@@ -1801,8 +1815,7 @@ mutual
   | fuel + 1 => do
     let ctx ← read
     if let (some problems, none) := (ctx.problems, ctx.atoms) then
-      return (← checked e problems fun level atoms =>
-        withReader (fun c => { c with atoms := some atoms, explicit := level }) (renderF fuel e)).1
+      return (← checked e problems (atLevel (renderF fuel e))).1
     renderFormF fuel e
 
   /-- Render an expression, without reading it back. The chain of invisible
@@ -2391,8 +2404,7 @@ fuel): under `problems`, with no atoms yet, the text is read back
 def renderTop (e : Expr) : RenderIn m (Doc × Option Read) := do
   let ctx ← read
   if let (some problems, none) := (ctx.problems, ctx.atoms) then
-    let (d, r) ← checked e problems fun level atoms =>
-      withReader (fun c => { c with atoms := some atoms, explicit := level }) (renderF maxFuel e)
+    let (d, r) ← checked e problems (atLevel (renderF maxFuel e))
     return (d, some r)
   return (← renderFormF maxFuel e, none)
 
@@ -2486,6 +2498,7 @@ instance instHostMetaM : Host MetaM where
   atomsCell := do return Cell.ofRef (← IO.mkRef #[])
   openedCell := do return Cell.ofRef (← IO.mkRef #[])
   isolated x := x
+  framed x := x
   withLocal n bi t k := withLocalDecl n bi t k
   withRenamed rs k := do
     let mut lctx ← getLCtx

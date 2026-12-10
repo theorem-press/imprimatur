@@ -7,3 +7,5 @@ import Model.Record
 import Model.Adequacy
 import Model.Verdict
 import Model.Frame
+import Model.Clean
+import Model.Accepted

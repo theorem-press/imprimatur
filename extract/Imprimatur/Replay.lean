@@ -319,6 +319,15 @@ def isolated {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
   let (r, s') := x env { world := env.world₀ }
   (r, { world := s.world, logs := s.logs.append s'.logs })
 
+/-- Run `x` as what keeps the problems: the problems after it are those
+before it, then what it added after them (`Host.framed`). A computation
+that only adds problems, as the renderer does, leaves the same; what `x`
+answers is unchanged. Written on the monad's representation, as `isolated`
+is. -/
+def framed {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
+  let (r, s') := x env s
+  (r, { s' with logs.problems := s.logs.problems ++ s'.logs.problems.extract s.logs.problems.size })
+
 /-- Open a local and continue under it; the local context is restored
 after, whether the continuation answers or fails. -/
 def withLocal {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → ReplayM α) : ReplayM α := do
@@ -348,6 +357,7 @@ instance : Host ReplayM where
   atomsCell := atomCell
   openedCell := openedCell
   isolated := isolated
+  framed := framed
   withLocal := withLocal
   withRenamed := withRenamed
   localName? f := do return ((← get).world.locals.find? (·.fvarId == f)).map (·.name)

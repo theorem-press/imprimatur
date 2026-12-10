@@ -5,6 +5,22 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A view that reports no problem is one the record's validator accepts
+  (`model/`, `Model.Clean`, `Model.Accepted`): `math_accepts`,
+  `prose_accepts` and `rules_accepts` say that when the extractor's `math`,
+  `prose` or `rules` view of a declaration answers over the pure host with
+  no problem logged, every part the model's development says the view shows
+  is accepted by the validator read off the record as the text the model's
+  notation prints, and the sentence or rules are plain: the three clauses of
+  the splicer's `AcceptsAll`, for the view run (the parts' texts having
+  tokens and no two free variables printing alike; `names=full`,
+  `items=list` and `unfold` apart). For this the renderer's host gains
+  `framed`, which runs a computation as one that keeps the problems (in
+  Lean the computation itself; in the pure host, the problems after it are
+  those before, then what it added), around the rendering of a formula and
+  its reading back; `Render.checked` carries a text's atoms as data, not as
+  a cell. Nothing rendered or reported changes (docs/verified-extraction.md,
+  phase F, step 4). 332 model theorems on the standard axioms.
 - The report on a formula read back is four functions (`Render.report`,
   `reportDebug`, `pushDecision`, `reportRest`, with the log's event
   `logFormula`), and the replay host interns terms on the world alone
