@@ -5,6 +5,14 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The renderer's context carries what the rendering asks of Lean: the
+  environment's view, the coercion functions, Lean's printer (for a
+  subterm nothing renders and a tooltip's type) and Lean's matcher (for a
+  `case`), as fields (`Render.Ctx.env`, `coe`, `printer`, `matcher`); the
+  readings of types and propositions consult the view, with the scope's
+  variables, rather than Lean's state. A category's type unfolds by the
+  view's `whnfR`. Nothing rendered changes (docs/verified-extraction.md,
+  phase D, last part).
 - The renderer keeps its own scope: the binders it has opened, each
   variable's name and type as data (`Render.Ctx.scope`), from which it
   reads what it needs of a variable; Lean's local context is opened

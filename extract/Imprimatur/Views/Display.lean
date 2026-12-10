@@ -41,7 +41,7 @@ def signatureRow (d : Name) : RenderM String := do
   let ci ← getConstInfo d
   let ty ← nameEqnBinders ci.type (some d)
   -- Which binders are propositions is the gatherer's to say (`Gather.statement`).
-  let parts ← Gather.statement (m := RenderM) (fun ctx t => propOracle ctx t) ty
+  let parts ← Gather.statement (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) ty
   withTelescope ty none fun xs body => do
     let lhs ← render (mkAppN (.const d (ci.levelParams.map mkLevelParam)) xs)
     let res ← render body

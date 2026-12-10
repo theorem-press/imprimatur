@@ -344,15 +344,22 @@ readings, built here, and the monad, to come.
   `Opener` (`Render.mkOpener`), the one place the matcher opens locals.
   On the fixtures the renderer reads a variable from its scope 5,652
   times and from the local context not at all; the goldens are unchanged.
-- **What is still Lean's in the renderer.** The locals themselves, opened
-  alongside the scope (fresh identifiers, and the context validation's
-  judgements need); the pretty-printer for a subterm nothing renders
-  (`delab`), which the check reports as not validated, and for the type in
-  a variable's tooltip; a matcher's equations for a `case`
-  (`Match.getEquationsFor`); and the two judgements. `RenderM` is still
-  `ReaderT Ctx MetaM`; moving `Expr → Doc` beside the emitter as one pure
-  function, with the printer and the matcher as parameters, is what
-  remains of this phase, and phase F's adequacy proof is what needs it.
+- **The context names what is Lean's, last part** (branch `pure-ctx`).
+  What the rendering still asks of Lean is a field of `Render.Ctx`: the
+  environment's view (`env`, `Gather.Env` taken once, with the scope's
+  variables' types, `ctxEnv`), which the readings of types and
+  propositions consult instead of Lean's state; the coercion functions
+  (`coe`); Lean's printer (`printer`, for a subterm nothing renders, which
+  the check reports as not validated, and for a tooltip's type); and
+  Lean's matcher (`matcher`, a `case`'s equations). A category's type
+  unfolds by the view's `whnfR`, a structure field's type is read from the
+  scope. What is left outside the fields: the locals opened alongside the
+  scope (fresh identifiers, and the context the judgements need), the
+  oracles' fallback to Lean where a reading is undecided, and validation,
+  which is Lean's by design. `RenderM` is still `ReaderT Ctx MetaM`: making
+  it a reader over a pure context and a state, with `MetaM` behind the
+  fields alone, is the step phase F's adequacy proof needs, and is the
+  mechanical part now that the fields are there.
 
 ## Phase E, as built (first part)
 

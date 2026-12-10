@@ -50,11 +50,11 @@ def withFieldsNamed {α : Type} (structName : Name) (params : Array Expr) (self 
   -- The structure's universe levels are `self`'s type's, read off the binder.
   let selfTy ← match self with
     | .fvar f => scopeType f
-    | _ => inferType self
+    | _ => typeOracle (← ctxEnv) self
   let lvls := selfTy.getAppFn.constLevels!
   -- The fields' types at the parameters and `self` (`Gather.fieldTypes`):
   -- the projections' types instantiated, which needs no elaboration.
-  let fields := ((Gather.fieldTypes (← gatherEnv) structName lvls params self).map (·.toList)).getD []
+  let fields := ((Gather.fieldTypes (← ctxEnv) structName lvls params self).map (·.toList)).getD []
   go fields 0 #[] lvls
 where
   go (fields : List (Name × Expr)) (idx : Nat) (subst : Array (Expr × Expr)) (lvls : List Level) :
@@ -89,7 +89,7 @@ def listOverrides (args : Array Expr) : RenderM (Array (FVarId × String)) := do
   let mut letters := indexLetters.filter (!taken.contains ·)
   let mut out : Array (FVarId × String) := #[]
   for x in args do
-    let ty ← instantiateMVars (← inferType x)
+    let ty ← scopeType x.fvarId!
     let (.const h _, #[elem]) := (ty.getAppFn, ty.getAppArgs) | continue
     unless h == ``List || h == ``Array do continue
     let some _ ← categoryLetter? elem | continue
