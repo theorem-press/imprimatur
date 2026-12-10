@@ -59,15 +59,16 @@ def typeTeX (ty : Name) : RenderM String := do
   let c := Expr.const ty (ci.levelParams.map Level.param)
   if let some (_, args) := (projectCategoryArgs env).find? (·.1 == ty) then
     return (← render (mkAppN c (args.map (Expr.const · [])))).render 100000
-  forallTelescope ci.type fun xs _ => do
-    let mut lctx ← getLCtx
+  withTelescope ci.type none fun xs _ => do
+    let mut rs : Array (FVarId × Name) := #[]
     for x in xs do
-      let d ← x.fvarId!.getDecl
-      if d.userName.hasMacroScopes then
-        let some (_, tex) := cats.find? (·.1 == d.type.getAppFn.constName) | continue
+      let n ← scopeName x.fvarId!
+      let t ← scopeType x.fvarId!
+      if n.hasMacroScopes then
+        let some (_, tex) := cats.find? (·.1 == t.getAppFn.constName) | continue
         let n := ((greek.find? (·.2 == tex)).map (·.1)).getD tex
-        lctx := lctx.setUserName x.fvarId! (Name.mkSimple n)
-    withLCtx lctx (← getLocalInstances) do
+        rs := rs.push (x.fvarId!, Name.mkSimple n)
+    withRenames rs do
       return (← render (mkAppN c xs)).render 100000
 
 /-- The live blocks of the document with this key, first first. -/

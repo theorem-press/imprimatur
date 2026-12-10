@@ -126,7 +126,7 @@ where
     | [] => k premises (parts.concl.instantiateRev xs) overrides
     | b :: rest =>
       let t := b.type.instantiateRev xs
-      withLocalDecl b.name b.bi t fun x => do
+      withBinder b.name b.bi t fun x => do
         if b.bi.isExplicit && b.role == .hyp then
           -- A premise, unless a convention hides it.
           let mut hidden := false
@@ -136,7 +136,7 @@ where
               hidden := true
               if let some (v, tex) := cv.metavar then
                 if let some (_, .fvar f) := bs.find? (·.1 == v) then
-                  overrides := overrides.push (f, conventionTeX tex (← f.getUserName))
+                  overrides := overrides.push (f, conventionTeX tex (← scopeName f))
                   indexEvents.modify (·.push (.convention (← read).key cv.pat.head tex))
           go parts rest (xs.push x) (if hidden then premises else premises.push t) overrides k
         else go parts rest (xs.push x) premises overrides k

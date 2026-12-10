@@ -5,6 +5,13 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The renderer keeps its own scope: the binders it has opened, each
+  variable's name and type as data (`Render.Ctx.scope`), from which it
+  reads what it needs of a variable; Lean's local context is opened
+  alongside for validation's judgements and Lean's printer. A rule's
+  pattern binders and a `case`'s pattern variables enter the scope through
+  the matcher's opener (`Opener`). `IMPRIMATUR_GATHER_DEBUG=1` counts the
+  reads under `scope` (docs/verified-extraction.md, phase D, second part).
 - The formula as the notation reads it (`Render.normalise`) is computed
   over the term's own bound variables, a function of the term with the
   readings and Lean's judgement for what they leave undecided, and

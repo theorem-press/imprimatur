@@ -1504,6 +1504,23 @@ left to Lean in the renderer: its pretty-printer for a subterm nothing
 renders (`delab`), a matcher's equations for a `case`, the synonym
 equations (phase E), and the two judgements of validation.
 
+**The renderer's scope.** What the renderer reads of a variable, its
+name as the text writes it and its type, comes from a scope it carries
+(`Render.Ctx.scope`): the binders it has opened, outermost first, as data.
+A binder is opened with `withBinder`, which also makes Lean's local, for
+validation's judgements and Lean's printer, and a telescope with
+`withTelescope`; a renaming (a structure's `self` as its category's
+letter, a `case`'s pattern variables as the alternative names them) is a
+renaming of the scope, mirrored in the local context for the printer. A
+rule's pattern binders and a `case`'s pattern variables enter the scope
+through the matcher's opener (`Opener`, `Render.mkOpener`). With this, the
+rendering of a statement is a function of the term, the rules, the
+environment's view and the scope, with Lean asked for what the readings
+above leave undecided, for its pretty-printer where nothing renders a
+subterm (`delab`, which the check reports), and for a matcher's equations
+(a `case`); `IMPRIMATUR_GATHER_DEBUG=1` counts the variables read from the
+scope and the few left to the local context.
+
 **The skeleton of a reading.** Before Lean elaborates it, a reading
 denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at
 its children's skeletons, a hole at every position the text does not

@@ -152,6 +152,12 @@ structure Ctx where
   checkSignatures : Bool := false
   /-- The atoms written in the formula being rendered. -/
   atoms : Option (IO.Ref (Array Atom)) := none
+  /-- The binders the renderer has opened, outermost first: each variable's
+  id, its name as the text writes it, and its type. The renderer's view of
+  the local context (docs/verified-extraction.md, phase D): what it reads
+  of a variable comes from here; Lean's local context, opened alongside,
+  serves validation's judgements and Lean's printer. -/
+  scope : Array (FVarId × Name × Expr) := #[]
   /-- Record each formula read back for the audit (`Imprimatur.Record`). -/
   record : Bool := true
   /-- The grammar of the notation in scope (`Validate.notationGrammar`),
@@ -482,6 +488,122 @@ def instanceHypothesis? (t : Expr) (ctx : Array Expr := #[]) : RenderM (Option E
   if body.hasLooseBVar 0 then return none
   let body := body.lowerLooseBVars 1 1
   return if ← propOracle ctx body then some body else none
+
+/-- A variable's name, from the scope. A variable the scope does not hold
+(one Lean opened: a matcher's pattern variable) is read from the local
+context, and counted as left to Lean. -/
+def scopeName (f : FVarId) : RenderM Name := do
+  match (← read).scope.find? (·.1 == f) with
+  | some (_, n, _) => ReadCheck.note "scope" true; return n
+  | none =>
+    ReadCheck.note "scope" false
+    if ← ReadCheck.on then IO.eprintln s!"read: scope: the name of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
+    f.getUserName
+
+/-- A variable's type, from the scope, likewise. -/
+def scopeType (f : FVarId) : RenderM Expr := do
+  match (← read).scope.find? (·.1 == f) with
+  | some (_, _, t) => ReadCheck.note "scope" true; return t
+  | none =>
+    ReadCheck.note "scope" false
+    if ← ReadCheck.on then IO.eprintln s!"read: scope: the type of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
+    f.getType
+
+/-- Open a binder to render under it: a local for Lean (validation's
+judgements and its printer), and the scope's entry for the renderer. -/
+def withBinder {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → RenderM α) : RenderM α :=
+  withLocalDecl n bi t fun x =>
+    withReader (fun c => { c with scope := c.scope.push (x.fvarId!, n, t) }) (k x)
+
+/-- Open the binders of a `∀` type, up to `max` of them, each as
+`withBinder` does, and continue with the variables and the body
+(`forallTelescope`). -/
+partial def withTelescope {α : Type} (ty : Expr) (max : Option Nat) (k : Array Expr → Expr → RenderM α)
+    (xs : Array Expr := #[]) : RenderM α := do
+  if max == some xs.size then return ← k xs ty
+  match ty with
+  | .forallE n t b bi => withBinder n bi t fun x => withTelescope (b.instantiate1 x) max k (xs.push x)
+  | .mdata _ e => withTelescope e max k xs
+  | _ => k xs ty
+
+/-- Open the binders of a λ, each as `withBinder` does, and continue with
+the variables and the body (`lambdaTelescope`). -/
+partial def withLambdaTelescope {α : Type} (e : Expr) (k : Array Expr → Expr → RenderM α)
+    (xs : Array Expr := #[]) : RenderM α := do
+  match e with
+  | .lam n t b bi => withBinder n bi t fun x => withLambdaTelescope (b.instantiate1 x) k (xs.push x)
+  | .mdata _ e => withLambdaTelescope e k xs
+  | _ => k xs e
+
+/-- Rename variables in the scope, and in Lean's local context for its
+printer. -/
+def withRenames {α : Type} (rs : Array (FVarId × Name)) (k : RenderM α) : RenderM α := do
+  let mut lctx ← getLCtx
+  for (f, n) in rs do lctx := lctx.setUserName f n
+  let rename (entry : FVarId × Name × Expr) : FVarId × Name × Expr :=
+    match rs.find? (·.1 == entry.1) with
+    | some (_, n') => (entry.1, n', entry.2.2)
+    | none => entry
+  withLCtx lctx (← getLocalInstances) <| withReader (fun c => { c with scope := c.scope.map rename }) k
+
+/-- The renderer's opener for a pattern's binders and a `case`'s pattern
+variables (`Opener`): Lean's locals, and a record of each, with its renames,
+for the scope; `scopeNow` is what the record says so far. -/
+def mkOpener : RenderM (Opener Doc × MetaM (Array (FVarId × Name × Expr))) := do
+  let opened : IO.Ref (Array (FVarId × Name × Expr)) ← IO.mkRef #[]
+  let opener : Opener Doc := {
+    binder := fun n bi t k' => withLocalDecl n bi t fun x => do
+      opened.modify (·.push (x.fvarId!, n, t))
+      k' x
+    rename := fun rs k' => do
+      opened.modify (·.map fun (f, n, t) => match rs.find? (·.1 == f) with
+        | some (_, n') => (f, n', t)
+        | none => (f, n, t))
+      let mut lctx ← getLCtx
+      for (f, n) in rs do lctx := lctx.setUserName f n
+      withLCtx lctx (← getLocalInstances) k' }
+  return (opener, opened.get)
+
+/-- Match a rule's pattern and render on a match, the binders the pattern
+opened taken into the scope (`Pat.matchExprK`'s `opener`). -/
+def tryMatchRender (r : NotationRule) (e : Expr) (k : Array (Name × Expr) → RenderM (Option Doc)) :
+    RenderM (Option Doc) := do
+  let ctx ← read
+  let (opener, scopeNow) ← mkOpener
+  r.tryMatchK e (opener := opener) fun bs => do
+    let os ← scopeNow
+    let scope := ctx.scope ++ os.filter fun (f, _, _) => bs.any fun (_, b) => b.containsFVar f
+    (k bs).run { ctx with scope }
+
+/-- The names a `case` alternative's variables take (`patternNames`, over
+the scope): the alternative's own, where it has one, made distinct from the
+names in scope; a variable the branch does not use is `_`. -/
+def patternRenames (alt : Expr) (xs : Array Expr) : RenderM (Array (FVarId × Name)) := do
+  let scope := (← read).scope
+  let mut out : Array (FVarId × Name) := #[]
+  let mut body := alt
+  for x in xs do
+    let suggested := if body.isLambda then body.bindingName! else .anonymous
+    let unused := body.isLambda && !body.bindingBody!.hasLooseBVar 0
+    if body.isLambda then body := body.bindingBody!
+    let .fvar id := x | continue
+    if unused then
+      out := out.push (id, `_)
+      continue
+    let current ← scopeName id
+    let base :=
+      if suggested.isAnonymous || suggested.hasMacroScopes || suggested.isInaccessibleUserName
+      then current.eraseMacroScopes else suggested
+    let taken (n : Name) : Bool :=
+      scope.any (fun (f, m, _) => f != id && m == n && !(out.any (·.1 == f))) ||
+        out.any (fun (f, m) => f != id && m == n)
+    let mut name := base
+    let mut i := 1
+    while taken name do
+      name := base.appendAfter s!"_{i}"
+      i := i + 1
+    out := out.push (id, name)
+  return out
 
 /-- Log an atom of the formula being rendered. -/
 def logAtom (tex : String) (sort : String) (isVar : Bool := false) (fvar : Option FVarId := none)
@@ -1315,14 +1437,14 @@ mutual
             let da ← withReader (fun c => { c with chain := noChain }) (render a)
             let dτ ← withReader (fun c => { c with chain := noChain }) (render (← typeOracle e))
             return some (.node Doc.maxPrec #[.tex "(", .child 0 da, .tex " : ", .child 0 dτ, .tex ")"])
-          if let some d ← r.tryMatchK e (fun bs => (shown bs).run ctx) then return d
+          if let some d ← tryMatchRender r e shown then return d
         if let some ch' := below ch then
-          if let some d ← r.tryMatchK e (fun bs => (fire ch' e bs).run ctx) then return d
+          if let some d ← tryMatchRender r e (fire ch' e) then return d
         -- Over-applied, as `(f ∘ g) x`: match a prefix, then apply the rest.
         -- The prefix is the function of an application, so starts a chain.
         if let some (pre, rest) ← splitAfterExplicit e r.pat.arity then
           if let (false, some ch') := (rest.isEmpty, below noChain) then
-            if let some d ← r.tryMatchK pre (fun bs => (fire ch' pre bs).run ctx) then
+            if let some d ← tryMatchRender r pre (fire ch' pre) then
               let d ← apply d rest
               return d
       if head == ``Exists then
@@ -1330,12 +1452,14 @@ mutual
     if let some e' := unLet? e then return ← render e'
     match e with
     | .fvar f =>
+      let fty ← scopeType f
+      let fname ← scopeName f
       let t ← match (← read).overrides.find? (·.1 == f) with
         | some (_, t) => pure t
-        | none => do varNameT (← f.getUserName) (← f.getType)
-      logAtom t (← sortOf e) (fvar := some f) (name := (← f.getUserName).eraseMacroScopes.toString)
+        | none => do varNameT fname fty
+      logAtom t (← sortOf e) (fvar := some f) (name := fname.eraseMacroScopes.toString)
         (expr := some e)
-      varDoc t (← f.getType)
+      varDoc t fty
     | .sort .zero => logAtom "\\mathrm{Prop}" "Sort" (expr := some e); return .tex "\\mathrm{Prop}"
     | .sort _ => logAtom "\\mathrm{Type}" "Sort" (expr := some e); return .tex "\\mathrm{Type}"
     | .lit (.natVal n) => logAtom (toString n) "Nat" (expr := some e); return .tex (toString n)
@@ -1347,17 +1471,17 @@ mutual
     | .lam n t b bi =>
       -- A binder Lean named that the body does not use is `_`; one whose
       -- name is in scope already is renamed, so `λx.\,λx.` is not shown.
-      let lctx ← getLCtx
+      let scope := (← read).scope
       let n := if n.hasMacroScopes && !b.hasLooseBVar 0 then `_
         else Id.run do
           let base := n.eraseMacroScopes
           let mut m := base
           let mut i := 1
-          while (lctx.findFromUserName? m).isSome do
+          while scope.any (·.2.1 == m) do
             m := base.appendAfter s!"_{i}"
             i := i + 1
           return m
-      withLocalDecl n bi t fun x => do
+      withBinder n bi t fun x => do
         let e' := b.instantiate1 x
         -- Proofs are not shown, so neither is a λ that binds one: the
         -- branches of `if h : c then a else b` are `a` and `b`.
@@ -1459,10 +1583,13 @@ mutual
     let ctx ← read
     -- A binder over a proof is a hypothesis, not a variable (`renderExists`
     -- writes `∃ h : p, q` as `p ∧ q`): the fold stops before it.
-    match ← r.tryMatchK body (fun bs' => do
+    let (opener, scopeNow) ← mkOpener
+    match ← r.tryMatchK body (opener := opener) (fun bs' => do
         if let some (_, xv') := bs'.find? (·.1 == x) then
           if ← propOracle #[] (← typeOracle xv') then return none
-        return some (← (foldBinders r bs' x p xs body).run ctx)) with
+        -- The binder the pattern opened joins the scope for the fold below it.
+        let scope := ctx.scope ++ (← scopeNow)
+        return some (← (foldBinders r bs' x p xs body).run { ctx with scope })) with
     | some d => return d
     | none => fillTemplate r bs #[(x, xs)] e
 
@@ -1651,7 +1778,7 @@ mutual
     -- `∃ h : p, q`, over a proof the body does not mention, is `p ∧ q`: the
     -- hypothesis is stated, not a vacuous "there is h".
     if (← propOracle #[] t) && !b.hasLooseBVar 0 then return some (← render (mkAnd t b))
-    withLocalDecl n bi t fun x => do
+    withBinder n bi t fun x => do
       let body := b.instantiate1 x
       let v ← varNameT n t
       logAtom v "*" (isVar := true)
@@ -1690,7 +1817,7 @@ mutual
       let lhs ← render t
       let rhs ← render b
       return .node 25 #[.child 26 lhs, .brk, .tex s!" {arrow} ", .child 25 rhs]
-    withLocalDecl n bi t fun x => do
+    withBinder n bi t fun x => do
       let body := b.instantiate1 x
       -- Instance binders are not shown.
       if bi.isInstImplicit then return ← render body
@@ -1741,7 +1868,7 @@ mutual
     let mut out : Array (Array Doc × Doc) := #[]
     for eqn in eqns.eqnNames do
       let ty := (← getConstInfo eqn).type
-      let branch? ← forallTelescope ty fun _ body => do
+      let branch? ← withTelescope ty none fun _ body => do
         let some (_, lhs, rhs) := body.eq? | return none
         let args := lhs.getAppArgs
         let pats := args.extract (nParams + 1) (nParams + 1 + nDiscrs)
@@ -1751,8 +1878,7 @@ mutual
         -- The pattern variables take the names the alternative gives them,
         -- made distinct from the names already in scope: a nested `case`
         -- must not show two variables as one.
-        let lctx ← patternNames (app.alts[k]!) rhs.getAppArgs
-        withLCtx lctx (← getLocalInstances) do
+        withRenames (← patternRenames (app.alts[k]!) rhs.getAppArgs) do
           let ps ← withReader (fun c => { c with inPattern := true }) (pats.mapM render)
           let b ← render rhsBody
           return some (ps, b)
@@ -1767,11 +1893,14 @@ mutual
   pair of variables), under the λ form. `none` for any other λ. -/
   partial def renderPatternLambda (x e : Expr) : RenderM (Option Doc) := do
     let ctx ← read
-    withDestructuring x e fun pat rhs => (do
-      let p ← withReader (fun c => { c with inPattern := true }) (render pat)
-      let b ← render rhs
-      return some (.node 0 #[.tex "\\lambda ", .child Doc.maxPrec p, .tex ".\\,", .child 0 b])
-      : RenderM (Option Doc)).run ctx
+    let (opener, scopeNow) ← mkOpener
+    withDestructuring x e (opener := opener) fun pat rhs => do
+      let scope := ctx.scope ++ (← scopeNow)
+      (do
+        let p ← withReader (fun c => { c with inPattern := true }) (render pat)
+        let b ← render rhs
+        return some (.node 0 #[.tex "\\lambda ", .child Doc.maxPrec p, .tex ".\\,", .child 0 b])
+        : RenderM (Option Doc)).run { ctx with scope }
 
   /-- Lean's own rendering, in monospace, for what nothing else covers. The
   text is Lean's, in which the paper's notation and metavariables do not

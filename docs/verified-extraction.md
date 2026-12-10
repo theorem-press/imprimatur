@@ -334,14 +334,25 @@ readings, built here, and the monad, to come.
   local context where their sort is asked, and terms over them: Lean
   sorts those from the head alone, or fails to `*`, and the reading
   declines rather than guess.
-- **What is still Lean's in the renderer.** The pretty-printer for a
-  subterm nothing renders (`delab`), which the check reports as not
-  validated; a matcher's equations for a `case`; the synonym equations
-  (`synonymEquation`, phase E, with `normalise`); the local context
-  (`withLocalDecl` to open binders, which is bookkeeping, not
-  elaboration); and the two judgements of validation. The second part
-  of this phase replaces `RenderM`'s `MetaM` by a pure reader and state,
-  the local context included, and moves `Expr → Doc` beside the emitter.
+- **The scope, second part.** The renderer no longer reads Lean's local
+  context for what it says of a variable: `Render.Ctx.scope` holds the
+  binders it has opened, each variable's name and type, and `scopeName`
+  and `scopeType` read it (`withBinder`, `withTelescope` and `withRenames`
+  maintain it, and open or rename Lean's locals alongside, for
+  validation's judgements and Lean's printer). A rule's pattern binders
+  and a `case`'s pattern variables enter the scope through the matcher's
+  `Opener` (`Render.mkOpener`), the one place the matcher opens locals.
+  On the fixtures the renderer reads a variable from its scope 5,652
+  times and from the local context not at all; the goldens are unchanged.
+- **What is still Lean's in the renderer.** The locals themselves, opened
+  alongside the scope (fresh identifiers, and the context validation's
+  judgements need); the pretty-printer for a subterm nothing renders
+  (`delab`), which the check reports as not validated, and for the type in
+  a variable's tooltip; a matcher's equations for a `case`
+  (`Match.getEquationsFor`); and the two judgements. `RenderM` is still
+  `ReaderT Ctx MetaM`; moving `Expr → Doc` beside the emitter as one pure
+  function, with the printer and the matcher as parameters, is what
+  remains of this phase, and phase F's adequacy proof is what needs it.
 
 ## Phase E, as built (first part)
 
@@ -584,7 +595,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/2026-12-10-casts-shown.md`: 495 of 515 validated, against 476 before. |
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | **Built, 2026-12-10** (branch `audit`); "Phase B, as built" below records what differs from this row. The audit is clean on the Notation fixture and on every example, and the end-to-end tests run it; the schema gains fields rather than a version; the golden bundles grow by their tables of terms. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | **Built, 2026-12-10** (branch `gather`); "Phase C, as built" below. Goldens byte-identical, the examples' papers too; on the fixtures 775 binders decided from the syntax, the examples 206, the sample 343: 0 left to Lean, 0 against Lean. |
-| D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | **First part built, 2026-12-10** (branch `pure-render`): the readings (`Imprimatur.Typing`), "Phase D, as built" below; goldens and the examples' papers byte-identical; every reading on the fixtures decided from the term, none against Lean. Second part, the monad: to do. |
+| D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | **Built in two parts, 2026-12-10** (branches `pure-render`, `pure-scope`): the readings (`Imprimatur.Typing`), then the renderer's scope; "Phase D, as built" below; goldens and the examples' papers byte-identical throughout. What stays `MetaM`: the locals opened alongside the scope, Lean's printer for a subterm nothing renders, and a matcher's equations. |
 | E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | **Built, 2026-12-10** in two parts (branches `pure-denote`, `pure-normalise`): the skeleton and the refinement, then `normalise` over the term's bound variables with the synonym equations as data and the audit normalising every part again; "Phase E, as built" below. Goldens gain the skeleton; nothing rendered changes. |
 | F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
 | G | **Paper and docs.** As above. | `check` clean; the conjectures are generated theorems. |

@@ -653,8 +653,9 @@ def Pat.signature (p : Pat) : MetaM (Option (Expr × Array Name)) := do
 /-- The local context with each pattern variable `xs[i]` named as the
 alternative `alt` names its `i`th binder, unless that name is inaccessible,
 and renamed when another variable in scope has the name already. -/
-partial def patternNames (alt : Expr) (xs : Array Expr) : MetaM LocalContext := do
-  let mut lctx ← getLCtx
+partial def patternNames (alt : Expr) (xs : Array Expr) : MetaM (Array (FVarId × Name)) := do
+  let lctx ← getLCtx
+  let mut out : Array (FVarId × Name) := #[]
   let mut body := alt
   for x in xs do
     let suggested := if body.isLambda then body.bindingName! else .anonymous
@@ -664,30 +665,53 @@ partial def patternNames (alt : Expr) (xs : Array Expr) : MetaM LocalContext := 
     let some decl := lctx.find? id | continue
     -- A variable the branch does not use is written `_`, as in the source.
     if unused then
-      lctx := lctx.setUserName id `_
+      out := out.push (id, `_)
       continue
     let base :=
       if suggested.isAnonymous || suggested.hasMacroScopes || suggested.isInaccessibleUserName
       then decl.userName.eraseMacroScopes else suggested
-    let clash (n : Name) (l : LocalContext) : Bool :=
-      l.decls.toList.any fun
-        | some d => d.fvarId != id && d.userName == n
-        | none => false
+    let clash (n : Name) : Bool :=
+      (lctx.decls.toList.any fun
+        | some d => d.fvarId != id && d.userName == n && !(out.any (·.1 == d.fvarId))
+        | none => false) ||
+      out.any fun (f, m) => f != id && m == n
     let mut name := base
     let mut i := 1
-    while clash name lctx do
+    while clash name do
       name := base.appendAfter s!"_{i}"
       i := i + 1
-    lctx := lctx.setUserName id name
-  return lctx
+    out := out.push (id, name)
+  return out
+
+/-- How a pattern's binders and a `case`'s pattern variables are opened and
+named: Lean's local context alone, or, for the renderer, its scope as well
+(`Render.mkOpener`). -/
+structure Opener (α : Type) where
+  /-- Open a binder's local and continue under it. -/
+  binder : Name → BinderInfo → Expr → (Expr → MetaM (Option α)) → MetaM (Option α) :=
+    fun n bi t k => withLocalDecl n bi t k
+  /-- Rename locals and continue. -/
+  rename : Array (FVarId × Name) → MetaM (Option α) → MetaM (Option α) := fun rs k => do
+    let mut lctx ← getLCtx
+    for (f, n) in rs do lctx := lctx.setUserName f n
+    withLCtx lctx (← getLocalInstances) k
+
+/-- Open the binders of a `∀` type, each through the opener, and continue
+with the body. -/
+partial def openTelescope {α : Type} (opener : Opener α) (ty : Expr) (k : Expr → MetaM (Option α)) :
+    MetaM (Option α) :=
+  match ty with
+  | .forallE n t b bi => opener.binder n bi t fun x => openTelescope opener (b.instantiate1 x) k
+  | .mdata _ e => openTelescope opener e k
+  | _ => k ty
 
 /-- `match y with | pat => rhs`: a matcher applied to the variable `y` alone,
 with one alternative, `y` nowhere else. Runs `k` on the pattern and the
 right-hand side, with the pattern's variables in scope, named as the
 alternative names them; `none` for any other expression. So `fun p => match
 p with | (a, b) => e` is a λ that binds the pattern `(a, b)`. -/
-def withDestructuring {α : Type} (y e : Expr) (k : Expr → Expr → MetaM (Option α)) :
-    MetaM (Option α) := do
+def withDestructuring {α : Type} (y e : Expr) (k : Expr → Expr → MetaM (Option α))
+    (opener : Opener α := {}) : MetaM (Option α) := do
   unless ← isMatcherApp e do return none
   let some app ← matchMatcherApp? e | return none
   let .fvar yid := y | return none
@@ -697,22 +721,21 @@ def withDestructuring {α : Type} (y e : Expr) (k : Expr → Expr → MetaM (Opt
     | return none
   let some eqn := eqns.eqnNames[0]? | return none
   let nParams := app.params.size
-  forallTelescope (← getConstInfo eqn).type fun _ body => do
+  openTelescope opener (← getConstInfo eqn).type fun body => do
     let some (_, lhs, rhs) := body.eq? | return none
     let args := lhs.getAppArgs
     let some pat := args[nParams + 1]? | return none
     unless rhs.getAppFn == args[nParams + 2]! do return none
     let rhsBody := (app.alts[0]!).beta rhs.getAppArgs
-    let lctx ← patternNames (app.alts[0]!) rhs.getAppArgs
-    withLCtx lctx (← getLocalInstances) do k pat rhsBody
+    opener.rename (← patternNames (app.alts[0]!) rhs.getAppArgs) (k pat rhsBody)
 
 /-- Match a pattern, and continue with the bindings of its variables. The
 continuation runs inside the scope of the locals that binder patterns
-introduce: a bound variable is bound to its local, and a body to the
-expression under the binder, so that both render in scope. `none` if the
-pattern doesn't match (or the continuation returns `none`). -/
+introduce (`opener`): a bound variable is bound to its local, and a body to
+the expression under the binder, so that both render in scope. `none` if
+the pattern doesn't match (or the continuation returns `none`). -/
 partial def Pat.matchExprK {α : Type} (p : Pat) (e : Expr) (acc : Array (Name × Expr))
-    (k : Array (Name × Expr) → MetaM (Option α)) : MetaM (Option α) := do
+    (k : Array (Name × Expr) → MetaM (Option α)) (opener : Opener α := {}) : MetaM (Option α) := do
   match p with
   | .wild => k acc
   | .var n => k (acc.push (n, e))
@@ -731,8 +754,8 @@ partial def Pat.matchExprK {α : Type} (p : Pat) (e : Expr) (acc : Array (Name �
       if h : i < cs.size then
         let (j, c) := cs[i]
         let some a := args[j]? | return none
-        c.matchExprK a #[] fun _ => goCs (i + 1)
-      else q.matchExprK e acc k
+        c.matchExprK a #[] (fun _ => goCs (i + 1)) opener
+      else q.matchExprK e acc k opener
     goCs 0
   | .app h ps =>
     let e := e.consumeMData
@@ -746,27 +769,27 @@ partial def Pat.matchExprK {α : Type} (p : Pat) (e : Expr) (acc : Array (Name �
     if h' != h || args.size != ps.size then return none
     let rec goArgs (i : Nat) (acc : Array (Name × Expr)) : MetaM (Option α) := do
       if h : i < ps.size then
-        ps[i].matchExprK args[i]! acc fun acc' => goArgs (i + 1) acc'
+        ps[i].matchExprK args[i]! acc (fun acc' => goArgs (i + 1) acc') opener
       else k acc
     goArgs 0 acc
   | .lam x body =>
     let .lam n t b bi := e.consumeMData | return none
-    withLocalDecl n bi t fun y => do
+    opener.binder n bi t fun y => do
       let b := b.instantiate1 y
       -- `fun p => match p with | (a, b) => e` binds a pattern: `x` stands for
       -- the pattern `(a, b)`, and the body is `e`, with `a` and `b` in scope.
-      match ← withDestructuring y b (fun pat rhs => body.matchExprK rhs (acc.push (x, pat)) k) with
+      match ← withDestructuring y b (fun pat rhs => body.matchExprK rhs (acc.push (x, pat)) k opener) opener with
       | some r => return some r
-      | none => body.matchExprK b (acc.push (x, y)) k
+      | none => body.matchExprK b (acc.push (x, y)) k opener
   | .pi x dom body =>
     let .forallE n t b bi := e.consumeMData | return none
     unless b.hasLooseBVar 0 do return none
-    dom.matchExprK t acc fun acc =>
-      withLocalDecl n bi t fun y => body.matchExprK (b.instantiate1 y) (acc.push (x, y)) k
+    dom.matchExprK t acc (fun acc =>
+      opener.binder n bi t fun y => body.matchExprK (b.instantiate1 y) (acc.push (x, y)) k opener) opener
   | .arrow dom cod =>
     let .forallE _ t b _ := e.consumeMData | return none
     if b.hasLooseBVar 0 then return none
-    dom.matchExprK t acc fun acc => cod.matchExprK b acc k
+    dom.matchExprK t acc (fun acc => cod.matchExprK b acc k opener) opener
 
 /-- Match a pattern without binders; on success, the bindings of its
 variables. (With binder patterns, use `matchExprK`: their locals go out of
@@ -778,8 +801,8 @@ def Pat.matchExpr (p : Pat) (e : Expr) (acc : Array (Name × Expr) := #[]) :
 /-- Try a rule on an expression, and continue with the bindings if it matches
 and every hidden variable has its value (see `Pat.matchExprK`). -/
 def NotationRule.tryMatchK {α : Type} (r : NotationRule) (e : Expr)
-    (k : Array (Name × Expr) → MetaM (Option α)) : MetaM (Option α) :=
-  r.pat.matchExprK e #[] fun bs => do
+    (k : Array (Name × Expr) → MetaM (Option α)) (opener : Opener α := {}) : MetaM (Option α) :=
+  r.pat.matchExprK e #[] (opener := opener) fun bs => do
     for (x, p) in r.hides ++ r.guards do
       match bs.find? (·.1 == x) with
       | some (_, a) =>
