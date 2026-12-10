@@ -360,6 +360,33 @@ readings, built here, and the monad, to come.
   it a reader over a pure context and a state, with `MetaM` behind the
   fields alone, is the step phase F's adequacy proof needs, and is the
   mechanical part now that the fields are there.
+- **The matcher first** (branch `generic-render`). `Pat.matchExprK`,
+  `matchExpr`, `tryMatchK` and `tryMatch` are written over any monad with
+  a `MatchHost`: the environment's view (a constant's explicit arguments,
+  `explicitArgs`, `explicitArgsLoose` and `splitAfterExplicit`, are pure
+  over it), `binder` (a binder pattern's local), `rename` (a `case`'s
+  pattern variables), `destructure` (a `match` on a variable) and `lit`
+  (a literal pattern's term, the same term up to α and metadata). Lean's
+  host (`leanMatchHost`) is what the extractor passes; the renderer's
+  (`mkOpener`) records what it opens for the scope. The renderer itself
+  is next, on the same pattern: a `Host m` record of what rendering asks
+  of its host, and `RenderIn m := ReaderT (Ctx m) m` with `RenderM :=
+  RenderIn MetaM` for the extractor and the notation modules' custom
+  views. The host's operations, each with Lean's and the model's reading:
+  `withLocal` and `withRenames` (a local for the judgements and the
+  printer; fresh identifiers in the model); `instantiate` (metavariables;
+  the identity in the model); the four oracles `prop`, `typeOf`, `sort`
+  and `chain` (the readings with Lean's fallback; the readings alone, or
+  the model's parameters, in the model); `print` and `matcher` (Lean's
+  printer and matcher; parameters of the model); `matchHost` (the matcher's
+  host with the scope's hooks); `now`, `trace` and `debug` (timing and the
+  debug output; nothing in the model); `used`, `event`, `atom`, `problem`
+  and `problems` (the logs the extractor keeps in references; state in the
+  model); `synonyms` and `applySynonym` (the synonym equations, computed
+  once by elaboration; data in the model); and `validate` (Lean's two
+  judgements on the denotation; the model's validator). The context's
+  data fields become a `CtxData` the host's `validate` takes, so that the
+  context may hold the host without referring to itself.
 
 ## Phase E, as built (first part)
 

@@ -132,7 +132,7 @@ where
           let mut hidden := false
           let mut overrides := overrides
           for cv in projectConventions (← getEnv) do
-            if let some bs ← cv.pat.matchExpr t then
+            if let some bs ← (cv.pat.matchExpr (← matchHost) t : MetaM _) then
               hidden := true
               if let some (v, tex) := cv.metavar then
                 if let some (_, .fvar f) := bs.find? (·.1 == v) then

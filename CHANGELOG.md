@@ -5,6 +5,13 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The pattern matcher is a function of its host (`MatchHost`): the
+  environment's view, how a binder pattern's local is opened, how a
+  `case`'s pattern variables are renamed, how a `match` on a variable is
+  destructured, and how a literal pattern's term is compared; written over
+  any monad, with Lean's host (`leanMatchHost`) in the extractor. A
+  constant's explicit arguments are read off the environment's view
+  (docs/verified-extraction.md, phase D, the monad).
 - The renderer's context carries what the rendering asks of Lean: the
   environment's view, the coercion functions, Lean's printer (for a
   subterm nothing renders and a tooltip's type) and Lean's matcher (for a

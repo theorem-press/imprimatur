@@ -210,6 +210,10 @@ def ctxEnv : RenderM Gather.Env := do
   let c ← read
   return { c.env with fvarType? := fun f => (c.scope.find? (·.1 == f)).map (·.2.2) }
 
+/-- The matcher's host for the renderer (`MatchHost`): Lean's, over the
+context's view. -/
+def matchHost {α : Type} : RenderM (MatchHost MetaM α) := do return leanMatchHost (← ctxEnv)
+
 
 /-- Record that the block being rendered displays the declaration `n`: a
 grammar's type, or a definition. The table of conventions says where each
@@ -396,7 +400,7 @@ binder a place among the hypotheses (DESIGN §7.6). -/
 def hasRule (e : Expr) : RenderM Bool := do
   let .const head _ := e.getAppFn | return false
   for r in ← candidates head do
-    if (← r.tryMatch e).isSome then return true
+    if (← (r.tryMatch (← matchHost) e : MetaM _)).isSome then return true
   return false
 
 /-- The environment and local context as the gatherer reads them
@@ -578,34 +582,34 @@ def withRenames {α : Type} (rs : Array (FVarId × Name)) (k : RenderM α) : Ren
     | none => entry
   withLCtx lctx (← getLocalInstances) <| withReader (fun c => { c with scope := c.scope.map rename }) k
 
-/-- The renderer's opener for a pattern's binders and a `case`'s pattern
-variables (`Opener`): Lean's locals, and a record of each, with its renames,
-for the scope; `scopeNow` is what the record says so far. -/
-def mkOpener : RenderM (Opener Doc × MetaM (Array (FVarId × Name × Expr))) := do
+/-- The matcher's host for a rule's rendering: Lean's locals, and a record
+of each binder it opens, with its renames, for the scope; `scopeNow` is
+what the record says so far. -/
+def mkOpener : RenderM (MatchHost MetaM Doc × MetaM (Array (FVarId × Name × Expr))) := do
   let opened : IO.Ref (Array (FVarId × Name × Expr)) ← IO.mkRef #[]
-  let opener : Opener Doc := {
-    binder := fun n bi t k' => withLocalDecl n bi t fun x => do
+  let binder : Name → BinderInfo → Expr → (Expr → MetaM (Option Doc)) → MetaM (Option Doc) :=
+    fun n bi t k' => withLocalDecl n bi t fun x => do
       opened.modify (·.push (x.fvarId!, n, t))
       k' x
-    rename := fun rs k' => do
-      opened.modify (·.map fun (f, n, t) => match rs.find? (·.1 == f) with
-        | some (_, n') => (f, n', t)
-        | none => (f, n, t))
-      let mut lctx ← getLCtx
-      for (f, n) in rs do lctx := lctx.setUserName f n
-      withLCtx lctx (← getLocalInstances) k' }
-  return (opener, opened.get)
+  let rename : Array (FVarId × Name) → MetaM (Option Doc) → MetaM (Option Doc) := fun rs k' => do
+    opened.modify (·.map fun (f, n, t) => match rs.find? (·.1 == f) with
+      | some (_, n') => (f, n', t)
+      | none => (f, n, t))
+    let mut lctx ← getLCtx
+    for (f, n) in rs do lctx := lctx.setUserName f n
+    withLCtx lctx (← getLocalInstances) k'
+  return (leanMatchHost (← ctxEnv) binder rename, opened.get)
 
 /-- Match a rule's pattern and render on a match, the binders the pattern
-opened taken into the scope (`Pat.matchExprK`'s `opener`). -/
+opened taken into the scope (`mkOpener`). -/
 def tryMatchRender (r : NotationRule) (e : Expr) (k : Array (Name × Expr) → RenderM (Option Doc)) :
     RenderM (Option Doc) := do
   let ctx ← read
-  let (opener, scopeNow) ← mkOpener
-  r.tryMatchK e (opener := opener) fun bs => do
+  let (host, scopeNow) ← mkOpener
+  (r.tryMatchK host e fun bs => do
     let os ← scopeNow
     let scope := ctx.scope ++ os.filter fun (f, _, _) => bs.any fun (_, b) => b.containsFVar f
-    (k bs).run { ctx with scope }
+    (k bs).run { ctx with scope } : MetaM _)
 
 /-- The names a `case` alternative's variables take (`patternNames`, over
 the scope): the alternative's own, where it has one, made distinct from the
@@ -875,9 +879,9 @@ def applySynonyms (eqs : Array (NotationRule × AbstractMVarsResult)) (e : Expr)
       let mut taken := false
       for r' in preferred do
         if r'.pat == r.pat && r'.template == r.template && r'.variant == r.variant then break
-        if (← r'.tryMatch sub).isSome then taken := true; break
+        if (← (r'.tryMatch (← matchHost) sub : MetaM _)).isSome then taken := true; break
       if taken then continue
-      if let some bs ← r.tryMatch sub then
+      if let some bs ← (r.tryMatch (← matchHost) sub : MetaM _) then
         let vars := Denote.shownVars r
         if vars.all fun v => bs.any (·.1 == v) then
           let args := vars.map fun v => ((bs.find? (·.1 == v)).map (·.2)).getD sub
@@ -889,8 +893,8 @@ def applySynonyms (eqs : Array (NotationRule × AbstractMVarsResult)) (e : Expr)
 
 /-- The operands of a chain of a flattening rule, as the renderer collects
 them (`collect`). -/
-partial def chainOperands (r : NotationRule) (e : Expr) : MetaM (Array Expr) := do
-  match ← r.tryMatch e with
+partial def chainOperands (r : NotationRule) (e : Expr) : RenderM (Array Expr) := do
+  match ← (r.tryMatch (← matchHost) e : MetaM _) with
   | some bs =>
     let vs := r.pat.vars
     match vs[0]?.bind (fun v => bs.find? (·.1 == v)), vs[1]?.bind (fun v => bs.find? (·.1 == v)) with
@@ -944,13 +948,13 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
       -- notation declares it associative. A chain whose operands differ in
       -- type (`(a, b, c)`) is bracketed as its types demand, and left.
       for r in chains do
-        if e.getAppFn.isConstOf r.head && (← r.tryMatch e).isSome then
+        if e.getAppFn.isConstOf r.head && (← (r.tryMatch (← matchHost) e : MetaM _)).isSome then
           let ops ← chainOperands r e
           let homogeneous ← chainHomogeneous (← ctxEnv) ops e bs
           if ops.size ≥ 3 && homogeneous then
             let ops ← ops.mapM (go bs)
             -- The outer application, with its two explicit arguments replaced.
-            let some (_, #[_, _]) ← explicitArgsLoose e | break
+            let some (_, #[_, _]) := explicitArgsLoose (← read).env e | break
             let some ci := (← getEnv).find? e.getAppFn.constName! | break
             let args := e.getAppArgs
             let mut ty := ci.type
@@ -1474,7 +1478,7 @@ mutual
           if let some d ← tryMatchRender r e (fire ch' e) then return d
         -- Over-applied, as `(f ∘ g) x`: match a prefix, then apply the rest.
         -- The prefix is the function of an application, so starts a chain.
-        if let some (pre, rest) ← splitAfterExplicit e r.pat.arity then
+        if let some (pre, rest) := splitAfterExplicit (← read).env e r.pat.arity then
           if let (false, some ch') := (rest.isEmpty, below noChain) then
             if let some d ← tryMatchRender r pre (fire ch' pre) then
               let d ← apply d rest
@@ -1544,7 +1548,7 @@ mutual
       let f := e.getAppFn
       match f with
       | .const h _ =>
-        match ← explicitArgsLoose e with
+        match explicitArgsLoose (← read).env e with
         | some (_, args) =>
           let t := constTeX (← read).strip h
           -- The constant's sort as applied here: a function from its shown
@@ -1615,14 +1619,14 @@ mutual
     let ctx ← read
     -- A binder over a proof is a hypothesis, not a variable (`renderExists`
     -- writes `∃ h : p, q` as `p ∧ q`): the fold stops before it.
-    let (opener, scopeNow) ← mkOpener
-    match ← r.tryMatchK body (opener := opener) (fun bs' => do
+    let (host, scopeNow) ← mkOpener
+    match ← (r.tryMatchK host body (fun bs' => do
         if let some (_, xv') := bs'.find? (·.1 == x) then
           let env ← ctxEnv.run ctx
           if ← propOracle env #[] (← typeOracle env xv') then return none
         -- The binder the pattern opened joins the scope for the fold below it.
         let scope := ctx.scope ++ (← scopeNow)
-        return some (← (foldBinders r bs' x p xs body).run { ctx with scope })) with
+        return some (← (foldBinders r bs' x p xs body).run { ctx with scope })) : MetaM _) with
     | some d => return d
     | none => fillTemplate r bs #[(x, xs)] e
 
@@ -1795,7 +1799,7 @@ mutual
 
   /-- The operands of a chain of a flattening rule. -/
   partial def collect (r : NotationRule) (e : Expr) : RenderM (Array Expr) := do
-    match ← r.tryMatch e with
+    match ← (r.tryMatch (← matchHost) e : MetaM _) with
     | some bs =>
       let vs := r.pat.vars
       let a := (bs.find? (·.1 == vs[0]!)).map (·.2)
@@ -1807,7 +1811,7 @@ mutual
 
   /-- `∃ x, p`, and `∃ x ∈ s, p`. -/
   partial def renderExists (e : Expr) : RenderM (Option Doc) := do
-    let some (_, #[.lam n t b bi]) ← explicitArgs e | return none
+    let some (_, #[.lam n t b bi]) := explicitArgs (← read).env e | return none
     -- `∃ h : p, q`, over a proof the body does not mention, is `p ∧ q`: the
     -- hypothesis is stated, not a vacuous "there is h".
     if (← propOracle (← ctxEnv) #[] t) && !b.hasLooseBVar 0 then return some (← render (mkAnd t b))
@@ -1924,8 +1928,8 @@ mutual
   pair of variables), under the λ form. `none` for any other λ. -/
   partial def renderPatternLambda (x e : Expr) : RenderM (Option Doc) := do
     let ctx ← read
-    let (opener, scopeNow) ← mkOpener
-    withDestructuring x e (opener := opener) fun pat rhs => do
+    let (host, scopeNow) ← mkOpener
+    host.destructure x e fun pat rhs => do
       let scope := ctx.scope ++ (← scopeNow)
       (do
         let p ← withReader (fun c => { c with inPattern := true }) (render pat)
