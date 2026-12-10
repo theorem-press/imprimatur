@@ -17,6 +17,7 @@
         "line": 18,
         "path": "ModuleSys/Lib.lean"
       },
+      "stmt": 36,
       "stmtHash": "967b81633edc8b35f306a0b65aa29748001e6f87d499f9c11fcb2ff7f94fd6ff",
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{honest} : \\LeanNumber{1} + \\LeanNumber{1} = \\LeanNumber{2}}",
@@ -40,6 +41,7 @@
         "line": 12,
         "path": "ModuleSys/Plain.lean"
       },
+      "stmt": 42,
       "stmtHash": "081ced5ba77649ad9cf6a4ae3eeeb05c07a1f1ed06a3f37714edeab6d0bda9d6",
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{plain\\_user} : \\LeanNumber{1} + \\LeanNumber{1} = \\LeanNumber{2} ∧ \\LeanConst{True}}",
@@ -63,6 +65,7 @@
         "line": 15,
         "path": "ModuleSys/Lib.lean"
       },
+      "stmt": 28,
       "stmtHash": "c54d409213293c8c1cf2e29ae7494f1c14af5b578f0d9a8c4559a4871fda116c",
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{pub\\_thm} : \\LeanNumber{2} + \\LeanNumber{2} = \\LeanNumber{4}}",
@@ -86,6 +89,7 @@
         "line": 15,
         "path": "ModuleSys/UsesAll.lean"
       },
+      "stmt": 40,
       "stmtHash": "ac8e594b5ac02777b5cb0746a04adc6edb90c3bc37b33aaac5bd31689086b33a",
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{via\\_all} : \\LeanNumber{2} + \\LeanNumber{2} = \\LeanNumber{4} ∧ \\LeanConst{True}}",
@@ -98,5 +102,50 @@
     "tool": "imprimatur-export",
     "version": "0.0.0"
   },
-  "schema": "imprimatur-bundle/1"
+  "schema": "imprimatur-bundle/1",
+  "terms": [
+    ["0"],
+    ["S", 0],
+    ["c", "Eq", 1],
+    ["c", "Nat"],
+    ["a", 2, 3],
+    ["c", "HAdd.hAdd", 0, 0, 0],
+    ["a", 5, 3],
+    ["a", 6, 3],
+    ["a", 7, 3],
+    ["c", "instHAdd", 0],
+    ["a", 9, 3],
+    ["c", "instAddNat"],
+    ["a", 10, 11],
+    ["a", 8, 12],
+    ["c", "OfNat.ofNat", 0],
+    ["a", 14, 3],
+    ["n", 2],
+    ["a", 15, 16],
+    ["c", "instOfNatNat"],
+    ["a", 18, 16],
+    ["a", 17, 19],
+    ["a", 13, 20],
+    ["a", 21, 20],
+    ["a", 4, 22],
+    ["n", 4],
+    ["a", 15, 24],
+    ["a", 18, 24],
+    ["a", 25, 26],
+    ["a", 23, 27],
+    ["n", 1],
+    ["a", 15, 29],
+    ["a", 18, 29],
+    ["a", 30, 31],
+    ["a", 13, 32],
+    ["a", 33, 32],
+    ["a", 4, 34],
+    ["a", 35, 20],
+    ["c", "And"],
+    ["a", 37, 28],
+    ["c", "True"],
+    ["a", 38, 39],
+    ["a", 37, 36],
+    ["a", 41, 39]
+  ]
 }

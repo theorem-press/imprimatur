@@ -21,6 +21,463 @@
         "rules|exclude=beta": "Lookup and size names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|exclude=beta",
         "rules|include=beta,app_right": "Lookup and size names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|include=beta,app_right"
       },
+      "formulas": {
+        "clauses": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 189,
+            "normalised": 189,
+            "part": 189,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 191,
+            "normalised": 191,
+            "part": 191,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 199,
+            "normalised": 199,
+            "part": 199,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 211,
+            "normalised": 211,
+            "part": 211,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 212,
+            "normalised": 212,
+            "part": 212,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 217,
+            "normalised": 217,
+            "part": 217,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 218,
+            "normalised": 218,
+            "part": 218,
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 10,
+            "normalised": 10,
+            "part": 10,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{Option}\\,\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 0,
+            "normalised": 0,
+            "part": 0,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Ctx}{\\mathit{Context}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 189,
+            "normalised": 189,
+            "part": 189,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 213,
+            "normalised": 213,
+            "part": 213,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 191,
+            "normalised": 191,
+            "part": 191,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 199,
+            "normalised": 199,
+            "part": 199,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 211,
+            "normalised": 211,
+            "part": 211,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 212,
+            "normalised": 212,
+            "part": 212,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 217,
+            "normalised": 217,
+            "part": 217,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 218,
+            "normalised": 218,
+            "part": 218,
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=size": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 189,
+            "normalised": 189,
+            "part": 189,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 213,
+            "normalised": 213,
+            "part": 213,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 191,
+            "normalised": 191,
+            "part": 191,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 199,
+            "normalised": 199,
+            "part": 199,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 211,
+            "normalised": 211,
+            "part": 211,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 212,
+            "normalised": 212,
+            "part": 212,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 217,
+            "normalised": 217,
+            "part": 217,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 218,
+            "normalised": 218,
+            "part": 218,
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": []
+      },
       "kind": "group",
       "macros": ["\\Gamma", "\\LeanClause", "\\LeanCodeInline", "\\LeanMathConst", "\\LeanRef", "\\LeanVar", "\\begin", "\\deq", "\\end", "\\in", "\\lambda", "\\leanslot", "\\mathbb", "\\mathit", "\\textsf"],
       "sorry": false,
@@ -63,6 +520,78 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 398,
+            "normalised": 393,
+            "part": 393,
+            "tex": "\\forall \\LeanVar{Tm}{e_{1}} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{1}'} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{2}} : \\LeanMathConst{Tm},\\ (\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}) \\implies \\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}} \\implies (\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 398,
+            "normalised": 393,
+            "part": 393,
+            "tex": "\\forall \\LeanVar{Tm}{e_{1}} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{1}'} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{2}} : \\LeanMathConst{Tm},\\ (\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}) \\implies \\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}} \\implies (\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 398,
+            "normalised": 393,
+            "part": 393,
+            "tex": "\\forall \\LeanVar{Stlc.Tm}{e_{1}} : \\LeanMathConst{Stlc.Tm},\\ \\forall \\LeanVar{Stlc.Tm}{e_{1}'} : \\LeanMathConst{Stlc.Tm},\\ \\forall \\LeanVar{Stlc.Tm}{e_{2}} : \\LeanMathConst{Stlc.Tm},\\ (\\LeanVar{Stlc.Tm}{e_{1}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}) \\implies \\LeanMathConst{Stlc.IsValue}\\,\\LeanVar{Stlc.Tm}{e_{2}} \\implies (\\LeanVar{Stlc.Tm}{e_{1}}\\; \\LeanVar{Stlc.Tm}{e_{2}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}\\; \\LeanVar{Stlc.Tm}{e_{2}})",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{\\val_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{\\val_{2}}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "theorem",
       "macros": ["\\LeanBound", "\\LeanBreak", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\forall", "\\implies", "\\inferrule", "\\leanmetasource", "\\longrightarrow", "\\textsf", "\\val"],
       "sigHash": "dd711a6407392d08262187f389e7c358b6610cb33985edda9dde876aaa59e39b",
@@ -71,6 +600,7 @@
         "line": 72,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 393,
       "stmtHash": "a89b1dbdcec418d3aed4cb5fa598881a30819d69a4bd5e0006f63648a3dec5d2",
       "validation": {
         "clauses": [],
@@ -116,6 +646,132 @@
         "rules|exclude=beta": "Prod names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|exclude=beta",
         "rules|include=beta,app_right": "Prod names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|include=beta,app_right"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "group",
       "macros": ["\\LeanCategory", "\\LeanEntry", "\\LeanMathConst", "\\LeanRef", "\\LeanVar", "\\begin", "\\end", "\\in", "\\leanslot", "\\mathsf", "\\tau", "\\textsf", "\\to"],
       "sorry": false,
@@ -158,6 +814,143 @@
         "rules|exclude=beta": "Run names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|exclude=beta",
         "rules|include=beta,app_right": "Run names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|include=beta,app_right"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "group",
       "macros": ["\\LeanCategory", "\\LeanEntry", "\\LeanMathConst", "\\LeanVar", "\\begin", "\\end", "\\leanslot", "\\mathbb", "\\mathit", "\\textsf", "\\to"],
       "sorry": false,
@@ -194,6 +987,225 @@
         "clauses|types=": "Stlc.Claim has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Claim has no equations: the clauses view shows definitions"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 219,
+            "normalised": 219,
+            "part": 219,
+            "tex": "\\LeanRef{Claim}{\\mathit{Claim}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 219,
+            "normalised": 219,
+            "part": 219,
+            "tex": "\\LeanRef{Claim}{\\mathit{Claim}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 219,
+            "normalised": 219,
+            "part": 219,
+            "tex": "\\LeanRef{Claim}{\\mathit{Claim}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 219,
+            "normalised": 219,
+            "part": 219,
+            "tex": "\\LeanRef{Claim}{\\mathit{Claim}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "scope": [
+              ["self", 219, "d"],
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          }
+        ],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 219,
+            "normalised": 219,
+            "part": 219,
+            "scope": [
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanRef{Claim}{\\mathit{Claim}}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 219,
+            "normalised": 219,
+            "part": 219,
+            "scope": [
+              ["tm", 30, "d"],
+              ["ty", 2, "d"]
+            ],
+            "tex": "\\LeanRef{Claim}{\\mathit{Claim}}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": []
+      },
       "kind": "structure",
       "macros": ["\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanField", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanStructure", "\\begin", "\\end", "\\inferrule", "\\leanmetasource", "\\leanslot", "\\mathit", "\\mathrm", "\\textsf"],
       "sigHash": "211bb3ca0fd6c651af228f898051bcf20640eabae6d44079f4371334d7300f97",
@@ -202,6 +1214,7 @@
         "line": 83,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 164,
       "stmtHash": "69713b9806cea917f9d537d4f29cd56ad1bfe803367a25a404b590c06957b355",
       "validation": {
         "clauses": [],
@@ -253,6 +1266,483 @@
         "grammar": "Stlc.HasType is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types",
         "grammar|exclude=unit": "Stlc.HasType is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 69,
+            "normalised": 69,
+            "part": 69,
+            "scope": [
+              ["a", 0, "d"],
+              ["e", 30, "d"],
+              ["τ", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{a} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 79,
+            "holes": [
+              ["?0", 5],
+              ["?1", 21]
+            ],
+            "normalised": 75,
+            "part": 75,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["i", 1, "i"],
+              ["t", 2, "i"],
+              ["wf", 5, "d"],
+              ["h", 21, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.var}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 86,
+            "holes": [
+              ["?0", 38]
+            ],
+            "normalised": 85,
+            "part": 85,
+            "scope": [
+              ["Γ", 29, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e", 30, "i"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.lam}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 107,
+            "holes": [
+              ["?0", 2],
+              ["?1", 103],
+              ["?2", 105]
+            ],
+            "normalised": 96,
+            "part": 96,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.app}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 111,
+            "holes": [
+              ["?0", 5]
+            ],
+            "normalised": 110,
+            "part": 110,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["wf", 5, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.unit}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 69,
+            "normalised": 69,
+            "part": 69,
+            "scope": [
+              ["a", 0, "d"],
+              ["e", 30, "d"],
+              ["τ", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{a} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{\\tau}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 79,
+            "holes": [
+              ["?0", 5],
+              ["?1", 21]
+            ],
+            "normalised": 75,
+            "part": 75,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["i", 1, "i"],
+              ["t", 2, "i"],
+              ["wf", 5, "d"],
+              ["h", 21, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.var}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 86,
+            "holes": [
+              ["?0", 38]
+            ],
+            "normalised": 85,
+            "part": 85,
+            "scope": [
+              ["Γ", 29, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e", 30, "i"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.lam}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 107,
+            "holes": [
+              ["?0", 2],
+              ["?1", 103],
+              ["?2", 105]
+            ],
+            "normalised": 96,
+            "part": 96,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.app}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 111,
+            "holes": [
+              ["?0", 5]
+            ],
+            "normalised": 110,
+            "part": 110,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["wf", 5, "d"]
+            ],
+            "tex": "\\LeanMathConst{HasType.unit}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 67,
+            "normalised": 64,
+            "part": 64,
+            "tex": "\\LeanRef{Ctx}{\\mathit{Context}} \\to \\LeanMathConst{Tm} \\to \\LeanMathConst{Ty} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 67,
+            "normalised": 64,
+            "part": 64,
+            "tex": "\\LeanRef{Ctx}{\\mathit{Context}} \\to \\LeanMathConst{Tm} \\to \\LeanMathConst{Ty} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 67,
+            "normalised": 64,
+            "part": 64,
+            "tex": "\\LeanRef{Stlc.Ctx}{\\mathit{Context}} \\to \\LeanMathConst{Stlc.Tm} \\to \\LeanMathConst{Stlc.Ty} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 67,
+            "normalised": 64,
+            "part": 64,
+            "tex": "\\LeanRef{Ctx}{\\mathit{Context}} \\to \\LeanMathConst{Tm} \\to \\LeanMathConst{Ty} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["i", 1, "i"],
+              ["t", 2, "i"],
+              ["wf", 5, "d"],
+              ["h", 21, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}\\LeanRef{lookup/8f9232}{(}\\LeanVar{Nat}{i}\\LeanRef{lookup/8f9232}{) =} \\LeanVar{Ty}{t}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 27,
+            "normalised": 27,
+            "part": 27,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["i", 1, "i"],
+              ["t", 2, "i"],
+              ["wf", 5, "d"],
+              ["h", 21, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}} : \\LeanVar{Ty}{t}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 38,
+            "normalised": 38,
+            "part": 38,
+            "scope": [
+              ["Γ", 29, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e", 30, "i"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{List Ty}{\\Gamma}, \\LeanVar{Ty}{t_{1}} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 46,
+            "normalised": 46,
+            "part": 46,
+            "scope": [
+              ["Γ", 29, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e", 30, "i"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{List Ty}{\\Gamma} \\LeanRef{HasType}{\\vdash} (\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t_{1}}.\\, \\LeanVar{Tm}{e}) : \\LeanVar{Ty}{t_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 48,
+            "normalised": 48,
+            "part": 48,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}} : \\LeanVar{Ty}{t_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 51,
+            "normalised": 51,
+            "part": 51,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{1}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 56,
+            "normalised": 56,
+            "part": 56,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 60,
+            "normalised": 60,
+            "part": 60,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["wf", 5, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["i", 1, "i"],
+              ["t", 2, "i"],
+              ["wf", 5, "d"],
+              ["h", 21, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}\\LeanRef{lookup/8f9232}{(}\\LeanVar{Nat}{i}\\LeanRef{lookup/8f9232}{) =} \\LeanVar{Ty}{t}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 27,
+            "normalised": 27,
+            "part": 27,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["i", 1, "i"],
+              ["t", 2, "i"],
+              ["wf", 5, "d"],
+              ["h", 21, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}} : \\LeanVar{Ty}{t}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 38,
+            "normalised": 38,
+            "part": 38,
+            "scope": [
+              ["Γ", 29, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e", 30, "i"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{List Ty}{\\Gamma}, \\LeanVar{Ty}{t_{1}} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e} : \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 46,
+            "normalised": 46,
+            "part": 46,
+            "scope": [
+              ["Γ", 29, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e", 30, "i"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{List Ty}{\\Gamma} \\LeanRef{HasType}{\\vdash} (\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t_{1}}.\\, \\LeanVar{Tm}{e}) : \\LeanVar{Ty}{t_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 48,
+            "normalised": 48,
+            "part": 48,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}} : \\LeanVar{Ty}{t_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 51,
+            "normalised": 51,
+            "part": 51,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{1}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 56,
+            "normalised": 56,
+            "part": 56,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 60,
+            "normalised": 60,
+            "part": 60,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["wf", 5, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanRef{Tm.unit}{()} : \\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": []
+      },
       "kind": "inductive",
       "macros": ["\\Gamma", "\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\leanslot", "\\mathit", "\\mathrm", "\\mathsf", "\\tau", "\\textsf", "\\to", "\\vdash"],
       "sigHash": "33f14f31f89139554247f6cd80a6ca6ee0c4a79654839694f6683d0704154e7d",
@@ -261,6 +1751,7 @@
         "line": 46,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 64,
       "stmtHash": "bcd5ea338db26567bb6b94bdb39bb976c43ce9cc88b3cfdf909cb0e25c08eb36",
       "validation": {
         "clauses": [],
@@ -308,6 +1799,212 @@
         "clauses|types=": "Stlc.Run has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Run has no equations: the clauses view shows definitions"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 226,
+            "normalised": 225,
+            "part": 225,
+            "scope": [
+              ["self", 223, "d"],
+              ["len", 1, "d"],
+              ["step", 225, "d"]
+            ],
+            "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "scope": [
+              ["len", 1, "d"],
+              ["step", 222, "d"]
+            ],
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 223,
+            "normalised": 223,
+            "part": 223,
+            "scope": [
+              ["len", 1, "d"],
+              ["step", 222, "d"]
+            ],
+            "tex": "\\LeanMathConst{Run}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": []
+      },
       "kind": "structure",
       "macros": ["\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanField", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\LeanSort", "\\LeanStructure", "\\LeanVar", "\\begin", "\\end", "\\inferrule", "\\leanmetasource", "\\leanslot", "\\mathbb", "\\mathit", "\\mathrm", "\\textsf", "\\to"],
       "sigHash": "b4c648ba51c4e8e9c70137050eb57c75519ce151242aa823a299d18e396eb3f5",
@@ -316,6 +2013,7 @@
         "line": 97,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 164,
       "stmtHash": "8c8677fef3083534b235af5489a539d5fd3bce37841671923929ae7a95d9382e",
       "validation": {
         "clauses": [],
@@ -367,6 +2065,368 @@
         "grammar": "Stlc.Step is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types",
         "grammar|exclude=unit": "Stlc.Step is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [
+          {
+            "agrees": false,
+            "denotation": 142,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e", 30, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}",
+            "verdict": "skipped"
+          },
+          {
+            "agrees": true,
+            "denotation": 148,
+            "holes": [
+              ["?0", 113]
+            ],
+            "normalised": 147,
+            "part": 147,
+            "scope": [
+              ["t", 2, "i"],
+              ["e", 30, "i"],
+              ["v", 30, "i"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanMathConst{Step.beta}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 154,
+            "holes": [
+              ["?0", 125]
+            ],
+            "normalised": 153,
+            "part": 153,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanMathConst{Step.app\\_left}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 162,
+            "holes": [
+              ["?0", 132],
+              ["?1", 134]
+            ],
+            "normalised": 160,
+            "part": 160,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanMathConst{Step.app\\_right}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": false,
+            "denotation": 142,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e", 30, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}",
+            "verdict": "skipped"
+          },
+          {
+            "agrees": true,
+            "denotation": 148,
+            "holes": [
+              ["?0", 113]
+            ],
+            "normalised": 147,
+            "part": 147,
+            "scope": [
+              ["t", 2, "i"],
+              ["e", 30, "i"],
+              ["v", 30, "i"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanMathConst{Step.beta}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 154,
+            "holes": [
+              ["?0", 125]
+            ],
+            "normalised": 153,
+            "part": 153,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanMathConst{Step.app\\_left}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 162,
+            "holes": [
+              ["?0", 132],
+              ["?1", 134]
+            ],
+            "normalised": 160,
+            "part": 160,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanMathConst{Step.app\\_right}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 141,
+            "normalised": 139,
+            "part": 139,
+            "tex": "\\LeanMathConst{Tm} \\to \\LeanMathConst{Tm} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 141,
+            "normalised": 139,
+            "part": 139,
+            "tex": "\\LeanMathConst{Tm} \\to \\LeanMathConst{Tm} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 141,
+            "normalised": 139,
+            "part": 139,
+            "tex": "\\LeanMathConst{Stlc.Tm} \\to \\LeanMathConst{Stlc.Tm} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 141,
+            "normalised": 139,
+            "part": 139,
+            "tex": "\\LeanMathConst{Tm} \\to \\LeanMathConst{Tm} \\to \\mathrm{Prop}",
+            "verdict": "validated"
+          }
+        ],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 123,
+            "normalised": 123,
+            "part": 123,
+            "scope": [
+              ["t", 2, "i"],
+              ["e", 30, "i"],
+              ["v", 30, "i"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e})\\; \\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}\\LeanRef{subst}{[}\\LeanVar{Tm}{\\val}\\LeanRef{subst}{]}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 134,
+            "normalised": 134,
+            "part": 134,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{2}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 137,
+            "normalised": 137,
+            "part": 137,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}'}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 134,
+            "normalised": 134,
+            "part": 134,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{2}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 137,
+            "normalised": 137,
+            "part": 137,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}'}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": [
+          {
+            "agrees": true,
+            "denotation": 123,
+            "normalised": 123,
+            "part": 123,
+            "scope": [
+              ["t", 2, "i"],
+              ["e", 30, "i"],
+              ["v", 30, "i"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e})\\; \\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}\\LeanRef{subst}{[}\\LeanVar{Tm}{\\val}\\LeanRef{subst}{]}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 134,
+            "normalised": 134,
+            "part": 134,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{2}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 137,
+            "normalised": 137,
+            "part": 137,
+            "scope": [
+              ["v", 30, "i"],
+              ["e₂", 30, "i"],
+              ["e₂'", 30, "i"],
+              ["hv", 132, "d"],
+              ["h", 134, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{\\val}\\; \\LeanVar{Tm}{e_{2}'}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "inductive",
       "macros": ["\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\leanmetasource", "\\leanslot", "\\longrightarrow", "\\mathrm", "\\rulelabel", "\\textsf", "\\to", "\\val"],
       "sigHash": "050a4fcd8fcd2b2a42d83dca4dda99586670bd274a99d9835174608c672866e6",
@@ -375,6 +2435,7 @@
         "line": 58,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 139,
       "stmtHash": "e76370a2950fdd08ee59ebd5aa660ed4a3f08a206b7de94adeceed2c40323e36",
       "validation": {
         "clauses": [],
@@ -422,6 +2483,331 @@
         "clauses|types=": "Stlc.Tm has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Tm has no equations: the clauses view shows definitions"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 57,
+            "normalised": 57,
+            "part": 57,
+            "tex": "\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 57,
+            "normalised": 57,
+            "part": 57,
+            "tex": "\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 57,
+            "normalised": 57,
+            "part": 57,
+            "tex": "\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          }
+        ],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": []
+      },
       "kind": "inductive",
       "macros": ["\\LeanAlternative", "\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\in", "\\inferrule", "\\lambda", "\\leanmetasource", "\\leanslot", "\\mathrm", "\\textsf"],
       "sigHash": "b60631772fb50b61f4c48115854a1a9c8c33b5caaee027e921640f1eb57aedc5",
@@ -430,6 +2816,7 @@
         "line": 18,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 164,
       "stmtHash": "8cfc6f91ea41d3a118e34916502a747519762ee3516598d311beff5f21dae928",
       "validation": {
         "clauses": [],
@@ -479,6 +2866,219 @@
         "clauses|types=": "Stlc.Tree has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Tree has no equations: the clauses view shows definitions"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 231,
+            "normalised": 231,
+            "part": 231,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 234,
+            "normalised": 234,
+            "part": 234,
+            "scope": [
+              ["name", 228, "d"],
+              ["kids", 229, "d"]
+            ],
+            "tex": "\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 227,
+            "normalised": 227,
+            "part": 227,
+            "tex": "\\LeanMathConst{Tree}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 231,
+            "normalised": 231,
+            "part": 231,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 234,
+            "normalised": 234,
+            "part": 234,
+            "scope": [
+              ["name", 228, "d"],
+              ["kids", 229, "d"]
+            ],
+            "tex": "\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 227,
+            "normalised": 227,
+            "part": 227,
+            "tex": "\\LeanMathConst{Tree}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 231,
+            "normalised": 231,
+            "part": 231,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 234,
+            "normalised": 234,
+            "part": 234,
+            "scope": [
+              ["name", 228, "d"],
+              ["kids", 229, "d"]
+            ],
+            "tex": "\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 231,
+            "normalised": 231,
+            "part": 231,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tree.leaf}{\\lceil} \\LeanVar{Tm}{e} \\LeanRef{Tree.leaf}{\\rceil}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 234,
+            "normalised": 234,
+            "part": 234,
+            "scope": [
+              ["name", 228, "d"],
+              ["kids", 229, "d"]
+            ],
+            "tex": "\\LeanVar{String}{name}\\LeanRef{Tree.node}{[}\\LeanVar{List Tree}{kids_{1}, \\dots, kids_{n}}\\LeanRef{Tree.node}{]}",
+            "verdict": "validated"
+          }
+        ],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 227,
+            "normalised": 227,
+            "part": 227,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tree}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 227,
+            "normalised": 227,
+            "part": 227,
+            "scope": [
+              ["name", 228, "d"],
+              ["kids", 229, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tree}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 227,
+            "normalised": 227,
+            "part": 227,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tree}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 227,
+            "normalised": 227,
+            "part": 227,
+            "scope": [
+              ["name", 228, "d"],
+              ["kids", 229, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tree}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": []
+      },
       "kind": "inductive",
       "macros": ["\\LeanAlternative", "\\LeanCategory", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\dots", "\\end", "\\in", "\\inferrule", "\\lceil", "\\leanmetasource", "\\leanslot", "\\mathrm", "\\rceil", "\\textsf"],
       "sigHash": "60cb9543bc9ab8ac00736d84326db6afe734213d913f251a7542f4d9fbefd1a0",
@@ -487,6 +3087,7 @@
         "line": 90,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 164,
       "stmtHash": "4d483e54cda811ab3172b7365cdeaa594f86f080efc9d197ab4b52f15f443d4c",
       "validation": {
         "clauses": [],
@@ -536,6 +3137,201 @@
         "clauses|types=": "Stlc.Ty has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Ty has no equations: the clauses view shows definitions"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          }
+        ],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 164,
+            "normalised": 164,
+            "part": 164,
+            "tex": "\\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": []
+      },
       "kind": "inductive",
       "macros": ["\\LeanAlternative", "\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanProduction", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanVar", "\\and", "\\begin", "\\end", "\\in", "\\inferrule", "\\leanmetasource", "\\leanslot", "\\mathrm", "\\mathsf", "\\tau", "\\textsf", "\\to"],
       "sigHash": "b134d77a3ceebfc192a39accc49f4a801d7fd4e641d376fa886a0f6586f3d26a",
@@ -544,6 +3340,7 @@
         "line": 11,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 164,
       "stmtHash": "d19cac7ea59c8bfca71dd1d5660d58a6a09c49ccd248b8a09c603bf42c1c491d",
       "validation": {
         "clauses": [],
@@ -597,6 +3394,461 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [
+          {
+            "agrees": true,
+            "denotation": 191,
+            "normalised": 191,
+            "part": 191,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 199,
+            "normalised": 199,
+            "part": 199,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 211,
+            "normalised": 211,
+            "part": 211,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 212,
+            "normalised": 212,
+            "part": 212,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 217,
+            "normalised": 217,
+            "part": 217,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 218,
+            "normalised": 218,
+            "part": 218,
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=": [
+          {
+            "agrees": true,
+            "denotation": 213,
+            "normalised": 213,
+            "part": 213,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 191,
+            "normalised": 191,
+            "part": 191,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 199,
+            "normalised": 199,
+            "part": 199,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 211,
+            "normalised": 211,
+            "part": 211,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 212,
+            "normalised": 212,
+            "part": 212,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 217,
+            "normalised": 217,
+            "part": 217,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 218,
+            "normalised": 218,
+            "part": 218,
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=size": [
+          {
+            "agrees": true,
+            "denotation": 213,
+            "normalised": 213,
+            "part": 213,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "scope": [
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 191,
+            "normalised": 191,
+            "part": 191,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 199,
+            "normalised": 199,
+            "part": 199,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 211,
+            "normalised": 211,
+            "part": 211,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 212,
+            "normalised": 212,
+            "part": 212,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 217,
+            "normalised": 217,
+            "part": 217,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 218,
+            "normalised": 218,
+            "part": 218,
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 191,
+            "normalised": 191,
+            "part": 191,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "scope": [
+              ["_", 1, "d"]
+            ],
+            "tex": "1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 199,
+            "normalised": 199,
+            "part": 199,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 211,
+            "normalised": 211,
+            "part": 211,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 212,
+            "normalised": 212,
+            "part": 212,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 217,
+            "normalised": 217,
+            "part": 217,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 218,
+            "normalised": 218,
+            "part": 218,
+            "tex": "\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 198,
+            "normalised": 198,
+            "part": 198,
+            "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 376,
+            "normalised": 375,
+            "part": 375,
+            "tex": "\\LeanMathConst{Tm} \\to \\mathbb{N}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 376,
+            "normalised": 375,
+            "part": 375,
+            "tex": "\\LeanMathConst{Stlc.Tm} \\to \\mathbb{N}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 376,
+            "normalised": 375,
+            "part": 375,
+            "tex": "\\LeanMathConst{Tm} \\to \\mathbb{N}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanClause", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\begin", "\\deq", "\\end", "\\in", "\\lambda", "\\leanmetasource", "\\leanslot", "\\mathbb", "\\textsf", "\\to"],
       "sigHash": "e2b7c5d63bcf8722ed871cc6b816ecdb1de5cfdc12b6f564253261a992c5cdd8",
@@ -605,6 +3857,7 @@
         "line": 65,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 375,
       "stmtHash": "1023a99e325d3da1e08812cdb3962a3e3e4f6cf68660997333e3a8967a0d3b63",
       "validation": {
         "clauses": [],
@@ -654,6 +3907,110 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 403,
+            "normalised": 403,
+            "part": 403,
+            "scope": [
+              ["e", 30, "d"],
+              ["τ", 1, "d"],
+              ["h", 401, "d"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{\\tau}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 401,
+            "normalised": 401,
+            "part": 401,
+            "scope": [
+              ["e", 30, "d"],
+              ["τ", 1, "d"],
+              ["h", 401, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 413,
+            "normalised": 410,
+            "part": 410,
+            "tex": "\\forall \\LeanVar{Tm}{e} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Nat}{\\tau} : \\mathbb{N},\\ \\LeanVar{Nat}{\\tau} = \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\implies 0 < \\LeanVar{Nat}{\\tau}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 403,
+            "normalised": 403,
+            "part": 403,
+            "scope": [
+              ["e", 30, "d"],
+              ["τ", 1, "d"],
+              ["h", 401, "d"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{\\tau}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 401,
+            "normalised": 401,
+            "part": 401,
+            "scope": [
+              ["e", 30, "d"],
+              ["τ", 1, "d"],
+              ["h", 401, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{Stlc.size}\\,\\LeanVar{Stlc.Tm}{e}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 401,
+            "normalised": 401,
+            "part": 401,
+            "scope": [
+              ["e", 30, "d"],
+              ["τ", 1, "d"],
+              ["h", 401, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 403,
+            "normalised": 403,
+            "part": 403,
+            "scope": [
+              ["e", 30, "d"],
+              ["τ", 1, "d"],
+              ["h", 401, "d"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{\\tau}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "theorem",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\LeanVar", "\\forall", "\\implies", "\\inferrule", "\\leanmetasource", "\\mathbb", "\\tau", "\\textsf"],
       "sigHash": "9f9249aaeafc5b9f23dd0d1251096f52b82a594f19ad15210155f2624c0b6cac",
@@ -662,6 +4019,7 @@
         "line": 78,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 410,
       "stmtHash": "d0a319c63731ab4a768538cb0ec931fbfc204910d44cfe74bf7bf6518b79433d",
       "validation": {
         "clauses": [],
@@ -708,6 +4066,152 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 113,
+            "normalised": 113,
+            "part": 113,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 398,
+            "normalised": 393,
+            "part": 393,
+            "tex": "\\forall \\LeanVar{Tm}{e_{1}} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{1}'} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{2}} : \\LeanMathConst{Tm},\\ (\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}) \\implies \\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}} \\implies (\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Stlc.Tm}{e_{1}}\\; \\LeanVar{Stlc.Tm}{e_{2}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}\\; \\LeanVar{Stlc.Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Stlc.Tm}{e_{1}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 113,
+            "normalised": 113,
+            "part": 113,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanMathConst{Stlc.IsValue}\\,\\LeanVar{Stlc.Tm}{e_{2}}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{\\val_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{\\val_{2}}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "theorem",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\forall", "\\implies", "\\inferrule", "\\leanmetasource", "\\longrightarrow", "\\textsf", "\\val", "\\wedge"],
       "sigHash": "dd711a6407392d08262187f389e7c358b6610cb33985edda9dde876aaa59e39b",
@@ -716,6 +4220,7 @@
         "line": 72,
         "path": "Semantics/Lang.lean"
       },
+      "stmt": 393,
       "stmtHash": "a89b1dbdcec418d3aed4cb5fa598881a30819d69a4bd5e0006f63648a3dec5d2",
       "validation": {
         "clauses": [],
@@ -761,6 +4266,328 @@
         "rules|exclude=beta": "Types and terms names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|exclude=beta",
         "rules|include=beta,app_right": "Types and terms names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not rules|include=beta,app_right"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 57,
+            "normalised": 57,
+            "part": 57,
+            "tex": "\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 57,
+            "normalised": 57,
+            "part": 57,
+            "tex": "\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|display|exclude=len": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 57,
+            "normalised": 57,
+            "part": 57,
+            "tex": "\\LeanRef{Tm.unit}{()}",
+            "verdict": "validated"
+          }
+        ],
+        "grammar|exclude=unit": [
+          {
+            "agrees": true,
+            "denotation": 2,
+            "normalised": 2,
+            "part": 2,
+            "tex": "\\LeanMathConst{Ty}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 59,
+            "part": 59,
+            "tex": "\\LeanRef{Ty.base}{\\mathsf{b}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "scope": [
+              ["a", 2, "d"],
+              ["b", 2, "d"]
+            ],
+            "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 30,
+            "part": 30,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 163,
+            "part": 163,
+            "scope": [
+              ["i", 1, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{i}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 116,
+            "normalised": 116,
+            "part": 116,
+            "scope": [
+              ["t", 2, "d"],
+              ["e", 30, "d"]
+            ],
+            "tex": "\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "normalised": 135,
+            "part": 135,
+            "scope": [
+              ["e₁", 30, "d"],
+              ["e₂", 30, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "group",
       "macros": ["\\LeanCategory", "\\LeanEntry", "\\LeanMathConst", "\\LeanRef", "\\LeanVar", "\\begin", "\\end", "\\in", "\\lambda", "\\leanslot", "\\mathsf", "\\tau", "\\textsf", "\\to"],
       "sorry": false,
@@ -804,6 +4631,201 @@
         "math|names=full": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|names=full",
         "math|rule=": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|rule="
       },
+      "formulas": {
+        "fixture.rulelist": [],
+        "rules": [
+          {
+            "agrees": true,
+            "denotation": 48,
+            "normalised": 48,
+            "part": 48,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}} : \\LeanVar{Ty}{t_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 51,
+            "normalised": 51,
+            "part": 51,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{1}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 56,
+            "normalised": 56,
+            "part": 56,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 123,
+            "normalised": 123,
+            "part": 123,
+            "scope": [
+              ["t", 2, "i"],
+              ["e", 30, "i"],
+              ["v", 30, "i"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e})\\; \\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}\\LeanRef{subst}{[}\\LeanVar{Tm}{\\val}\\LeanRef{subst}{]}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|exclude=beta": [
+          {
+            "agrees": true,
+            "denotation": 48,
+            "normalised": 48,
+            "part": 48,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}} : \\LeanVar{Ty}{t_{1}} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 51,
+            "normalised": 51,
+            "part": 51,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{1}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 56,
+            "normalised": 56,
+            "part": 56,
+            "scope": [
+              ["Γ", 0, "i"],
+              ["t₁", 2, "i"],
+              ["t₂", 2, "i"],
+              ["e₁", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h₁", 48, "d"],
+              ["h₂", 51, "d"]
+            ],
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma} \\LeanRef{HasType}{\\vdash} \\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} : \\LeanVar{Ty}{t_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 125,
+            "normalised": 125,
+            "part": 125,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 131,
+            "normalised": 131,
+            "part": 131,
+            "scope": [
+              ["e₁", 30, "i"],
+              ["e₁'", 30, "i"],
+              ["e₂", 30, "i"],
+              ["h", 125, "d"]
+            ],
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
+          }
+        ],
+        "rules|include=beta,app_right": [
+          {
+            "agrees": true,
+            "denotation": 123,
+            "normalised": 123,
+            "part": 123,
+            "scope": [
+              ["t", 2, "i"],
+              ["e", 30, "i"],
+              ["v", 30, "i"],
+              ["hv", 113, "d"]
+            ],
+            "tex": "(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{t}.\\, \\LeanVar{Tm}{e})\\; \\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}\\LeanRef{subst}{[}\\LeanVar{Tm}{\\val}\\LeanRef{subst}{]}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "group",
       "macros": ["\\Gamma", "\\LeanRef", "\\LeanVar", "\\and", "\\begin", "\\end", "\\inferrule", "\\lambda", "\\longrightarrow", "\\rulelabel", "\\textsf", "\\to", "\\val", "\\vdash"],
       "sorry": false,
@@ -839,6 +4861,131 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [
+          {
+            "agrees": true,
+            "denotation": 333,
+            "normalised": 333,
+            "part": 333,
+            "tex": "\\LeanMathConst{stepAtoms}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 331,
+            "normalised": 331,
+            "part": 331,
+            "tex": "\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=": [
+          {
+            "agrees": true,
+            "denotation": 333,
+            "normalised": 333,
+            "part": 333,
+            "tex": "\\LeanMathConst{stepAtoms}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 332,
+            "normalised": 332,
+            "part": 332,
+            "tex": "\\LeanMathConst{Array}\\,\\LeanMathConst{Imprimatur.Validate.Prod}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 333,
+            "normalised": 333,
+            "part": 333,
+            "tex": "\\LeanMathConst{stepAtoms}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 331,
+            "normalised": 331,
+            "part": 331,
+            "tex": "\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=size": [
+          {
+            "agrees": true,
+            "denotation": 333,
+            "normalised": 333,
+            "part": 333,
+            "tex": "\\LeanMathConst{stepAtoms}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 331,
+            "normalised": 331,
+            "part": 331,
+            "tex": "\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})",
+            "verdict": "validated"
+          }
+        ],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 333,
+            "normalised": 333,
+            "part": 333,
+            "tex": "\\LeanMathConst{stepAtoms}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 331,
+            "normalised": 331,
+            "part": 331,
+            "tex": "\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 332,
+            "normalised": 332,
+            "part": 332,
+            "tex": "\\LeanMathConst{Array}\\,\\LeanMathConst{Imprimatur.Validate.Prod}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 331,
+            "normalised": 331,
+            "part": 331,
+            "tex": "\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 331,
+            "normalised": 331,
+            "part": 331,
+            "tex": "\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\mathrm", "\\text", "\\textbackslash", "\\textsf"],
       "sigHash": "6becde7ea5b349d4189f0217ba4142dd6a1345d8a0f53e5905c233cad449dccc",
@@ -847,6 +4994,7 @@
         "line": 91,
         "path": "Semantics/Paper.lean"
       },
+      "stmt": 332,
       "stmtHash": "e500640511668546ea30cddba9900e74651e4810ffcf50bc9853bed3a5e2400b",
       "validation": {
         "clauses": [],
@@ -893,6 +5041,131 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [
+          {
+            "agrees": true,
+            "denotation": 355,
+            "normalised": 355,
+            "part": 355,
+            "tex": "\\LeanMathConst{stepGrammar}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 353,
+            "normalised": 353,
+            "part": 353,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=": [
+          {
+            "agrees": true,
+            "denotation": 355,
+            "normalised": 355,
+            "part": 355,
+            "tex": "\\LeanMathConst{stepGrammar}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 354,
+            "normalised": 354,
+            "part": 354,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Grammar}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 355,
+            "normalised": 355,
+            "part": 355,
+            "tex": "\\LeanMathConst{stepGrammar}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 353,
+            "normalised": 353,
+            "part": 353,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=size": [
+          {
+            "agrees": true,
+            "denotation": 355,
+            "normalised": 355,
+            "part": 355,
+            "tex": "\\LeanMathConst{stepGrammar}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 353,
+            "normalised": 353,
+            "part": 353,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})",
+            "verdict": "validated"
+          }
+        ],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 355,
+            "normalised": 355,
+            "part": 355,
+            "tex": "\\LeanMathConst{stepGrammar}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 353,
+            "normalised": 353,
+            "part": 353,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 354,
+            "normalised": 354,
+            "part": 354,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Grammar}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 353,
+            "normalised": 353,
+            "part": 353,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 353,
+            "normalised": 353,
+            "part": 353,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\textsf"],
       "sigHash": "9a9d16d9e0faa7bd9d89a61f33d25f0069e10002c34d37171e65a94c3b985f16",
@@ -901,6 +5174,7 @@
         "line": 96,
         "path": "Semantics/Paper.lean"
       },
+      "stmt": 354,
       "stmtHash": "bc80699891d52807f8bcf755dbf276981812bec9c9a48ef8f6ea03b1d314ec2e",
       "validation": {
         "clauses": [],
@@ -950,6 +5224,56 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [],
+        "clauses|types=": [],
+        "clauses|types=size": [],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 374,
+            "normalised": 374,
+            "part": 374,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 374,
+            "normalised": 374,
+            "part": 374,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 374,
+            "normalised": 374,
+            "part": 374,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 374,
+            "normalised": 374,
+            "part": 374,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "theorem",
       "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanString", "\\inferrule", "\\leanmetasource", "\\mathrm", "\\text", "\\textbackslash", "\\textsf"],
       "sigHash": "303121c6ba1bd45d9a6d29e14c172fddfc842032a0fa8a61c96f7b511516b4bc",
@@ -958,6 +5282,7 @@
         "line": 106,
         "path": "Semantics/Paper.lean"
       },
+      "stmt": 374,
       "stmtHash": "cd40d53f60d9911466d807602b13285ba3dd4dc5e182a9c65660894fe4d84a47",
       "validation": {
         "clauses": [],
@@ -1001,6 +5326,131 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [
+          {
+            "agrees": true,
+            "denotation": 291,
+            "normalised": 291,
+            "part": 291,
+            "tex": "\\LeanMathConst{stepProd}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 289,
+            "normalised": 289,
+            "part": 289,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=": [
+          {
+            "agrees": true,
+            "denotation": 291,
+            "normalised": 291,
+            "part": 291,
+            "tex": "\\LeanMathConst{stepProd}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 290,
+            "normalised": 290,
+            "part": 290,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 291,
+            "normalised": 291,
+            "part": 291,
+            "tex": "\\LeanMathConst{stepProd}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 289,
+            "normalised": 289,
+            "part": 289,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=size": [
+          {
+            "agrees": true,
+            "denotation": 291,
+            "normalised": 291,
+            "part": 291,
+            "tex": "\\LeanMathConst{stepProd}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 289,
+            "normalised": 289,
+            "part": 289,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))",
+            "verdict": "validated"
+          }
+        ],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 291,
+            "normalised": 291,
+            "part": 291,
+            "tex": "\\LeanMathConst{stepProd}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 289,
+            "normalised": 289,
+            "part": 289,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 290,
+            "normalised": 290,
+            "part": 290,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 289,
+            "normalised": 289,
+            "part": 289,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 289,
+            "normalised": 289,
+            "part": 289,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\mathrm", "\\text", "\\textbackslash", "\\textsf"],
       "sigHash": "611f99ec9c55980d5f331b27292540929c233df64e5041e92729ba6eb52920df",
@@ -1009,6 +5459,7 @@
         "line": 79,
         "path": "Semantics/Paper.lean"
       },
+      "stmt": 290,
       "stmtHash": "348d81fd51ea7e166f55a2c3012e0dd8876599d954333be397935e8d5a7ee3a0",
       "validation": {
         "clauses": [],
@@ -1055,6 +5506,131 @@
         "rules|exclude=beta": "the rules view needs an inductive predicate or a constructor",
         "rules|include=beta,app_right": "the rules view needs an inductive predicate or a constructor"
       },
+      "formulas": {
+        "clauses": [
+          {
+            "agrees": true,
+            "denotation": 293,
+            "normalised": 293,
+            "part": 293,
+            "tex": "\\LeanMathConst{stepTeX}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 292,
+            "normalised": 292,
+            "part": 292,
+            "tex": "\\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=": [
+          {
+            "agrees": true,
+            "denotation": 293,
+            "normalised": 293,
+            "part": 293,
+            "tex": "\\LeanMathConst{stepTeX}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 228,
+            "normalised": 228,
+            "part": 228,
+            "tex": "\\LeanMathConst{String}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 293,
+            "normalised": 293,
+            "part": 293,
+            "tex": "\\LeanMathConst{stepTeX}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 292,
+            "normalised": 292,
+            "part": 292,
+            "tex": "\\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|types=size": [
+          {
+            "agrees": true,
+            "denotation": 293,
+            "normalised": 293,
+            "part": 293,
+            "tex": "\\LeanMathConst{stepTeX}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 292,
+            "normalised": 292,
+            "part": 292,
+            "tex": "\\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}",
+            "verdict": "validated"
+          }
+        ],
+        "fixture.rulelist": [],
+        "grammar": [],
+        "grammar|display": [],
+        "grammar|display|exclude=len": [],
+        "grammar|exclude=unit": [],
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 293,
+            "normalised": 293,
+            "part": 293,
+            "tex": "\\LeanMathConst{stepTeX}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 292,
+            "normalised": 292,
+            "part": 292,
+            "tex": "\\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 228,
+            "normalised": 228,
+            "part": 228,
+            "tex": "\\LeanMathConst{String}",
+            "verdict": "validated"
+          }
+        ],
+        "math|names=full": [
+          {
+            "agrees": true,
+            "denotation": 292,
+            "normalised": 292,
+            "part": 292,
+            "tex": "\\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}",
+            "verdict": "validated"
+          }
+        ],
+        "math|rule=": [
+          {
+            "agrees": true,
+            "denotation": 292,
+            "normalised": 292,
+            "part": 292,
+            "tex": "\\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanBreak", "\\LeanClause", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\deq", "\\end", "\\in", "\\leanmetasource", "\\leanslot", "\\mathrel", "\\text", "\\textbackslash", "\\textsf"],
       "sigHash": "f325931d6ce7bce70b7ea3f541c3a556f5f470f4644611066df37e724153d995",
@@ -1063,6 +5639,7 @@
         "line": 88,
         "path": "Semantics/Paper.lean"
       },
+      "stmt": 228,
       "stmtHash": "2201e12080e9f811eabb8fd54d0da99fc3194d4308eea9c8a87e77f702a202fc",
       "validation": {
         "clauses": [],
@@ -1097,5 +5674,421 @@
     "tool": "imprimatur-export",
     "version": "0.0.0"
   },
-  "schema": "imprimatur-bundle/1"
+  "schema": "imprimatur-bundle/1",
+  "terms": [
+    ["c", "Stlc.Ctx"],
+    ["c", "Nat"],
+    ["c", "Stlc.Ty"],
+    ["c", "Stlc.Ctx.WF"],
+    ["v", 0],
+    ["a", 3, 4],
+    ["0"],
+    ["S", 6],
+    ["c", "Eq", 7],
+    ["c", "Option", 6],
+    ["a", 9, 2],
+    ["a", 8, 10],
+    ["c", "Stlc.lookup"],
+    ["a", 12, 4],
+    ["v", 1],
+    ["a", 13, 14],
+    ["a", 11, 15],
+    ["c", "Option.some", 6],
+    ["a", 17, 2],
+    ["v", 2],
+    ["a", 18, 19],
+    ["a", 16, 20],
+    ["c", "Stlc.HasType"],
+    ["a", 22, 4],
+    ["c", "Stlc.Tm.var"],
+    ["a", 24, 14],
+    ["a", 23, 25],
+    ["a", 26, 19],
+    ["c", "List", 6],
+    ["a", 28, 2],
+    ["c", "Stlc.Tm"],
+    ["c", "List.cons", 6],
+    ["a", 31, 2],
+    ["a", 32, 14],
+    ["a", 33, 4],
+    ["a", 22, 34],
+    ["v", 3],
+    ["a", 35, 36],
+    ["a", 37, 19],
+    ["c", "Stlc.Tm.lam"],
+    ["a", 39, 14],
+    ["a", 40, 36],
+    ["a", 23, 41],
+    ["c", "Stlc.Ty.arrow"],
+    ["a", 43, 14],
+    ["a", 44, 19],
+    ["a", 42, 45],
+    ["a", 23, 36],
+    ["a", 47, 45],
+    ["v", 4],
+    ["a", 23, 49],
+    ["a", 50, 14],
+    ["c", "Stlc.Tm.app"],
+    ["a", 52, 36],
+    ["a", 53, 49],
+    ["a", 23, 54],
+    ["a", 55, 19],
+    ["c", "Stlc.Tm.unit"],
+    ["a", 23, 57],
+    ["c", "Stlc.Ty.base"],
+    ["a", 58, 59],
+    ["sort", 6],
+    ["pi", "a", "d", 2, 61],
+    ["pi", "a", "d", 30, 62],
+    ["pi", "a", "d", 0, 63],
+    ["pi", "x", "d", 2, 61],
+    ["pi", "x", "d", 30, 65],
+    ["pi", "x", "d", 0, 66],
+    ["a", 23, 14],
+    ["a", 68, 19],
+    ["c", "Stlc.HasType.var"],
+    ["a", 70, 4],
+    ["a", 71, 14],
+    ["a", 72, 19],
+    ["a", 73, 36],
+    ["a", 74, 49],
+    ["?", "?0"],
+    ["a", 73, 76],
+    ["?", "?1"],
+    ["a", 77, 78],
+    ["c", "Stlc.HasType.lam"],
+    ["a", 80, 4],
+    ["a", 81, 14],
+    ["a", 82, 19],
+    ["a", 83, 36],
+    ["a", 84, 49],
+    ["a", 84, 76],
+    ["c", "Stlc.HasType.app"],
+    ["a", 87, 4],
+    ["a", 88, 14],
+    ["a", 89, 19],
+    ["a", 90, 36],
+    ["a", 91, 49],
+    ["v", 5],
+    ["a", 92, 93],
+    ["v", 6],
+    ["a", 94, 95],
+    ["a", 88, 76],
+    ["a", 97, 19],
+    ["a", 98, 36],
+    ["a", 99, 49],
+    ["a", 43, 76],
+    ["a", 101, 19],
+    ["a", 47, 102],
+    ["a", 100, 78],
+    ["a", 50, 76],
+    ["?", "?2"],
+    ["a", 104, 106],
+    ["c", "Stlc.HasType.unit"],
+    ["a", 108, 4],
+    ["a", 109, 14],
+    ["a", 109, 76],
+    ["c", "Stlc.IsValue"],
+    ["a", 112, 19],
+    ["c", "Stlc.Step"],
+    ["a", 39, 4],
+    ["a", 115, 14],
+    ["a", 52, 116],
+    ["a", 117, 19],
+    ["a", 114, 118],
+    ["c", "Stlc.subst"],
+    ["a", 120, 14],
+    ["a", 121, 19],
+    ["a", 119, 122],
+    ["a", 114, 4],
+    ["a", 124, 14],
+    ["a", 52, 4],
+    ["a", 126, 19],
+    ["a", 114, 127],
+    ["a", 52, 14],
+    ["a", 129, 19],
+    ["a", 128, 130],
+    ["a", 112, 4],
+    ["a", 114, 14],
+    ["a", 133, 19],
+    ["a", 126, 14],
+    ["a", 114, 135],
+    ["a", 136, 127],
+    ["pi", "a", "d", 30, 61],
+    ["pi", "a", "d", 30, 138],
+    ["pi", "x", "d", 30, 61],
+    ["pi", "x", "d", 30, 140],
+    ["a", 124, 4],
+    ["c", "Stlc.Step.beta"],
+    ["a", 143, 4],
+    ["a", 144, 14],
+    ["a", 145, 19],
+    ["a", 146, 36],
+    ["a", 146, 76],
+    ["c", "Stlc.Step.app_left"],
+    ["a", 149, 4],
+    ["a", 150, 14],
+    ["a", 151, 19],
+    ["a", 152, 36],
+    ["a", 152, 76],
+    ["c", "Stlc.Step.app_right"],
+    ["a", 155, 4],
+    ["a", 156, 14],
+    ["a", 157, 19],
+    ["a", 158, 36],
+    ["a", 159, 49],
+    ["a", 158, 76],
+    ["a", 161, 78],
+    ["a", 24, 4],
+    ["sort", 7],
+    ["a", 43, 4],
+    ["a", 165, 14],
+    ["c", "GetElem?.getElem?", 6, 6, 6],
+    ["a", 167, 0],
+    ["a", 168, 1],
+    ["a", 169, 2],
+    ["c", "LT.lt", 6],
+    ["a", 171, 1],
+    ["c", "instLTNat"],
+    ["a", 172, 173],
+    ["b", 0],
+    ["a", 174, 175],
+    ["c", "List.length", 6],
+    ["a", 177, 2],
+    ["b", 1],
+    ["a", 178, 179],
+    ["a", 176, 180],
+    ["fun", "i", "d", 1, 181],
+    ["fun", "as", "d", 29, 182],
+    ["a", 170, 183],
+    ["c", "List.instGetElem?NatLtLength", 6],
+    ["a", 185, 2],
+    ["a", 184, 186],
+    ["a", 187, 4],
+    ["a", 188, 14],
+    ["c", "Stlc.size"],
+    ["a", 190, 163],
+    ["c", "OfNat.ofNat", 6],
+    ["a", 192, 1],
+    ["n", 1],
+    ["a", 193, 194],
+    ["c", "instOfNatNat"],
+    ["a", 196, 194],
+    ["a", 195, 197],
+    ["a", 190, 116],
+    ["c", "HAdd.hAdd", 6, 6, 6],
+    ["a", 200, 1],
+    ["a", 201, 1],
+    ["a", 202, 1],
+    ["c", "instHAdd", 6],
+    ["a", 204, 1],
+    ["c", "instAddNat"],
+    ["a", 205, 206],
+    ["a", 203, 207],
+    ["a", 190, 14],
+    ["a", 208, 209],
+    ["a", 210, 198],
+    ["a", 190, 135],
+    ["a", 190, 4],
+    ["a", 208, 213],
+    ["a", 214, 209],
+    ["a", 208, 215],
+    ["a", 216, 198],
+    ["a", 190, 57],
+    ["c", "Stlc.Claim"],
+    ["c", "Fin"],
+    ["a", 220, 4],
+    ["pi", "a", "d", 221, 30],
+    ["c", "Stlc.Run"],
+    ["a", 220, 14],
+    ["pi", "a", "d", 224, 30],
+    ["pi", "x", "d", 224, 30],
+    ["c", "Stlc.Tree"],
+    ["c", "String"],
+    ["a", 28, 227],
+    ["c", "Stlc.Tree.leaf"],
+    ["a", 230, 4],
+    ["c", "Stlc.Tree.node"],
+    ["a", 232, 4],
+    ["a", 233, 14],
+    ["c", "Imprimatur.Validate.Prod.mk"],
+    ["s", "Stlc.Step"],
+    ["a", 235, 236],
+    ["s", "Prop"],
+    ["a", 237, 238],
+    ["n", 10],
+    ["a", 193, 240],
+    ["a", 196, 240],
+    ["a", 241, 242],
+    ["a", 239, 243],
+    ["c", "Imprimatur.Validate.Sym"],
+    ["a", 31, 245],
+    ["c", "Imprimatur.Validate.Sym.hole"],
+    ["s", "Stlc.Tm"],
+    ["a", 247, 248],
+    ["a", 249, 243],
+    ["a", 246, 250],
+    ["c", "Imprimatur.Validate.Sym.tok"],
+    ["s", "\\longrightarrow"],
+    ["a", 252, 253],
+    ["a", 246, 254],
+    ["n", 11],
+    ["a", 193, 256],
+    ["a", 196, 256],
+    ["a", 257, 258],
+    ["a", 249, 259],
+    ["a", 246, 260],
+    ["c", "List.nil", 6],
+    ["a", 262, 245],
+    ["a", 261, 263],
+    ["a", 255, 264],
+    ["a", 251, 265],
+    ["a", 244, 266],
+    ["c", "Bool.false"],
+    ["a", 267, 268],
+    ["a", 269, 268],
+    ["a", 270, 268],
+    ["c", "Array", 6],
+    ["a", 272, 1],
+    ["a", 17, 273],
+    ["c", "List.toArray", 6],
+    ["a", 275, 1],
+    ["a", 31, 1],
+    ["n", 0],
+    ["a", 193, 278],
+    ["a", 196, 278],
+    ["a", 279, 280],
+    ["a", 277, 281],
+    ["a", 277, 198],
+    ["a", 262, 1],
+    ["a", 283, 284],
+    ["a", 282, 285],
+    ["a", 276, 286],
+    ["a", 274, 287],
+    ["a", 271, 288],
+    ["c", "Imprimatur.Validate.Prod"],
+    ["c", "stepProd"],
+    ["s", "\\LeanVar{Tm}{\\val} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}"],
+    ["c", "stepTeX"],
+    ["a", 275, 290],
+    ["a", 31, 290],
+    ["s", "\\val"],
+    ["a", 235, 296],
+    ["a", 297, 248],
+    ["n", 1024],
+    ["a", 193, 299],
+    ["a", 196, 299],
+    ["a", 300, 301],
+    ["a", 298, 302],
+    ["a", 252, 296],
+    ["a", 246, 304],
+    ["a", 305, 263],
+    ["a", 303, 306],
+    ["a", 307, 268],
+    ["a", 308, 268],
+    ["a", 309, 268],
+    ["c", "Option.none", 6],
+    ["a", 311, 273],
+    ["a", 310, 312],
+    ["a", 295, 313],
+    ["s", "e"],
+    ["a", 235, 315],
+    ["a", 316, 248],
+    ["a", 317, 302],
+    ["a", 252, 315],
+    ["a", 246, 319],
+    ["a", 320, 263],
+    ["a", 318, 321],
+    ["a", 322, 268],
+    ["a", 323, 268],
+    ["a", 324, 268],
+    ["a", 325, 312],
+    ["a", 295, 326],
+    ["a", 262, 290],
+    ["a", 327, 328],
+    ["a", 314, 329],
+    ["a", 294, 330],
+    ["a", 272, 290],
+    ["c", "stepAtoms"],
+    ["c", "Imprimatur.Validate.formulaGrammar"],
+    ["c", "HAppend.hAppend", 6, 6, 6],
+    ["a", 335, 332],
+    ["a", 336, 332],
+    ["a", 337, 332],
+    ["c", "instHAppendOfAppend", 6],
+    ["a", 339, 332],
+    ["c", "Array.instAppend", 6],
+    ["a", 341, 290],
+    ["a", 340, 342],
+    ["a", 338, 343],
+    ["c", "stlcProds"],
+    ["a", 344, 345],
+    ["c", "forms"],
+    ["a", 346, 347],
+    ["a", 334, 348],
+    ["a", 349, 333],
+    ["c", "Imprimatur.Validate.tokenize"],
+    ["a", 351, 293],
+    ["a", 350, 352],
+    ["c", "Imprimatur.Validate.Grammar"],
+    ["c", "stepGrammar"],
+    ["a", 8, 354],
+    ["a", 356, 355],
+    ["c", "Imprimatur.Validate.Grammar.of"],
+    ["a", 295, 291],
+    ["c", "Imprimatur.Validate.atomProd"],
+    ["a", 360, 296],
+    ["a", 361, 248],
+    ["a", 362, 268],
+    ["a", 295, 363],
+    ["a", 360, 315],
+    ["a", 365, 248],
+    ["a", 366, 268],
+    ["a", 295, 367],
+    ["a", 368, 328],
+    ["a", 364, 369],
+    ["a", 359, 370],
+    ["a", 294, 371],
+    ["a", 358, 372],
+    ["a", 357, 373],
+    ["pi", "a", "d", 30, 1],
+    ["pi", "x", "d", 30, 1],
+    ["b", 2],
+    ["a", 114, 377],
+    ["a", 378, 179],
+    ["a", 112, 179],
+    ["b", 4],
+    ["a", 52, 381],
+    ["a", 382, 377],
+    ["a", 114, 383],
+    ["b", 3],
+    ["a", 52, 385],
+    ["a", 386, 377],
+    ["a", 384, 387],
+    ["pi", "hv", "d", 380, 388],
+    ["pi", "h", "d", 379, 389],
+    ["pi", "e₂", "i", 30, 390],
+    ["pi", "e₁'", "i", 30, 391],
+    ["pi", "e₁", "i", 30, 392],
+    ["pi", "x", "d", 380, 388],
+    ["pi", "x", "d", 379, 394],
+    ["pi", "e_{2}", "d", 30, 395],
+    ["pi", "e_{1}'", "d", 30, 396],
+    ["pi", "e_{1}", "d", 30, 397],
+    ["a", 8, 1],
+    ["a", 399, 14],
+    ["a", 400, 213],
+    ["a", 174, 281],
+    ["a", 402, 14],
+    ["a", 399, 175],
+    ["a", 190, 179],
+    ["a", 404, 405],
+    ["a", 402, 179],
+    ["pi", "h", "d", 406, 407],
+    ["pi", "τ", "d", 1, 408],
+    ["pi", "e", "d", 30, 409],
+    ["pi", "x", "d", 406, 407],
+    ["pi", "\\tau", "d", 1, 411],
+    ["pi", "e", "d", 30, 412]
+  ]
 }

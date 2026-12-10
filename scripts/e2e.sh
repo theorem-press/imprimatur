@@ -161,6 +161,14 @@ for dir in examples/*/; do
   # so that a verdict that changes is seen.
   (cd "$work" && "$IMPRIMATUR" check > check.txt 2>&1) || true
   compare "$work/check.txt" "$dir/expected/check.txt" "check output"
+  # The audit (docs/verified-extraction.md, phase B): what the bundle records
+  # of Lean's verdicts on each formula, judged again in the development, must
+  # agree with the bundle, for every example.
+  if (cd "$work" && "$IMPRIMATUR" audit > audit.txt 2>&1); then
+    tail -1 "$work/audit.txt" | sed 's/^/  /'
+  else
+    echo "  FAIL: audit"; sed 's/^/    /' "$work/audit.txt" | tail -20; status=1
+  fi
   # The validation log of the steps (`--log`): every line a formula with a
   # verdict; the semantics example validates formulas, so some say so.
   if [ -f "$work/.imprimatur/validation.jsonl" ] && grep -qv '"verdict":"' "$work/.imprimatur/validation.jsonl"; then

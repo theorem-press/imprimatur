@@ -5,6 +5,16 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The bundle records what Lean judged of each formula read back, as terms
+  of a table it carries (`terms`): the term the formula was rendered from,
+  that term as the notation reads it, the one well-typed reading's
+  denotation, and whether the two are definitionally equal, with the
+  variables in scope and the holes left open; and each entry's statement
+  as a term (`stmt`, `levels`). `imprimatur audit` loads the development
+  and asks Lean again, for the last bundle, reporting what disagrees; the
+  end-to-end tests audit every example (DESIGN §8, §18.4,
+  docs/verified-extraction.md, phase B). Golden bundles grow by their
+  tables.
 - A cast the notation hides is shown, as Lean's own `(x : τ)`, where hiding
   it would make a formula's text denote another term than the formula
   (`n = m` for `(↑n : ℝ) = ↑m`), and an `∃` or `λ` binder's type where the

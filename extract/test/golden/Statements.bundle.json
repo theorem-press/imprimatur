@@ -9,6 +9,180 @@
       },
       "decl": "Statements.bounded",
       "doc": "A statement that applies a named proposition: `unfold` shows its body at\nthe argument.",
+      "formulas": {
+        "math": [
+          {
+            "agrees": true,
+            "denotation": 40,
+            "normalised": 40,
+            "part": 40,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanMathConst{Bounded}\\,\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 38,
+            "normalised": 38,
+            "part": 38,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} = 3",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 53,
+            "normalised": 51,
+            "part": 51,
+            "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanVar{Nat}{n} = 3 \\implies \\LeanMathConst{Bounded}\\,\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 59,
+            "normalised": 57,
+            "part": 57,
+            "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanVar{Nat}{n} = 3 \\implies \\LeanVar{Nat}{n} < 10",
+            "verdict": "validated"
+          }
+        ],
+        "math|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 46,
+            "normalised": 46,
+            "part": 46,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} < 10",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 38,
+            "normalised": 38,
+            "part": 38,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} = 3",
+            "verdict": "validated"
+          }
+        ],
+        "prose": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 38,
+            "normalised": 38,
+            "part": 38,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} = 3",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 40,
+            "normalised": 40,
+            "part": 40,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanMathConst{Bounded}\\,\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          }
+        ],
+        "prose|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 38,
+            "normalised": 38,
+            "part": 38,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} = 3",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 46,
+            "normalised": 46,
+            "part": 46,
+            "scope": [
+              ["n", 1, "d"],
+              ["h", 38, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} < 10",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "theorem",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNumber", "\\LeanProse", "\\LeanSorryFree", "\\LeanVar", "\\forall", "\\implies", "\\in", "\\leanmetasource", "\\mathbb"],
       "sigHash": "2d914d9d8d941e8bf4cce6c7ebfbd81d4bc9946d92580b7d2359b7a317eeba8b",
@@ -17,6 +191,7 @@
         "line": 23,
         "path": "Statements/Defs.lean"
       },
+      "stmt": 51,
       "stmtHash": "786106e9a4c3d65d7d0b9d61a9aead82edcae772d14a792fee16600467bf6e9c",
       "validation": {
         "math": [],
@@ -46,6 +221,124 @@
       },
       "decl": "Statements.named",
       "doc": "A theorem whose statement is a named proposition, and whose proof is not\nhere: the `unfold` modifier shows the proposition, and `claim` says the proof\nis elsewhere (#137).",
+      "formulas": {
+        "math": [
+          {
+            "agrees": true,
+            "denotation": 0,
+            "normalised": 0,
+            "part": 0,
+            "tex": "\\LeanMathConst{Named}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 0,
+            "normalised": 0,
+            "part": 0,
+            "tex": "\\LeanMathConst{Named}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 30,
+            "normalised": 28,
+            "part": 28,
+            "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ 0 < \\LeanVar{Nat}{n} \\implies \\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          }
+        ],
+        "math|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["n", 1, "d"],
+              ["a", 16, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 16,
+            "normalised": 16,
+            "part": 16,
+            "scope": [
+              ["n", 1, "d"],
+              ["a", 16, "d"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          }
+        ],
+        "prose": [
+          {
+            "agrees": true,
+            "denotation": 0,
+            "normalised": 0,
+            "part": 0,
+            "tex": "\\LeanMathConst{Named}",
+            "verdict": "validated"
+          }
+        ],
+        "prose|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["n", 1, "d"],
+              ["a", 16, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["n", 1, "d"],
+              ["a", 16, "d"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 16,
+            "normalised": 16,
+            "part": 16,
+            "scope": [
+              ["n", 1, "d"],
+              ["a", 16, "d"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["n", 1, "d"],
+              ["a", 16, "d"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "theorem",
       "macros": ["\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanProse", "\\LeanUsesSorry", "\\LeanVar", "\\forall", "\\implies", "\\in", "\\leanmetasource", "\\mathbb", "\\ne"],
       "sigHash": "e9aa4db250429563700bbd7d55385a3f8e77ee6e7ce6109401e6c926c897832a",
@@ -54,6 +347,7 @@
         "line": 16,
         "path": "Statements/Defs.lean"
       },
+      "stmt": 0,
       "stmtHash": "e8af1d7c3cc6ab26431a4b24348a32c08415faaf6a1cba915e4cd8577cbd334e",
       "validation": {
         "math": [],
@@ -83,6 +377,260 @@
       },
       "decl": "Statements.withInstance",
       "doc": "A theorem with instance binders.",
+      "formulas": {
+        "math": [
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 61,
+            "normalised": 61,
+            "part": 61,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 16,
+            "normalised": 16,
+            "part": 16,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=": [
+          {
+            "agrees": true,
+            "denotation": 85,
+            "normalised": 82,
+            "part": 76,
+            "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n}) \\implies 0 < \\LeanVar{Nat}{n} \\implies \\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          }
+        ],
+        "math|forall=|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 85,
+            "normalised": 82,
+            "part": 76,
+            "tex": "\\forall \\LeanVar{Nat}{n} : \\mathbb{N},\\ \\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n}) \\implies 0 < \\LeanVar{Nat}{n} \\implies \\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          }
+        ],
+        "math|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 61,
+            "normalised": 61,
+            "part": 61,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 16,
+            "normalised": 16,
+            "part": 16,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          }
+        ],
+        "prose": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 61,
+            "normalised": 61,
+            "part": 61,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 16,
+            "normalised": 16,
+            "part": 16,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          }
+        ],
+        "prose|unfold=": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 61,
+            "normalised": 61,
+            "part": 61,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanRef{Positive}{\\mathsf{pos}(}\\LeanVar{Nat}{n})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 16,
+            "normalised": 16,
+            "part": 16,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "0 < \\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 21,
+            "normalised": 21,
+            "part": 21,
+            "scope": [
+              ["n", 1, "d"],
+              ["inst", 61, "c"],
+              ["inst", 63, "c"],
+              ["inst", 65, "c"]
+            ],
+            "tex": "\\LeanVar{Nat}{n} \\ne 0",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "theorem",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNumber", "\\LeanProse", "\\LeanRef", "\\LeanSorryFree", "\\LeanVar", "\\forall", "\\implies", "\\in", "\\leanmetasource", "\\mathbb", "\\mathsf", "\\ne", "\\wedge"],
       "sigHash": "d38ad10705da2901b16797bdff231fd4f622ae5829eb111890f613334e842e8c",
@@ -91,6 +639,7 @@
         "line": 42,
         "path": "Statements/Defs.lean"
       },
+      "stmt": 76,
       "stmtHash": "446336a4aec4c054d05171694c7d7d9ddea8ca440d6103861614883a087ebb6b",
       "validation": {
         "math": [],
@@ -117,5 +666,93 @@
     "tool": "imprimatur-export",
     "version": "0.0.0"
   },
-  "schema": "imprimatur-bundle/1"
+  "schema": "imprimatur-bundle/1",
+  "terms": [
+    ["c", "Statements.Named"],
+    ["c", "Nat"],
+    ["0"],
+    ["c", "LT.lt", 2],
+    ["a", 3, 1],
+    ["c", "instLTNat"],
+    ["a", 4, 5],
+    ["c", "OfNat.ofNat", 2],
+    ["a", 7, 1],
+    ["n", 0],
+    ["a", 8, 9],
+    ["c", "instOfNatNat"],
+    ["a", 11, 9],
+    ["a", 10, 12],
+    ["a", 6, 13],
+    ["v", 0],
+    ["a", 14, 15],
+    ["S", 2],
+    ["c", "Ne", 17],
+    ["a", 18, 1],
+    ["a", 19, 15],
+    ["a", 20, 13],
+    ["b", 0],
+    ["a", 14, 22],
+    ["b", 1],
+    ["a", 19, 24],
+    ["a", 25, 13],
+    ["pi", "a", "d", 23, 26],
+    ["pi", "n", "d", 1, 27],
+    ["pi", "x", "d", 23, 26],
+    ["pi", "n", "d", 1, 29],
+    ["c", "Eq", 17],
+    ["a", 31, 1],
+    ["a", 32, 15],
+    ["n", 3],
+    ["a", 8, 34],
+    ["a", 11, 34],
+    ["a", 35, 36],
+    ["a", 33, 37],
+    ["c", "Statements.Bounded"],
+    ["a", 39, 15],
+    ["a", 6, 15],
+    ["n", 10],
+    ["a", 8, 42],
+    ["a", 11, 42],
+    ["a", 43, 44],
+    ["a", 41, 45],
+    ["a", 32, 22],
+    ["a", 47, 37],
+    ["a", 39, 24],
+    ["pi", "h", "d", 48, 49],
+    ["pi", "n", "d", 1, 50],
+    ["pi", "x", "d", 48, 49],
+    ["pi", "n", "d", 1, 52],
+    ["a", 6, 24],
+    ["a", 54, 45],
+    ["pi", "h", "d", 48, 55],
+    ["pi", "n", "d", 1, 56],
+    ["pi", "x", "d", 48, 55],
+    ["pi", "n", "d", 1, 58],
+    ["c", "Statements.Positive"],
+    ["a", 60, 15],
+    ["c", "Statements.Quiet"],
+    ["a", 62, 15],
+    ["c", "Statements.Loud"],
+    ["a", 64, 15],
+    ["a", 60, 22],
+    ["a", 62, 24],
+    ["b", 2],
+    ["a", 64, 68],
+    ["b", 3],
+    ["a", 19, 70],
+    ["a", 71, 13],
+    ["pi", "inst", "c", 69, 72],
+    ["pi", "inst", "c", 67, 73],
+    ["pi", "inst", "c", 66, 74],
+    ["pi", "n", "d", 1, 75],
+    ["a", 14, 24],
+    ["a", 19, 68],
+    ["a", 78, 13],
+    ["pi", "inst", "d", 77, 79],
+    ["pi", "inst", "d", 66, 80],
+    ["pi", "n", "d", 1, 81],
+    ["pi", "x", "d", 77, 79],
+    ["pi", "x", "d", 66, 83],
+    ["pi", "n", "d", 1, 84]
+  ]
 }

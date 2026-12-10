@@ -261,8 +261,11 @@ def runRendered (s : Settings) (variant : Option String) (used : IO.Ref (Array S
   let ctx := { ctx with view }
   -- The context and the grammar are the view's setup; the rest is rendering.
   let tSetup ← IO.monoMsNow
+  discard <| Record.takeFormulas
   let r ← guarded (act ctx)
   let ps ← problems.get
+  -- What was recorded of the view's formulas, for the audit (`Imprimatur.Record`).
+  if s.validate then Record.recordView view (← Record.takeFormulas)
   Timing.event "view" ((← IO.monoMsNow) - t0)
     [("key", Lean.toJson key), ("view", Lean.toJson view), ("setup_ms", Lean.toJson (tSetup - t0)),
      ("problems", Lean.toJson ps.size)]
@@ -333,6 +336,7 @@ def groupEntry (s : Settings) (r : Request) (g : Option RuleGroup) (used : IO.Re
     else errors := errors.push (v, s!"{r.key} names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not {v}")
   let allTeX := String.join (views.toList.map (·.2))
   stage "views"
+  let formulas ← Record.takeViews
   -- The group's statement is its members': their types, with their cones
   -- united, hashed together. Its verdict is their cone and whether any
   -- depends on `sorry`; it has no axioms of its own, since its members are
@@ -358,7 +362,8 @@ def groupEntry (s : Settings) (r : Request) (g : Option RuleGroup) (used : IO.Re
     decl := { kind := .group, name := r.key },
     statement := {
       stmtHash := if coneOk && !cis.isEmpty then some (Trust.sha (Trust.groupStmtText cis cone)) else none,
-      views, errors, validation := if s.validate then validation else #[], macros := macrosOf allTeX },
+      views, errors, validation := if s.validate then validation else #[], macros := macrosOf allTeX,
+      formulas },
     verdict := {
       axioms := #[], usesSorry := axioms.contains ``sorryAx,
       cone := if cis.isEmpty then none else some {
@@ -449,6 +454,11 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
         errors := errors.push (other, s!"the {other} view is not implemented yet")
   let allTeX := String.join (views.toList.map (·.2))
   stage "views"
+  let formulas ← Record.takeViews
+  -- The statement as a term, for the audit (`Imprimatur.Record`).
+  let (stmt, levels) ← match ← guarded (Record.statement c.levelParams c.type) with
+    | .ok (i, ls) => pure (some i, ls)
+    | .error _ => pure (none, #[])
   -- The dependency cone and the hashes (DESIGN §7.7).
   let coneR ← guarded (Trust.cone s.trustedPrefixes c)
   stage "cone"
@@ -466,7 +476,8 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
       -- reports `no-hash` rather than comparing against a partial one.
       stmtHash := if coneR matches .ok _ then some (Trust.sha (Trust.stmtText c cone)) else none,
       sigHash := some (Trust.sha leanText),
-      views, errors, validation := if s.validate then validation else #[], macros := macrosOf allTeX },
+      views, errors, validation := if s.validate then validation else #[], macros := macrosOf allTeX,
+      stmt, levels, formulas },
     verdict := {
       axioms := axioms.map (·.toString), usesSorry,
       cone := some {

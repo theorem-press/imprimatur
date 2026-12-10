@@ -92,21 +92,27 @@ def maskToolchain (bundle : String) : String :=
   "\n".intercalate ((bundle.splitOn "\n").map fun l =>
     if l.trimAscii.toString.startsWith "\"lean\": \"v4." then "    \"lean\": \"v4.x\"," else l)
 
-/-- Export a fixture's bundle in-process. -/
-unsafe def exportFixture (f : Fixture) (used : Option (IO.Ref (Array String)) := none)
-    (document : DocumentInfo := f.document) : IO ExportResult := do
+/-- A fixture's environment, imported at the `private` level. -/
+unsafe def fixtureEnv (f : Fixture) : IO Environment := do
   let dir := fixturesDir / f.dir
   let lib := dir / ".lake" / "build" / "lib" / "lean"
   unless ← lib.pathExists do
     throw (IO.userError s!"{dir} is not built; run scripts/test-all.sh, or lake build in it")
   initSearchPath (← findSysroot) [lib]
-  let env ← try Compat.importPrivate #[f.module] catch e =>
+  try Compat.importPrivate #[f.module] catch e =>
     throw (IO.userError s!"cannot import {f.module} from {dir}: {e}\n\
       Rebuild the fixtures with the current toolchain (scripts/test-all.sh does).")
+
+/-- Export a fixture's bundle in-process. -/
+unsafe def exportFixture (f : Fixture) (used : Option (IO.Ref (Array String)) := none)
+    (document : DocumentInfo := f.document) : IO ExportResult := do
+  let dir := fixturesDir / f.dir
+  let env ← fixtureEnv f
   let settings : Settings := { imports := #[f.module], stripNamespaces := f.strip, document }
   let reqs := f.keys.map fun k => { key := k, views := f.views }
+  Record.reset
   let (entries, warnings) ← exportEntries env dir settings reqs (used := used)
-  return { bundle := renderBundle entries none, entries := entries.size, warnings }
+  return { bundle := ← renderBundle entries none, entries := entries.size, warnings }
 
 /-- A bundle's entry for a key, as JSON. -/
 def entry? (bundle : String) (key : String) : Option Json :=
@@ -165,7 +171,7 @@ unsafe def challengeTest : TestM Unit := group "challenges" do
   let reqs : Array Request := #[{ key := "Cat.main@challenge", views := #["lean"] },
     { key := "Cat.classical@challenge", views := #[] }, { key := "Cat.unknown@challenge", views := #[] }]
   let (entries, warnings) ← exportChallenges (fixturesDir / f.dir) s reqs
-  let ch := renderBundle entries none
+  let ch ← renderBundle entries none
   checkEq "extract/manifests/challenge-keys" (entries.map (·.1)) #["Cat.main@challenge", "Cat.classical@challenge"]
   checkEq "extract/manifests/unknown-challenge" warnings
     #["Cat.unknown@challenge: no comparator manifest names Cat.unknown"]
@@ -217,7 +223,7 @@ unsafe def indexTest : TestM Unit := group "index" do
     { key := "Stlc.HasType", views := #["rules"] }]
   let (entries, warnings) ← exportEntries env dir settings reqs
   checkEq "extract/index/no-warnings" warnings #[]
-  let bundle := renderBundle entries none
+  let bundle ← renderBundle entries none
   let view (k v : String) : String :=
     ((entry? bundle k).bind fun e => (e.getObjVal? "views" >>= (·.getObjValAs? String v)).toOption).getD ""
   let conv := view "Conventions" "conventions"
@@ -287,7 +293,7 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
     let settings : Settings := { imports := #[m], stripNamespaces := #[`Cats] }
     let reqs := #["Cats.lower_eq", "Cats.symm"].map fun k => { key := k, views := #["math"] }
     let (entries, _) ← exportEntries env dir settings reqs
-    return renderBundle entries none
+    renderBundle entries none
   let math (b k : String) : String :=
     ((entry? b k).bind fun e => (e.getObjVal? "views" >>= (·.getObjValAs? String "math")).toOption).getD ""
   let problems (b k : String) : Array String :=
@@ -315,7 +321,7 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
     let env ← Compat.importPrivate #[m]
     let settings : Settings := { imports := #[m], stripNamespaces := #[`Cats] }
     let (entries, _) ← exportEntries env dir settings #[{ key := "Cats.Bundle", views := #["grammar"] }]
-    return renderBundle entries none
+    renderBundle entries none
   let grammar (b : String) : String :=
     ((entry? b "Cats.Bundle").bind fun e => (e.getObjVal? "views" >>= (·.getObjValAs? String "grammar")).toOption).getD ""
   let gproblems (b : String) : Array String :=
@@ -348,7 +354,7 @@ unsafe def plainTest : TestM Unit := group "plain" do
     let settings : Settings := { imports := #[m], stripNamespaces := #[`Cats] }
     let reqs := #[{ key := "Cats.lower_eq", views := #["prose", "math"] }]
     let (entries, _) ← exportEntries env dir settings reqs
-    return renderBundle entries none
+    renderBundle entries none
   let problems (b k v : String) : Array String :=
     ((entry? b k).bind fun e =>
       (e.getObjVal? "validation" >>= (·.getObjValAs? (Array String) v)).toOption).getD #[]
@@ -580,7 +586,7 @@ unsafe def signatureTest : TestM Unit := group "signature" do
     { key := "Index", views := #["vocabulary|scope=all|packs=true"] },
     { key := "Notation.binderRules", views := #["math:binders"] }]
   let (entries, _) ← exportEntries env dir settings reqs
-  let bundle := renderBundle entries none
+  let bundle ← renderBundle entries none
   let index := ((entry? bundle "Index").bind fun e =>
     (e.getObjVal? "views" >>= (·.getObjValAs? String "vocabulary|scope=all|packs=true")).toOption).getD ""
   -- The index lists the packs, so a pack rule's symbols link to its row.
@@ -621,6 +627,69 @@ unsafe def signatureCheckTest : TestM Unit := group "signature-check" do
   check "extract/signature/result-mismatch"
     ((wrongResult.getD "").startsWith "the result is of type Bool, where the signature has Nat") (wrongResult.getD "none")
 
+/-- The audit (`Imprimatur.Audit`, docs/verified-extraction.md, phase B)
+judges again what the Notation fixture's bundle records, and finds it as
+recorded; the bundle survives the file round trip; and a record tampered
+with, or a statement that is not the constant's, is reported. -/
+unsafe def auditTest : TestM Unit := do
+  let some f := fixtures.find? (·.dir == "Notation") | fail "extract/audit" "no Notation fixture"
+  let r ← exportFixture f
+  let env ← fixtureEnv f
+  let b ← match Bundle.parse r.bundle with
+    | .ok b => pure b
+    | .error e => fail "extract/audit/parse" e; return
+  checkEq "extract/audit/round-trip" (Bundle.render b) r.bundle
+  check "extract/audit/terms-recorded" (b.terms.size > 100) (toString b.terms.size)
+  let rep ← Audit.run env b
+  checkEq "extract/audit/agrees" rep.problems #[]
+  check "extract/audit/statements" (rep.statements ≥ 10) (toString rep.statements)
+  check "extract/audit/judged" (rep.judged ≥ 20) s!"{rep.judged} of {rep.recorded}"
+  -- A formula is recorded as validated exactly when its one well-typed
+  -- reading's denotation is recorded, and as agreeing; the fixture's
+  -- `logic` theorem has formulas not validated (a gap), recorded as not.
+  let records := b.entries.flatMap fun (k, e) => e.statement.formulas.flatMap fun (v, fs) =>
+    fs.map fun f => (k, v, f)
+  check "extract/audit/validated-iff-agrees"
+    (records.all fun (_, _, f) => (f.verdict == "validated") == (f.denotation.isSome && f.agrees))
+  check "extract/audit/not-validated-recorded"
+    (records.any fun (_, _, f) => f.verdict == "not validated" && f.denotation.isSome && !f.agrees)
+  -- Tampered: the first agreeing record says it does not agree.
+  let flipOne (fs : Array Formula) (done : Bool) : Array Formula × Bool := Id.run do
+    let mut done := done
+    let mut out := #[]
+    for f in fs do
+      if !done && f.agrees then
+        out := out.push { f with agrees := false }
+        done := true
+      else out := out.push f
+    return (out, done)
+  let flip (e : Entry (Image TeX) Verdict) (done : Bool) : Entry (Image TeX) Verdict × Bool := Id.run do
+    let mut done := done
+    let mut views := #[]
+    for (v, fs) in e.statement.formulas do
+      let (fs', d) := flipOne fs done
+      done := d
+      views := views.push (v, fs')
+    return ({ e with statement := { e.statement with formulas := views } }, done)
+  let (entries, _) := b.entries.foldl (fun (acc, done) (k, e) =>
+    let (e', done') := flip e done
+    (acc.push (k, e'), done')) (#[], false)
+  let rep' ← Audit.run env { b with entries }
+  check "extract/audit/tampered-record" (rep'.problems.size ≥ 1 &&
+    rep'.problems.all fun p => (p.splitOn "definitionally equal").length > 1 || (p.splitOn "recorded as validated").length > 1)
+    (toString rep'.problems)
+  -- Tampered: an entry's statement is another entry's.
+  let stmts := b.entries.filterMap fun (_, e) => e.statement.stmt
+  let swapped := b.entries.map fun (k, e) =>
+    if e.statement.stmt == stmts[0]? then (k, { e with statement := { e.statement with stmt := stmts[1]? } })
+    else (k, e)
+  let rep'' ← Audit.run env { b with entries := swapped }
+  check "extract/audit/tampered-statement" (rep''.problems.size ≥ 1 &&
+    rep''.problems.all fun p => (p.splitOn "the statement recorded is not the type").length > 1) (toString rep''.problems)
+  -- A bundle without terms is not auditable, and says so.
+  let rep₀ ← Audit.run env { b with terms := #[] }
+  check "extract/audit/no-terms" (rep₀.problems.size == 1 && (rep₀.problems[0]!.startsWith "the bundle records no terms"))
+
 /-- The fixture tests, in parts. Each imports a Lean environment, and
 environments accumulate in a process, so the driver (`ExtractTests.lean`)
 runs each part in a process of its own (`--part NAME`). -/
@@ -628,7 +697,7 @@ unsafe def parts : Array (String × TestM Unit) :=
   #[("drift", driftTest), ("index", indexTest), ("signature", signatureTest),
     ("signature-check", signatureCheckTest),
     ("categories", categoriesTest), ("plain", plainTest),
-    ("challenges", challengeTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
+    ("challenges", challengeTest), ("audit", auditTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
 
 /-- Every fixture test, in this process. -/
 unsafe def tests : TestM Unit := group "fixtures" do

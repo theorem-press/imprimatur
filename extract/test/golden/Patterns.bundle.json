@@ -9,6 +9,18 @@
       },
       "decl": "Patterns.Side",
       "doc": "A class inductive, headed `class inductive`.",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 170,
+            "normalised": 169,
+            "part": 169,
+            "tex": "\\mathrm{Type} \\to \\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "inductive",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource", "\\mathrm", "\\to"],
       "sigHash": "721ad17e666bb48ad4f89c296aa7802e546b62da07841df0aee645902ecf9b5f",
@@ -17,6 +29,7 @@
         "line": 46,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 169,
       "stmtHash": "1b229bff1c6fbc4a6f98d371920e68ee72a3e37d150a70c586b814fb4a07187e",
       "validation": {
         "math|def=": []
@@ -36,6 +49,18 @@
       },
       "decl": "Patterns.Tagged",
       "doc": "A class, which the `lean` view heads with `class`, not `structure`.",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 170,
+            "normalised": 169,
+            "part": 169,
+            "tex": "\\mathrm{Type} \\to \\mathrm{Type}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "structure",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource", "\\mathrm", "\\to"],
       "sigHash": "cebca065e6ef97624b299f6ed72d993db000e3190b038ec013487ce5ea718c9c",
@@ -44,6 +69,7 @@
         "line": 42,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 169,
       "stmtHash": "c69cafe0ca86fd337f075eb58bd3f29f6914bc3dd2258827818c1f04dd936e81",
       "validation": {
         "math|def=": []
@@ -63,6 +89,26 @@
       },
       "decl": "Patterns.ident",
       "doc": "A constant applied only to an implicit argument (`@id Nat`), which shows\nno argument and reads back as an atom.",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 166,
+            "normalised": 166,
+            "part": 166,
+            "tex": "\\LeanMathConst{ident}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 167,
+            "normalised": 167,
+            "part": 167,
+            "tex": "\\LeanMathConst{id}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource"],
       "sigHash": "8a6f2cfc64ee20e4b43d250d3699b5cc2bc46f8c51e9c63392e73f9f7448407a",
@@ -71,6 +117,7 @@
         "line": 39,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 139,
       "stmtHash": "0809ac25efe67013a129d25ce805a152a492663b0b446c819ffa597af710a4bf",
       "validation": {
         "math|def=": []
@@ -90,6 +137,32 @@
       },
       "decl": "Patterns.konst",
       "doc": "Functions that ignore their arguments, and one whose binder is named as a\nvariable in scope.",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 138,
+            "normalised": 138,
+            "part": 138,
+            "scope": [
+              ["x", 3, "d"]
+            ],
+            "tex": "\\LeanMathConst{konst}\\,x",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 163,
+            "normalised": 151,
+            "part": 151,
+            "scope": [
+              ["x", 3, "d"]
+            ],
+            "tex": "[\\lambda \\_.\\,\\lambda \\_.\\,x,\\ \\lambda x_{1}.\\,\\lambda \\_.\\,x_{1} + 1]",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\lambda", "\\leanmetasource"],
       "sigHash": "964d06b88c4b6fa936d0be63ea398c20d1d414da4604befb250e83f3e0fbb9a2",
@@ -98,6 +171,7 @@
         "line": 35,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 165,
       "stmtHash": "8972f6a60a300174968d2d2aae7f5c7c33c853e5f6cb1eddd9b1ed01a9ca42f4",
       "validation": {
         "math|def=": []
@@ -117,6 +191,34 @@
       },
       "decl": "Patterns.nested",
       "doc": "Nested cases whose patterns bind the same name: the inner `x` is not the\nouter one. (The discriminants are not variables, so the cases are not split\ninto equations.)",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 39,
+            "normalised": 39,
+            "part": 39,
+            "scope": [
+              ["o", 34, "d"],
+              ["p", 34, "d"]
+            ],
+            "tex": "\\LeanMathConst{nested}\\,o\\,p",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 78,
+            "normalised": 78,
+            "part": 78,
+            "scope": [
+              ["o", 34, "d"],
+              ["p", 34, "d"]
+            ],
+            "tex": "\\mathsf{case}\\ \\LeanMathConst{id}\\,o\\ \\mathsf{of}\\ \\LeanRef{Option.some}{\\mathsf{some}\\,}(x, \\_) \\Rightarrow (\\mathsf{case}\\ \\LeanMathConst{id}\\,p\\ \\mathsf{of}\\ \\LeanRef{Option.some}{\\mathsf{some}\\,}(x_{1}, y) \\Rightarrow x_{1} + y \\mid \\LeanRef{Option.none}{\\mathsf{none}} \\Rightarrow x) \\mid \\LeanRef{Option.none}{\\mathsf{none}} \\Rightarrow 0",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\Rightarrow", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\mid"],
       "sigHash": "6851d0f47d46072cb11af99cd905ecd8e2319691ce0584179508c378d96acbbf",
@@ -125,6 +227,7 @@
         "line": 16,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 80,
       "stmtHash": "3d5de668ab6c173fc4d2ff77927b5080a82ea4454600e3f6af53153e009cc409",
       "validation": {
         "math|def=": []
@@ -144,6 +247,35 @@
       },
       "decl": "Patterns.safeHead",
       "doc": "A dependent `if`, whose branches bind a proof.",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 100,
+            "normalised": 100,
+            "part": 100,
+            "scope": [
+              ["l", 29, "d"]
+            ],
+            "tex": "\\LeanMathConst{safeHead}\\,l",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 135,
+            "holes": [
+              ["?0", 129]
+            ],
+            "normalised": 128,
+            "part": 128,
+            "scope": [
+              ["l", 29, "d"]
+            ],
+            "tex": "\\LeanRef{dite}{\\mathsf{if}\\ }l \\ne \\LeanRef{List.nil}{[\\,]}\\LeanRef{dite}{\\ \\mathsf{then}\\ }\\LeanRef{List.head}{\\mathsf{head}(}l)\\LeanRef{dite}{\\ \\mathsf{else}\\ }0",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\ne"],
       "sigHash": "ec06de703ee03c136688d61be656b64593bf9733acc0ae248fab9cf1e32a391c",
@@ -152,6 +284,7 @@
         "line": 30,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 136,
       "stmtHash": "d50600551dbd39aff150dbb37a9420fafd2bf9bb4317955216a5608ca2a7d2ca",
       "validation": {
         "math|def=": []
@@ -171,6 +304,54 @@
       },
       "decl": "Patterns.side",
       "doc": "A case on a disjoint union, whose injections the patterns test.",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 86,
+            "normalised": 86,
+            "part": 86,
+            "scope": [
+              ["_", 3, "d"]
+            ],
+            "tex": "\\LeanMathConst{side}\\,(\\LeanRef{Sum.inl}{\\mathsf{inl}\\,}\\_)",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 87,
+            "normalised": 87,
+            "part": 87,
+            "scope": [
+              ["_", 3, "d"]
+            ],
+            "tex": "\\mathrm{true}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 92,
+            "normalised": 92,
+            "part": 92,
+            "scope": [
+              ["_", 3, "d"]
+            ],
+            "tex": "\\LeanMathConst{side}\\,(\\LeanRef{Sum.inr}{\\mathsf{inr}\\,}\\_)",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 93,
+            "normalised": 93,
+            "part": 93,
+            "scope": [
+              ["_", 3, "d"]
+            ],
+            "tex": "\\mathrm{false}",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathrm", "\\mathsf"],
       "sigHash": "46c64ada509dbf71a089bbc49f3aa08e87b3633143160c3c882807a7c752d037",
@@ -179,6 +360,7 @@
         "line": 25,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 98,
       "stmtHash": "460b2e88800c61b3a74b40bc4cc283f695176db5ecdfecf628c3dd133a1addd3",
       "validation": {
         "math|def=": []
@@ -198,6 +380,26 @@
       },
       "decl": "Patterns.three",
       "doc": "A list literal.",
+      "formulas": {
+        "math|def=": [
+          {
+            "agrees": true,
+            "denotation": 0,
+            "normalised": 0,
+            "part": 0,
+            "tex": "\\LeanMathConst{three}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 27,
+            "normalised": 27,
+            "part": 27,
+            "tex": "[1,\\ 2,\\ 3]",
+            "verdict": "validated"
+          }
+        ]
+      },
       "kind": "definition",
       "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource"],
       "sigHash": "e9739a99171b783ac05072262b25b0651cfd60e6a34b1d53a7488a474fb8bec5",
@@ -206,6 +408,7 @@
         "line": 11,
         "path": "Patterns/Defs.lean"
       },
+      "stmt": 29,
       "stmtHash": "24f03e81dbeeb28b5be72619e573b37eb237f6343733011f9a28f539bfe46ea6",
       "validation": {
         "math|def=": []
@@ -222,5 +425,178 @@
     "tool": "imprimatur-export",
     "version": "0.0.0"
   },
-  "schema": "imprimatur-bundle/1"
+  "schema": "imprimatur-bundle/1",
+  "terms": [
+    ["c", "Patterns.three"],
+    ["0"],
+    ["c", "List.cons", 1],
+    ["c", "Nat"],
+    ["a", 2, 3],
+    ["c", "OfNat.ofNat", 1],
+    ["a", 5, 3],
+    ["n", 1],
+    ["a", 6, 7],
+    ["c", "instOfNatNat"],
+    ["a", 9, 7],
+    ["a", 8, 10],
+    ["a", 4, 11],
+    ["n", 2],
+    ["a", 6, 13],
+    ["a", 9, 13],
+    ["a", 14, 15],
+    ["a", 4, 16],
+    ["n", 3],
+    ["a", 6, 18],
+    ["a", 9, 18],
+    ["a", 19, 20],
+    ["a", 4, 21],
+    ["c", "List.nil", 1],
+    ["a", 23, 3],
+    ["a", 22, 24],
+    ["a", 17, 25],
+    ["a", 12, 26],
+    ["c", "List", 1],
+    ["a", 28, 3],
+    ["c", "Option", 1],
+    ["c", "Prod", 1, 1],
+    ["a", 31, 3],
+    ["a", 32, 3],
+    ["a", 30, 33],
+    ["c", "Patterns.nested"],
+    ["v", 0],
+    ["a", 35, 36],
+    ["v", 1],
+    ["a", 37, 38],
+    ["S", 1],
+    ["c", "Patterns.nested.match_1", 40],
+    ["fun", "x", "d", 34, 3],
+    ["a", 41, 42],
+    ["c", "id", 40],
+    ["a", 44, 34],
+    ["a", 45, 36],
+    ["a", 43, 46],
+    ["a", 45, 38],
+    ["a", 43, 48],
+    ["c", "HAdd.hAdd", 1, 1, 1],
+    ["a", 50, 3],
+    ["a", 51, 3],
+    ["a", 52, 3],
+    ["c", "instHAdd", 1],
+    ["a", 54, 3],
+    ["c", "instAddNat"],
+    ["a", 55, 56],
+    ["a", 53, 57],
+    ["b", 1],
+    ["a", 58, 59],
+    ["b", 0],
+    ["a", 60, 61],
+    ["fun", "y", "d", 3, 62],
+    ["fun", "x", "d", 3, 63],
+    ["a", 49, 64],
+    ["c", "Unit"],
+    ["b", 2],
+    ["fun", "_", "d", 66, 67],
+    ["a", 65, 68],
+    ["fun", "snd", "d", 3, 69],
+    ["fun", "x", "d", 3, 70],
+    ["a", 47, 71],
+    ["n", 0],
+    ["a", 6, 73],
+    ["a", 9, 73],
+    ["a", 74, 75],
+    ["fun", "_", "d", 66, 76],
+    ["a", 72, 77],
+    ["pi", "p", "d", 34, 3],
+    ["pi", "o", "d", 34, 79],
+    ["c", "Patterns.side"],
+    ["c", "Sum.inl", 1, 1],
+    ["a", 82, 3],
+    ["a", 83, 3],
+    ["a", 84, 36],
+    ["a", 81, 85],
+    ["c", "Bool.true"],
+    ["c", "Sum.inr", 1, 1],
+    ["a", 88, 3],
+    ["a", 89, 3],
+    ["a", 90, 36],
+    ["a", 81, 91],
+    ["c", "Bool.false"],
+    ["c", "Sum", 1, 1],
+    ["a", 94, 3],
+    ["a", 95, 3],
+    ["c", "Bool"],
+    ["pi", "a", "d", 96, 97],
+    ["c", "Patterns.safeHead"],
+    ["a", 99, 36],
+    ["c", "dite", 40],
+    ["a", 101, 3],
+    ["c", "Ne", 40],
+    ["a", 103, 29],
+    ["a", 104, 36],
+    ["a", 105, 24],
+    ["a", 102, 106],
+    ["c", "instDecidableNot"],
+    ["c", "Eq", 40],
+    ["a", 109, 29],
+    ["a", 110, 36],
+    ["a", 111, 24],
+    ["a", 108, 112],
+    ["c", "List.instDecidableEqNil", 1],
+    ["a", 114, 3],
+    ["a", 115, 36],
+    ["a", 113, 116],
+    ["a", 107, 117],
+    ["c", "List.head", 1],
+    ["a", 119, 3],
+    ["a", 120, 36],
+    ["a", 121, 61],
+    ["fun", "h", "d", 106, 122],
+    ["a", 118, 123],
+    ["c", "Not"],
+    ["a", 125, 106],
+    ["fun", "h", "d", 126, 76],
+    ["a", 124, 127],
+    ["c", "False"],
+    ["?", "?0"],
+    ["fun", "h", "d", 112, 130],
+    ["a", 121, 131],
+    ["fun", "h", "d", 106, 132],
+    ["a", 118, 133],
+    ["a", 134, 127],
+    ["pi", "l", "d", 29, 3],
+    ["c", "Patterns.konst"],
+    ["a", 137, 36],
+    ["pi", "a", "d", 3, 3],
+    ["pi", "a", "d", 3, 139],
+    ["a", 2, 140],
+    ["fun", "x", "d", 3, 36],
+    ["fun", "x", "d", 3, 142],
+    ["a", 141, 143],
+    ["a", 60, 11],
+    ["fun", "x", "d", 3, 145],
+    ["fun", "x", "d", 3, 146],
+    ["a", 141, 147],
+    ["a", 23, 140],
+    ["a", 148, 149],
+    ["a", 144, 150],
+    ["pi", "\\_", "d", 3, 3],
+    ["pi", "x_{1}", "d", 3, 152],
+    ["a", 2, 153],
+    ["fun", "\\_", "d", 3, 36],
+    ["fun", "\\_", "d", 3, 155],
+    ["a", 154, 156],
+    ["fun", "\\_", "d", 3, 145],
+    ["fun", "x_{1}", "d", 3, 158],
+    ["a", 154, 159],
+    ["a", 23, 153],
+    ["a", 160, 161],
+    ["a", 157, 162],
+    ["a", 28, 140],
+    ["pi", "x", "d", 3, 164],
+    ["c", "Patterns.ident"],
+    ["a", 44, 3],
+    ["sort", 40],
+    ["pi", "α", "d", 168, 168],
+    ["pi", "x", "d", 168, 168]
+  ]
 }

@@ -190,6 +190,62 @@ reported); uktax's `HICBC` definition (`200 · (j : ℤ)`), its `Fin`-bound
 steps (`(j : ℕ) + 1`, `∃ j : ℕ_{<100}`). A new fixture theorem,
 `Notation.casts`, has a formula for each level.
 
+## Phase B, as built
+
+Built on 2026-12-10 (branch `audit`). What differs from the plan:
+
+- **A table of terms, not serialised strings.** `Trust.ser` is a Merkle
+  hash, not a serialisation: anything longer than 64 characters is its
+  SHA-256, and no program can rebuild the term from it. The bundle instead
+  carries a table, `terms`, of Lean's `Expr` as data (`Imprimatur.Node`,
+  bundle/Bundle.lean): one node per distinct subterm, children by index,
+  so that a subterm shared by the statement, the formula and its
+  denotation is written once, and universe levels as nodes too. Every
+  node is an array of scalars, one line of the file. The Notation fixture's
+  433 formulas take 1,600 nodes.
+- **Scope and holes as data.** A formula is read back under the binders
+  the renderer has opened, so its terms have free variables: each record
+  carries the local context as `scope`, the declarations in order with
+  their types (and a `let`'s value) over the variables before them; the
+  audit opens them again with `withLocalDecl`, which makes an instance
+  binder a local instance. A metavariable the denotation leaves open after
+  it has agreed (a predicate that reduced away, a proof) is a named hole,
+  `?0`, `?1`, …, recorded with its type, in an order where each type
+  mentions only the holes before it; the audit makes a fresh metavariable
+  of each. Binder names are recorded without macro scopes, so the file is
+  the same on every run.
+- **The audit is a mode of the extractor.** `imprimatur-export --audit
+  bundle.json` loads the development as an export does, decodes the terms
+  and asks Lean: that each entry's recorded statement is the type of the
+  constant its key names (`Expr` equality up to α, metadata stripped); and
+  for each formula with a denotation, `check`, that its type is
+  definitionally equal to the formula's, and `withReducibleAndInstances
+  isDefEq` against the formula as read, which must come out as the bundle
+  recorded (`Imprimatur.Audit`). `imprimatur audit` runs it on
+  `.imprimatur/bundle.json` through the same wrapper as `build`, in every
+  mode (decision 3). The extractor's own `wellTyped` is not rerun: once
+  the denotation is a term, Lean's `check` and `isDefEq` are the
+  judgement, and the audit asks them and nothing of imprimatur's.
+- **Fields added, no schema bump.** The fields are optional, as the
+  schema's rule for a major version has it (DESIGN §8); a bundle without
+  them is from an older extractor, and the audit says so rather than
+  guessing. Challenge entries, exported from their own environment, are
+  skipped and listed.
+- **What is recorded of a formula that did not validate.** Its terms, and
+  its denotation when it had exactly one well-typed reading (a misread,
+  or a gap), with `agrees` false: the audit confirms the disagreement too.
+  A formula with no reading, two, or one ill typed is recorded without a
+  denotation. A formula is recorded only when its text is final (reported
+  or accepted, or at the last level), so the levels of phase A leave one
+  record per formula.
+- **What the audit does not yet check.** That `normalised` is `part` as
+  the notation reads it (`Render.normalise` is still `MetaM`, phase E
+  makes it pure and shared), that the formula's TeX reads back as the
+  recorded denotation (the parser is proved; the denotation is phase E),
+  and anything of the rendering (phases C and D). The audit is Lean's two
+  judgements on recorded terms, which is what the end-to-end theorem takes
+  as its parameters.
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
@@ -372,7 +428,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 |---|---|---|
 | 0 | **Gate.** `IMPRIMATUR_VALIDATE_DEBUG=1` on the paper, LLMbda, every example, and the formal-conjectures sweep: count the formulas accepted by skeleton alone and the binders `isProp` decides that the syntactic rule would not; record the counts here. Fixtures for each: a hidden cast, a numeral at ℝ, a chain through a coercion, a `Sort u` binder. | **Done for the sweep's sample, 2026-12-09** (imprimatur-paper `sweep/results/2026-12-09-skeleton.md`, by `sweep/skeleton.py`): 100 statements, 515 formulas, 476 validated, 37 misread, 2 ambiguous; **52 accepted by skeleton alone** (10 %), in 27 statements: 26 casts placed elsewhere (about 22 of them a different proposition, ℕ-division for real division the commonest), 13 variables read as numerals (`OfNat.ofNat N` for `↑N`), 12 open metavariables from a cast's fit put off, 1 `∃` over instance binders. Showing the casts repairs 51 by construction; the one left is a normalisation case for phase A. The about paper has 1 of about 1,077; LLMbda 6 of 345. The `isProp` count and the fixtures are still to do. |
 | A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/2026-12-10-casts-shown.md`: 495 of 515 validated, against 476 before. |
-| B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | Audit clean on the examples and the paper; bundle schema bumped; goldens updated. |
+| B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | **Built, 2026-12-10** (branch `audit`); "Phase B, as built" below records what differs from this row. The audit is clean on the Notation fixture and on every example, and the end-to-end tests run it; the schema gains fields rather than a version; the golden bundles grow by their tables of terms. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | Goldens byte-identical; the undecided binders reported, their count as the gate measured. |
 | D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | Goldens byte-identical, or each difference reviewed (brackets on an undecidable chain); extraction time on the paper and LLMbda within 10 %. |
 | E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | Goldens byte-identical; the audit still agrees. |
@@ -443,6 +499,7 @@ concrete, and are worth doing first whatever follows.
    otherwise.
 3. **Where the audit lives**: in the extractor's cache beside
    `imprimatur-export` (it needs the toolchain), run by `imprimatur audit`
-   through the same wrapper. Recommended.
+   through the same wrapper. Recommended. *Taken, phase B: a mode of
+   `imprimatur-export` itself, so one binary serves both.*
 4. **Order**: 0, A, B first, as the plan says, then C–E in order, F, G.
    A and B are useful on their own and are the measure of the rest.
