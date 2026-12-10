@@ -46,7 +46,7 @@ the term with `propOracle` for what its syntax leaves undecided; this opens
 the binders it found. -/
 partial def statementParts {α : Type} (type : Expr)
     (k : Array (Name × Expr × Expr) → Array (Name × Expr) → Expr → RenderM α) : RenderM α := do
-  let parts ← Gather.statement (m := RenderM) (fun ctx t => propOracle ctx t) type
+  let parts ← Gather.statement (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) type
   go parts parts.binders.toList #[] #[] #[]
 where
   go (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (vars : Array (Name × Expr × Expr))
@@ -356,7 +356,7 @@ reads "if and only if", and `∃ x, p` reads "there is x such that p". -/
 partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderM (Layout.Concl (List Char)) := do
   -- The shape is the gatherer's (`Gather.conclStep`): `∃ h : p, q` over a
   -- proof the body does not mention is `p ∧ q`, not "there is h such that q".
-  match ← Gather.conclStep (m := RenderM) (fun ctx t => propOracle ctx t) #[] concl with
+  match ← Gather.conclStep (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) #[] concl with
   | .exists_ n t bi b =>
     withBinder n bi t fun x => do
       return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl (b.instantiate1 x) listed)

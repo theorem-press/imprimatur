@@ -1517,9 +1517,12 @@ through the matcher's opener (`Opener`, `Render.mkOpener`). With this, the
 rendering of a statement is a function of the term, the rules, the
 environment's view and the scope, with Lean asked for what the readings
 above leave undecided, for its pretty-printer where nothing renders a
-subterm (`delab`, which the check reports), and for a matcher's equations
-(a `case`); `IMPRIMATUR_GATHER_DEBUG=1` counts the variables read from the
-scope and the few left to the local context.
+subterm (`delab`, which the check reports) and for a tooltip's type, and
+for a matcher's equations (a `case`). These are fields of the renderer's
+context (`Ctx.env`, `Ctx.coe`, `Ctx.printer`, `Ctx.matcher`), taken once
+per entry, so what the rendering asks of Lean is what the context names;
+`IMPRIMATUR_GATHER_DEBUG=1` counts the variables read from the scope and
+the few left to the local context.
 
 **The skeleton of a reading.** Before Lean elaborates it, a reading
 denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at

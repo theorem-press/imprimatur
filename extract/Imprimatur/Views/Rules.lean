@@ -108,7 +108,7 @@ rendered. -/
 partial def gatherRule (c : ConstantInfo) (style : Option RulesStyle) :
     RenderM (Layout.Rule (List Char)) := do
   let (label, key) ← ruleLabel c.name style
-  let parts ← Gather.statement (m := RenderM) (fun ctx t => propOracle ctx t) c.type
+  let parts ← Gather.statement (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) c.type
   go parts parts.binders.toList #[] #[] #[] fun premises concl overrides => do
     withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides }) do
       let ps ← premises.mapM fun p => do return ((← render p).render 100000).toList

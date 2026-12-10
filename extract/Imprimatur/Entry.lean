@@ -238,7 +238,10 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
       packWarnings.modify (· ++ ws ++ Validate.alikeRules (projectRules env ++ rs))
       pure rs
   let checkSignatures := (← IO.getEnv "IMPRIMATUR_CHECK_SIGNATURES").isSome
-  return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes,
+  -- The environment's view and the coercion functions, taken once (phase D).
+  let genv ← Render.gatherEnv
+  let coe := Skeleton.coercions env (projectRules env ++ packs)
+  return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes, env := genv, coe,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used, rawVars,
            callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links, document := s.document, key,
            root, imports := s.imports }
