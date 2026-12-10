@@ -782,6 +782,28 @@ above, with what it found:
   pushed" to "no problem decided" is about `report`, and excludes an empty
   text, which is read as nothing), and so `AcceptsAll`; and the pruning
   lemma, that the formula's grammar reads the same as the notation's.
+- **What keeps the problems (step 4, fifth part).** From "the view reports
+  nothing" to "the decision found no problem" one needs that nothing but
+  the decision's push changes the problems logged. `Model.Frame`: `Keeps x`
+  says `x`, however it ends, from any state, leaves the problems logged
+  before as a prefix of those after; it is closed under the monad's
+  operations, `try … catch`, `for`, `mapM`, the host's local opening and
+  isolation, and holds of every operation of the pure host, the questions
+  asked of the record included (`ask`, the decoders by induction on their
+  fuel). For the interning of a question's terms, which is the record
+  module's generic code, the pure host runs it on the world alone
+  (`WorldM`, `onWorld`), so that it keeps the logs by definition. `Grows
+  x` says an answer logs one more problem; `report` is four functions (the
+  debug output, the push of the decision's problem, the rest, with the
+  log's event `logFormula`), and `report_grows` says that for a text with
+  tokens, when `decide` names a problem, the report grows the problems. The
+  proofs are by two tactics, `keeps` and `grows`, over laws that bring a
+  renderer computation to the host's level (`simp_run`), and run in a few
+  minutes. Still to do: the renderer's own rendering and `readFormula` keep
+  the problems too (they read none; the plan is a `framed` run, as
+  `isolated` is, so that this holds by definition), and with that the
+  statement for a view: its problems empty means each part's decision
+  found none, hence `AcceptsAll`.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

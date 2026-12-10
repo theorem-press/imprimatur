@@ -5,6 +5,16 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The report on a formula read back is four functions (`Render.report`,
+  `reportDebug`, `pushDecision`, `reportRest`, with the log's event
+  `logFormula`), and the replay host interns terms on the world alone
+  (`Replay.WorldM`, `onWorld`), so that the model can say what keeps the
+  problems a view reports: `Model.Frame` proves every operation of the
+  pure host keeps them (`Keeps`), the decision's push adds one (`Grows`),
+  and `report_grows`: for a text with tokens, when `Render.decide` names a
+  problem, the report logs one more problem than there were. Nothing
+  rendered or reported changes (docs/verified-extraction.md, phase F,
+  step 4).
 - Reading a formula back is data first, then a decision: `Render.readFormula`
   gathers what was read (`Render.Read`: the text, its atoms, the grammar and
   sort it was read in, the parser's readings and flags, each reading judged

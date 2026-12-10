@@ -6,3 +6,4 @@ import Model.Basic
 import Model.Record
 import Model.Adequacy
 import Model.Verdict
+import Model.Frame

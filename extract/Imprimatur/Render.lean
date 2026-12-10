@@ -1429,153 +1429,93 @@ def readFormula (e : Expr) (d : Doc) (atoms : Array Atom) (retry : Bool) : Rende
       | none => return { reading := r, typed := false : Judged }
     return ({ read₀ with judged := judged.toArray, alike }, { found₀ with e', typed, free, debug })
 
-/-- Report on a formula read back (`readFormula`): the problem `decide`
-finds goes to `problems`, a text to be rendered again is answered (`open`,
-`differs`); then the formula's record for the audit, and the problems
-beside the reading (a metavariable standing for another type, free
-variables printing alike). The logs and the debug output are here too. -/
-def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : Read) (f : Found) :
-    RenderIn m Verdict := do
+/-- The validation log's event for a formula (IMPRIMATUR_VALIDATION_LOG,
+`Imprimatur.ValidationLog`): the formula, its readings, what the well-typed
+ones denote, the term it was rendered from, and the verdict, which is read
+off the problem this formula added, if any. -/
+def logFormula (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found) (before : Nat)
+    (typed : Array (Validate.Reading × Denote.Denotation)) (e' : Option Expr) (alike : Bool) :
+    RenderIn m Unit := do
   let ctx ← read
-  let before := (← problems.get).size
   let tex := rd.tex
   let ts := Validate.tokenize tex
-  if ts.isEmpty then return .done
-  let atoms := rd.atoms
   let rs := rd.rs
-  let g := rd.g
-  let sort := rd.sort
-  let leaves := f.leaves
   let steps := f.steps
   let t0 := f.t0
   let tParsed := f.tParsed
+  unless ← Host.logging do return
+  let ps ← problems.get
+  let news := ps.extract before ps.size
+  let (verdict, reason) := match news[0]? with
+    | some p =>
+      (if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
+       else "not validated", p)
+    | none => if alike then ("skipped", "two free variables print alike") else ("validated", "")
+  let dens ← typed.mapM fun (_, d) => do return toJson (← Host.print #[] (← Host.instantiate d.term))
+  let now ← Host.now
+  let mut fields : List (String × Json) :=
+    [("key", toJson ctx.key), ("view", toJson ctx.view), ("tex", toJson tex), ("verdict", toJson verdict)]
+  unless reason.isEmpty do fields := fields ++ [("reason", toJson reason)]
+  fields := fields ++ [("readings", toJson (rs.map (·.text))), ("typed", toJson (typed.map (·.1.text))),
+    ("denotes", Json.arr dens), ("rendered", toJson (← Host.print #[] e))]
+  if let some e' := e' then
+    if e' != e then fields := fields ++ [("normalised", toJson (← Host.print #[] e'))]
+  fields := fields ++ [("tokens", toJson ts.size), ("steps", toJson steps), ("ms", toJson (now - t0)),
+    ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson (now - tParsed))]
+  if ctx.explicit > 0 then fields := fields ++ [("explicit", toJson ctx.explicit)]
+  Host.log fields
+
+/-- The problem `decide` found, reported: its message, with what the text
+reads as and denotes, pushed to `problems`. -/
+def pushDecision (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found) (dec : Decision) :
+    RenderIn m Unit := do
+  let tex := rd.tex
+  let typed := f.typed
+  match dec.problem with
+  | none => pure ()
+  | some problem =>
+  let msg ← match problem with
+    | .tooLong | .over => pure s!"not validated, as reading it back took too long: ${tex}$"
+    | .ambiguous a b => pure s!"ambiguous: ${tex}$ reads as {a.text} and as {b.text}"
+    | .pruned => pure s!"not validated, as a reading was dropped: ${tex}$"
+    | .cut => pure s!"not validated, as reading it back went round in a circle: ${tex}$"
+    | .lists => pure s!"not validated, as a list of the notation takes no token: ${tex}$"
+    | .noReading => pure s!"not validated, as the notation does not read it back: ${tex}$"
+    | .illTyped r => do
+      pure s!"misread: ${tex}$ reads as {r.text}, which is not well typed as `{← Host.print #[] e}` is"
+    | .gap r => do
+      -- A λ over a pattern or a case analysis denotes no term in
+      -- particular (#41's remaining gap): what the text says there is
+      -- not read, and the formula is not validated rather than misread.
+      pure s!"not validated, as a λ over a pattern or a case analysis in ${tex}$ \
+        denotes no term in particular: it reads as {r.text}, which is not told from `{← Host.print #[] e}`"
+    | .misread r => do
+      -- The one reading is not what was rendered: the emitter left out
+      -- parentheses a reader needs, the text says something else, or a cast
+      -- the notation hides is what tells the two apart, which the second
+      -- round, with the casts shown, decides.
+      let den ← match typed.find? (·.1 == r) with
+        | some (_, d) => Host.print #[] (← Host.instantiate d.term)
+        | none => pure ""
+      pure s!"misread: ${tex}$ reads as {r.text}, that is `{den}`, but was rendered from `{← Host.print #[] e}`"
+  problems.modify (·.push msg)
+
+/-- What follows the verdict on a formula: the log's event, the record for
+the audit (`Imprimatur.Record`, docs/verified-extraction.md, phase B), and
+the problems beside the reading (a metavariable standing for another type,
+free variables printing alike). -/
+def reportRest (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found) (dec : Decision)
+    (before : Nat) : RenderIn m Unit := do
+  let ctx ← read
+  let tex := rd.tex
+  let atoms := rd.atoms
   let e' := f.e'
   let typed := f.typed
   let debug := f.debug
-  let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
-  -- IMPRIMATUR_VALIDATION_LOG: the formula, its readings, what the well-typed
-  -- ones denote, the term it was rendered from, and the verdict, which is
-  -- read off the problem this formula added, if any (`Imprimatur.ValidationLog`).
-  let logEvent (typed : Array (Validate.Reading × Denote.Denotation)) (e' : Option Expr) (alike : Bool) :
-      RenderIn m Unit := do
-    unless ← Host.logging do return
-    let ps ← problems.get
-    let news := ps.extract before ps.size
-    let (verdict, reason) := match news[0]? with
-      | some p =>
-        (if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
-         else "not validated", p)
-      | none => if alike then ("skipped", "two free variables print alike") else ("validated", "")
-    let dens ← typed.mapM fun (_, d) => do return toJson (← Host.print #[] (← Host.instantiate d.term))
-    let now ← Host.now
-    let mut fields : List (String × Json) :=
-      [("key", toJson ctx.key), ("view", toJson ctx.view), ("tex", toJson tex), ("verdict", toJson verdict)]
-    unless reason.isEmpty do fields := fields ++ [("reason", toJson reason)]
-    fields := fields ++ [("readings", toJson (rs.map (·.text))), ("typed", toJson (typed.map (·.1.text))),
-      ("denotes", Json.arr dens), ("rendered", toJson (← Host.print #[] e))]
-    if let some e' := e' then
-      if e' != e then fields := fields ++ [("normalised", toJson (← Host.print #[] e'))]
-    fields := fields ++ [("tokens", toJson ts.size), ("steps", toJson steps), ("ms", toJson (now - t0)),
-      ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson (now - tParsed))]
-    if ctx.explicit > 0 then fields := fields ++ [("explicit", toJson ctx.explicit)]
-    Host.log fields
-  -- IMPRIMATUR_TIMING: the formula, its sizes, and the time rendering,
-  -- reading it back and denoting it took (`Imprimatur.Timing`).
-  Host.timing "formula" ((← Host.now) - t0)
-    [("key", toJson ctx.key), ("view", toJson ctx.view), ("render_ms", toJson renderMs),
-     ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson ((← Host.now) - tParsed)),
-     ("tokens", toJson ts.size), ("steps", toJson steps), ("readings", toJson rs.size),
-     ("tex", toJson (String.ofList (tex.toList.take 120)))]
-  if rd.timedOut then
-    problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
-    logEvent #[] none false
-    return .done
   let alike := rd.alike
-  -- IMPRIMATUR_VALIDATE_READINGS=1 prints each formula, as one tab-separated
-  -- line: its key, its TeX, the readings the parser found, and what the
-  -- well-typed ones denote (the about paper's example diagram draws them).
-  if (← Host.flag "IMPRIMATUR_VALIDATE_READINGS") then
-    let dens ← typed.mapM fun (r, d) => do pure s!"{r.text} = {← Host.print #[] (← Host.instantiate d.term)}"
-    Host.eprintln s!"reading\t{ctx.key}\t{tex}\t{" | ".intercalate (rs.toList.map (·.text))}\t{" | ".intercalate dens.toList}"
-  -- IMPRIMATUR_VALIDATE_STATS=1 counts the questions each formula asks, and
-  -- the heartbeats (small allocations, in thousands) reading it back took.
-  if (← Host.flag "IMPRIMATUR_VALIDATE_STATS") then
-    let h₁ ← Host.heartbeats
-    let log := (Validate.readBackLog g ts sort).2
-    Host.eprintln s!"stats {ts.size} tokens {log.size} questions {(h₁ - f.h₀) / 1000} kbeats key {ctx.key}: {tex}"
-    if log.size > 100000 then for l in log do Host.eprintln s!"  read {l}"
-  let dec := decide rd
-  -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where, the atoms' sorts
-  -- (which are what tell two readings apart), the tokens and the grammar.
-  if debug then
-    match dec.problem with
-    | some (.ambiguous ..) =>
-      Host.eprintln s!"validate: ambiguous {ts} as {sort}"
-      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
-      for p in leaves do Host.eprintln s!"  atom {p.name} : {p.sort}"
-    | some .pruned =>
-      Host.eprintln s!"validate: pruned {ts} as {sort}"
-      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
-    | some .noReading =>
-      Host.eprintln s!"validate: {ts} as {sort}"
-      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
-      for (p, b) in g.prods do Host.eprintln s!"  {p.name} : {p.sort} @{p.prec} := {repr b}"
-    | some (.gap r) =>
-      if let some (_, d) := typed.find? (·.1 == r) then
-        Host.eprintln s!"validate: a gap in {tex}: {← Host.print #[] (← Host.instantiate d.term)}"
-    | some (.misread r) =>
-      if let some (_, d) := typed.find? (·.1 == r) then
-        Host.eprintln s!"validate: misread\n  rendered  {← Host.print #[] e}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
-    | _ =>
-      match dec.verdict, typed[0]? with
-      | .differs, none => Host.eprintln s!"validate: ill typed, again with the casts shown: {tex}"
-      | .differs, some (_, d) =>
-        if dec.agreed.isNone then
-          let holes ← Host.openHoles d.term
-          let hs ← holes.mapM fun h => do
-            pure s!"{← Host.print #[] (mkMVar h)} : {← Host.print #[] ((← Host.mvarType? h).getD (mkMVar h))}"
-          Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
-        else
-          Host.eprintln s!"validate: again with the casts shown: {tex}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
-          Host.eprintln s!"  explicit  {← Host.print #[] e' true}\n  explicit' {← Host.print #[] (← Host.instantiate d.term) true}"
-      | .open, some (_, d) =>
-        let holes ← Host.openHoles d.term
-        let hs ← holes.mapM fun h => do
-          pure s!"{← Host.print #[] (mkMVar h)} : {← Host.print #[] ((← Host.mvarType? h).getD (mkMVar h))}"
-        Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
-      | _, _ => pure ()
-  -- Under `retry`, a text that denotes another term, or the formula only
-  -- through holes it leaves open, is answered, not reported.
-  unless dec.verdict == .done do return dec.verdict
-  -- The problem, reported.
-  if let some problem := dec.problem then
-    let msg ← match problem with
-      | .tooLong | .over => pure s!"not validated, as reading it back took too long: ${tex}$"
-      | .ambiguous a b => pure s!"ambiguous: ${tex}$ reads as {a.text} and as {b.text}"
-      | .pruned => pure s!"not validated, as a reading was dropped: ${tex}$"
-      | .cut => pure s!"not validated, as reading it back went round in a circle: ${tex}$"
-      | .lists => pure s!"not validated, as a list of the notation takes no token: ${tex}$"
-      | .noReading => pure s!"not validated, as the notation does not read it back: ${tex}$"
-      | .illTyped r => do
-        pure s!"misread: ${tex}$ reads as {r.text}, which is not well typed as `{← Host.print #[] e}` is"
-      | .gap r => do
-        -- A λ over a pattern or a case analysis denotes no term in
-        -- particular (#41's remaining gap): what the text says there is
-        -- not read, and the formula is not validated rather than misread.
-        pure s!"not validated, as a λ over a pattern or a case analysis in ${tex}$ \
-          denotes no term in particular: it reads as {r.text}, which is not told from `{← Host.print #[] e}`"
-      | .misread r => do
-        -- The one reading is not what was rendered: the emitter left out
-        -- parentheses a reader needs, the text says something else, or a cast
-        -- the notation hides is what tells the two apart, which the second
-        -- round, with the casts shown, decides.
-        let den ← match typed.find? (·.1 == r) with
-          | some (_, d) => Host.print #[] (← Host.instantiate d.term)
-          | none => pure ""
-        pure s!"misread: ${tex}$ reads as {r.text}, that is `{den}`, but was rendered from `{← Host.print #[] e}`"
-    problems.modify (·.push msg)
+  let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
   let agreed := dec.agreed
-  logEvent typed (some e') alike
+  logFormula e problems rd f before typed (some e') alike
   -- The record for the audit (`Imprimatur.Record`, docs/verified-extraction.md,
   -- phase B): the formula as rendered and as read, the one well-typed
   -- reading's denotation, and the verdicts. A formula reaches here when its
@@ -1666,6 +1606,108 @@ def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : 
       let p := s!"{pre}variables {n₁} and {n₂} both print as ${t}$, in ${tex}$"
       unless (← problems.get).contains p do problems.modify (·.push p)
     unless seen.any (·.1 == f) do seen := seen.push (f, t)
+
+/-- The debug output on a formula read back (IMPRIMATUR_VALIDATE_READINGS,
+IMPRIMATUR_VALIDATE_STATS, IMPRIMATUR_VALIDATE_DEBUG): the readings and what
+they denote, the questions asked, and what was read where. -/
+def reportDebug (e : Expr) (rd : Read) (f : Found) (dec : Decision) : RenderIn m Unit := do
+  let ctx ← read
+  let tex := rd.tex
+  let ts := Validate.tokenize tex
+  let rs := rd.rs
+  let g := rd.g
+  let sort := rd.sort
+  let leaves := f.leaves
+  let e' := f.e'
+  let typed := f.typed
+  let debug := f.debug
+  -- IMPRIMATUR_VALIDATE_READINGS=1 prints each formula, as one tab-separated
+  -- line: its key, its TeX, the readings the parser found, and what the
+  -- well-typed ones denote (the about paper's example diagram draws them).
+  if (← Host.flag "IMPRIMATUR_VALIDATE_READINGS") then
+    let dens ← typed.mapM fun (r, d) => do pure s!"{r.text} = {← Host.print #[] (← Host.instantiate d.term)}"
+    Host.eprintln s!"reading\t{ctx.key}\t{tex}\t{" | ".intercalate (rs.toList.map (·.text))}\t{" | ".intercalate dens.toList}"
+  -- IMPRIMATUR_VALIDATE_STATS=1 counts the questions each formula asks, and
+  -- the heartbeats (small allocations, in thousands) reading it back took.
+  if (← Host.flag "IMPRIMATUR_VALIDATE_STATS") then
+    let h₁ ← Host.heartbeats
+    let log := (Validate.readBackLog g ts sort).2
+    Host.eprintln s!"stats {ts.size} tokens {log.size} questions {(h₁ - f.h₀) / 1000} kbeats key {ctx.key}: {tex}"
+    if log.size > 100000 then for l in log do Host.eprintln s!"  read {l}"
+  -- IMPRIMATUR_VALIDATE_DEBUG=1 shows what was read where, the atoms' sorts
+  -- (which are what tell two readings apart), the tokens and the grammar.
+  if debug then
+    match dec.problem with
+    | some (.ambiguous ..) =>
+      Host.eprintln s!"validate: ambiguous {ts} as {sort}"
+      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
+      for p in leaves do Host.eprintln s!"  atom {p.name} : {p.sort}"
+    | some .pruned =>
+      Host.eprintln s!"validate: pruned {ts} as {sort}"
+      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
+    | some .noReading =>
+      Host.eprintln s!"validate: {ts} as {sort}"
+      for l in (Validate.readBackLog g ts sort).2 do Host.eprintln s!"  read {l}"
+      for (p, b) in g.prods do Host.eprintln s!"  {p.name} : {p.sort} @{p.prec} := {repr b}"
+    | some (.gap r) =>
+      if let some (_, d) := typed.find? (·.1 == r) then
+        Host.eprintln s!"validate: a gap in {tex}: {← Host.print #[] (← Host.instantiate d.term)}"
+    | some (.misread r) =>
+      if let some (_, d) := typed.find? (·.1 == r) then
+        Host.eprintln s!"validate: misread\n  rendered  {← Host.print #[] e}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
+    | _ =>
+      match dec.verdict, typed[0]? with
+      | .differs, none => Host.eprintln s!"validate: ill typed, again with the casts shown: {tex}"
+      | .differs, some (_, d) =>
+        if dec.agreed.isNone then
+          let holes ← Host.openHoles d.term
+          let hs ← holes.mapM fun h => do
+            pure s!"{← Host.print #[] (mkMVar h)} : {← Host.print #[] ((← Host.mvarType? h).getD (mkMVar h))}"
+          Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
+        else
+          Host.eprintln s!"validate: again with the casts shown: {tex}\n  as read   {← Host.print #[] e'}\n  denotes   {← Host.print #[] (← Host.instantiate d.term)}"
+          Host.eprintln s!"  explicit  {← Host.print #[] e' true}\n  explicit' {← Host.print #[] (← Host.instantiate d.term) true}"
+      | .open, some (_, d) =>
+        let holes ← Host.openHoles d.term
+        let hs ← holes.mapM fun h => do
+          pure s!"{← Host.print #[] (mkMVar h)} : {← Host.print #[] ((← Host.mvarType? h).getD (mkMVar h))}"
+        Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
+      | _, _ => pure ()
+
+/-- Report on a formula read back (`readFormula`): the problem `decide`
+finds goes to `problems` (`pushDecision`), a text to be rendered again is
+answered (`open`, `differs`); then the formula's record for the audit and
+the problems beside the reading (`reportRest`). The logs and the debug
+output are here too. -/
+def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : Read) (f : Found) :
+    RenderIn m Verdict := do
+  let ctx ← read
+  let before := (← problems.get).size
+  let tex := rd.tex
+  let ts := Validate.tokenize tex
+  if ts.isEmpty then return .done
+  let rs := rd.rs
+  let steps := f.steps
+  let t0 := f.t0
+  let tParsed := f.tParsed
+  -- IMPRIMATUR_TIMING: the formula, its sizes, and the time rendering,
+  -- reading it back and denoting it took (`Imprimatur.Timing`).
+  Host.timing "formula" ((← Host.now) - t0)
+    [("key", toJson ctx.key), ("view", toJson ctx.view), ("render_ms", toJson renderMs),
+     ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson ((← Host.now) - tParsed)),
+     ("tokens", toJson ts.size), ("steps", toJson steps), ("readings", toJson rs.size),
+     ("tex", toJson (String.ofList (tex.toList.take 120)))]
+  if rd.timedOut then
+    problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
+    logFormula e problems rd f before #[] none false
+    return .done
+  let dec := decide rd
+  reportDebug e rd f dec
+  -- Under `retry`, a text that denotes another term, or the formula only
+  -- through holes it leaves open, is answered, not reported.
+  unless dec.verdict == .done do return dec.verdict
+  pushDecision e problems rd f dec
+  reportRest e problems rd f dec before
   return .done
 
 /-- Read a rendered formula back (DESIGN §18.4): exactly one of its readings
