@@ -46,6 +46,8 @@ structure Env where
   /-- A free variable's type, when the terms are read in a local context
   (the extractor's, under the binders it has opened); none in the model. -/
   fvarType? : FVarId → Option Expr := fun _ => none
+  /-- Whether a constant is `@[reducible]`, for `Typing.whnfR`. -/
+  reducible : Name → Bool := fun _ => false
 
 /-- What a binder of a statement is to the sentence. -/
 inductive Role where

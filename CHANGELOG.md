@@ -5,6 +5,16 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The renderer reads what it needs of a term's type off the term
+  (`Imprimatur.Typing`): the sort of a subterm for the grammar's holes, a
+  chain's operands' types, the target of a cast it shows, a projection's
+  type, with reducible definitions unfolded by the environment's view
+  under fuel; and a rule's literal pattern matches the same term, not one
+  definitionally equal. Lean's `inferType` and `isDefEq` are asked only
+  where the reading is undecided. `IMPRIMATUR_GATHER_DEBUG=1` compares
+  every reading with Lean's and counts them by kind
+  (`Imprimatur.ReadCheck`). Nothing rendered changes
+  (docs/verified-extraction.md, phase D, first part).
 - What a view shows of a statement is gathered by a function of the term
   (`Imprimatur.Gather`): the binders sorted into
   variables, hypotheses and instance binders, the conclusion's shape, a

@@ -1484,6 +1484,25 @@ compares every syntactic decision with Lean's and counts both kinds. The
 gatherers are written over any monad, so the model's oracle is pure
 (docs/verified-extraction.md, phase C).
 
+**Reading types off the term.** What the renderer needs of a subterm's
+type it reads off the term (`Imprimatur.Typing`): a constant's declared
+type at its arguments, a bound variable's binder type, a free variable's
+from the local context, a `Sort`, a λ's or a `∀`'s from its parts, a
+literal's, a projection's from its field, with reducible definitions
+unfolded by the environment's view under fuel. From that come the sort of
+a subterm for the grammar's holes (`sortKey`, as the elaborator's version
+computes it), whether a chain's operands share the chain's type, the type
+a shown cast is to, and the type of a class's one projection. A rule's
+literal pattern (a closed subterm of the pattern) matches the same term,
+up to α and metadata, not one definitionally equal. Where a reading is
+undecided (a metavariable, an unfolding that outruns the fuel, an argument
+whose type the term does not carry) the renderer asks Lean, as the
+gatherer does; `IMPRIMATUR_GATHER_DEBUG=1` compares every reading with
+Lean's answer and counts them by kind (`Imprimatur.ReadCheck`). What is
+left to Lean in the renderer: its pretty-printer for a subterm nothing
+renders (`delab`), a matcher's equations for a `case`, the synonym
+equations (phase E), and the two judgements of validation.
+
 **What the bundle records, and the audit.** The check rests on two of
 Lean's judgements: that the one reading's denotation has the formula's
 type, and that it is definitionally equal to the formula as the notation

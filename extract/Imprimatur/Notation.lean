@@ -3,6 +3,7 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Lean
+import Imprimatur.ReadCheck
 
 /-!
 # Notation rules
@@ -716,7 +717,14 @@ partial def Pat.matchExprK {α : Type} (p : Pat) (e : Expr) (acc : Array (Name �
   | .wild => k acc
   | .var n => k (acc.push (n, e))
   | .lit v =>
-    if ← withNewMCtxDepth (isDefEq e v) then k acc else return none
+    -- The same term, syntactically (up to α and metadata); Lean's `isDefEq`
+    -- is asked only to compare, in the check mode (`Imprimatur.ReadCheck`).
+    let same := (← instantiateMVars e).consumeMData == (← instantiateMVars v).consumeMData
+    if ← ReadCheck.on then
+      let lean ← withNewMCtxDepth (isDefEq e v)
+      ReadCheck.note "literal" true (same != lean) s!"the terms say {same} and Lean says {lean} of {e} against {v}"
+    else ReadCheck.note "literal" true
+    if same then k acc else return none
   | .constrained q cs =>
     let args := e.consumeMData.getAppArgs
     let rec goCs (i : Nat) : MetaM (Option α) := do
