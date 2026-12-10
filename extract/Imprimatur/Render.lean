@@ -475,7 +475,7 @@ def synonymEquation (g : Validate.Grammar) (r : NotationRule) : RenderM (Option 
   let insts ← IO.mkRef #[]
   let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
   let gaps ← IO.mkRef 0
-  let ascribed ← IO.mkRef #[]
+  let ascribed : IO.Ref (Array (Expr × Expr × Expr)) ← IO.mkRef #[]
   let dctx : Denote.Ctx := { rules, coercions := rules.filter Denote.isCoercion, atoms := #[], insts, postponed, gaps, ascribed }
   let mvars ← vars.mapM fun _ => mkFreshExprMVar none
   -- The pattern's variables take the types the pattern gives them: what

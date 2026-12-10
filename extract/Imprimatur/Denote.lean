@@ -893,7 +893,7 @@ def run (rules : Array NotationRule) (atoms : Array Atom) (r : Reading) (τ : Op
   let insts ← IO.mkRef #[]
   let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
   let gaps ← IO.mkRef 0
-  let ascribed ← IO.mkRef #[]
+  let ascribed : IO.Ref (Array (Expr × Expr × Expr)) ← IO.mkRef #[]
   let coercions := rules.filter isCoercion
   trace do return s!"coercions: {coercions.map (·.pat.head)}"
   let s ← saveState
