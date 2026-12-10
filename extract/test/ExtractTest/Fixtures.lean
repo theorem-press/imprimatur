@@ -374,7 +374,15 @@ unsafe def plainTest : TestM Unit := group "plain" do
 unsafe def goldenTest (f : Fixture) : TestM Unit := do
   IO.FS.createDirAll "out"
   let used ← IO.mkRef #[]
+  -- The gatherer's syntactic decisions are compared with Lean's throughout
+  -- (`Render.propOracle`): none may differ, and the number left to Lean is
+  -- the gate's measure (docs/verified-extraction.md, phase C).
+  Render.gatherCheck.set true
+  Render.gatherStats.set (0, 0, 0)
   let r ← exportFixture f used
+  let (decided, undecided, against) ← Render.gatherStats.get
+  IO.println s!"  gather {f.dir}: {decided} binders decided from the syntax, {undecided} left to Lean"
+  check "extract/gather/no-disagreement" (against == 0) s!"{f.dir}: {against} decided against Lean"
   IO.FS.writeFile ("out" / s!"{f.dir}.bundle.json") r.bundle
   golden s!"extract/golden/{f.dir}" ("golden" / s!"{f.dir}.bundle.json") (maskToolchain r.bundle)
   match f.dir with

@@ -5,6 +5,15 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- What a view shows of a statement is gathered by a function of the term
+  (`Imprimatur.Gather`): the binders sorted into
+  variables, hypotheses and instance binders, the conclusion's shape, a
+  constructor's premises, a structure's fields' types. Whether a binder's
+  type is a proposition is decided from the syntax where the head's type
+  says, and left to Lean where only unfolding would tell;
+  `IMPRIMATUR_GATHER_DEBUG=1` compares each decision with Lean's and
+  counts them. Nothing rendered changes (docs/verified-extraction.md,
+  phase C).
 - The bundle records what Lean judged of each formula read back, as terms
   of a table it carries (`terms`): the term the formula was rendered from,
   that term as the notation reads it, the one well-typed reading's

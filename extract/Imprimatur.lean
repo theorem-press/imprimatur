@@ -6,6 +6,7 @@ import Imprimatur.Version
 import Imprimatur.Timing
 import Imprimatur.ValidationLog
 import Imprimatur.Bundle
+import Imprimatur.Gather
 import Imprimatur.Layout
 import Imprimatur.Doc
 import Imprimatur.TeX

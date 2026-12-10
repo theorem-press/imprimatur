@@ -40,16 +40,18 @@ after their categories, as in an equation. -/
 def signatureRow (d : Name) : RenderM String := do
   let ci ← getConstInfo d
   let ty ← nameEqnBinders ci.type (some d)
+  -- Which binders are propositions is the gatherer's to say (`Gather.statement`).
+  let parts ← Gather.statement (m := RenderM) (fun ctx t => propOracle ctx t) ty
   forallTelescope ty fun xs body => do
     let lhs ← render (mkAppN (.const d (ci.levelParams.map mkLevelParam)) xs)
     let res ← render body
     let mut binders : Array String := #[]
-    for x in xs do
+    for (x, b) in xs.zip parts.binders do
       let decl ← x.fvarId!.getDecl
       if decl.binderInfo.isInstImplicit then continue
       let t := decl.type
       let tTeX := (← render t).render 100000
-      if ← isProp t then binders := binders.push s!"${tTeX}$"
+      if b.role == .hyp then binders := binders.push s!"${tTeX}$"
       else binders := binders.push s!"${← wrapVar (← varNameT decl.userName t) t} \\in {tTeX}$"
     let text := if binders.isEmpty then "" else "for " ++ ", ".intercalate binders.toList
     return s!"\\LeanClause\{{lhs.render 100000} \\in {res.render 100000}}\{{text}}"

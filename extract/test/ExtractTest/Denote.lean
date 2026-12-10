@@ -206,6 +206,43 @@ unsafe def codec (env : Environment) : IO (Array (String × Bool)) := runMeta en
     (← inferType e'.appArg!).equal nat)
   return out
 
+/-- The gatherer's syntactic test for a proposition (`Gather.isProp?`,
+docs/verified-extraction.md, phase C): decided where the head's type says,
+undecided where only unfolding would, and never against Lean. -/
+unsafe def propCases (env : Environment) : IO (Array (String × Bool)) := runMeta env do
+  let genv : Gather.Env := { find? := env.find? }
+  let nat := mkConst ``Nat
+  let prop := mkSort .zero
+  let one := mkNatLit 1
+  let eq := mkAppN (mkConst ``Eq [.succ .zero]) #[nat, one, one]
+  let cases : Array (String × Array Expr × Expr × Option Bool) := #[
+    ("extract/gather/prop/type", #[], nat, some false),
+    ("extract/gather/prop/eq", #[], eq, some true),
+    ("extract/gather/prop/forall-prop", #[], .forallE `n nat (mkAppN (mkConst ``Eq [.succ .zero]) #[nat, .bvar 0, .bvar 0]) .default, some true),
+    ("extract/gather/prop/forall-type", #[], .forallE `n nat prop .default, some false),
+    ("extract/gather/prop/decidable", #[], mkApp (mkConst ``Decidable) eq, some false),
+    ("extract/gather/prop/nonempty", #[], mkApp (mkConst ``Nonempty [.succ .zero]) nat, some true),
+    ("extract/gather/prop/sort-param", #[], mkSort (.param `u), some false),
+    ("extract/gather/prop/prop-itself", #[], prop, some false),
+    ("extract/gather/prop/bvar-prop", #[prop], .bvar 0, some true),
+    ("extract/gather/prop/bvar-type", #[mkSort (.succ .zero)], .bvar 0, some false),
+    ("extract/gather/prop/bvar-pred", #[.forallE `n nat prop .default], mkApp (.bvar 0) one, some true),
+    ("extract/gather/prop/bvar-term", #[mkSort (.succ .zero), .bvar 0], .bvar 0, some false),
+    ("extract/gather/prop/id-prop", #[], mkAppN (mkConst ``id [.zero]) #[prop, mkConst ``True], some true),
+    ("extract/gather/prop/id-type", #[], mkAppN (mkConst ``id [.succ .zero]) #[mkSort (.succ .zero), nat], some false),
+    ("extract/gather/prop/let", #[], .letE `p prop (mkConst ``True) (.bvar 0) false, some true),
+    ("extract/gather/prop/undecided-def", #[.forallE `n nat (mkApp (mkConst ``Function.const [.zero, .succ .zero]) nat) .default],
+      mkApp (.bvar 0) one, none)]
+  let mut out := #[]
+  for (name, ctx, t, expected) in cases do
+    let got := Gather.isProp? genv ctx t
+    out := out.push (name, got == expected)
+    -- Where decided, Lean agrees.
+    if let some b := got then
+      let lean ← Render.withBinderTypes ctx.toList #[] fun xs => isProp (t.instantiateRev xs)
+      out := out.push (name ++ "/lean-agrees", b == lean)
+  return out
+
 /-- All the denotation tests. -/
 unsafe def tests : TestM Unit := group "denote" do
   initSearchPath (← findSysroot)
@@ -213,6 +250,8 @@ unsafe def tests : TestM Unit := group "denote" do
   for (name, ok) in ← cases env do
     check name ok
   for (name, ok) in ← codec env do
+    check name ok
+  for (name, ok) in ← propCases env do
     check name ok
 
 end ExtractTest.DenoteTests

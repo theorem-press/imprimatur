@@ -44,7 +44,7 @@ milestones.*
 | `testkit/` | test-only package: harness, golden files, seeded generator |
 | `extract/test/`, `splice/test/` | test packages; each requires its parent and `testkit/` |
 | `test/` | fixtures shared by the tests: Lean projects, TeX documents, bundles |
-| `bundle/` | the bundle's type, one module, copied into `extract/` and `splice/` under one module name (`lint/bundle-copies` keeps the copies equal) |
+| `bundle/` | the modules both packages share, each copied into `extract/` and `splice/` under one module name (`lint/bundle-copies` keeps the copies equal): the bundle's type, the views' layouts, and the parser that reads formulas back |
 | `schema/` | the bundle's JSON schema |
 | `scripts/` | `test-all.sh`, `lint.sh`, `e2e.sh` and the lint checks |
 | `docs/` | documentation; `docs/spikes/` holds spike write-ups |

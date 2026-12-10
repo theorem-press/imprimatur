@@ -16,6 +16,7 @@ import Imprimatur.Requests
 import Imprimatur.Validate
 import Imprimatur.Denote
 import Imprimatur.Record
+import Imprimatur.Gather
 
 /-!
 # Rendering expressions as mathematics
@@ -374,6 +375,51 @@ def instanceHypothesis? (t : Expr) : RenderM (Option Expr) := do
   let .forallE _ _ body _ := (← whnf projTy) | return none
   if body.hasLooseBVars then return none
   return if ← isProp body then some body else none
+
+/-- The environment and local context as the gatherer reads them
+(`Imprimatur.Gather.Env`). -/
+def gatherEnv : MetaM Gather.Env := do
+  let env ← getEnv
+  let lctx ← getLCtx
+  return { find? := env.find?,
+           fields := fun n => ((getStructureInfo? env n).map (·.fieldNames)).getD #[],
+           fvarType? := fun f => (lctx.find? f).map (·.type) }
+
+/-- How the binders were sorted: decided from the syntax, left to Lean, and
+decided against Lean where `gatherCheck` compares the two (the gate of
+docs/verified-extraction.md, phase C). -/
+initialize gatherStats : IO.Ref (Nat × Nat × Nat) ← IO.mkRef (0, 0, 0)
+
+/-- Compare each syntactic decision with Lean's (`IMPRIMATUR_GATHER_DEBUG=1`,
+and the tests). -/
+initialize gatherCheck : IO.Ref Bool ← IO.mkRef false
+
+/-- `k` under local variables of the types `ctx`, each over those before it. -/
+partial def withBinderTypes {α : Type} (ctx : List Expr) (xs : Array Expr) (k : Array Expr → MetaM α) :
+    MetaM α :=
+  match ctx with
+  | [] => k xs
+  | d :: rest => withLocalDeclD `x (d.instantiateRev xs) fun x => withBinderTypes rest (xs.push x) k
+
+/-- Whether the type `t`, over the binder types `ctx`, is a proposition: the
+gatherer's oracle (`Imprimatur.Gather`). Decided from the syntax where that
+can be (`Gather.isProp?`), else by Lean's `isProp`, the judgement `E ⊢ t :
+Prop`; the counts go to `gatherStats`. -/
+def propOracle (ctx : Array Expr) (t : Expr) : MetaM Bool := do
+  let lean : MetaM Bool := withBinderTypes ctx.toList #[] fun xs => isProp (t.instantiateRev xs)
+  match Gather.isProp? (← gatherEnv) ctx t with
+  | some b =>
+    gatherStats.modify fun (d, u, x) => (d + 1, u, x)
+    if ← gatherCheck.get then
+      let b' ← lean
+      if b != b' then
+        gatherStats.modify fun (d, u, x) => (d, u, x + 1)
+        IO.eprintln s!"gather: the syntax says {b} and Lean says {b'} of {t}"
+    return b
+  | none =>
+    gatherStats.modify fun (d, u, x) => (d, u + 1, x)
+    if ← gatherCheck.get then IO.eprintln s!"gather: undecided, left to Lean: {t}"
+    lean
 
 /-- Log an atom of the formula being rendered. -/
 def logAtom (tex : String) (sort : String) (isVar : Bool := false) (fvar : Option FVarId := none)
