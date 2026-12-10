@@ -17,6 +17,8 @@ import Imprimatur.Validate
 import Imprimatur.Denote
 import Imprimatur.Record
 import Imprimatur.Gather
+import Imprimatur.Typing
+import Imprimatur.ReadCheck
 
 /-!
 # Rendering expressions as mathematics
@@ -357,6 +359,100 @@ def hasRule (e : Expr) : RenderM Bool := do
     if (← r.tryMatch e).isSome then return true
   return false
 
+/-- The environment and local context as the gatherer reads them
+(`Imprimatur.Gather.Env`). -/
+def gatherEnv : MetaM Gather.Env := do
+  let env ← getEnv
+  let lctx ← getLCtx
+  return { find? := env.find?,
+           fields := fun n => ((getStructureInfo? env n).map (·.fieldNames)).getD #[],
+           fvarType? := fun f => (lctx.find? f).map (·.type),
+           reducible := fun n => getReducibilityStatusCore env n matches .reducible }
+
+/-- `k` under local variables of the types `ctx`, each over those before it. -/
+partial def withBinderTypes {α : Type} (ctx : List Expr) (xs : Array Expr) (k : Array Expr → MetaM α) :
+    MetaM α :=
+  match ctx with
+  | [] => k xs
+  | d :: rest => withLocalDeclD `x (d.instantiateRev xs) fun x => withBinderTypes rest (xs.push x) k
+
+/-- Whether the type `t`, over the binder types `ctx`, is a proposition: the
+gatherer's oracle (`Imprimatur.Gather`). Decided from the syntax where that
+can be (`Gather.isProp?`), else by Lean's `isProp`, the judgement `E ⊢ t :
+Prop`; the counts go to `ReadCheck` under `prop`. -/
+def propOracle (ctx : Array Expr) (t : Expr) : MetaM Bool := do
+  let lean : MetaM Bool := withBinderTypes ctx.toList #[] fun xs => isProp (t.instantiateRev xs)
+  match Gather.isProp? (← gatherEnv) ctx t with
+  | some b =>
+    if ← ReadCheck.on then
+      let b' ← lean
+      ReadCheck.note "prop" true (b != b') s!"the syntax says {b} and Lean says {b'} of {t}"
+    else ReadCheck.note "prop" true
+    return b
+  | none =>
+    ReadCheck.note "prop" false
+    if ← ReadCheck.on then IO.eprintln s!"read: prop: left to Lean: {t}"
+    lean
+
+/-- The type of `e`, read off the term (`Typing.typeOf`), else Lean's
+`inferType`; the counts go to `ReadCheck` under `type`. -/
+def typeOracle (e : Expr) : MetaM Expr := do
+  match Typing.typeOf (← gatherEnv) #[] e with
+  | some t =>
+    if ← ReadCheck.on then
+      let t' ← inferType e
+      let same ← withNewMCtxDepth <| withReducible (isDefEq t t')
+      ReadCheck.note "type" true (!same) s!"the term says {t} and Lean says {t'} of {e}"
+    else ReadCheck.note "type" true
+    return t
+  | none =>
+    ReadCheck.note "type" false
+    if ← ReadCheck.on then IO.eprintln s!"read: type: left to Lean: {e}"
+    inferType e
+
+/-- The sort of `e` (`sortKey`), read off the term (`Typing.sortKey` of
+`Typing.typeOf`), else by Lean's `inferType`; the counts go to `ReadCheck`
+under `sort`. -/
+def sortOracle (e : Expr) : MetaM String := do
+  let env ← gatherEnv
+  let lean : MetaM String := do try sortKey (← inferType e) catch _ => pure "*"
+  match Typing.typeOf env #[] e >>= Typing.sortKey env #[] with
+  | some k =>
+    if ← ReadCheck.on then
+      let k' ← lean
+      ReadCheck.note "sort" true (k != k') s!"the term says {k} and Lean says {k'} of {e}"
+    else ReadCheck.note "sort" true
+    return k
+  | none =>
+    ReadCheck.note "sort" false
+    if ← ReadCheck.on then IO.eprintln s!"read: sort: left to Lean: {e}"
+    lean
+
+/-- Whether a chain's operands all have the chain's type, with reducible
+definitions unfolded: read off the terms (`Typing.typeOf`, `Typing.whnfR`),
+else by Lean's `isDefEq` of the types it infers; the counts go to
+`ReadCheck` under `chain`. -/
+def chainHomogeneous (ops : Array Expr) (e : Expr) : MetaM Bool := do
+  let env ← gatherEnv
+  let lean : MetaM Bool := do
+    let ty ← inferType e
+    ops.allM fun o => do withReducible <| isDefEq (← inferType o) ty
+  let read : Option Bool := do
+    let ty ← Typing.typeOf env #[] e >>= Typing.whnfR env
+    let tys ← ops.mapM fun o => Typing.typeOf env #[] o >>= Typing.whnfR env
+    return tys.all (· == ty)
+  match read with
+  | some b =>
+    if ← ReadCheck.on then
+      let b' ← lean
+      ReadCheck.note "chain" true (b != b') s!"the terms say {b} and Lean says {b'} of {e}"
+    else ReadCheck.note "chain" true
+    return b
+  | none =>
+    ReadCheck.note "chain" false
+    if ← ReadCheck.on then IO.eprintln s!"read: chain: left to Lean: {e}"
+    lean
+
 /-- The hypothesis an instance binder `[C a]` states, if any (DESIGN §7.6):
 the class itself when a notation rule writes it (`[Fintype V]` as "V is
 finite"); otherwise, for a class in `Prop` with one field and nothing else,
@@ -370,56 +466,12 @@ def instanceHypothesis? (t : Expr) : RenderM (Option Expr) := do
   let some info := getStructureInfo? env c | return none
   let #[field] := info.fieldNames | return none
   let some proj := getProjFnForField? env c field | return none
-  unless ← isProp t do return none
-  let projTy ← try inferType (mkAppN (mkConst proj us) t.getAppArgs) catch _ => return none
-  let .forallE _ _ body _ := (← whnf projTy) | return none
+  unless ← propOracle #[] t do return none
+  let projTy ← try typeOracle (mkAppN (mkConst proj us) t.getAppArgs) catch _ => return none
+  let projTy := (Typing.whnfR (← gatherEnv) projTy).getD projTy
+  let .forallE _ _ body _ := projTy | return none
   if body.hasLooseBVars then return none
-  return if ← isProp body then some body else none
-
-/-- The environment and local context as the gatherer reads them
-(`Imprimatur.Gather.Env`). -/
-def gatherEnv : MetaM Gather.Env := do
-  let env ← getEnv
-  let lctx ← getLCtx
-  return { find? := env.find?,
-           fields := fun n => ((getStructureInfo? env n).map (·.fieldNames)).getD #[],
-           fvarType? := fun f => (lctx.find? f).map (·.type) }
-
-/-- How the binders were sorted: decided from the syntax, left to Lean, and
-decided against Lean where `gatherCheck` compares the two (the gate of
-docs/verified-extraction.md, phase C). -/
-initialize gatherStats : IO.Ref (Nat × Nat × Nat) ← IO.mkRef (0, 0, 0)
-
-/-- Compare each syntactic decision with Lean's (`IMPRIMATUR_GATHER_DEBUG=1`,
-and the tests). -/
-initialize gatherCheck : IO.Ref Bool ← IO.mkRef false
-
-/-- `k` under local variables of the types `ctx`, each over those before it. -/
-partial def withBinderTypes {α : Type} (ctx : List Expr) (xs : Array Expr) (k : Array Expr → MetaM α) :
-    MetaM α :=
-  match ctx with
-  | [] => k xs
-  | d :: rest => withLocalDeclD `x (d.instantiateRev xs) fun x => withBinderTypes rest (xs.push x) k
-
-/-- Whether the type `t`, over the binder types `ctx`, is a proposition: the
-gatherer's oracle (`Imprimatur.Gather`). Decided from the syntax where that
-can be (`Gather.isProp?`), else by Lean's `isProp`, the judgement `E ⊢ t :
-Prop`; the counts go to `gatherStats`. -/
-def propOracle (ctx : Array Expr) (t : Expr) : MetaM Bool := do
-  let lean : MetaM Bool := withBinderTypes ctx.toList #[] fun xs => isProp (t.instantiateRev xs)
-  match Gather.isProp? (← gatherEnv) ctx t with
-  | some b =>
-    gatherStats.modify fun (d, u, x) => (d + 1, u, x)
-    if ← gatherCheck.get then
-      let b' ← lean
-      if b != b' then
-        gatherStats.modify fun (d, u, x) => (d, u, x + 1)
-        IO.eprintln s!"gather: the syntax says {b} and Lean says {b'} of {t}"
-    return b
-  | none =>
-    gatherStats.modify fun (d, u, x) => (d, u + 1, x)
-    if ← gatherCheck.get then IO.eprintln s!"gather: undecided, left to Lean: {t}"
-    lean
+  return if ← propOracle #[] body then some body else none
 
 /-- Log an atom of the formula being rendered. -/
 def logAtom (tex : String) (sort : String) (isVar : Bool := false) (fvar : Option FVarId := none)
@@ -444,9 +496,9 @@ partial def listLiteral? (e : Expr) : Option (Array Expr) :=
   | (``List.cons, #[_, a, l]) => (listLiteral? l).map (#[a] ++ ·)
   | _ => none
 
-/-- The sort of an expression, for reading back. -/
-def sortOf (e : Expr) : MetaM String := do
-  try sortKey (← inferType e) catch _ => pure "*"
+/-- The sort of an expression, for reading back: read off the term where it
+can be (`sortOracle`). -/
+def sortOf (e : Expr) : MetaM String := sortOracle e
 
 /-- The sort of what is shown for an argument: a λ over a proof is shown as
 its body (`⋂ n ∈ s, f n` is `iInter fun n => iInter fun _ : n ∈ s => f n`),
@@ -454,7 +506,7 @@ so its sort is the body's, not the function's from the proof. -/
 partial def shownSortOf (e : Expr) : MetaM String := do
   match e with
   | .lam n t b bi =>
-    if ← isProp t then withLocalDecl n bi t fun x => shownSortOf (b.instantiate1 x)
+    if ← propOracle #[] t then withLocalDecl n bi t fun x => shownSortOf (b.instantiate1 x)
     else sortOf e
   | _ => sortOf e
 
@@ -710,21 +762,20 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
       let t' ← go t
       withLocalDecl n bi t' fun x => do mkForallFVars #[x] (← go (b.instantiate1 x))
     | .lam n t b bi =>
-      if !arg && (← isProp t) && !b.hasLooseBVar 0 then return ← go (b.lowerLooseBVars 1 1)
+      if !arg && (← propOracle #[] t) && !b.hasLooseBVar 0 then return ← go (b.lowerLooseBVars 1 1)
       let t' ← go t
       withLocalDecl n bi t' fun x => do mkLambdaFVars #[x] (← go (b.instantiate1 x))
     | .app .. =>
       if e.isAppOfArity ``Exists 2 then
         if let .lam _ t b _ := e.appArg! then
-          if (← isProp t) && !b.hasLooseBVar 0 then return ← go (mkAnd t (b.lowerLooseBVars 1 1))
+          if (← propOracle #[] t) && !b.hasLooseBVar 0 then return ← go (mkAnd t (b.lowerLooseBVars 1 1))
       -- A chain of three or more operands of one type, rebracketed: the
       -- notation declares it associative. A chain whose operands differ in
       -- type (`(a, b, c)`) is bracketed as its types demand, and left.
       for r in chains do
         if e.getAppFn.isConstOf r.head && (← r.tryMatch e).isSome then
           let ops ← chainOperands r e
-          let ty ← inferType e
-          let homogeneous ← ops.allM fun o => do withReducible <| isDefEq (← inferType o) ty
+          let homogeneous ← chainHomogeneous ops e
           if ops.size ≥ 3 && homogeneous then
             let ops ← ops.mapM go
             -- The outer application, with its two explicit arguments replaced.
@@ -1185,7 +1236,7 @@ mutual
     -- any rule for `∃` binds `h` as a variable and loses the hypothesis.
     if e.isAppOfArity ``Exists 2 then
       if let .lam _ t b _ := e.appArg! then
-        if (← isProp t) && !b.hasLooseBVar 0 then return ← render (mkAnd t b)
+        if (← propOracle #[] t) && !b.hasLooseBVar 0 then return ← render (mkAnd t b)
     unless head.isAnonymous do
       let bare (r : NotationRule) : Bool :=
         r.pat.vars.any (fun v => r.template.trimAscii.toString == s!"#{v}")
@@ -1225,7 +1276,7 @@ mutual
             (← read).used.modify (·.push s!"{r.origin}: {r.template}")
             indexEvents.modify (·.push (.rule (← read).key r))
             let da ← withReader (fun c => { c with chain := noChain }) (render a)
-            let dτ ← withReader (fun c => { c with chain := noChain }) (render (← inferType e))
+            let dτ ← withReader (fun c => { c with chain := noChain }) (render (← typeOracle e))
             return some (.node Doc.maxPrec #[.tex "(", .child 0 da, .tex " : ", .child 0 dτ, .tex ")"])
           if let some d ← r.tryMatchK e (fun bs => (shown bs).run ctx) then return d
         if let some ch' := below ch then
@@ -1273,7 +1324,7 @@ mutual
         let e' := b.instantiate1 x
         -- Proofs are not shown, so neither is a λ that binds one: the
         -- branches of `if h : c then a else b` are `a` and `b`.
-        if ← isProp t then
+        if ← propOracle #[] t then
           let body ← render e'
           return body
         -- `fun p => match p with | (a, b) => e` destructures its argument:
@@ -1373,7 +1424,7 @@ mutual
     -- writes `∃ h : p, q` as `p ∧ q`): the fold stops before it.
     match ← r.tryMatchK body (fun bs' => do
         if let some (_, xv') := bs'.find? (·.1 == x) then
-          if ← isProp (← inferType xv') then return none
+          if ← propOracle #[] (← typeOracle xv') then return none
         return some (← (foldBinders r bs' x p xs body).run ctx)) with
     | some d => return d
     | none => fillTemplate r bs #[(x, xs)] e
@@ -1562,7 +1613,7 @@ mutual
     let some (_, #[.lam n t b bi]) ← explicitArgs e | return none
     -- `∃ h : p, q`, over a proof the body does not mention, is `p ∧ q`: the
     -- hypothesis is stated, not a vacuous "there is h".
-    if (← isProp t) && !b.hasLooseBVar 0 then return some (← render (mkAnd t b))
+    if (← propOracle #[] t) && !b.hasLooseBVar 0 then return some (← render (mkAnd t b))
     withLocalDecl n bi t fun x => do
       let body := b.instantiate1 x
       let v ← varNameT n t
@@ -1588,7 +1639,7 @@ mutual
   /-- `∀` and implication. -/
   partial def renderForall (e : Expr) : RenderM Doc := do
     let .forallE n t b bi := e | delab e
-    let isProp ← isProp e
+    let isProp ← propOracle #[] e
     if !b.hasLooseBVars then
       -- An instance binder is left out, unless it states a hypothesis
       -- (`instanceHypothesis?`): then the paper states it (DESIGN §7.6).

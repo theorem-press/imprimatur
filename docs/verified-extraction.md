@@ -295,6 +295,54 @@ Built on 2026-12-10 (branch `gather`). What differs from the plan:
   model and Lean, the extractor's test package or a package of its own,
   and the adequacy theorem with it (decision 5, below).
 
+## Phase D, as built (first part)
+
+Built on 2026-12-10 (branch `pure-render`). The phase is in two parts: the
+readings, built here, and the monad, to come.
+
+- **The readings.** `Imprimatur.Typing` reads a term's type off the term:
+  `typeOf`, a constant's declared type at its arguments (a binder
+  stripped per argument, reducible definitions unfolded where a binder is
+  not showing), a bound variable's binder type lifted to its use, a free
+  variable's from the local context, a `Sort`'s, a λ's and a `∀`'s from
+  their parts, a literal's, a projection's from its field's type; `whnf`
+  with a delta predicate and fuel (`whnfR` for reducible constants,
+  `whnfD` for every definition), which also reads `let`s through, reduces
+  a λ applied and a projection of a constructor; `sortKey`, the
+  elaborator's `Notation.sortKey` line for line with the readings in
+  place of `whnfR`, `whnf` and `inferType`; `functionTypeOf?`, a type that
+  is a function type by definition, decided only when nothing more could
+  unfold. Each returns `none` where it cannot decide what the elaborator
+  would, and the renderer then asks Lean (`Render.typeOracle`,
+  `sortOracle`, `chainHomogeneous`; `propOracle` from phase C).
+- **Where they are used.** `sortOf` (every atom's sort for the grammar,
+  the formula's sort for the parser), `shownSortOf`, a chain's
+  homogeneity in `normalise`, the target type of a shown cast, the
+  projection of a class with one field (`instanceHypothesis?`), and the
+  renderer's uses of `isProp`. A literal pattern (`Pat.lit`, a closed
+  subterm elaborated at `latex_notation`) matches by syntactic equality
+  up to α and metadata, with `isDefEq` asked only to compare.
+- **The measure.** Every fixture's export compares each reading with
+  Lean's (`ReadCheck`), and the goldens are byte for byte what they were.
+  Fixtures: sorts 4,868, propositions 1,446, types 196, literals 37,
+  chains 5 decided from the term, 0 left to Lean, 0 against Lean. The
+  examples (external, minimal, semantics, uktax): sorts 810, propositions
+  266, types 21, literals 622, all decided, 0 left to Lean, 0 against.
+  The formal-conjectures sample (100 statements): literals 145,
+  propositions 2,231, types 356 all decided; sorts 4,784 decided and 104
+  left to Lean, 0 against. The 104 are variables that are not in the
+  local context where their sort is asked, and terms over them: Lean
+  sorts those from the head alone, or fails to `*`, and the reading
+  declines rather than guess.
+- **What is still Lean's in the renderer.** The pretty-printer for a
+  subterm nothing renders (`delab`), which the check reports as not
+  validated; a matcher's equations for a `case`; the synonym equations
+  (`synonymEquation`, phase E, with `normalise`); the local context
+  (`withLocalDecl` to open binders, which is bookkeeping, not
+  elaboration); and the two judgements of validation. The second part
+  of this phase replaces `RenderM`'s `MetaM` by a pure reader and state,
+  the local context included, and moves `Expr → Doc` beside the emitter.
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
@@ -479,7 +527,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/2026-12-10-casts-shown.md`: 495 of 515 validated, against 476 before. |
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | **Built, 2026-12-10** (branch `audit`); "Phase B, as built" below records what differs from this row. The audit is clean on the Notation fixture and on every example, and the end-to-end tests run it; the schema gains fields rather than a version; the golden bundles grow by their tables of terms. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | **Built, 2026-12-10** (branch `gather`); "Phase C, as built" below. Goldens byte-identical, the examples' papers too; on the fixtures 775 binders decided from the syntax, the examples 206, the sample 343: 0 left to Lean, 0 against Lean. |
-| D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | Goldens byte-identical, or each difference reviewed (brackets on an undecidable chain); extraction time on the paper and LLMbda within 10 %. |
+| D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | **First part built, 2026-12-10** (branch `pure-render`): the readings (`Imprimatur.Typing`), "Phase D, as built" below; goldens and the examples' papers byte-identical; every reading on the fixtures decided from the term, none against Lean. Second part, the monad: to do. |
 | E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | Goldens byte-identical; the audit still agrees. |
 | F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
 | G | **Paper and docs.** As above. | `check` clean; the conjectures are generated theorems. |
