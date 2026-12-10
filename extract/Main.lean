@@ -27,7 +27,7 @@ open Imprimatur
 
 /-- The usage message. -/
 def usage : String :=
-  "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose]\n\
+  "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose] [--judgements]\n\
    \x20      imprimatur-export --requests requests.json --audit bundle.json [--base DIR]\n\
    \x20      imprimatur-export --version"
 
@@ -63,6 +63,9 @@ unsafe def main (args : List String) : IO UInt32 := do
   -- (`Imprimatur.ReadCheck`, docs/verified-extraction.md, phases C and D).
   let gatherDebug := (← IO.getEnv "IMPRIMATUR_GATHER_DEBUG") == some "1"
   ReadCheck.set gatherDebug
+  -- `--judgements`: record every judgement Lean answers while rendering, in
+  -- the bundle, for the replay (`Imprimatur.Judgements`).
+  Judgements.set (args.contains "--judgements")
   let tStart ← IO.monoMsNow
   -- The host's search path (from `lake env`), then this program's own library,
   -- which a notation module may import (external mode, DESIGN §6.3 A). The

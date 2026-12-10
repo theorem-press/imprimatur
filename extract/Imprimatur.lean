@@ -24,6 +24,7 @@ import Imprimatur.Packs
 import Imprimatur.Denote
 import Imprimatur.Skeleton
 import Imprimatur.Synonyms
+import Imprimatur.Judgements
 import Imprimatur.Render
 import Imprimatur.Views.Math
 import Imprimatur.Views.Rules

@@ -257,8 +257,14 @@ per notation and the renderer takes as data. -/
 def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
   let g := Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
     ctx.listLiterals
-  return { ctx with grammar := some g,
-                    synonyms := ← Synonyms.synonymEquations ctx.rules ctx.variant g,
+  -- The equations are Lean's elaboration: recorded for the replay as data
+  -- of the notation (`Imprimatur.Judgements`).
+  let synonyms ← Judgements.recording "synonyms" #[] #[ctx.variant.getD ""]
+    (Synonyms.synonymEquations ctx.rules ctx.variant g)
+    (Judgements.encArr fun (r, ab) => do
+      return Json.mkObj [("rule", .str s!"{r.origin}: {r.template}"), ("term", ← Judgements.encTerm ab.expr),
+        ("mvars", toJson ab.numMVars), ("params", toJson (ab.paramNames.map (·.toString)))])
+  return { ctx with grammar := some g, synonyms,
                     synonymTemplates := Synonyms.synonymTemplates ctx.rules ctx.variant g }
 
 /-- Run a view that renders mathematics. The formulas it renders are read

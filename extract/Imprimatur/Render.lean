@@ -21,6 +21,7 @@ import Imprimatur.Typing
 import Imprimatur.Skeleton
 import Imprimatur.ReadCheck
 import Imprimatur.Synonyms
+import Imprimatur.Judgements
 
 /-!
 # Rendering expressions as mathematics
@@ -158,9 +159,10 @@ class Host (m : Type → Type) [Monad m] where
   /-- The sort key of a type (`Notation.sortKey`), by elaboration. -/
   typeKey : Expr → m String
   /-- The printer, for a subterm nothing renders and a tooltip's type, with
-  the namespaces given stripped; `explicit` shows what is implicit (debug
-  output). -/
-  print : Array Name → Expr → (explicit : Bool := false) → m Format
+  the namespaces given stripped, as text broken at `width` (Lean's default
+  width, as `toString` of a `Format` breaks); `explicit` shows what is
+  implicit (debug output). -/
+  print : Array Name → Expr → (explicit : Bool := false) → (width : Nat := 120) → m String
   /-- The matcher, for a `case`: the application and the types of its
   equations, which the branches are read from. -/
   matcher : Expr → m (Option (Matcher × Array Expr))
@@ -189,7 +191,7 @@ class Host (m : Type → Type) [Monad m] where
   openHoles : Expr → m (Array MVarId)
   /-- A metavariable's type. -/
   mvarType? : MVarId → m (Option Expr)
-  /-- Record a formula for the audit (`Record.formula`): its TeX, how much
+  /-- Record a formula for the audit (`Record.record`): its TeX, how much
   is shown, the verdict, the part and the part as read, the denotation,
   whether it agrees, and the skeleton. -/
   record : String → Nat → String → Expr → Expr → Option Expr → Bool → Option Expr → m (Except String Unit)
@@ -391,7 +393,7 @@ instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
   defEqR a b := fun _ => Host.defEqR a b
   isProof e := fun _ => Host.isProof e
   typeKey t := fun _ => Host.typeKey t
-  print strip e explicit := fun _ => Host.print strip e explicit
+  print strip e explicit width := fun _ => Host.print strip e explicit width
   matcher e := fun _ => Host.matcher e
   isMatcherApp e := fun _ => Host.isMatcherApp e
   moduleOf? n := fun _ => Host.moduleOf? n
@@ -696,8 +698,8 @@ the document's namespaces stripped, the paper's word for a type the
 notation writes as one (`withWords`), escaped for TeX. -/
 def typeText (ty : Expr) : RenderIn m String := do
   let strip := (← read).strip
-  let fmt ← Host.print strip ty
-  let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
+  let text ← Host.print strip ty false 100000
+  let line := " ".intercalate ((text.splitOn "\n").map (·.trimAscii.toString))
   return TeX.escape (withWords line (← wordNotations))
 
 /-- A variable's name with its type, `\LeanVar{type}{name}`, under
@@ -1220,15 +1222,15 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
         (if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
          else "not validated", p)
       | none => if alike then ("skipped", "two free variables print alike") else ("validated", "")
-    let dens ← typed.mapM fun (_, d) => do return toJson (← Host.print #[] (← Host.instantiate d.term)).pretty
+    let dens ← typed.mapM fun (_, d) => do return toJson (← Host.print #[] (← Host.instantiate d.term))
     let now ← Host.now
     let mut fields : List (String × Json) :=
       [("key", toJson ctx.key), ("view", toJson ctx.view), ("tex", toJson tex), ("verdict", toJson verdict)]
     unless reason.isEmpty do fields := fields ++ [("reason", toJson reason)]
     fields := fields ++ [("readings", toJson (rs.map (·.text))), ("typed", toJson (typed.map (·.1.text))),
-      ("denotes", Json.arr dens), ("rendered", toJson (← Host.print #[] e).pretty)]
+      ("denotes", Json.arr dens), ("rendered", toJson (← Host.print #[] e))]
     if let some e' := e' then
-      if e' != e then fields := fields ++ [("normalised", toJson (← Host.print #[] e').pretty)]
+      if e' != e then fields := fields ++ [("normalised", toJson (← Host.print #[] e'))]
     fields := fields ++ [("tokens", toJson ts.size), ("steps", toJson steps), ("ms", toJson (now - t0)),
       ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson (now - tParsed))]
     if ctx.explicit > 0 then fields := fields ++ [("explicit", toJson ctx.explicit)]
@@ -2054,7 +2056,7 @@ mutual
   apply, and the read-back takes it for any subterm (DESIGN §18.4), so a
   formula that falls back is reported as not validated (#135). -/
   partial def delab (e : Expr) : RenderIn m Doc := do
-    let text := toString (← Host.print #[] e)
+    let text ← Host.print #[] e
     let line := " ".intercalate ((text.splitOn "\n").map (·.trimAscii.toString))
     let t := s!"\\LeanMathCode\{{TeX.escape line}}"
     if let some problems := (← read).problems then
@@ -2132,6 +2134,15 @@ def leanGuard {α : Type} (x : MetaM α) : MetaM (Except String α) := do
   | .ok (a, st) => set st; return .ok a
   | .error ex => return .error (← ex.toMessageData.toString)
 
+/-- A matcher's application and its equations' types, as a judgement's answer
+(`Imprimatur.Judgements`). -/
+def encMatcher : Judgements.Enc (Option (Matcher × Array Expr)) := Judgements.encOpt fun (app, eqns) => do
+  return Json.mkObj [("params", ← Judgements.encArr Judgements.encTerm app.params),
+    ("discrs", ← Judgements.encArr Judgements.encTerm app.discrs),
+    ("alts", ← Judgements.encArr Judgements.encTerm app.alts),
+    ("remaining", ← Judgements.encArr Judgements.encTerm app.remaining),
+    ("eqns", ← Judgements.encArr Judgements.encTerm eqns)]
+
 /-- Lean as the renderer's host. -/
 instance instHostMetaM : Host MetaM where
   cell a := do return Cell.ofRef (← IO.mkRef a)
@@ -2142,33 +2153,43 @@ instance instHostMetaM : Host MetaM where
     withLCtx lctx (← getLocalInstances) k
   localName? f := do return ((← getLCtx).find? f).map (·.userName)
   localType? f := do return ((← getLCtx).find? f).map (·.type)
-  instantiate := instantiateMVars
+  instantiate e := Judgements.recording "instantiate" #[e] #[] (instantiateMVars e) Judgements.encTerm
   attempt x := try some <$> x catch _ => pure none
   guard := leanGuard
-  isProp := Meta.isProp
-  inferType := Meta.inferType
-  defEqR a b := withReducible (isDefEq a b)
-  isProof := Meta.isProof
-  typeKey := sortKey
-  print strip e explicit :=
-    if explicit then withOptions (pp.explicit.set · true) (leanPrinter strip e) else leanPrinter strip e
-  matcher := leanMatcher
-  isMatcherApp := Meta.isMatcherApp
-  moduleOf? n := do
-    let env ← getEnv
-    return env.getModuleIdxFor? n >>= Compat.moduleName? env
+  isProp t := Judgements.recording "prop" #[t] #[] (Meta.isProp t) Judgements.encBool
+  inferType e := Judgements.recording "type" #[e] #[] (Meta.inferType e) Judgements.encTerm
+  defEqR a b := Judgements.recording "defeq" #[a, b] #[] (withReducible (isDefEq a b)) Judgements.encBool
+  isProof e := Judgements.recording "proof" #[e] #[] (Meta.isProof e) Judgements.encBool
+  typeKey t := Judgements.recording "sortkey" #[t] #[] (sortKey t) Judgements.encStr
+  print strip e explicit width :=
+    Judgements.recording "print" #[e] (strip.map (·.toString) ++ #[toString explicit, toString width])
+      (do
+        let fmt ← if explicit then withOptions (pp.explicit.set · true) (leanPrinter strip e) else leanPrinter strip e
+        return fmt.pretty width)
+      Judgements.encStr
+  matcher e := Judgements.recording "matcher" #[e] #[] (leanMatcher e) encMatcher
+  isMatcherApp e := Judgements.recording "ismatcher" #[e] #[] (Meta.isMatcherApp e) Judgements.encBool
+  moduleOf? n := Judgements.recording "module" #[] #[n.toString]
+    (do let env ← getEnv; return env.getModuleIdxFor? n >>= Compat.moduleName? env)
+    (Judgements.encOpt (Judgements.encStr ∘ Name.toString))
   litEq := leanLit
-  signatureMismatch p bs e := p.signatureMismatch bs e
+  signatureMismatch p bs e := Judgements.recording "signature-mismatch" (#[e] ++ bs.map (·.2))
+    (#[toString (repr p)] ++ bs.map (·.1.toString)) (p.signatureMismatch bs e) (Judgements.encOpt Judgements.encStr)
   transform e pre := Meta.transform e (pre := fun sub => do return .continue (← pre sub))
-  applyEquation ab args := do
-    let (_, _, lam) ← openAbstractMVarsResult ab
-    return lam.beta args
-  denote rules atoms r τ := Denote.run rules atoms r τ
-  wellTyped := Denote.wellTyped
-  agrees := Denote.agrees
-  openHoles := openHoles
-  mvarType? h := try some <$> instantiateMVars (← h.getType) catch _ => pure none
-  record tex explicit verdict e e' den agreed skeleton := Record.formula tex explicit verdict e e' den agreed skeleton
+  applyEquation ab args := Judgements.recording "equation" (#[ab.expr] ++ args)
+    (#[toString ab.numMVars] ++ ab.paramNames.map (·.toString))
+    (do let (_, _, lam) ← openAbstractMVarsResult ab; return lam.beta args) Judgements.encTerm
+  denote rules atoms r τ := Judgements.recording "denote" (atoms.filterMap (·.expr) ++ τ.toArray)
+    (#[toString (repr r), if τ.isSome then "τ" else "-"] ++ atoms.map Judgements.atomKey)
+    (Denote.run rules atoms r τ) Judgements.encDenotation
+  wellTyped e insts τ := Judgements.recording "typed" (#[e] ++ insts.map mkMVar ++ τ.toArray)
+    #[if τ.isSome then "τ" else "-"] (Denote.wellTyped e insts τ) Judgements.encBool
+  agrees e d := Judgements.recording "agrees" (#[e, d.term] ++ d.insts.map mkMVar) #[toString d.gaps]
+    (Denote.agrees e d) Judgements.encBool
+  openHoles e := Judgements.recording "holes" #[e] #[] (openHoles e) (Judgements.encArr (Judgements.encTerm ∘ mkMVar))
+  mvarType? h := Judgements.recording "mvartype" #[mkMVar h] #[]
+    (try some <$> instantiateMVars (← h.getType) catch _ => pure none) (Judgements.encOpt Judgements.encTerm)
+  record tex explicit verdict e e' den agreed skeleton := Record.record tex explicit verdict e e' den agreed skeleton
   event ev := indexEvents.modify (·.push ev)
   now := IO.monoMsNow
   heartbeats := IO.getNumHeartbeats
@@ -2180,23 +2201,30 @@ instance instHostMetaM : Host MetaM where
   timing kind ms fields := do if ← Timing.on then Timing.event kind ms fields
   logging := ValidationLog.on
   log fields := ValidationLog.event fields
-  docString? n := do findDocString? (← getEnv) n
-  eqnTypes? n := do
-    let some es ← getEqnsFor? n | return none
-    return some (← es.mapM fun e => do return (← getConstInfo e).type)
-  auxiliary n := do
-    let env ← getEnv
-    return Trust.isRecursive env n || Trust.isAux env n
-  delta? e := Meta.delta? e
-  endsInProp t := forallTelescopeReducing t fun _ body => return body.isProp
-  signature p := p.signature
-  typeCode strip ty levelParams := do
-    let openDecls := strip.toList.map (OpenDecl.simple · [])
-    let fmt ← withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ty)
-    let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
-    let ctx : Views.LeanCtx := { env := ← getEnv, openDecls, bound := Views.boundNames ty levelParams }
-    return (Views.renderLines ctx line "" "", line)
-  notationConsts := do return (← Compat.notationSources.get).map (·.1)
+  docString? n := Judgements.recording "doc" #[] #[n.toString] (do findDocString? (← getEnv) n)
+    (Judgements.encOpt Judgements.encStr)
+  eqnTypes? n := Judgements.recording "eqns" #[] #[n.toString]
+    (do
+      let some es ← getEqnsFor? n | return none
+      return some (← es.mapM fun e => do return (← getConstInfo e).type))
+    (Judgements.encOpt (Judgements.encArr Judgements.encTerm))
+  auxiliary n := Judgements.recording "auxiliary" #[] #[n.toString]
+    (do let env ← getEnv; return Trust.isRecursive env n || Trust.isAux env n) Judgements.encBool
+  delta? e := Judgements.recording "delta" #[e] #[] (Meta.delta? e) (Judgements.encOpt Judgements.encTerm)
+  endsInProp t := Judgements.recording "endsinprop" #[t] #[]
+    (forallTelescopeReducing t fun _ body => return body.isProp) Judgements.encBool
+  signature p := Judgements.recording "signature" #[] #[toString (repr p)] p.signature
+    (Judgements.encOpt fun (e, ns) => do return Json.mkObj [("term", ← Judgements.encTerm e), ("names", toJson (ns.map (·.toString)))])
+  typeCode strip ty levelParams := Judgements.recording "typecode" #[ty] (strip.map (·.toString) ++ #["|"] ++ levelParams)
+    (do
+      let openDecls := strip.toList.map (OpenDecl.simple · [])
+      let fmt ← withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ty)
+      let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
+      let ctx : Views.LeanCtx := { env := ← getEnv, openDecls, bound := Views.boundNames ty levelParams }
+      return (Views.renderLines ctx line "" "", line))
+    (fun (a, b) => pure (toJson #[a, b]))
+  notationConsts := Judgements.recording "notation-consts" #[] #[]
+    (do return (← Compat.notationSources.get).map (·.1)) (Judgements.encArr (Judgements.encStr ∘ Name.toString))
   events := indexEvents.get
   fail msg := throwError msg
 

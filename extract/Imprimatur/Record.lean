@@ -21,6 +21,12 @@ interned for one formula is found again for the next. A term with free
 variables or holes is interned in a formula's `Local` state: its free
 variables are the local context's declarations, by position, and a
 metavariable it leaves open is a named hole, recorded with its type.
+
+Interning is written over a host (`Record.Host`): what it asks of Lean is
+the instantiation of metavariables, a hole's type, the local context and
+the table; Lean's instance is `MetaM`'s, and a pure host of the renderer
+(docs/verified-extraction.md, phase F) records with its own state, so that
+a replay writes the same records.
 -/
 
 namespace Imprimatur.Record
@@ -47,7 +53,55 @@ structure Table where
   closed : Std.HashMap Key Nat := {}
   deriving Inhabited
 
-/-- The table of this export. -/
+/-- Add a node to a table, or find it. -/
+def Table.add (t : Table) (n : Node) : Table × Nat :=
+  match t.index[n]? with
+  | some i => (t, i)
+  | none =>
+    let i := t.nodes.size
+    ({ t with nodes := t.nodes.push n, index := t.index.insert n i }, i)
+
+/-- A variable of the local context, as interning reads it: its id, name,
+type, binder info, and value for a `let`. -/
+structure LocalVar where
+  /-- The variable. -/
+  fvarId : FVarId
+  /-- Its name. -/
+  name : Name
+  /-- Its type. -/
+  type : Expr
+  /-- Its binder info. -/
+  bi : BinderInfo
+  /-- Its value, for a `let`. -/
+  value : Option Expr := none
+
+/-- What interning asks of its host: metavariables instantiated, a hole's
+type, the local context (its declarations in order, implementation
+details left out), and the table of this export. -/
+class Host (m : Type → Type) [Monad m] where
+  /-- A term with its metavariables instantiated. -/
+  instantiate : Expr → m Expr
+  /-- A hole's type. -/
+  mvarType : MVarId → m Expr
+  /-- The local context, outermost first. -/
+  locals : m (Array LocalVar)
+  /-- The table. -/
+  getTable : m Table
+  /-- Replace the table. -/
+  setTable : Table → m Unit
+
+/-- A state over a host is a host: interning in a formula's scope asks the
+host beneath. -/
+instance {m : Type → Type} [Monad m] [Host m] {σ : Type} : Host (StateT σ m) where
+  instantiate e := monadLift (Host.instantiate (m := m) e)
+  mvarType v := monadLift (Host.mvarType (m := m) v)
+  locals := monadLift (Host.locals (m := m))
+  getTable := monadLift (Host.getTable (m := m))
+  setTable t := monadLift (Host.setTable (m := m) t)
+
+variable {m : Type → Type} [Monad m] [Host m]
+
+/-- The table of this export, in Lean's host. -/
 initialize tableRef : IO.Ref Table ← IO.mkRef {}
 
 /-- The formulas recorded while a view was rendered, until `takeFormulas`. -/
@@ -75,12 +129,24 @@ def takeViews : IO (Array (String × Array Formula)) := viewsRef.modifyGet fun v
 def recordView (view : String) (fs : Array Formula) : IO Unit :=
   viewsRef.modify (·.push (view, fs))
 
+/-- Lean as interning's host: its metavariable context, its local context,
+and the export's table. -/
+instance : Host MetaM where
+  instantiate := instantiateMVars
+  mvarType h := h.getType
+  locals := do
+    let mut out := #[]
+    for d in ← getLCtx do
+      if d.isImplementationDetail then continue
+      out := out.push { fvarId := d.fvarId, name := d.userName, type := d.type, bi := d.binderInfo, value := d.value? }
+    return out
+  getTable := tableRef.get
+  setTable t := tableRef.set t
+
 /-- Add a node, or find it. -/
-def add (n : Node) : IO Nat := do
-  let t ← tableRef.get
-  if let some i := t.index[n]? then return i
-  let i := t.nodes.size
-  tableRef.set { t with nodes := t.nodes.push n, index := t.index.insert n i }
+def add (n : Node) : m Nat := do
+  let (t, i) := (← Host.getTable).add n
+  Host.setTable t
   return i
 
 /-- A binder's name as the file writes it: without macro scopes, which
@@ -119,51 +185,64 @@ structure Local where
   its own name and listed nowhere. -/
   typedHoles : Bool := true
 
-/-- Interning in a formula's scope. -/
-abbrev InternM := StateT Local MetaM
+/-- Interning in a formula's scope, over the host. -/
+abbrev InternM (m : Type → Type) := StateT Local m
 
 /-- A universe level's node. -/
-partial def level : Level → InternM Nat
+partial def level : Level → InternM m Nat
   | .zero => add .lzero
   | .succ l => do add (.lsucc (← level l))
   | .max a b => do add (.lmax (← level a) (← level b))
   | .imax a b => do add (.limax (← level a) (← level b))
   | .param n => add (.lparam (nameToString n))
-  | .mvar m => do
-    let n ← match (← get).levelHoleNames[m]? with
+  | .mvar v => do
+    let n ← match (← get).levelHoleNames[v]? with
       | some n => pure n
       | none =>
         let n := s!"?u{(← get).levelHoles.size}"
-        modify fun l => { l with levelHoles := l.levelHoles.push n, levelHoleNames := l.levelHoleNames.insert m n }
+        modify fun l => { l with levelHoles := l.levelHoles.push n, levelHoleNames := l.levelHoleNames.insert v n }
         pure n
     add (.lhole n)
+
+/-- Fail with a message: an exception in Lean's host, an error in a pure
+one. The interning of a variable outside the scope is the one failure. -/
+class Fails (m : Type → Type) where
+  /-- Fail. -/
+  fail {α : Type} : String → m α
+
+instance : Fails MetaM := ⟨fun msg => throwError msg⟩
+
+instance {m : Type → Type} [Monad m] [Fails m] {σ : Type} : Fails (StateT σ m) :=
+  ⟨fun msg => monadLift (Fails.fail (m := m) msg)⟩
+
+variable [Fails m]
 
 /-- A term's node. Metavariables are instantiated first; one left open is a
 hole, recorded with its type. A free variable outside the scope is an
 error, and the formula is not recorded. -/
-partial def term (e : Expr) : InternM Nat := do
-  let e ← instantiateMVars e
+partial def term (e : Expr) : InternM m Nat := do
+  let e ← Host.instantiate e
   let closed := !e.hasFVar && !e.hasMVar
   if closed then
-    if let some i := (← tableRef.get).closed[Key.mk e]? then return i
+    if let some i := (← Host.getTable).closed[Key.mk e]? then return i
   else
     if let some i := (← get).memo[Key.mk e]? then return i
   let i ← match e with
     | .bvar i => add (.bvar i)
     | .fvar f =>
       let some i := (← get).fvars.findIdx? (· == f)
-        | throwError "the variable {mkFVar f} is not in the formula's scope"
+        | Fails.fail s!"the variable {mkFVar f} is not in the formula's scope"
       add (.fvar i)
-    | .mvar m =>
-      if !(← get).typedHoles then return ← add (.hole (nameToString m.name))
-      let n ← match (← get).holeNames[m]? with
+    | .mvar v =>
+      if !(← get).typedHoles then return ← add (.hole (nameToString v.name))
+      let n ← match (← get).holeNames[v]? with
         | some n => pure n
         | none =>
           -- The type first, so that a hole's type mentions only holes
           -- before it; the name is taken once the type's holes have theirs.
-          let t ← term (← instantiateMVars (← m.getType))
+          let t ← term (← Host.instantiate (← Host.mvarType v))
           let n := s!"?{(← get).holes.size}"
-          modify fun l => { l with holes := l.holes.push (n, t), holeNames := l.holeNames.insert m n }
+          modify fun l => { l with holes := l.holes.push (n, t), holeNames := l.holeNames.insert v n }
           pure n
       add (.hole n)
     | .sort l => do add (.sort (← level l))
@@ -176,36 +255,36 @@ partial def term (e : Expr) : InternM Nat := do
     | .lit (.strVal s) => add (.strLit s)
     | .mdata _ e => term e
     | .proj s i e => do add (.proj (nameToString s) i (← term e))
-  if closed then tableRef.modify fun t => { t with closed := t.closed.insert ⟨e⟩ i }
+  if closed then
+    let t ← Host.getTable
+    Host.setTable { t with closed := t.closed.insert ⟨e⟩ i }
   else modify fun l => { l with memo := l.memo.insert ⟨e⟩ i }
   return i
 
 /-- The local context as the formula's scope: each declaration that is not
 an implementation detail, outermost first, its type and value over the
 variables before it. -/
-def scope : InternM (Array Binder) := do
+def scope : InternM m (Array Binder) := do
   let mut out := #[]
-  for d in ← getLCtx do
-    if d.isImplementationDetail then continue
+  for d in ← Host.locals do
     let type ← term d.type
-    let value ← match d.value? with
+    let value ← match d.value with
       | some v => some <$> term v
       | none => pure none
-    out := out.push { name := binderName d.userName, type, bi := binderInfo d.binderInfo, value }
+    out := out.push { name := binderName d.name, type, bi := binderInfo d.bi, value }
     modify fun l => { l with fvars := l.fvars.push d.fvarId }
   return out
 
 /-- A closed statement: its term, over its universe parameters. -/
-def statement (levelParams : List Name) (type : Expr) : MetaM (Nat × Array String) := do
+def statement (levelParams : List Name) (type : Expr) : m (Nat × Array String) := do
   let (i, _) ← (term type).run {}
   return (i, levelParams.toArray.map nameToString)
 
-/-- Record a formula read back, in the local context it was read in; a
-formula whose terms cannot be interned (a variable outside the scope) is
-not recorded, and the reason is returned. -/
+/-- A formula's record, in the local context it was read in: its terms
+interned, with the scope and the holes they leave open. -/
 def formula (tex : String) (explicit : Nat) (verdict : String) (part normalised : Expr)
-    (denotation : Option Expr) (agrees : Bool) (skeleton : Option Expr := none) : MetaM (Except String Unit) := do
-  let act : InternM Formula := do
+    (denotation : Option Expr) (agrees : Bool) (skeleton : Option Expr := none) : m Formula := do
+  let act : InternM m Formula := do
     let scope ← scope
     let part ← term part
     let normalised ← term normalised
@@ -222,8 +301,15 @@ def formula (tex : String) (explicit : Nat) (verdict : String) (part normalised 
     let l ← get
     return { tex, explicit, verdict, scope, levelHoles := l.levelHoles, holes := l.holes,
              part, normalised, denotation, skeleton, agrees }
+  act.run' {}
+
+/-- Record a formula read back, in Lean's host: a formula whose terms cannot
+be interned (a variable outside the scope) is not recorded, and the reason
+is returned. -/
+def record (tex : String) (explicit : Nat) (verdict : String) (part normalised : Expr)
+    (denotation : Option Expr) (agrees : Bool) (skeleton : Option Expr := none) : MetaM (Except String Unit) := do
   try
-    let f ← act.run' {}
+    let f ← formula tex explicit verdict part normalised denotation agrees skeleton
     pendingRef.modify (·.push f)
     return .ok ()
   catch e => return .error s!"the terms of ${tex}$ could not be recorded: {← e.toMessageData.toString}"

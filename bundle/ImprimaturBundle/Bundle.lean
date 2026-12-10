@@ -226,6 +226,33 @@ structure Formula where
   agrees : Bool := false
   deriving DecidableEq, Repr, Inhabited
 
+/-- A judgement the extractor asked of Lean while it rendered, recorded for
+the replay (docs/verified-extraction.md, phase F): its kind (`prop`,
+`type`, `defeq`, `sortkey`, `proof`, `instantiate`, `denote`, `typed`,
+`agrees`, `holes`, `mvartype`, `print`, `matcher`, and the metadata kinds),
+the variables in scope when it was asked, its arguments (terms over that
+scope, and strings), and Lean's answer, with any term in it as an index.
+A pure host answers the same question from this record. -/
+structure Judgement where
+  /-- the kind -/
+  kind : String
+  /-- the variables in scope, outermost first -/
+  scope : Array Binder := #[]
+  /-- the term arguments -/
+  args : Array Nat := #[]
+  /-- the string arguments -/
+  texts : Array String := #[]
+  /-- the holes the arguments and the answer leave open, each with its type -/
+  holes : Array (String × Nat) := #[]
+  /-- the universe holes left open -/
+  levelHoles : Array String := #[]
+  /-- the answer -/
+  answer : Lean.Json
+  deriving Inhabited
+
+instance : Repr Judgement where
+  reprPrec g _ := s!"\{ kind := {repr g.kind}, args := {repr g.args}, texts := {repr g.texts}, answer := {g.answer.compress} }"
+
 /-- A name as the file writes it: its components joined by `.`, a numeric
 component as its digits, and a string component wrapped in `«»` when it
 is empty, all digits, or has a `.` or a `«` in it, so that `nameOfString`
@@ -349,6 +376,9 @@ structure Bundle (σ π : Type) where
   checker : Option Checker := none
   /-- the table of terms the entries' statements and formulas refer to -/
   terms : Array Node := #[]
+  /-- the judgements Lean answered while the entries were rendered, when
+  the export recorded them (`--judgements`), for the replay -/
+  judgements : Array Judgement := #[]
   deriving Repr
 
 /-- Whether `tool` accepted the development the bundle is about. -/
@@ -603,6 +633,20 @@ def Formula.toJson (f : Formula) : Json :=
     opt "skeleton" (f.skeleton.map Lean.toJson) ++
     [("agrees", .bool f.agrees)]
 
+/-- The JSON of a judgement's record. -/
+def Judgement.toJson (g : Judgement) : Json :=
+  Json.mkObj <|
+    [("kind", .str g.kind)] ++
+    (if g.scope.isEmpty then [] else [("scope", .arr (g.scope.map fun b =>
+      .arr (#[.str b.name, Lean.toJson b.type, .str b.bi] ++
+        (match b.value with | some v => #[Lean.toJson v] | none => #[]))))]) ++
+    (if g.args.isEmpty then [] else [("args", .arr (g.args.map Lean.toJson))]) ++
+    (if g.texts.isEmpty then [] else [("texts", strs g.texts)]) ++
+    (if g.levelHoles.isEmpty then [] else [("level_holes", strs g.levelHoles)]) ++
+    (if g.holes.isEmpty then [] else [("holes", .arr (g.holes.map fun (n, t) =>
+      .arr #[.str n, Lean.toJson t]))]) ++
+    [("answer", g.answer)]
+
 /-- The JSON of an entry. -/
 def Entry.toJson (e : Entry (Image TeX) Verdict) : Json :=
   let i := e.statement
@@ -647,7 +691,8 @@ def Bundle.toJson (b : Bundle (Image TeX) Verdict) : Json :=
       opt "lean" (b.producer.lean.map .str) ++ opt "project" (b.producer.project.map .str))] ++
     opt "checker" (b.checker.map Checker.toJson) ++
     [("entries", Json.mkObj (b.entries.toList.map fun (k, e) => (k, e.toJson)))] ++
-    (if b.terms.isEmpty then [] else [("terms", .arr (b.terms.map Node.toJson))])
+    (if b.terms.isEmpty then [] else [("terms", .arr (b.terms.map Node.toJson))]) ++
+    (if b.judgements.isEmpty then [] else [("judgements", .arr (b.judgements.map Judgement.toJson))])
 
 /-- JSON as the file holds it: deterministic, and the same on every
 toolchain. -/
@@ -753,12 +798,9 @@ def Node.ofJson (where_ : String) (j : Json) : Except String Node := do
   | "p" => arity 4; return .proj (← text 1) (← nat 2) (← nat 3)
   | _ => throw s!"{where_}: unknown tag {repr tag}"
 
-/-- A formula's record read from its JSON. -/
-def Formula.ofJson (where_ : String) (j : Json) : Except String Formula := do
-  let tex ← str s!"{where_}.tex" (← field where_ j "tex")
-  let explicit ← (optional j "explicit" (natOf s!"{where_}.explicit")).map (·.getD 0)
-  let verdict ← str s!"{where_}.verdict" (← field where_ j "verdict")
-  let scope ← (optional j "scope" fun v => do
+/-- A record's scope read from its JSON. -/
+private def scopeOf (where_ : String) (j : Json) : Except String (Array Binder) :=
+  (optional j "scope" fun v => do
     let .ok bs := v.getArr? | throw s!"{where_}.scope must be an array"
     bs.mapIdxM fun i b => do
       let w := s!"{where_}.scope[{i}]"
@@ -771,14 +813,25 @@ def Formula.ofJson (where_ : String) (j : Json) : Except String Formula := do
         | some x => some <$> natOf s!"{w}[3]" x
         | none => pure none
       pure { name, type, bi, value : Binder }).map (·.getD #[])
-  let levelHoles ← (optional j "level_holes" (strsOf s!"{where_}.level_holes")).map (·.getD #[])
-  let holes ← (optional j "holes" fun v => do
+
+/-- A record's holes read from its JSON. -/
+private def holesOf (where_ : String) (j : Json) : Except String (Array (String × Nat)) :=
+  (optional j "holes" fun v => do
     let .ok hs := v.getArr? | throw s!"{where_}.holes must be an array"
     hs.mapIdxM fun i h => do
       let w := s!"{where_}.holes[{i}]"
       let .ok xs := h.getArr? | throw s!"{w} must be an array"
       unless xs.size == 2 do throw s!"{w} must have 2 elements"
       pure (← str s!"{w}[0]" xs[0]!, ← natOf s!"{w}[1]" xs[1]!)).map (·.getD #[])
+
+/-- A formula's record read from its JSON. -/
+def Formula.ofJson (where_ : String) (j : Json) : Except String Formula := do
+  let tex ← str s!"{where_}.tex" (← field where_ j "tex")
+  let explicit ← (optional j "explicit" (natOf s!"{where_}.explicit")).map (·.getD 0)
+  let verdict ← str s!"{where_}.verdict" (← field where_ j "verdict")
+  let scope ← scopeOf where_ j
+  let levelHoles ← (optional j "level_holes" (strsOf s!"{where_}.level_holes")).map (·.getD #[])
+  let holes ← holesOf where_ j
   let part ← natOf s!"{where_}.part" (← field where_ j "part")
   let normalised ← natOf s!"{where_}.normalised" (← field where_ j "normalised")
   let denotation ← optional j "denotation" (natOf s!"{where_}.denotation")
@@ -787,6 +840,19 @@ def Formula.ofJson (where_ : String) (j : Json) : Except String Formula := do
     | .ok b => pure b
     | .error _ => throw s!"{where_}.agrees must be a boolean").map (·.getD false)
   return { tex, explicit, verdict, scope, levelHoles, holes, part, normalised, denotation, skeleton, agrees }
+
+/-- A judgement's record read from its JSON. -/
+def Judgement.ofJson (where_ : String) (j : Json) : Except String Judgement := do
+  let kind ← str s!"{where_}.kind" (← field where_ j "kind")
+  let scope ← scopeOf where_ j
+  let args ← (optional j "args" fun v => do
+    let .ok xs := v.getArr? | throw s!"{where_}.args must be an array"
+    xs.mapIdxM fun i x => natOf s!"{where_}.args[{i}]" x).map (·.getD #[])
+  let texts ← (optional j "texts" (strsOf s!"{where_}.texts")).map (·.getD #[])
+  let levelHoles ← (optional j "level_holes" (strsOf s!"{where_}.level_holes")).map (·.getD #[])
+  let holes ← holesOf where_ j
+  let answer ← field where_ j "answer"
+  return { kind, scope, args, texts, holes, levelHoles, answer }
 
 private def hashOf (where_ : String) (j : Json) : Except String Hash :=
   match j.getStr? with
@@ -877,6 +943,9 @@ def Bundle.parse (text : String) : Except String (Bundle (Image TeX) Verdict) :=
   let terms ← (optional j "terms" fun v => do
     let .ok ns := v.getArr? | throw "terms must be an array"
     ns.mapIdxM fun i n => Node.ofJson s!"terms[{i}]" n).map (·.getD #[])
-  return { producer, entries := entries.qsort (·.1 < ·.1), checker, terms }
+  let judgements ← (optional j "judgements" fun v => do
+    let .ok gs := v.getArr? | throw "judgements must be an array"
+    gs.mapIdxM fun i g => Judgement.ofJson s!"judgements[{i}]" g).map (·.getD #[])
+  return { producer, entries := entries.qsort (·.1 < ·.1), checker, terms, judgements }
 
 end Imprimatur
