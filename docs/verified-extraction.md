@@ -696,6 +696,26 @@ above, with what it found:
   alone: the model always read it back, and the extractor now does. The
   goldens change in those two ways and in the order of the math view's
   records.
+- **The pure host, and isolation (step 4, second part).** The replay's
+  host is pure, `ReaderT Env (ExceptT String (StateM State))`, and running
+  it a function (`Replay.run : Env → State → ReplayM α → Except String α ×
+  State`); the `EIO` host with reference cells is gone, and `imprimatur
+  replay` runs over the pure one (uktax: 61 views, 0 differ). Its state is
+  a world (locals, fresh names, the holes' types, the table) and logs (the
+  rules used, the problems, the atoms and the binders opened as slots, the
+  formula records, the index's events, the questions missing, the
+  failures). The adequacy theorem needs a part's printing to be a function
+  of the part, which a run in whatever state the view reached is not, so
+  the host has one operation more: `isolated x` runs `x` in the record's
+  own world (no locals, the bundle's table; `Env.world₀`) from empty logs,
+  restores the world and appends `x`'s logs to the earlier ones. `printPart`
+  and the gatherers (`proseParts`, `mathParts`, `ruleParts`, the math
+  view's parts) run isolated; in Lean's host `isolated x = x`. What
+  `isolated` returns and logs is, by its definition, `Replay.run env
+  (initial env) x` up to the logs' concatenation, which is the lemma the
+  model's `ofEnv` and `ofRules` rest on: `(parts).mapM printPart` from any
+  state is `parts.map (print env)` with the problems concatenated, by
+  induction on the parts.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

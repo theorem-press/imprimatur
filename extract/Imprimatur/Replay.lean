@@ -17,6 +17,17 @@ under the local context and the arguments interned in the bundle's own
 table of terms, so that the question is spelt the same in both runs. A
 question not on record is an error, reported.
 
+The host is pure: `ReplayM := ReaderT Env (ExceptT String (StateM State))`,
+with no `IO` anywhere, the state kept through a caught failure as Lean's
+is, and running it a function (`Replay.run`). Its state is a *world* (the
+locals, the fresh names, the holes' types, the table) and *logs* (what the
+renderer writes: the rules used, the problems, a formula's atoms, the
+records, the index's events); `isolated` runs a computation in the record's
+own world from empty logs and appends what it logged, so that a part's
+printing and a view's gathering are functions of the record and the part
+alone, which the model of the extractor (`model/`, phase F) takes them as
+and proves things of by unfolding.
+
 Rendering over this host is a function of the development's constants
 (`Gather.Env`), the notation rules, and the recorded judgements: the
 replay (`imprimatur-export --replay`) renders every entry's views again
@@ -41,23 +52,30 @@ structure Local where
   bi : BinderInfo
   deriving Inhabited
 
-/-- What the replay reads: the record. -/
-structure Env where
-  /-- The judgements, by the question as `Judgements.record` spelt it. -/
-  judgements : Std.HashMap String Judgement
-  /-- The bundle's table of terms, which the judgements' terms index. -/
-  terms : Array Node
-
-/-- The replay's state. -/
-structure State where
+/-- The world a computation runs in: Lean's state, as far as the host keeps
+one. `isolated` resets it to the record's own. -/
+structure World where
   /-- The local context, outermost first. -/
   locals : Array Local := #[]
   /-- A counter for fresh names. -/
   fresh : Nat := 0
   /-- The types of the holes decoded from the record. -/
   holeTypes : Std.HashMap MVarId Expr := {}
-  /-- The table of terms: the bundle's, and what the replay interns after it. -/
-  table : Record.Table
+  /-- The table of terms: the bundle's, and what is interned after it. -/
+  table : Record.Table := {}
+  deriving Inhabited
+
+/-- What the renderer logs, append-only; `isolated` appends what an inner
+run logged to what was logged before. -/
+structure Logs where
+  /-- The rules used (the context's `used` cell). -/
+  used : Array String := #[]
+  /-- The problems the validator found (the context's `problems` cell). -/
+  problems : Array String := #[]
+  /-- The cells of a formula's atoms, by slot. -/
+  atoms : Array (Array Atom) := #[]
+  /-- The cells of binders a matcher opened, by slot. -/
+  opened : Array (Array (FVarId × Name × Expr)) := #[]
   /-- The formulas recorded since the last take. -/
   formulas : Array Formula := #[]
   /-- The events for the views that index the document. -/
@@ -69,34 +87,58 @@ structure State where
   failures : Array String := #[]
   deriving Inhabited
 
-/-- The replay's monad: the record read, the state in a reference (so that
-a failure caught leaves what was done, as Lean's state does), and failure.
-The cells the renderer keeps its logs in are references too; nothing else
-of Lean is used. -/
-abbrev ReplayM := ReaderT Env (StateRefT State (EIO String))
+/-- One array after another, each entry once. -/
+def appendOnce (a b : Array String) : Array String :=
+  b.foldl (fun a x => if a.contains x then a else a.push x) a
+
+/-- The logs of an inner run, after the outer's. -/
+def Logs.append (l l' : Logs) : Logs :=
+  { used := l.used ++ l'.used, problems := l.problems ++ l'.problems, atoms := l.atoms ++ l'.atoms,
+    opened := l.opened ++ l'.opened, formulas := l.formulas ++ l'.formulas, events := l.events ++ l'.events,
+    missing := appendOnce l.missing l'.missing, failures := appendOnce l.failures l'.failures }
+
+/-- What the replay reads: the record, and the world a computation is
+isolated in. -/
+structure Env where
+  /-- The judgements, by the question as `Judgements.record` spelt it. -/
+  judgements : Std.HashMap String Judgement
+  /-- The bundle's table of terms, which the judgements' terms index. -/
+  terms : Array Node
+  /-- The record's own world: no locals, the bundle's table. -/
+  world₀ : World
+
+/-- The replay's state. -/
+structure State where
+  /-- The world. -/
+  world : World := {}
+  /-- The logs. -/
+  logs : Logs := {}
+  deriving Inhabited
+
+/-- The replay's monad. -/
+abbrev ReplayM := ReaderT Env (ExceptT String (StateM State))
 
 /-- Fail. -/
 def fail {α : Type} (msg : String) : ReplayM α := throw msg
 
 /-- A fresh name. -/
 def freshName (pre : String) : ReplayM Name := do
-  let n := (← get).fresh
-  modify fun s => { s with fresh := n + 1 }
+  let n := (← get).world.fresh
+  modify fun s => { s with world.fresh := n + 1 }
   return Name.num (Name.mkSimple pre) n
 
-/-- The table, as interning reads it. -/
 instance : Record.Host ReplayM where
   instantiate e := pure e
   mvarType v := do
-    let some t := (← get).holeTypes[v]? | fail s!"the hole {mkMVar v} has no recorded type"
+    let some t := (← get).world.holeTypes[v]? | fail s!"the hole {mkMVar v} has no recorded type"
     return t
-  locals := do return (← get).locals.map fun l => { fvarId := l.fvarId, name := l.name, type := l.type, bi := l.bi }
-  getTable := do return (← get).table
-  setTable t := modify fun s => { s with table := t }
+  locals := do return (← get).world.locals.map fun l => { fvarId := l.fvarId, name := l.name, type := l.type, bi := l.bi }
+  getTable := do return (← get).world.table
+  setTable t := modify fun s => { s with world.table := t }
 
 instance : Record.Fails ReplayM := ⟨fail⟩
 
-/-! ## Decoding the record -/
+/-! ## The record, decoded -/
 
 /-- A decoding's scope: the variables of the judgement's scope, and the holes
 named so far. -/
@@ -113,22 +155,27 @@ def node (i : Nat) : ReplayM Node := do
   let some n := (← read).terms[i]? | fail s!"term {i} is not in the bundle's table"
   return n
 
-/-- A universe level from the table. -/
-partial def level (sc : Scope) (i : Nat) : ReplayM Level := do
+/-- A universe level from the table . -/
+def level (sc : Scope) (i : Nat) (fuel : Nat := Gather.maxFuel) : ReplayM Level :=
+  match fuel with
+  | 0 => fail "a universe level deeper than the fuel"
+  | fuel + 1 => do
   match ← node i with
   | .lzero => pure .zero
-  | .lsucc l => .succ <$> level sc l
-  | .lmax a b => return .max (← level sc a) (← level sc b)
-  | .limax a b => return .imax (← level sc a) (← level sc b)
+  | .lsucc l => .succ <$> level sc l fuel
+  | .lmax a b => return .max (← level sc a fuel) (← level sc b fuel)
+  | .limax a b => return .imax (← level sc a fuel) (← level sc b fuel)
   | .lparam n => pure (.param (nameOfString n))
   | .lhole n =>
     let some l := sc.levelHoles[n]? | fail s!"the universe hole {n} is not declared"
     pure l
   | _ => fail s!"term {i} is not a universe level"
 
-/-- A term from the table, in a scope: the record's variables and holes are
-the replay's. -/
-partial def term (sc : Scope) (i : Nat) : ReplayM Expr := do
+/-- A term from the table, in a scope . -/
+def term (sc : Scope) (i : Nat) (fuel : Nat := Gather.maxFuel) : ReplayM Expr :=
+  match fuel with
+  | 0 => fail "a term deeper than the fuel"
+  | fuel + 1 => do
   match ← node i with
   | .bvar k => pure (.bvar k)
   | .fvar k =>
@@ -139,40 +186,35 @@ partial def term (sc : Scope) (i : Nat) : ReplayM Expr := do
     | some h => pure h
     | none => pure (.mvar ⟨nameOfString n⟩)
   | .sort l => .sort <$> level sc l
-  | .const n ls => return .const (nameOfString n) (← ls.toList.mapM (level sc))
-  | .app f a => return .app (← term sc f) (← term sc a)
-  | .lam x bi t b => return .lam (nameOfString x) (← term sc t) (← term sc b) (Record.binderInfoOf bi)
-  | .pi x bi t b => return .forallE (nameOfString x) (← term sc t) (← term sc b) (Record.binderInfoOf bi)
-  | .letE x t v b nonDep => return .letE (nameOfString x) (← term sc t) (← term sc v) (← term sc b) nonDep
+  | .const n ls => return .const (nameOfString n) (← ls.toList.mapM (level sc ·))
+  | .app f a => return .app (← term sc f fuel) (← term sc a fuel)
+  | .lam x bi t b => return .lam (nameOfString x) (← term sc t fuel) (← term sc b fuel) (Record.binderInfoOf bi)
+  | .pi x bi t b => return .forallE (nameOfString x) (← term sc t fuel) (← term sc b fuel) (Record.binderInfoOf bi)
+  | .letE x t v b nonDep =>
+    return .letE (nameOfString x) (← term sc t fuel) (← term sc v fuel) (← term sc b fuel) nonDep
   | .natLit n => pure (.lit (.natVal n))
   | .strLit s => pure (.lit (.strVal s))
-  | .proj s k e => return .proj (nameOfString s) k (← term sc e)
+  | .proj s k e => return .proj (nameOfString s) k (← term sc e fuel)
   | _ => fail s!"term {i} is a universe level, not a term"
 
-/-- The scope of a judgement's answer: the variables are the local context,
-the holes those of the question's arguments, named as the replay named
-them (`Record.Local.holeNames`), and those of the answer, made fresh with
-the types the record gives them. -/
+/-- The scope of a judgement's answer . -/
 def answerScope (g : Judgement) (l : Record.Local) : ReplayM Scope := do
-  let fvars := (← get).locals.map fun v => mkFVar v.fvarId
+  let fvars := (← get).world.locals.map fun v => mkFVar v.fvarId
   let mut sc : Scope := { fvars }
   for (v, n) in l.holeNames.toList do sc := { sc with holes := sc.holes.insert n (mkMVar v) }
   for (v, n) in l.levelHoleNames.toList do sc := { sc with levelHoles := sc.levelHoles.insert n (.mvar v) }
   for n in g.levelHoles do
     unless sc.levelHoles.contains n do
-      sc := { sc with levelHoles := sc.levelHoles.insert n (.mvar ⟨← freshName "replay.u"⟩) }
+      sc := { sc with levelHoles := sc.levelHoles.insert n (.mvar ⟨← freshName "pure.u"⟩) }
   for (n, t) in g.holes do
     unless sc.holes.contains n do
       let ty ← term sc t
-      let v : MVarId := ⟨← freshName "replay"⟩
-      modify fun s => { s with holeTypes := s.holeTypes.insert v ty }
+      let v : MVarId := ⟨← freshName "pure"⟩
+      modify fun s => { s with world.holeTypes := s.world.holeTypes.insert v ty }
       sc := { sc with holes := sc.holes.insert n (mkMVar v) }
   return sc
 
-/-! ## Asking the record -/
-
-/-- The question, spelt as `Judgements.record` spells it: the kind, the
-string arguments, the term arguments interned, and the local context. -/
+/-- The question, spelt as the record spells it . -/
 def question (kind : String) (args : Array Expr) (texts : Array String) :
     ReplayM (String × Record.Local) := do
   let act : Record.InternM ReplayM String := do
@@ -190,11 +232,7 @@ def ask {α : Type} (kind : String) (args : Array Expr) (texts : Array String)
   match (← read).judgements[key]? with
   | some g => dec (← answerScope g l) g.answer
   | none =>
-    modify fun s => { s with missing := if s.missing.contains key then s.missing else s.missing.push key }
-    -- IMPRIMATUR_REPLAY_DEBUG=1 prints the question as the replay asked it.
-    if (← (IO.getEnv "IMPRIMATUR_REPLAY_DEBUG" : BaseIO _)) == some "1" then
-      let locals := (← get).locals.map fun l => s!"{l.name} : {l.type}"
-      discard <| (IO.eprintln s!"replay: no judgement for {kind} {texts}\n  args {args}\n  locals {locals}" : IO Unit).toBaseIO
+    modify fun s => { s with logs.missing := appendOnce s.logs.missing #[key] }
     fail s!"no judgement on record for {kind} {texts}"
 
 /-- A term, from its index. -/
@@ -213,13 +251,15 @@ def decStr (_ : Scope) (j : Json) : ReplayM String := do
   return s
 
 /-- `null` as `none`. -/
-def decOpt {α : Type} (dec : Scope → Json → ReplayM α) (sc : Scope) (j : Json) : ReplayM (Option α) :=
+def decOpt {α : Type} (dec : Scope → Json → ReplayM α) (sc : Scope) (j : Json) :
+    ReplayM (Option α) :=
   match j with
   | .null => pure none
   | j => some <$> dec sc j
 
 /-- An array. -/
-def decArr {α : Type} (dec : Scope → Json → ReplayM α) (sc : Scope) (j : Json) : ReplayM (Array α) := do
+def decArr {α : Type} (dec : Scope → Json → ReplayM α) (sc : Scope) (j : Json) :
+    ReplayM (Array α) := do
   let .ok xs := j.getArr? | fail "the answer is not an array"
   xs.mapM (dec sc)
 
@@ -235,51 +275,83 @@ def decMVar (sc : Scope) (j : Json) : ReplayM MVarId := do
 
 /-! ## The host -/
 
-/-- A cell: a reference. -/
-def cell {α : Type} (a : α) : ReplayM (Cell ReplayM α) := do
-  let r ← (IO.mkRef a : BaseIO _)
-  return { get := (r.get : BaseIO α), modify := fun f => (r.modify f : BaseIO Unit) }
+/-- The cell of the rules used: the logs' `used`. -/
+def usedCell : Cell ReplayM (Array String) :=
+  { get := do return (← get).logs.used, modify := fun f => modify fun s => { s with logs.used := f s.logs.used } }
+
+/-- The cell of the problems found: the logs' `problems`. -/
+def problemsCell : Cell ReplayM (Array String) :=
+  { get := do return (← get).logs.problems,
+    modify := fun f => modify fun s => { s with logs.problems := f s.logs.problems } }
+
+/-- A fresh cell of atoms: a slot of the logs. -/
+def atomCell : ReplayM (Cell ReplayM (Array Atom)) := do
+  let i := (← get).logs.atoms.size
+  modify fun s => { s with logs.atoms := s.logs.atoms.push #[] }
+  return { get := do return ((← get).logs.atoms[i]?).getD #[],
+           modify := fun f => modify fun s => { s with logs.atoms := s.logs.atoms.modify i f } }
+
+/-- A fresh cell of binders opened: a slot of the logs. -/
+def openedCell : ReplayM (Cell ReplayM (Array (FVarId × Name × Expr))) := do
+  let i := (← get).logs.opened.size
+  modify fun s => { s with logs.opened := s.logs.opened.push #[] }
+  return { get := do return ((← get).logs.opened[i]?).getD #[],
+           modify := fun f => modify fun s => { s with logs.opened := s.logs.opened.modify i f } }
+
+/-- Run `x` in the record's own world from empty logs; then the world is as
+it was and the logs are the earlier ones with `x`'s after them. What `x`
+returns and logs is a function of the record and `x` alone. -/
+def isolated {α : Type} (x : ReplayM α) : ReplayM α := do
+  let s ← get
+  set ({ world := (← read).world₀ } : State)
+  let r : Except String α ← tryCatch (.ok <$> x) (fun e => pure (.error e))
+  let s' ← get
+  set ({ world := s.world, logs := s.logs.append s'.logs } : State)
+  match r with
+  | .ok a => pure a
+  | .error e => throw e
 
 /-- Open a local and continue under it; the local context is restored after. -/
 def withLocal {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → ReplayM α) : ReplayM α := do
-  let f : FVarId := ⟨← freshName "replay.x"⟩
-  let saved := (← get).locals
-  modify fun s => { s with locals := s.locals.push { fvarId := f, name := n, type := t, bi } }
+  let f : FVarId := ⟨← freshName "pure.x"⟩
+  let saved := (← get).world.locals
+  modify fun s => { s with world.locals := s.world.locals.push { fvarId := f, name := n, type := t, bi } }
   try
     let a ← k (mkFVar f)
-    modify fun s => { s with locals := saved }
+    modify fun s => { s with world.locals := saved }
     return a
   catch e =>
-    modify fun s => { s with locals := saved }
+    modify fun s => { s with world.locals := saved }
     throw e
 
 /-- Rename locals and continue. -/
 def withRenamed {α : Type} (rs : Array (FVarId × Name)) (k : ReplayM α) : ReplayM α := do
-  let saved := (← get).locals
-  modify fun s => { s with locals := s.locals.map fun l => match rs.find? (·.1 == l.fvarId) with
+  let saved := (← get).world.locals
+  modify fun s => { s with world.locals := s.world.locals.map fun l => match rs.find? (·.1 == l.fvarId) with
     | some (_, n) => { l with name := n }
     | none => l }
   try
     let a ← k
-    modify fun s => { s with locals := saved }
+    modify fun s => { s with world.locals := saved }
     return a
   catch e =>
-    modify fun s => { s with locals := saved }
+    modify fun s => { s with world.locals := saved }
     throw e
 
-/-- The replay as the renderer's host. -/
+/-- The replay, as the renderer's host: every judgement a lookup. -/
 instance : Host ReplayM where
-  atomsCell := cell #[]
-  openedCell := cell #[]
+  atomsCell := atomCell
+  openedCell := openedCell
+  isolated := isolated
   withLocal := withLocal
   withRenamed := withRenamed
-  localName? f := do return ((← get).locals.find? (·.fvarId == f)).map (·.name)
-  localType? f := do return ((← get).locals.find? (·.fvarId == f)).map (·.type)
-  localBinderInfo? f := do return ((← get).locals.find? (·.fvarId == f)).map (·.bi)
+  localName? f := do return ((← get).world.locals.find? (·.fvarId == f)).map (·.name)
+  localType? f := do return ((← get).world.locals.find? (·.fvarId == f)).map (·.type)
+  localBinderInfo? f := do return ((← get).world.locals.find? (·.fvarId == f)).map (·.bi)
   instantiate e := ask "instantiate" #[e] #[] decTerm
   attempt x := try some <$> x catch _ => pure none
   guard x := try .ok <$> x catch e => do
-    modify fun s => { s with failures := if s.failures.contains e then s.failures else s.failures.push e }
+    modify fun s => { s with logs.failures := appendOnce s.logs.failures #[e] }
     pure (.error e)
   isProp t := ask "prop" #[t] #[] decBool
   inferType e := ask "type" #[e] #[] decTerm
@@ -313,18 +385,14 @@ instance : Host ReplayM where
   mvarType? h := ask "mvartype" #[mkMVar h] #[] (decOpt decTerm)
   record tex explicit verdict e e' den agreed skeleton := do
     let f ← Record.formula tex explicit verdict e e' den agreed skeleton
-    modify fun s => { s with formulas := s.formulas.push f }
+    modify fun s => { s with logs.formulas := s.logs.formulas.push f }
     return .ok ()
-  event ev := modify fun s => { s with events := s.events.push ev }
+  event ev := modify fun s => { s with logs.events := s.logs.events.push ev }
   now := pure 0
   heartbeats := pure 0
-  -- The debug flags and output are the process's, as in Lean's host, so that
-  -- a replay can be watched as an export is.
-  flag name := do return (← (IO.getEnv name : BaseIO _)) == some "1"
-  eprintln s := discard <| (IO.eprintln s : IO Unit).toBaseIO
-  trace msg := do
-    if (← (IO.getEnv "IMPRIMATUR_DENOTE_TRACE" : BaseIO _)) == some "1" then
-      discard <| (IO.eprintln s!"denote: {← msg}" : IO Unit).toBaseIO
+  flag _ := pure false
+  eprintln _ := pure ()
+  trace _ := pure ()
   checking := pure false
   note _ _ _ _ := pure ()
   timing _ _ _ := pure ()
@@ -342,12 +410,10 @@ instance : Host ReplayM where
     let #[a, b] ← decArr decStr sc j | fail "the type's code is not two strings"
     return (a, b)
   notationConsts := ask "notation-consts" #[] #[] (decArr fun sc j => do return nameOfString (← decStr sc j))
-  events := do return (← get).events
+  events := do return (← get).logs.events
   fail := fail
 
-/-- The synonym equations of a notation variant, from the record
-(`Entry.validatingCtx` records them): each rule's, by the rule's origin
-and template. -/
+/-- The synonym equations of a notation variant, from the record . -/
 def synonyms (rules : Array NotationRule) (variant : Option String) :
     ReplayM (Array (NotationRule × AbstractMVarsResult)) :=
   ask "synonyms" #[] #[variant.getD ""] fun sc j => do
@@ -360,23 +426,35 @@ def synonyms (rules : Array NotationRule) (variant : Option String) :
         | .ok n => pure n
         | .error _ => fail "the equation's hole count is not a number"
       let params ← decArr decStr sc (← decField x "params")
-      -- The holes themselves are not kept: the equation is applied through
-      -- the record, keyed by their number.
       return some (r, { paramNames := params.map nameOfString, mvars := Array.replicate numMVars (mkMVar ⟨.anonymous⟩), expr })
 
 /-- The formulas recorded since the last take. -/
 def takeFormulas : ReplayM (Array Formula) :=
-  modifyGet fun s => (s.formulas, { s with formulas := #[] })
+  modifyGet fun s => (s.logs.formulas, { s with logs.formulas := #[] })
 
-/-- Run the replay over a record, with the bundle's table of terms, from a
-clean state. -/
-def run {α : Type} (terms : Array Node) (judgements : Array Judgement) (x : ReplayM α) :
-    EIO String (α × State) := do
+/-- Start a view's logs: no rules used, no problems, no formulas. -/
+def startView : ReplayM Unit :=
+  modify fun s => { s with logs.used := #[], logs.problems := #[], logs.formulas := #[] }
+
+/-- The record's own world: no locals, the bundle's table of terms. -/
+def worldOf (terms : Array Node) : World := Id.run do
+  let mut table : Record.Table := {}
+  for n in terms do table := (table.add n).1
+  return { table }
+
+/-- The record as the replay reads it. -/
+def envOf (terms : Array Node) (judgements : Array Judgement) : Env := Id.run do
   let mut byKey : Std.HashMap String Judgement := {}
   for g in judgements do
     byKey := byKey.insert (s!"{g.kind}|{g.texts}|{g.args}|{g.scope.map fun b => (b.name, b.type, b.bi, b.value)}") g
-  let mut table : Record.Table := {}
-  for n in terms do table := (table.add n).1
-  (x.run { judgements := byKey, terms }).run { table }
+  return { judgements := byKey, terms, world₀ := worldOf terms }
+
+/-- The state the replay starts from: the record's own world, nothing logged. -/
+def initial (env : Env) : State := { world := env.world₀ }
+
+/-- Run the replay over a record: a function of the record, the state and
+the computation, with the state it ends in. -/
+def run {α : Type} (env : Env) (s : State) (x : ReplayM α) : Except String α × State :=
+  (x.run env).run.run s
 
 end Imprimatur.Replay

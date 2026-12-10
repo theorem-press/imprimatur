@@ -60,8 +60,9 @@ where
         (k (p.e.instantiateRev xs))
   termination_by p.scope.size - i
 
-/-- A part printed, as a document. -/
-def printPart (p : Part) : RenderIn m Doc := withPart p render
+/-- A part printed, as a document: on its own (`Host.isolated`), so that
+the document is a function of the part. -/
+def printPart (p : Part) : RenderIn m Doc := Host.isolated (withPart p render)
 
 /-- A part printed on one line: the text the validator reads back. -/
 def printText (p : Part) : RenderIn m (List Char) := do

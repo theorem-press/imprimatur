@@ -148,7 +148,7 @@ def typedMath (c : ConstantInfo) : RenderIn m (Layout.Math Part) := do
 `Layout.Math`): a theorem's hypotheses and conclusion, a definition's
 arguments and body (its proof arguments, never written, left out, as
 `apply` leaves them), or `name : type`; each a part, to be printed. -/
-def mathParts (c : ConstantInfo) : RenderIn m (Layout.Math Part) := do
+def mathParts (c : ConstantInfo) : RenderIn m (Layout.Math Part) := Host.isolated do
   match c with
   | .thmInfo _ | .axiomInfo _ =>
     statementParts c.type fun _ hyps concl => do
@@ -347,7 +347,7 @@ def mathViewWith (c : ConstantInfo) (width : Nat) (opts : Array (String × Strin
   withReader (fun ctx => if full then { ctx with strip := #[] } else ctx) do
     -- What the view says, as parts; then each printed; then the shared
     -- layout (`Layout.mathLayout`).
-    let parts : RenderIn m (Layout.Math Part) :=
+    let parts : RenderIn m (Layout.Math Part) := Host.isolated <|
       if has "rule" && isThm then
         statementParts c.type fun _ hyps concl => withConventions hyps fun hyps => do
           return .rule (← hyps.toList.mapM fun (_, h) => partOf h) (← partOf concl)
@@ -388,7 +388,7 @@ def conclParts (concl : Expr) (listed : Bool := false) (fuel : Nat := maxFuel) :
 of its sentence, each rendered, and which part each plays. The layout,
 `Layout.proseLayout`, sets them out; `proseView` is the two together. -/
 def proseParts (c : ConstantInfo) (listed : Bool := false) :
-    RenderIn m (Layout.Prose Part (Layout.Math Part)) := do
+    RenderIn m (Layout.Prose Part (Layout.Math Part)) := Host.isolated do
   unless c matches .thmInfo _ | .axiomInfo _ do
     return .define (← mathParts c)
   statementParts c.type fun vars hyps concl => withConventions hyps fun hyps => do

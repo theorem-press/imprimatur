@@ -139,6 +139,11 @@ class Host (m : Type → Type) [Monad m] where
   atomsCell : m (Cell m (Array Atom))
   /-- A fresh cell for the binders a matcher opens. -/
   openedCell : m (Cell m (Array (FVarId × Name × Expr)))
+  /-- Run a computation on its own: in a pure host, in the record's own
+  world from empty logs, its logs appended after, so that what it returns
+  is a function of the record and the computation alone; in Lean, the
+  computation itself. -/
+  isolated {α : Type} : m α → m α
   /-- Open a local of type `t` and continue under it. -/
   withLocal {α : Type} : Name → BinderInfo → Expr → (Expr → m α) → m α
   /-- Rename locals and continue. -/
@@ -385,6 +390,7 @@ directly. -/
 instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
   atomsCell := fun _ => do return Cell.lift (← Host.atomsCell)
   openedCell := fun _ => do return Cell.lift (← Host.openedCell)
+  isolated x := fun c => Host.isolated (x c)
   withLocal n bi t k := fun c => Host.withLocal n bi t fun x => k x c
   withRenamed rs k := fun c => Host.withRenamed rs (k c)
   localName? f := fun _ => Host.localName? f
@@ -2236,6 +2242,7 @@ def encMatcher : Judgements.Enc (Option (Matcher × Array Expr)) := Judgements.e
 instance instHostMetaM : Host MetaM where
   atomsCell := do return Cell.ofRef (← IO.mkRef #[])
   openedCell := do return Cell.ofRef (← IO.mkRef #[])
+  isolated x := x
   withLocal n bi t k := withLocalDecl n bi t k
   withRenamed rs k := do
     let mut lctx ← getLCtx

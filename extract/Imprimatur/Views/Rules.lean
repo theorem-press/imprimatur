@@ -107,7 +107,7 @@ def conventionTeX (tex : String) (name : Name) : String :=
 
 /-- One rule, gathered: its label and mark, its premises and its conclusion
 rendered. -/
-def ruleParts (c : ConstantInfo) (style : Option RulesStyle) : RenderIn m (Layout.Rule Part) := do
+def ruleParts (c : ConstantInfo) (style : Option RulesStyle) : RenderIn m (Layout.Rule Part) := Host.isolated do
   let (label, key) ← ruleLabel c.name style
   let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) c.type
   go parts parts.binders.toList #[] #[] #[] fun premises concl overrides => do

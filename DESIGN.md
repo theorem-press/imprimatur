@@ -1563,9 +1563,17 @@ lemmas, whether a definition is recursive, a head unfolded once, whether
 a type ends in `Prop`, a rule's signature, a type as Lean prints it, the
 constants a notation file declares, the index's events), and a view's
 error is the host's `fail`. The `lean` view, which is Lean's own text, is
-`MetaM`. A model of the extractor renders over a pure host whose
-judgements are its parameters, whose metadata is data, and whose cells
-are its state (docs/verified-extraction.md, phase F).
+`MetaM`. The host that answers from the record (`Imprimatur.Replay`, the
+replay's and the model's) is pure, a reader of the record over a state
+monad with failure: its state is a world (locals, fresh names, the holes'
+types, the table) and logs (the cells' contents, the records, the events),
+and running it is a function. One operation of the host, `isolated`, runs
+a computation on its own, in the record's own world from empty logs, its
+logs appended after; a part's printing and a view's gathering run
+isolated, so that over the pure host each is a function of the record and
+its argument, which the model of the extractor takes them as. In Lean's
+host `isolated` is the computation itself (docs/verified-extraction.md,
+phase F).
 
 **The skeleton of a reading.** Before Lean elaborates it, a reading
 denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at

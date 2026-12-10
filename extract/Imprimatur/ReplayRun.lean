@@ -11,7 +11,7 @@ import Imprimatur.Views.Display
 # Replaying a bundle
 
 `imprimatur-export --replay bundle.json` renders every entry of a bundle
-again over the host that answers from the record (`Imprimatur.Replay`),
+again over the pure host that answers from the record (`Imprimatur.Replay`),
 with the development's constants and the notation rules as the export had
 them, and requires each view's text, its verdicts and its formula records
 to come out as the bundle has them (docs/verified-extraction.md, phase F).
@@ -27,8 +27,8 @@ open Lean Meta Render
 /-- The replay's context from Lean's: the data as it is, the cells the
 replay's own. The scope and the atoms are a rendering's, empty at the
 start; the synonym equations come from the record. -/
-def ctxOf (c : Ctx MetaM) (used : Cell ReplayM (Array String)) : Ctx ReplayM :=
-  { rules := c.rules, metavars := c.metavars, variant := c.variant, strip := c.strip, used,
+def ctxOf (c : Ctx MetaM) : Ctx ReplayM :=
+  { rules := c.rules, metavars := c.metavars, variant := c.variant, strip := c.strip, used := usedCell,
     rawVars := c.rawVars, callVars := c.callVars, subscriptVars := c.subscriptVars, casesMatch := c.casesMatch,
     listLiterals := c.listLiterals, grammarLists := c.grammarLists, links := c.links,
     variableTypes := c.variableTypes, packLinks := c.packLinks, document := c.document, key := c.key,
@@ -52,18 +52,15 @@ over Lean's: the formulas read back when the settings say so, with the
 grammar and the synonym equations in the context. -/
 def runView (s : Settings) (base : Ctx MetaM) (variant : Option String) (view : String)
     (act : Ctx ReplayM → ReplayM String) : ReplayM Rendered := do
-  let used ← cell #[]
-  let problems ← cell #[]
-  let mut ctx := ctxOf { base with variant, view } used
+  startView
+  let problems := problemsCell
+  let mut ctx := ctxOf { base with variant, view }
   if s.validate then
     let g := Validate.notationGrammar ctx.rules variant ctx.callVars ctx.subscriptVars ctx.casesMatch
       ctx.listLiterals
     let eqs ← synonyms ctx.rules variant
-    if (← (IO.getEnv "IMPRIMATUR_REPLAY_DEBUG" : BaseIO _)) == some "1" then
-      discard <| (IO.eprintln s!"replay: {view}: {eqs.size} synonym equations of {ctx.rules.size} rules" : IO Unit).toBaseIO
     ctx := { ctx with problems := some problems, grammar := some g, synonyms := eqs,
                       synonymTemplates := Synonyms.synonymTemplates ctx.rules variant g }
-  discard <| takeFormulas
   let result ← try .ok <$> act ctx catch e => pure (.error e)
   return { result, problems := ← problems.get, formulas := ← takeFormulas }
 
@@ -188,9 +185,10 @@ def replayBundle (env : Environment) (b : Bundle (Image TeX) Verdict) (settings 
                     s!"formula {i} (${formulas[i]!.tex}$){String.join diffs}"
                   | none => s!"{formulas.size} recorded, {got.formulas.size} replayed"
                 r := { r with problems := r.problems.push s!"{at_}: the formula records differ at {where_}" }
-    return { r with missing := (← get).missing, failures := (← get).failures }
-  match ← (Replay.run b.terms b.judgements replay).toBaseIO with
-  | .ok (r, _) => return r
+    return { r with missing := (← get).logs.missing, failures := (← get).logs.failures }
+  let env := envOf b.terms b.judgements
+  match (Replay.run env (initial env) replay).1 with
+  | .ok r => return r
   | .error e => return { problems := #[s!"the replay failed: {e}"] }
 
 end Imprimatur.Replay

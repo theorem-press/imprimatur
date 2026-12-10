@@ -5,6 +5,19 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The host that answers from the record (`Imprimatur.Replay`) is pure:
+  `ReaderT Env (ExceptT String (StateM State))`, with no `IO`, so that
+  running it is a function of the record (`Replay.run`). Its state is a
+  world (the locals, the fresh names, the holes' types, the table) and
+  logs (the rules used, the problems, a formula's atoms, the records, the
+  index's events), and the host has one operation more, `isolated`: a
+  computation run in the record's own world from empty logs, its logs
+  appended after. A part's printing and a view's gathering run isolated,
+  so that in the pure host each is a function of the record and its
+  argument alone; in Lean's host `isolated` is the computation itself. The
+  renderer's cells are typed (`atomsCell`, `openedCell`), slots of the
+  logs in the pure host. `imprimatur replay` runs over this host; nothing
+  rendered changes (docs/verified-extraction.md, phase F, step 4).
 - The `math`, `prose` and `rules` views say what a statement shows as parts
   first, then print each (`Views.Part`: a term over the binders the view
   had opened, which printing opens again, with the conventions' renderings
