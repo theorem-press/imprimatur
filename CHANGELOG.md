@@ -14,7 +14,12 @@ All notable changes to imprimatur are recorded here. Versions follow
   of the host (`Render.Cell`); the printer and the matcher move from the
   context's fields to the host; the synonym equations are elaborated once
   per notation (`Imprimatur.Synonyms`) and handed to the renderer as data
-  (`Render.Ctx.synonyms`), as the grammar categories are. Nothing rendered
+  (`Render.Ctx.synonyms`), as the grammar categories are. The views are
+  written over the same host: a docstring, a definition's equation lemmas,
+  a rule's signature, a type as Lean prints it and the like are the host's
+  metadata, the notation module's conventions, styles and labels are the
+  context's data, and a view's error is the host's `fail`; an equation
+  lemma's binders are named over the term's own binders. Nothing rendered
   changes (docs/verified-extraction.md, phase D, the monad).
 - The pattern matcher is a function of its host (`MatchHost`): the
   environment's view, how a binder pattern's local is opened, how a

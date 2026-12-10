@@ -209,6 +209,33 @@ class Host (m : Type → Type) [Monad m] where
   logging : m Bool
   /-- A validation log event (`ValidationLog.event`). -/
   log : List (String × Json) → m Unit
+  -- The development's metadata, which the views ask for: data in a model.
+  /-- A constant's docstring. -/
+  docString? : Name → m (Option String)
+  /-- The types of a definition's equation lemmas (`getEqnsFor?`), which
+  Lean generates on demand. -/
+  eqnTypes? : Name → m (Option (Array Expr))
+  /-- Whether a definition is recursive, or a helper the elaborator
+  generates (`Trust.isRecursive`, `Trust.isAux`). -/
+  auxiliary : Name → m Bool
+  /-- A term with its head definition unfolded once (`Meta.delta?`). -/
+  delta? : Expr → m (Option Expr)
+  /-- Whether a type ends in `Prop`, with definitions unfolded. -/
+  endsInProp : Expr → m Bool
+  /-- A rule's signature (`Pat.signature`): the type its pattern
+  elaborates to, with its universe parameters. -/
+  signature : Pat → m (Option (Expr × Array Name))
+  /-- A type as Lean prints it, as code (`Views.renderLines`) and as one
+  line of text, with the namespaces given stripped and the names given
+  bound. -/
+  typeCode : Array Name → Expr → Array String → m (String × String)
+  /-- The constants a notation file declares (`Compat.notationSources`),
+  which no module holds. -/
+  notationConsts : m (Array Name)
+  /-- The events so far, for the views that index the document (`event`). -/
+  events : m (Array IndexEvent)
+  /-- Fail with a message: a view's error. -/
+  fail {α : Type} : String → m α
 
 /-- What rendering needs: data, and the host's cells for its logs. -/
 structure Ctx (m : Type → Type) where
@@ -301,6 +328,14 @@ structure Ctx (m : Type → Type) where
   /-- The synonym rules' templates read back (`Imprimatur.Synonyms`), for a
   reading that is ill typed as read. -/
   synonymTemplates : Array (NotationRule × Validate.Reading) := #[]
+  /-- The premise conventions (`latex_convention`, DESIGN §7.6). -/
+  conventions : Array PremiseConvention := #[]
+  /-- The styles of the `rules` views (`latex_rules_style`). -/
+  rulesStyles : Array RulesStyle := #[]
+  /-- The rules' labels (`latex_rule_label`). -/
+  ruleLabels : Array (Name × String) := #[]
+  /-- The arguments a category's type is shown applied to (`latex_category T A => "m"`). -/
+  categoryArgs : Array (Name × Array Name) := #[]
   /-- Record each formula read back for the audit (`Imprimatur.Record`). -/
   record : Bool := true
   /-- The grammar of the notation in scope (`Validate.notationGrammar`),
@@ -378,6 +413,16 @@ instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
   timing kind ms fields := fun _ => Host.timing kind ms fields
   logging := fun _ => Host.logging
   log fields := fun _ => Host.log fields
+  docString? n := fun _ => Host.docString? n
+  eqnTypes? n := fun _ => Host.eqnTypes? n
+  auxiliary n := fun _ => Host.auxiliary n
+  delta? e := fun _ => Host.delta? e
+  endsInProp t := fun _ => Host.endsInProp t
+  signature p := fun _ => Host.signature p
+  typeCode strip ty params := fun _ => Host.typeCode strip ty params
+  notationConsts := fun _ => Host.notationConsts
+  events := fun _ => Host.events
+  fail msg := fun _ => Host.fail msg
 
 variable {m : Type → Type} [Monad m] [Host m]
 
@@ -390,6 +435,13 @@ def budgeted {α : Type} (x : RenderIn m α) : RenderIn m (Except String α) := 
 /-- Count a reading, as `ReadCheck.note` does, through the host. -/
 def noteRead (kind : String) (decided : Bool) (against : Bool := false) (what : String := "") : m Unit :=
   Host.note kind decided against what
+
+/-- A constant's declaration, from the environment's view; a view's error
+when there is none. -/
+def constInfo (n : Name) : RenderIn m ConstantInfo := do
+  match (← read).env.find? n with
+  | some ci => return ci
+  | none => Host.fail s!"unknown constant '{n}'"
 
 /-- The environment's view as the renderer has it (`Ctx.env`), with the
 scope's variables' types (`Ctx.scope`). -/
@@ -1988,6 +2040,7 @@ def gatherEnv : MetaM Gather.Env := do
   let lctx ← getLCtx
   return { find? := env.find?,
            fields := fun n => ((getStructureInfo? env n).map (·.fieldNames)).getD #[],
+           isStructure := fun n => isStructure env n,
            fvarType? := fun f => (lctx.find? f).map (·.type),
            reducible := fun n => getReducibilityStatusCore env n matches .reducible }
 
@@ -2072,5 +2125,24 @@ instance instHostMetaM : Host MetaM where
   timing kind ms fields := do if ← Timing.on then Timing.event kind ms fields
   logging := ValidationLog.on
   log fields := ValidationLog.event fields
+  docString? n := do findDocString? (← getEnv) n
+  eqnTypes? n := do
+    let some es ← getEqnsFor? n | return none
+    return some (← es.mapM fun e => do return (← getConstInfo e).type)
+  auxiliary n := do
+    let env ← getEnv
+    return Trust.isRecursive env n || Trust.isAux env n
+  delta? e := Meta.delta? e
+  endsInProp t := forallTelescopeReducing t fun _ body => return body.isProp
+  signature p := p.signature
+  typeCode strip ty levelParams := do
+    let openDecls := strip.toList.map (OpenDecl.simple · [])
+    let fmt ← withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ty)
+    let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
+    let ctx : Views.LeanCtx := { env := ← getEnv, openDecls, bound := Views.boundNames ty levelParams }
+    return (Views.renderLines ctx line "" "", line)
+  notationConsts := do return (← Compat.notationSources.get).map (·.1)
+  events := indexEvents.get
+  fail msg := throwError msg
 
 end Imprimatur.Render

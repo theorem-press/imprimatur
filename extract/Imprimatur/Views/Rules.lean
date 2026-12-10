@@ -57,6 +57,8 @@ namespace Imprimatur.Views
 
 open Lean Meta Render
 
+variable {m : Type → Type} [Monad m] [Host m]
+
 /-- The words of a constructor's name: its last component, split at `_`. -/
 def nameWords (c : Name) : Array String :=
   let last := match c with
@@ -78,17 +80,16 @@ def docLabel? (doc : String) : Option String :=
   else none
 
 /-- A rule's label, and its key (the name without spaces). -/
-def ruleLabel (c : Name) (style : Option RulesStyle) : MetaM (String × String) := do
-  let env ← getEnv
+def ruleLabel (c : Name) (style : Option RulesStyle) : RenderIn m (String × String) := do
   let words := nameWords c
   let key := String.join words.toList
   let sep := (style.map (·.sep)).getD "-"
-  let base ← match (projectRuleLabels env).find? (·.1 == c) with
+  let base ← match (← read).ruleLabels.find? (·.1 == c) with
     | some (_, l) => pure l
     | none =>
       let fromName := sep.intercalate words.toList
       if (style.map (·.docLabels)).getD true then
-        match ← findDocString? env c with
+        match ← Host.docString? c with
         | some d => pure ((docLabel? d).getD fromName)
         | none => pure fromName
       else pure fromName
@@ -106,9 +107,9 @@ def conventionTeX (tex : String) (name : Name) : String :=
 /-- One rule, gathered: its label and mark, its premises and its conclusion
 rendered. -/
 partial def gatherRule (c : ConstantInfo) (style : Option RulesStyle) :
-    RenderM (Layout.Rule (List Char)) := do
+    RenderIn m (Layout.Rule (List Char)) := do
   let (label, key) ← ruleLabel c.name style
-  let parts ← Gather.statement (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) c.type
+  let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) c.type
   go parts parts.binders.toList #[] #[] #[] fun premises concl overrides => do
     withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides }) do
       let ps ← premises.mapM fun p => do return ((← render p).render 100000).toList
@@ -119,9 +120,9 @@ where
   /-- Open the binders the gatherer sorted: a premise is an explicit binder
   whose type is a proposition (`Gather.premises`), unless a convention hides
   it; a variable a convention renders gets its rendering. -/
-  go {α : Type} (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (premises : Array Expr)
+  go {α : Type} [Nonempty α] (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (premises : Array Expr)
       (overrides : Array (FVarId × String))
-      (k : Array Expr → Expr → Array (FVarId × String) → RenderM α) : RenderM α := do
+      (k : Array Expr → Expr → Array (FVarId × String) → RenderIn m α) : RenderIn m α := do
     match bs with
     | [] => k premises (parts.concl.instantiateRev xs) overrides
     | b :: rest =>
@@ -131,13 +132,13 @@ where
           -- A premise, unless a convention hides it.
           let mut hidden := false
           let mut overrides := overrides
-          for cv in projectConventions (← getEnv) do
-            if let some bs ← (cv.pat.matchExpr (← matchHost) t : MetaM _) then
+          for cv in (← read).conventions do
+            if let some bs ← (cv.pat.matchExpr (← matchHost) t : m _) then
               hidden := true
               if let some (v, tex) := cv.metavar then
                 if let some (_, .fvar f) := bs.find? (·.1 == v) then
                   overrides := overrides.push (f, conventionTeX tex (← scopeName f))
-                  indexEvents.modify (·.push (.convention (← read).key cv.pat.head tex))
+                  Host.event (.convention (← read).key cv.pat.head tex)
           go parts rest (xs.push x) (if hidden then premises else premises.push t) overrides k
         else go parts rest (xs.push x) premises overrides k
 
@@ -151,9 +152,9 @@ def selectCtors (ctors : Array Name) (incl excl : Array String) : Array Name :=
 
 /-- What a `rules` figure shows: a rule per constructor, in order, and a
 comment for a name that is no constructor. -/
-def gatherRules (ctors : Array Name) : RenderM (List (Layout.Item (List Char))) := do
-  let env ← getEnv
-  let styles := projectRulesStyles env
+def gatherRules (ctors : Array Name) : RenderIn m (List (Layout.Item (List Char))) := do
+  let env := (← read).env
+  let styles := (← read).rulesStyles
   let mut out : Array (Layout.Item (List Char)) := #[]
   for c in ctors do
     match env.find? c with
@@ -170,7 +171,7 @@ def gatherRules (ctors : Array Name) : RenderM (List (Layout.Item (List Char))) 
 is plain (`Layout.Rule.Plain`: no newline in a formula, a label or a mark,
 no brace in a mark's name or key), so a rule that is not plain is reported
 as not validated (DESIGN §18.4), where the formulas are. -/
-def rulesView (ctors : Array Name) : RenderM String := do
+def rulesView (ctors : Array Name) : RenderIn m String := do
   let items ← gatherRules ctors
   if let some problems := (← read).problems then
     for item in items do

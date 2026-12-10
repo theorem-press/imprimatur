@@ -1541,11 +1541,18 @@ atoms and the problems found are cells of the host, `Render.Cell`, in the
 context; the index's events, the timing and validation logs, the check
 mode's counts, the debug flags). The synonym equations are elaborated once
 per notation by Lean (`Imprimatur.Synonyms`) and handed to the renderer as
-data (`Ctx.synonyms`, `Ctx.synonymTemplates`), as the categories and their
-style are (`Ctx.categories`). A model of the extractor renders over a pure
-host whose judgements are its parameters and whose cells are its state
-(docs/verified-extraction.md, phase F); the views, which are written in
-`RenderM`, are the next to be made generic.
+data (`Ctx.synonyms`, `Ctx.synonymTemplates`), as are the notation module's
+declarations the views read (`Ctx.categories`, `conventions`,
+`rulesStyles`, `ruleLabels`, `categoryArgs`). The views (`Views/*.lean`)
+are written over the same host: what they ask of the development beyond
+its terms is the host's metadata (a docstring, a definition's equation
+lemmas, whether a definition is recursive, a head unfolded once, whether
+a type ends in `Prop`, a rule's signature, a type as Lean prints it, the
+constants a notation file declares, the index's events), and a view's
+error is the host's `fail`. The `lean` view, which is Lean's own text, is
+`MetaM`. A model of the extractor renders over a pure host whose
+judgements are its parameters, whose metadata is data, and whose cells
+are its state (docs/verified-extraction.md, phase F).
 
 **The skeleton of a reading.** Before Lean elaborates it, a reading
 denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at

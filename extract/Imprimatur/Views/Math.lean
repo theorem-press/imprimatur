@@ -39,18 +39,20 @@ namespace Imprimatur.Views
 
 open Lean Meta Render
 
+variable {m : Type → Type} [Monad m] [Host m]
+
 /-- The outer binders of a statement, sorted into variables, hypotheses and
 the conclusion, inside a telescope. The sorting is the gatherer's
 (`Gather.statement`, docs/verified-extraction.md, phase C), a function of
 the term with `propOracle` for what its syntax leaves undecided; this opens
 the binders it found. -/
-partial def statementParts {α : Type} (type : Expr)
-    (k : Array (Name × Expr × Expr) → Array (Name × Expr) → Expr → RenderM α) : RenderM α := do
-  let parts ← Gather.statement (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) type
+partial def statementParts {α : Type} [Nonempty α] (type : Expr)
+    (k : Array (Name × Expr × Expr) → Array (Name × Expr) → Expr → RenderIn m α) : RenderIn m α := do
+  let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) type
   go parts parts.binders.toList #[] #[] #[]
 where
-  go (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (vars : Array (Name × Expr × Expr))
-      (hyps : Array (Name × Expr)) : RenderM α := do
+  go [Nonempty α] (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr)
+      (vars : Array (Name × Expr × Expr)) (hyps : Array (Name × Expr)) : RenderIn m α := do
     match bs with
     | [] => k vars hyps (parts.concl.instantiateRev xs)
     | b :: rest =>
@@ -72,15 +74,15 @@ binders (the `unfold` modifier, DESIGN §9.1): `theorem rh : RiemannHypothesis`
 is shown as the proposition that `RiemannHypothesis` names, and `Bounded n`
 as its body at `n`. A head that a notation rule writes (`≠`, which is a
 definition too) is left as it is, as is one that is no definition. -/
-partial def unfoldStatement (e : Expr) : RenderM Expr := do
+partial def unfoldStatement (e : Expr) : RenderIn m Expr := do
   match e with
   | .forallE n t b bi =>
-    withLocalDecl n bi t fun x => do
-      mkForallFVars #[x] (← unfoldStatement (b.instantiate1 x))
+    withBinder n bi t fun x => do
+      return .forallE n t ((← unfoldStatement (b.instantiate1 x)).abstract #[x]) bi
   | .mdata _ e => unfoldStatement e
   | _ =>
     if ← hasRule e then return e
-    return ((← delta? e).getD e).headBeta
+    return ((← Host.delta? e).getD e).headBeta
 
 /-- `c` with another type: the statement a view shows for it. -/
 def withType (c : ConstantInfo) (t : Expr) : ConstantInfo :=
@@ -92,22 +94,22 @@ def withType (c : ConstantInfo) (t : Expr) : ConstantInfo :=
   | c => c
 
 /-- The declaration as the `unfold` modifier shows it. -/
-def unfoldConst (c : ConstantInfo) : RenderM ConstantInfo := do
+def unfoldConst (c : ConstantInfo) : RenderIn m ConstantInfo := do
   return withType c (← unfoldStatement c.type)
 
 /-- Apply the premise conventions (DESIGN §7.6) to hypotheses: those a
 convention hides are dropped, and variables a metavariable convention names
 get its rendering. Then continue with the remaining hypotheses. -/
 def withConventions {α : Type} (hyps : Array (Name × Expr))
-    (k : Array (Name × Expr) → RenderM α) : RenderM α := do
-  let conventions := projectConventions (← getEnv)
+    (k : Array (Name × Expr) → RenderIn m α) : RenderIn m α := do
+  let conventions := (← read).conventions
   let mut kept : Array (Name × Expr) := #[]
   let mut overrides : Array (FVarId × String) := #[]
   let mut ranges : Array (FVarId × Expr) := #[]
   for (n, h) in hyps do
     let mut hidden := false
     for cv in conventions do
-      if let some bs ← (cv.pat.matchExpr (← matchHost) h : MetaM _) then
+      if let some bs ← (cv.pat.matchExpr (← matchHost) h : m _) then
         hidden := true
         if let some (v, tex) := cv.metavar then
           if let some (_, .fvar f) := bs.find? (·.1 == v) then
@@ -116,10 +118,10 @@ def withConventions {α : Type} (hyps : Array (Name × Expr))
               | _ :: rest@(_ :: _) => "_" ++ "_".intercalate rest
               | _ => ""
             overrides := overrides.push (f, tex ++ sub)
-            indexEvents.modify (·.push (.convention (← read).key cv.pat.head tex))
+            Host.event (.convention (← read).key cv.pat.head tex)
             -- The predicate the premise puts the variable in: `IsValue` for
             -- `IsValue v`, when the variable is the premise's last argument.
-            let pred := (← mkLambdaFVars #[.fvar f] h).eta
+            let pred := (Expr.lam (← scopeName f) (← scopeType f) (h.abstract #[.fvar f]) .default).eta
             unless pred.containsFVar f do ranges := ranges.push (f, pred)
     unless hidden do kept := kept.push (n, h)
   withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides, ranges := ctx.ranges ++ ranges })
@@ -130,16 +132,15 @@ partial def conjuncts (e : Expr) : Array Expr :=
   if e.isAppOfArity ``And 2 then #[e.appFn!.appArg!] ++ conjuncts e.appArg! else #[e]
 
 /-- Render inside `$…$`, on one line. -/
-def inline (e : Expr) : RenderM String := do
+def inline (e : Expr) : RenderIn m String := do
   return "$" ++ (← render e).render 100000 ++ "$"
 
 /-- `name : type`. -/
-def typedDoc (c : ConstantInfo) : RenderM Doc := do
+def typedDoc (c : ConstantInfo) : RenderIn m Doc := do
   return .node 0 #[.tex (constTeX (← read).strip c.name), .tex " : ", .child 0 (← render c.type)]
 
 /-- A constant as a formula (see the module docs). -/
-def mathDoc (c : ConstantInfo) : RenderM Doc := do
-  let env ← getEnv
+def mathDoc (c : ConstantInfo) : RenderIn m Doc := do
   match c with
   | .thmInfo _ | .axiomInfo _ =>
     statementParts c.type fun _ hyps concl => do
@@ -153,7 +154,7 @@ def mathDoc (c : ConstantInfo) : RenderM Doc := do
         parts := parts.push (.child 36 (← render h.2))
       return .node 25 #[.child 26 (.node 35 parts), .brk, .tex " \\implies ", .child 25 concl]
   | .defnInfo d =>
-    if Trust.isRecursive env c.name || Trust.isAux env c.name then typedDoc c
+    if ← Host.auxiliary c.name then typedDoc c
     else
       withLambdaTelescope d.value fun xs v => do
         let lhs ← apply (.tex (constTeX (← read).strip c.name)) xs
@@ -164,7 +165,7 @@ def mathDoc (c : ConstantInfo) : RenderM Doc := do
 /-- The `math` view of a constant. Typeset mathematics is wider than the
 `\\footnotesize` monospace that `width` is measured in, so lines break at
 three quarters of it (60 characters by default). -/
-def mathView (c : ConstantInfo) (width : Nat) : RenderM String := do
+def mathView (c : ConstantInfo) (width : Nat) : RenderIn m String := do
   return s!"\\LeanMath\{{(← mathDoc c).render (width * 3 / 4)}}"
 
 /-- The binders of an equation lemma, with the names the definition used:
@@ -214,20 +215,19 @@ equation lemma after their types' grammar categories, as BNF does
 A type is `T`, a function `f`, a number `n`, a list `l` and a Boolean `b`;
 binders of other types keep their names, as do binders the definition `defn`
 names itself (an author's `a` is not generic). -/
-def nameEqnBinders (e : Expr) (defn : Option Name := none) : MetaM Expr := do
-  let cats := projectCategories (← getEnv)
-  let (own, params) ← match defn with
-    | some d => do
-      let c ← getConstInfo d
+def nameEqnBinders (e : Expr) (defn : Option Name := none) : RenderIn m Expr := do
+  let cats := (← read).categories
+  let env := (← read).env
+  let (own, params) : Array Name × Array Name := match defn.bind env.find? with
+    | some c => Id.run do
       -- The compiled value may have lost the patterns' names (structural
       -- recursion uses the recursor), but the matchers' types keep them.
       let mut own := authorNames c
-      let env ← getEnv
       for i in [1:100] do
-        let some m := env.find? (d ++ Name.mkSimple s!"match_{i}") | break
-        own := (authorNames m).foldl (fun a n => if a.contains n then a else a.push n) own
-      pure (own, c.type.getForallBinderNames.toArray)
-    | none => pure (#[], #[])
+        let some mt := env.find? (c.name ++ Name.mkSimple s!"match_{i}") | break
+        own := (authorNames mt).foldl (fun a n => if a.contains n then a else a.push n) own
+      return (own, c.type.getForallBinderNames.toArray)
+    | none => (#[], #[])
   -- A category's letter as a name: an ASCII letter, or a Greek macro's letter.
   let letterName (tex : String) : Option String :=
     if tex.length == 1 && tex.toList.all Char.isAlpha then some tex
@@ -235,74 +235,85 @@ def nameEqnBinders (e : Expr) (defn : Option Name := none) : MetaM Expr := do
   let base (n : Name) : String :=
     ((n.eraseMacroScopes.toString.replace "✝" "").splitOn "_")[0]!
   let generic (n : Name) : Bool := base n == "a" || base n == "x"
-  forallTelescope e fun xs body => do
-    -- A binder that is an argument of the definition on the left-hand side
-    -- (`@labels R C ι k (leaf spec)`, its first four binders) takes the name
-    -- the definition gives that argument, if no other binder has it.
-    let lhsArgs := match body.eq? with
-      | some (_, l, _) => l.getAppArgs
-      | none => #[]
-    let taken ← xs.mapM fun x => do return (← x.fvarId!.getDecl).userName
-    let param? (x : Expr) : Option Name := do
-      let i ← lhsArgs.findIdx? (· == x)
-      let n ← params[i]?
-      if n.hasMacroScopes || taken.contains n then none else some n
-    -- The letter for each binder, if it is to be renamed.
-    let letters ← xs.mapM fun x => do
-      let d ← x.fvarId!.getDecl
-      -- Lean's `x_1` for the author's second `x` is the author's.
-      if !generic d.userName || own.contains (Name.mkSimple (base d.userName)) then return none
-      if param? x |>.isSome then return none
-      let t ← whnfR (← instantiateMVars d.type)
+  -- The binders, outermost first, each type under those before it, and the
+  -- body under them all: the telescope as the term has it.
+  let mut bs : Array (Name × Expr × BinderInfo) := #[]
+  let mut body := e
+  repeat
+    match body with
+    | .forallE n t b bi => bs := bs.push (n, t, bi); body := b
+    | _ => break
+  let count := bs.size
+  -- Binder `i` as the body sees it, and as binder `j > i`'s type does.
+  let inBody (i : Nat) : Nat := count - 1 - i
+  -- A binder that is an argument of the definition on the left-hand side
+  -- (`@labels R C ι k (leaf spec)`, its first four binders) takes the name
+  -- the definition gives that argument, if no other binder has it.
+  let lhsArgs := match body.eq? with
+    | some (_, l, _) => l.getAppArgs
+    | none => #[]
+  let taken := bs.map (·.1)
+  let param? (i : Nat) : Option Name := do
+    let k ← lhsArgs.findIdx? (· == .bvar (inBody i))
+    let n ← params[k]?
+    if n.hasMacroScopes || taken.contains n then none else some n
+  -- The letter for each binder, if it is to be renamed.
+  let letters : Array (Option String) := (List.range count).toArray.map fun i =>
+    let (name, ty, _) := bs[i]!
+    -- Lean's `x_1` for the author's second `x` is the author's.
+    if !generic name || own.contains (Name.mkSimple (base name)) then none
+    else if (param? i).isSome then none
+    else
+      let t := (Typing.whnfR env ty).getD ty
       -- A type is `T`, and a function `f`.
-      if t.isSort then return some "T"
-      if t.isForall then return some "f"
-      match t.getAppFn with
-      | .const c _ =>
-        if let some l := (cats.find? (·.1 == c)).bind fun (_, m) => letterName m then return some l
-        -- Otherwise a conventional letter for a few common types.
-        return match c with
-          | ``Nat => some "n"
-          | ``List => some "l"
-          | ``Bool => some "b"
-          | _ => none
-      | _ => return none
-    let subs := ["₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"]
-    let mut names : Array (Option Name) := #[]
-    for l in letters do
-      match l with
-      | none => names := names.push none
-      | some l =>
-        let total := (letters.filter (· == some l)).size
-        let idx := (names.filter fun n => n.isSome && (n.get!.toString.startsWith l)).size
-        names := names.push (some (if total == 1 then Name.mkSimple l
-          else Name.mkSimple (l ++ subs.getD idx s!"_{idx + 1}")))
-    -- A pattern variable Lean named (`val`, for the author's `_`) that the
-    -- right-hand side does not use is `_`.
-    let rhs := match body.eq? with
-      | some (_, _, r) => some r
-      | none => none
-    let mut lctx ← getLCtx
-    for (x, n) in xs.zip names do
-      let d ← x.fvarId!.getDecl
-      if (d.userName.hasMacroScopes || !own.contains d.userName.eraseMacroScopes) &&
-          n.isNone && (param? x).isNone then
-        if let some r := rhs then
-          let inTypes ← xs.anyM fun (y : Expr) => do
-            return (← y.fvarId!.getDecl).type.containsFVar x.fvarId!
-          if !r.containsFVar x.fvarId! && !inTypes then
-            lctx := lctx.setUserName x.fvarId! `_
-            continue
-      if let some n := n then lctx := lctx.setUserName x.fvarId! n
-      else if generic (← x.fvarId!.getDecl).userName then
-        if let some p := param? x then lctx := lctx.setUserName x.fvarId! p
-    withLCtx lctx (← getLocalInstances) do
-      mkForallFVars xs body
+      if t.isSort then some "T"
+      else if t.isForall then some "f"
+      else match t.getAppFn with
+        | .const c _ =>
+          if let some l := (cats.find? (·.1 == c)).bind fun (_, mv) => letterName mv then some l
+          -- Otherwise a conventional letter for a few common types.
+          else match c with
+            | ``Nat => some "n"
+            | ``List => some "l"
+            | ``Bool => some "b"
+            | _ => none
+        | _ => none
+  let subs := ["₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉"]
+  let mut names : Array (Option Name) := #[]
+  for l in letters do
+    match l with
+    | none => names := names.push none
+    | some l =>
+      let total := (letters.filter (· == some l)).size
+      let idx := (names.filter fun n => n.isSome && (n.get!.toString.startsWith l)).size
+      names := names.push (some (if total == 1 then Name.mkSimple l
+        else Name.mkSimple (l ++ subs.getD idx s!"_{idx + 1}")))
+  -- A pattern variable Lean named (`val`, for the author's `_`) that the
+  -- right-hand side does not use is `_`.
+  let rhs := match body.eq? with
+    | some (_, _, r) => some r
+    | none => none
+  let mut renamed : Array (Name × Expr × BinderInfo) := #[]
+  for i in [0:count] do
+    let (name, ty, bi) := bs[i]!
+    let n := names[i]!
+    let mut name' := name
+    if (name.hasMacroScopes || !own.contains name.eraseMacroScopes) && n.isNone && (param? i).isNone then
+      if let some r := rhs then
+        let inTypes := (List.range count).any fun j => j > i && (bs[j]!).2.1.hasLooseBVar (j - 1 - i)
+        if !r.hasLooseBVar (inBody i) && !inTypes then
+          renamed := renamed.push (`_, ty, bi)
+          continue
+    if let some n := n then name' := n
+    else if generic name then
+      if let some p := param? i then name' := p
+    renamed := renamed.push (name', ty, bi)
+  return renamed.foldr (fun (n, t, bi) acc => .forallE n t acc bi) body
 
 /-- `lhs = rhs` of an equation statement, with its variables introduced. A
 right-hand side wider than `width` is broken, its lines aligned after the
 `=`. -/
-def equationRow (eqn : Expr) (width : Nat := 100000) : RenderM String :=
+def equationRow (eqn : Expr) (width : Nat := 100000) : RenderIn m String :=
   statementParts eqn fun _ _ concl => do
     if concl.isAppOfArity ``Eq 3 then
       -- The arguments on the left are patterns: an injection a rule writes as
@@ -321,7 +332,7 @@ def equationRow (eqn : Expr) (width : Nat := 100000) : RenderM String :=
 - `def`: a definition as its equations, aligned;
 - `names=full`: no namespaces are left out. -/
 def mathViewWith (c : ConstantInfo) (width : Nat) (opts : Array (String × String)) :
-    RenderM String := do
+    RenderIn m String := do
   let has (k : String) := opts.any (·.1 == k)
   -- A definition's equations display it.
   if has "def" then noteShown c.name
@@ -338,25 +349,25 @@ def mathViewWith (c : ConstantInfo) (width : Nat) (opts : Array (String × Strin
     else if has "forall" then
       return wrap ((← render c.type).render (width * 3 / 4))
     else if has "def" && isDef then
-      match ← getEqnsFor? c.name with
+      match ← Host.eqnTypes? c.name with
       | some es =>
         let rows ← es.mapM fun e => do
-          equationRow (← nameEqnBinders (restoreEqnNames (← getConstInfo e).type) c.name) (width * 3 / 4)
+          equationRow (← nameEqnBinders (restoreEqnNames e) c.name) (width * 3 / 4)
         return wrap ("\\begin{aligned}" ++ " \\\\ ".intercalate rows.toList ++ "\\end{aligned}")
       | none => mathView c width
     else mathView c width
 
 /-- A formula on one line, as the prose view sets it in `$…$`. -/
-def formulaChars (e : Expr) : RenderM (List Char) := do
+def formulaChars (e : Expr) : RenderIn m (List Char) := do
   return ((← render e).render 100000).toList
 
 /-- A conclusion in words (`Layout.Concl`): conjuncts are numbered, in
 the sentence or, `listed` (`prose|items=list`), one under another; `↔`
 reads "if and only if", and `∃ x, p` reads "there is x such that p". -/
-partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderM (Layout.Concl (List Char)) := do
+partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderIn m (Layout.Concl (List Char)) := do
   -- The shape is the gatherer's (`Gather.conclStep`): `∃ h : p, q` over a
   -- proof the body does not mention is `p ∧ q`, not "there is h such that q".
-  match ← Gather.conclStep (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) #[] concl with
+  match ← Gather.conclStep (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) #[] concl with
   | .exists_ n t bi b =>
     withBinder n bi t fun x => do
       return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl (b.instantiate1 x) listed)
@@ -367,7 +378,7 @@ partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderM (Layou
 /-- What the `prose` view of a constant says (`Layout.Prose`): the formulas
 of its sentence, each rendered, and which part each plays. The layout,
 `Layout.proseLayout`, sets them out; `proseView` is the two together. -/
-def gatherProse (c : ConstantInfo) (listed : Bool := false) : RenderM (Layout.Prose (List Char)) := do
+def gatherProse (c : ConstantInfo) (listed : Bool := false) : RenderIn m (Layout.Prose (List Char)) := do
   unless c matches .thmInfo _ | .axiomInfo _ do
     return .define ((← mathDoc c).render 100000).toList
   statementParts c.type fun vars hyps concl => withConventions hyps fun hyps => do
@@ -422,7 +433,7 @@ a formula, no comma-space in a name, no `\in` among a group's names, no
 closing brace in a label), so a sentence that is not plain is reported as
 not validated (DESIGN §18.4), where the formulas are. `items=list` sets a
 conjunction's parts as a list (docs/prose-items.md). -/
-def proseView (c : ConstantInfo) (width : Nat) (opts : Array (String × String) := #[]) : RenderM String := do
+def proseView (c : ConstantInfo) (width : Nat) (opts : Array (String × String) := #[]) : RenderIn m String := do
   let _ := width
   let pr ← gatherProse c (opts.any (· == ("items", "list")))
   if let some problems := (← read).problems then

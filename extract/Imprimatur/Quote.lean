@@ -77,8 +77,8 @@ def renderStatement (stx : Syntax) (strip : Array Name) : TermElabM (String × A
   let ctx ← Imprimatur.renderCtx { stripNamespaces := strip } none used
   let atoms ← IO.mkRef #[]
   let ctx := { ctx with atoms := some (Render.Cell.ofRef atoms) }
-  let tex ← (statementParts ty fun _ hyps concl => withConventions hyps fun _ => do
-    return (← render concl).render 100000).run ctx
+  let tex ← ((statementParts ty fun _ hyps concl => withConventions hyps fun _ => do
+    return (← render concl).render 100000).run ctx : MetaM String)
   return (tex, ← atoms.get)
 
 /-- `imprimatur_tex% STMT`, `imprimatur_tex% STMT stripping [NS, …]`: the

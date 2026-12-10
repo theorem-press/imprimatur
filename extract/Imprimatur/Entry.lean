@@ -246,7 +246,9 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used := Render.Cell.ofRef used,
            rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links,
            document := s.document, key, root, imports := s.imports,
-           categories := projectCategories env, categoriesStyle }
+           categories := projectCategories env, categoriesStyle, conventions := projectConventions env,
+           rulesStyles := projectRulesStyles env, ruleLabels := projectRuleLabels env,
+           categoryArgs := projectCategoryArgs env }
 
 /-- The context for a view whose formulas are read back: with the grammar of
 the notation in scope (`Validate.notationGrammar`) and the synonym rules'

@@ -846,6 +846,7 @@ structure Rule (α : Type) where
   premises : List α
   /-- its conclusion -/
   concl : α
+  deriving Inhabited
 
 /-- Apply `f` to the formulas of a rule. -/
 def Rule.map {α β : Type} (f : α → β) (ru : Rule α) : Rule β :=

@@ -36,6 +36,8 @@ namespace Imprimatur.Views
 
 open Lean Meta Render
 
+variable {m : Type → Type} [Monad m] [Host m]
+
 /-- A slot for an author-owned description. -/
 def slot (id : Name) (doc : Option String) : String :=
   s!"\\leanslot\{{id}}\{{TeX.markdown ((doc.getD "").trimAscii.toString)}}"
@@ -46,7 +48,7 @@ each projection of `self` becomes a local variable named after its field, so
 `self`. `params` are the structure's parameters, `self` the instance, both
 opened from the projection's type. -/
 def withFieldsNamed {α : Type} (structName : Name) (params : Array Expr) (self : Expr)
-    (body : Expr) (k : Expr → RenderM α) : RenderM α := do
+    (body : Expr) (k : Expr → RenderIn m α) : RenderIn m α := do
   -- The structure's universe levels are `self`'s type's, read off the binder.
   let selfTy ← match self with
     | .fvar f => scopeType f
@@ -58,7 +60,7 @@ def withFieldsNamed {α : Type} (structName : Name) (params : Array Expr) (self 
   go fields 0 #[] lvls
 where
   go (fields : List (Name × Expr)) (idx : Nat) (subst : Array (Expr × Expr)) (lvls : List Level) :
-      RenderM α :=
+      RenderIn m α :=
     let replace (e : Expr) := e.replace fun t => (subst.find? (·.1 == t)).map (·.2)
     match fields with
     | [] => k (replace body)
@@ -81,11 +83,11 @@ element type would be written as (`varNameT`): the category's under
 `categories := strict`, the binder's name otherwise. A second list primes
 its letter and takes the next index. A list of a type with no category
 keeps its binder name. -/
-def listOverrides (args : Array Expr) : RenderM (Array (FVarId × String)) := do
+def listOverrides (args : Array Expr) : RenderIn m (Array (FVarId × String)) := do
   let style := (← read).grammarLists
   if style == "names" then return #[]
   let names ← args.mapM fun x => do varName (← scopeName x.fvarId!)
-  let taken := names ++ (projectCategories (← getEnv)).map (·.2) ++ (← read).metavars.map (·.tex)
+  let taken := names ++ (← read).categories.map (·.2) ++ (← read).metavars.map (·.tex)
   let mut letters := indexLetters.filter (!taken.contains ·)
   let mut out : Array (FVarId × String) := #[]
   for x in args do
@@ -102,7 +104,7 @@ def listOverrides (args : Array Expr) : RenderM (Array (FVarId × String)) := do
   return out
 
 /-- One constructor as an alternative. -/
-def alternative (c : ConstantInfo) : RenderM String := do
+def alternative (c : ConstantInfo) : RenderIn m String := do
   withTelescope c.type none fun xs _ => do
     -- Only the constructor's own arguments: parameters are not shown.
     let .ctorInfo i := c | return ""
@@ -122,29 +124,29 @@ def selectNames (ns : Array Name) (incl excl : Array String) : Array Name :=
   ns.filter fun c => (incl.isEmpty || incl.contains (short c)) && !excl.contains (short c)
 
 /-- The `grammar` view of an inductive type or structure. -/
-def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderM String := do
-  let env ← getEnv
-  let .inductInfo i := c | throwError "the grammar view needs an inductive type"
+def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderIn m String := do
+  let env := (← read).env
+  let .inductInfo i := c | Host.fail "the grammar view needs an inductive type"
   noteShown c.name
   -- A predicate ends in `Prop`: read off the type (`Gather.conclusionSort?`),
   -- or, where the type ends in a definition, by unfolding it.
   let isPred ← match Gather.conclusionSort? c.type with
     | some l => pure (Gather.isPropSort l)
-    | none => forallTelescopeReducing c.type fun _ body => return body.isProp
+    | none => Host.endsInProp c.type
   if isPred then
-    throwError "{c.name} is an inductive predicate; the rules view shows predicates, \
+    Host.fail s!"{c.name} is an inductive predicate; the rules view shows predicates, \
       the grammar view shows inductive types"
-  let doc := (← findDocString? env c.name).map (·.trimAscii.toString)
+  let doc := (← Host.docString? c.name).map (·.trimAscii.toString)
   let strip := (← read).strip
-  let hasCat := (projectCategories env).any (·.1 == c.name)
-  let cat := match (projectCategories env).find? (·.1 == c.name) with
+  let hasCat := (← read).categories.any (·.1 == c.name)
+  let cat := match (← read).categories.find? (·.1 == c.name) with
     | some (_, m) => m
     | none => constTeX strip c.name
   -- The category's letter stands for the type: the type is its tooltip
   -- (docs/variable-types.md).
   let catTeX ← if hasCat then wrapVar cat (mkConst c.name (c.levelParams.map Level.param)) else pure cat
   let mut out : Array String := #["\\begin{LeanGrammar}"]
-  if isStructure env c.name then
+  if env.isStructure c.name then
     -- The header is the type in its notation, with its category's letter
     -- when it has one (`i ∈ Image(τ)`).
     let tyTeX ← withTelescope c.type none fun xs _ => do
@@ -152,7 +154,7 @@ def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderM S
     let head := if hasCat then s!"{catTeX} \\in {tyTeX}" else tyTeX
     out := out.push s!"\\LeanStructure\{{head}}\{{TeX.markdown (doc.getD "")}}"
     let nparams := match c with | .inductInfo i => i.numParams | _ => 0
-    for f in selectNames (getStructureFields env c.name) incl excl do
+    for f in selectNames (env.fields c.name) incl excl do
       let proj := c.name ++ f
       let some pci := env.find? proj | continue
       -- A field's type keeps its own binders (`kind : Key → Kind`): only the
@@ -163,14 +165,14 @@ def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderM S
         withRenames #[(self.fvarId!, if hasCat then Name.mkSimple cat else `self)] do
           withFieldsNamed c.name xs.pop self body fun body =>
             return (← render body).render 100000
-      let fdoc ← findDocString? env proj
+      let fdoc ← Host.docString? proj
       out := out.push s!"\\LeanField\{{TeX.escape f.toString}}\{{ty}}\{{slot proj fdoc}}"
   else
     let mut first := true
     for ctor in selectNames i.ctors.toArray incl excl do
       let some cci := env.find? ctor | continue
       let alt ← alternative cci
-      let cdoc ← findDocString? env ctor
+      let cdoc ← Host.docString? ctor
       if first then
         out := out.push s!"\\LeanProduction\{{catTeX}}\{{TeX.markdown (doc.getD "")}}\{{alt}}\{{slot ctor cdoc}}"
         first := false
