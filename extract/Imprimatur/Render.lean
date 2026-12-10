@@ -155,12 +155,6 @@ class Host (m : Type → Type) [Monad m] where
   isMatcherApp : Expr → m Bool
   /-- The module a constant is declared in. -/
   moduleOf? : Name → m (Option Name)
-  /-- `match y with | pat => rhs`, with `y` a variable: continue on the
-  pattern and the right-hand side, the pattern's variables opened and named
-  with the hooks given (`MatchHost.destructure`). -/
-  destructure {α : Type} : (Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α)) →
-    (Array (FVarId × Name) → m (Option α) → m (Option α)) → Expr → Expr → (Expr → Expr → m (Option α)) →
-    m (Option α)
   /-- Whether a subterm is a literal pattern's term (`MatchHost.lit`). -/
   litEq : Expr → Expr → m Bool
   /-- A rule's signature against a match (`Pat.signatureMismatch`,
@@ -388,9 +382,6 @@ instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
   matcher e := fun _ => Host.matcher e
   isMatcherApp e := fun _ => Host.isMatcherApp e
   moduleOf? n := fun _ => Host.moduleOf? n
-  destructure binder rename y e k := fun c =>
-    Host.destructure (fun n bi t k' => binder n bi t (fun x _ => k' x) c) (fun rs k' => rename rs (fun _ => k') c)
-      y e (fun p r => k p r c)
   litEq e v := fun _ => Host.litEq e v
   signatureMismatch p bs e := fun _ => Host.signatureMismatch p bs e
   transform e pre := fun c => Host.transform e fun s => pre s c
@@ -449,18 +440,103 @@ def ctxEnv : RenderIn m Gather.Env := do
   let c ← read
   return { c.env with fvarType? := fun f => (c.scope.find? (·.1 == f)).map (·.2.2) }
 
+/-- A variable's name, from the scope. A variable the scope does not hold
+(one Lean opened: a matcher's pattern variable) is read from the local
+context, and counted as left to Lean. -/
+def scopeName (f : FVarId) : RenderIn m Name := do
+  match (← read).scope.find? (·.1 == f) with
+  | some (_, n, _) => noteRead "scope" true; return n
+  | none =>
+    noteRead "scope" false
+    if ← Host.checking then Host.eprintln s!"read: scope: the name of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
+    return (← Host.localName? f).getD f.name
+
+/-- A variable's type, from the scope, likewise. -/
+def scopeType (f : FVarId) : RenderIn m Expr := do
+  match (← read).scope.find? (·.1 == f) with
+  | some (_, _, t) => noteRead "scope" true; return t
+  | none =>
+    noteRead "scope" false
+    if ← Host.checking then Host.eprintln s!"read: scope: the type of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
+    return (← Host.localType? f).getD (mkSort .zero)
+
+/-- The names a `case` alternative's variables take (`patternNames`, over
+the scope): the alternative's own, where it has one, made distinct from the
+names in scope; a variable the branch does not use is `_`. -/
+def patternRenames (alt : Expr) (xs : Array Expr) : RenderIn m (Array (FVarId × Name)) := do
+  let scope := (← read).scope
+  let mut out : Array (FVarId × Name) := #[]
+  let mut body := alt
+  for x in xs do
+    let suggested := if body.isLambda then body.bindingName! else .anonymous
+    let unused := body.isLambda && !body.bindingBody!.hasLooseBVar 0
+    if body.isLambda then body := body.bindingBody!
+    let .fvar id := x | continue
+    if unused then
+      out := out.push (id, `_)
+      continue
+    let current ← scopeName id
+    let base :=
+      if suggested.isAnonymous || suggested.hasMacroScopes || suggested.isInaccessibleUserName
+      then current.eraseMacroScopes else suggested
+    let taken (n : Name) : Bool :=
+      scope.any (fun (f, m, _) => f != id && m == n && !(out.any (·.1 == f))) ||
+        out.any (fun (f, m) => f != id && m == n)
+    let mut name := base
+    let mut i := 1
+    while taken name do
+      name := base.appendAfter s!"_{i}"
+      i := i + 1
+    out := out.push (id, name)
+  return out
+
+/-- `match y with | pat => rhs`, with `y` a variable: the pattern and the
+right-hand side of the one equation of the matcher's application
+(`Host.matcher`), continued on with the pattern's variables opened through
+`binder`, named as the alternative names them (`patternRenames`, over the
+scope and the binders opened so far, `scopeNow`), and renamed through
+`rename`. `none` for any other expression. Lean's `leanDestructure`, over
+the host. -/
+def destructureWith {α : Type} (ctx : Ctx m) (scopeNow : m (Array (FVarId × Name × Expr)))
+    (binder : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α))
+    (rename : Array (FVarId × Name) → m (Option α) → m (Option α))
+    (y e : Expr) (k : Expr → Expr → m (Option α)) : m (Option α) := do
+  let some (app, eqnTypes) ← Host.matcher e | return none
+  let .fvar yid := y | return none
+  unless app.discrs == #[y] && app.alts.size == 1 && app.remaining.isEmpty do return none
+  if (app.alts[0]!).containsFVar yid || app.params.any (·.containsFVar yid) then return none
+  let some eqn := eqnTypes[0]? | return none
+  let nParams := app.params.size
+  let opened : Cell m (Array (FVarId × Name × Expr)) ← Host.cell #[]
+  let binder' : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α) :=
+    fun n bi t k' => binder n bi t fun x => do
+      opened.modify (·.push (x.fvarId!, n, t))
+      k' x
+  openTelescope binder' eqn fun body => do
+    let some (_, lhs, rhs) := body.eq? | return none
+    let args := lhs.getAppArgs
+    let some pat := args[nParams + 1]? | return none
+    unless rhs.getAppFn == args[nParams + 2]! do return none
+    let rhsBody := (app.alts[0]!).beta rhs.getAppArgs
+    let scope := ctx.scope ++ (← scopeNow) ++ (← opened.get)
+    let renames ← (patternRenames (app.alts[0]!) rhs.getAppArgs).run { ctx with scope }
+    rename renames (k pat rhsBody)
+
 /-- The matcher's host for the renderer (`MatchHost`), over the context's
-view, with the hooks given for opening and renaming binders: the host's
-destructuring and literals. -/
+view, with the hooks given for opening and renaming binders, and
+`scopeNow`, the binders those hooks have opened so far: a destructuring
+through the host's matcher, and the host's literals. -/
 def matchHostWith {α : Type} (binder : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α))
-    (rename : Array (FVarId × Name) → m (Option α) → m (Option α)) : RenderIn m (MatchHost m α) := do
-  return { env := ← ctxEnv, binder, rename, destructure := Host.destructure binder rename, lit := Host.litEq }
+    (rename : Array (FVarId × Name) → m (Option α) → m (Option α))
+    (scopeNow : m (Array (FVarId × Name × Expr)) := pure #[]) : RenderIn m (MatchHost m α) := do
+  let ctx ← read
+  return { env := ← ctxEnv, binder, rename, destructure := destructureWith ctx scopeNow binder rename,
+           lit := Host.litEq }
 
 /-- The matcher's host for the renderer, its binders opened as the host
 opens them. -/
 def matchHost {α : Type} : RenderIn m (MatchHost m α) :=
   matchHostWith (fun n bi t k => Host.withLocal n bi t k) (fun rs k => Host.withRenamed rs k)
-
 
 /-- Record that the block being rendered displays the declaration `n`: a
 grammar's type, or a definition. The table of conventions says where each
@@ -777,26 +853,6 @@ def instanceHypothesis? (t : Expr) (ctx : Array Expr := #[]) : RenderIn m (Optio
   let body := body.lowerLooseBVars 1 1
   return if ← propOracle (← ctxEnv) ctx body then some body else none
 
-/-- A variable's name, from the scope. A variable the scope does not hold
-(one Lean opened: a matcher's pattern variable) is read from the local
-context, and counted as left to Lean. -/
-def scopeName (f : FVarId) : RenderIn m Name := do
-  match (← read).scope.find? (·.1 == f) with
-  | some (_, n, _) => noteRead "scope" true; return n
-  | none =>
-    noteRead "scope" false
-    if ← Host.checking then Host.eprintln s!"read: scope: the name of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
-    return (← Host.localName? f).getD f.name
-
-/-- A variable's type, from the scope, likewise. -/
-def scopeType (f : FVarId) : RenderIn m Expr := do
-  match (← read).scope.find? (·.1 == f) with
-  | some (_, _, t) => noteRead "scope" true; return t
-  | none =>
-    noteRead "scope" false
-    if ← Host.checking then Host.eprintln s!"read: scope: the type of {mkFVar f} left to Lean, in {(← read).key} ({(← read).view})"
-    return (← Host.localType? f).getD (mkSort .zero)
-
 /-- Open a binder to render under it: the host's local (validation's
 judgements and its printer), and the scope's entry for the renderer. -/
 def withBinder {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → RenderIn m α) : RenderIn m α :=
@@ -845,7 +901,7 @@ def mkOpener : RenderIn m (MatchHost m Doc × m (Array (FVarId × Name × Expr))
       | some (_, n') => (f, n', t)
       | none => (f, n, t))
     Host.withRenamed rs k'
-  return (← matchHostWith binder rename, opened.get)
+  return (← matchHostWith binder rename opened.get, opened.get)
 
 /-- Match a rule's pattern and render on a match, the binders the pattern
 opened taken into the scope (`mkOpener`). -/
@@ -857,36 +913,6 @@ def tryMatchRender (r : NotationRule) (e : Expr) (k : Array (Name × Expr) → R
     let os ← scopeNow
     let scope := ctx.scope ++ os.filter fun (f, _, _) => bs.any fun (_, b) => b.containsFVar f
     (k bs).run { ctx with scope } : m _)
-
-/-- The names a `case` alternative's variables take (`patternNames`, over
-the scope): the alternative's own, where it has one, made distinct from the
-names in scope; a variable the branch does not use is `_`. -/
-def patternRenames (alt : Expr) (xs : Array Expr) : RenderIn m (Array (FVarId × Name)) := do
-  let scope := (← read).scope
-  let mut out : Array (FVarId × Name) := #[]
-  let mut body := alt
-  for x in xs do
-    let suggested := if body.isLambda then body.bindingName! else .anonymous
-    let unused := body.isLambda && !body.bindingBody!.hasLooseBVar 0
-    if body.isLambda then body := body.bindingBody!
-    let .fvar id := x | continue
-    if unused then
-      out := out.push (id, `_)
-      continue
-    let current ← scopeName id
-    let base :=
-      if suggested.isAnonymous || suggested.hasMacroScopes || suggested.isInaccessibleUserName
-      then current.eraseMacroScopes else suggested
-    let taken (n : Name) : Bool :=
-      scope.any (fun (f, m, _) => f != id && m == n && !(out.any (·.1 == f))) ||
-        out.any (fun (f, m) => f != id && m == n)
-    let mut name := base
-    let mut i := 1
-    while taken name do
-      name := base.appendAfter s!"_{i}"
-      i := i + 1
-    out := out.push (id, name)
-  return out
 
 /-- Log an atom of the formula being rendered. -/
 def logAtom (tex : String) (sort : String) (isVar : Bool := false) (fvar : Option FVarId := none)
@@ -2118,7 +2144,6 @@ instance instHostMetaM : Host MetaM where
   moduleOf? n := do
     let env ← getEnv
     return env.getModuleIdxFor? n >>= Compat.moduleName? env
-  destructure binder rename y e k := leanDestructure binder rename y e k
   litEq := leanLit
   signatureMismatch p bs e := p.signatureMismatch bs e
   transform e pre := Meta.transform e (pre := fun sub => do return .continue (← pre sub))

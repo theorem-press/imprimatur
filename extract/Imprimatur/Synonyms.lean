@@ -133,9 +133,6 @@ which run several notations in one process, do not share entries. -/
 def cacheKey (rules : Array NotationRule) (variant : Option String) : String :=
   s!"{variant.getD ""}|{rules.size}|{hash (rules.map fun r => (r.template, r.pat.head.toString))}"
 
-/-- The synonym template readings computed so far, by notation variant. -/
-initialize synonymTemplateCache : IO.Ref (Array (String × Array (NotationRule × Validate.Reading))) ← IO.mkRef #[]
-
 /-- The synonym equations computed so far, by notation variant: they are
 closed terms, the same for every view and entry of a run. -/
 initialize synonymCache : IO.Ref (Array (String × Array (NotationRule × AbstractMVarsResult))) ← IO.mkRef #[]
@@ -168,16 +165,12 @@ def synonymEquations (rules : Array NotationRule) (variant : Option String) (g :
   synonymCache.modify (·.push (key, eqs))
   return eqs
 
-/-- The synonym template readings of the notation in scope, computed once
-per variant (`synonymTemplateCache`). -/
+/-- The synonym template readings of the notation in scope: a pure function
+of the rules, the variant and the grammar. -/
 def synonymTemplates (rules : Array NotationRule) (variant : Option String) (g : Validate.Grammar) :
-    IO (Array (NotationRule × Validate.Reading)) := do
-  let key := cacheKey rules variant
-  if let some (_, ts) := (← synonymTemplateCache.get).find? (·.1 == key) then return ts
-  let ts := rules.filterMap fun r =>
+    Array (NotationRule × Validate.Reading) :=
+  rules.filterMap fun r =>
     if r.synonym && (r.variant.isNone || r.variant == variant) then (synonymTemplate g r).map (r, ·) else none
-  synonymTemplateCache.modify (·.push (key, ts))
-  return ts
 
 
 end Imprimatur.Synonyms

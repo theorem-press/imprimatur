@@ -259,7 +259,7 @@ def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
     ctx.listLiterals
   return { ctx with grammar := some g,
                     synonyms := ← Synonyms.synonymEquations ctx.rules ctx.variant g,
-                    synonymTemplates := ← Synonyms.synonymTemplates ctx.rules ctx.variant g }
+                    synonymTemplates := Synonyms.synonymTemplates ctx.rules ctx.variant g }
 
 /-- Run a view that renders mathematics. The formulas it renders are read
 back unless the configuration says not to (DESIGN §18.4); the problems
