@@ -382,10 +382,23 @@ Built on 2026-12-10 (branch `pure-denote`). What differs from the plan:
   type and finds definitionally equal to the part as read. That the
   skeleton is one of `candidates(rd)` is the extractor's claim, pure, for
   the model of phase F; the audit does not recompute the reading.
-- **Still to do in this phase.** `Render.normalise` total and shared, and
-  the synonym equations as data (`synonymEquation` elaborates a template's
-  reading, which is the denotation again); both are what still tie the
-  renderer's monad to `MetaM` (phase D, second part).
+- **`normalise`, second part.** `Render.normalise` walks the term under its
+  own bound variables, the binders' types as its context, and no longer
+  opens locals: a function of the term, the rules and the oracles
+  (`propOracle`, `chainHomogeneous`, `typeOracle`, each now taking the
+  context). It is `partial` still, and in the extractor, not `bundle/`
+  (`Expr`), so "total and shared" is not met as written; what is met is
+  that the audit computes it again for every recorded formula and requires
+  the recorded term, up to the holes the synonym equations leave open
+  (`Skeleton.refines` with no coercions, both ways), which closes the gap
+  phase B left ("what the audit does not yet check"). The synonym
+  equations are computed once per notation (the template of each synonym
+  read back in the rest of the notation and denoted, which is elaboration,
+  at notation time as a pattern's is) and are data thereafter.
+- **What remains Lean's in validation.** The two judgements, and the
+  denotation's elaboration that the skeleton's refinement describes. The
+  renderer's monad is still `MetaM` for the local context it opens, Lean's
+  pretty-printer, and matcher equations (phase D, second part).
 
 ## Where things stand
 
@@ -572,7 +585,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | **Built, 2026-12-10** (branch `audit`); "Phase B, as built" below records what differs from this row. The audit is clean on the Notation fixture and on every example, and the end-to-end tests run it; the schema gains fields rather than a version; the golden bundles grow by their tables of terms. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | **Built, 2026-12-10** (branch `gather`); "Phase C, as built" below. Goldens byte-identical, the examples' papers too; on the fixtures 775 binders decided from the syntax, the examples 206, the sample 343: 0 left to Lean, 0 against Lean. |
 | D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | **First part built, 2026-12-10** (branch `pure-render`): the readings (`Imprimatur.Typing`), "Phase D, as built" below; goldens and the examples' papers byte-identical; every reading on the fixtures decided from the term, none against Lean. Second part, the monad: to do. |
-| E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | **First part built, 2026-12-10** (branch `pure-denote`): the skeleton and the refinement, "Phase E, as built" below; goldens gain the skeleton, nothing rendered changes; every denotation on the fixtures refines a skeleton; the audit checks it. `normalise` and the synonym equations: to do. |
+| E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | **Built, 2026-12-10** in two parts (branches `pure-denote`, `pure-normalise`): the skeleton and the refinement, then `normalise` over the term's bound variables with the synonym equations as data and the audit normalising every part again; "Phase E, as built" below. Goldens gain the skeleton; nothing rendered changes. |
 | F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
 | G | **Paper and docs.** As above. | `check` clean; the conjectures are generated theorems. |
 

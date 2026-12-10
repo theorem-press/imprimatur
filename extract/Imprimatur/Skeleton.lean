@@ -371,12 +371,13 @@ function `c`, how many arguments it takes and which is the term coerced:
 Lean's registered coercions, and the notation's coercion rules), and a value
 wrapped as `fun h : p => a` where a function from a proof was expected. The
 rest is the same term, up to binder names, universe levels and metadata. A
-hole the elaborator left open in `d` (applied to the binders it was made
-under) is consistent with anything, as a hole of `s` is. -/
+hole left open on either side, applied to the binders it was made under
+(`?m x y`, as `mkLambdaFVars` abstracts a hole over locals), is consistent
+with anything. -/
 partial def refines (coe : Name → Option (Nat × Nat)) (s d : Expr) : Bool :=
   let s := s.consumeMData
   let d := d.consumeMData
-  if s.isMVar || d.getAppFn.isMVar then true
+  if s.getAppFn.isMVar || d.getAppFn.isMVar then true
   else
     -- A coercion around the term, perhaps applied further (`⇑f x`).
     let unwrapped : Bool :=

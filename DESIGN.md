@@ -1523,6 +1523,20 @@ and it is one of the judgements the end-to-end theorem is parametrised by:
 the bundle records the skeleton the denotation refines (§8, `skeleton`),
 and the audit checks the refinement again.
 
+**The formula as the notation reads it.** Before a reading is compared
+with the formula, the formula is normalised to what the notation reads it
+as (`Render.normalise`): `let`s unfolded, an instance binder left out or
+stated as the hypothesis it is, a λ over a proof as its body, `∃ h : p, q`
+over a proof as `p ∧ q`, a chain of a flattening rule bracketed as the
+rule's associativity has it, and the synonym equations applied. It walks
+the term under its own bound variables, with the binders' types as its
+context, and asks the readings above (and Lean, where they are undecided)
+whether a binder's type is a proposition and whether a chain's operands
+share a type; the synonym equations are computed once per notation, the
+template of each synonym read back and denoted, and are data thereafter.
+The audit computes the normalisation again for every recorded formula, and
+requires the recorded term up to the holes the equations leave open.
+
 **What the bundle records, and the audit.** The check rests on two of
 Lean's judgements: that the one reading's denotation has the formula's
 type, and that it is definitionally equal to the formula as the notation

@@ -395,21 +395,27 @@ def propOracle (ctx : Array Expr) (t : Expr) : MetaM Bool := do
     if ← ReadCheck.on then IO.eprintln s!"read: prop: left to Lean: {t}"
     lean
 
-/-- The type of `e`, read off the term (`Typing.typeOf`), else Lean's
-`inferType`; the counts go to `ReadCheck` under `type`. -/
-def typeOracle (e : Expr) : MetaM Expr := do
-  match Typing.typeOf (← gatherEnv) #[] e with
+/-- The type of `e`, over the binder types `ctx` (outermost first, for a
+term under binders it is not instantiated into), read off the term
+(`Typing.typeOf`), else Lean's `inferType` under locals of those types; the
+counts go to `ReadCheck` under `type`. -/
+def typeOracle (e : Expr) (ctx : Array Expr := #[]) : MetaM Expr := do
+  let lean : MetaM Expr := withBinderTypes ctx.toList #[] fun xs => do
+    let t ← inferType (e.instantiateRev xs)
+    return t.abstract xs
+  match Typing.typeOf (← gatherEnv) ctx e with
   | some t =>
     if ← ReadCheck.on then
-      let t' ← inferType e
-      let same ← withNewMCtxDepth <| withReducible (isDefEq t t')
+      let t' ← lean
+      let same ← withBinderTypes ctx.toList #[] fun xs =>
+        withNewMCtxDepth <| withReducible (isDefEq (t.instantiateRev xs) (t'.instantiateRev xs))
       ReadCheck.note "type" true (!same) s!"the term says {t} and Lean says {t'} of {e}"
     else ReadCheck.note "type" true
     return t
   | none =>
     ReadCheck.note "type" false
     if ← ReadCheck.on then IO.eprintln s!"read: type: left to Lean: {e}"
-    inferType e
+    lean
 
 /-- The sort of `e` (`sortKey`), read off the term (`Typing.sortKey` of
 `Typing.typeOf`), else by Lean's `inferType`; the counts go to `ReadCheck`
@@ -433,14 +439,14 @@ def sortOracle (e : Expr) : MetaM String := do
 definitions unfolded: read off the terms (`Typing.typeOf`, `Typing.whnfR`),
 else by Lean's `isDefEq` of the types it infers; the counts go to
 `ReadCheck` under `chain`. -/
-def chainHomogeneous (ops : Array Expr) (e : Expr) : MetaM Bool := do
+def chainHomogeneous (ops : Array Expr) (e : Expr) (ctx : Array Expr := #[]) : MetaM Bool := do
   let env ← gatherEnv
-  let lean : MetaM Bool := do
-    let ty ← inferType e
-    ops.allM fun o => do withReducible <| isDefEq (← inferType o) ty
+  let lean : MetaM Bool := withBinderTypes ctx.toList #[] fun xs => do
+    let ty ← inferType (e.instantiateRev xs)
+    ops.allM fun o => do withReducible <| isDefEq (← inferType (o.instantiateRev xs)) ty
   let read : Option Bool := do
-    let ty ← Typing.typeOf env #[] e >>= Typing.whnfR env
-    let tys ← ops.mapM fun o => Typing.typeOf env #[] o >>= Typing.whnfR env
+    let ty ← Typing.typeOf env ctx e >>= Typing.whnfR env
+    let tys ← ops.mapM fun o => Typing.typeOf env ctx o >>= Typing.whnfR env
     return tys.all (· == ty)
   match read with
   | some b =>
@@ -460,19 +466,22 @@ finite"); otherwise, for a class in `Prop` with one field and nothing else,
 that field's statement (`[NeZero n]` as `n ≠ 0`, `[Fact p]` as `p`), since
 the instance is that statement and no more. Any other instance binder,
 which fixes structure a paper does not state, is `none`: left out. -/
-def instanceHypothesis? (t : Expr) : RenderM (Option Expr) := do
+def instanceHypothesis? (t : Expr) (ctx : Array Expr := #[]) : RenderM (Option Expr) := do
   if ← hasRule t then return some t
   let .const c us := t.getAppFn | return none
   let env ← getEnv
   let some info := getStructureInfo? env c | return none
   let #[field] := info.fieldNames | return none
   let some proj := getProjFnForField? env c field | return none
-  unless ← propOracle #[] t do return none
-  let projTy ← try typeOracle (mkAppN (mkConst proj us) t.getAppArgs) catch _ => return none
+  unless ← propOracle ctx t do return none
+  let projTy ← try typeOracle (mkAppN (mkConst proj us) t.getAppArgs) ctx catch _ => return none
   let projTy := (Typing.whnfR (← gatherEnv) projTy).getD projTy
   let .forallE _ _ body _ := projTy | return none
-  if body.hasLooseBVars then return none
-  return if ← propOracle #[] body then some body else none
+  -- The statement must not mention the instance itself; the term's outer
+  -- binders it may (they are loose variables here).
+  if body.hasLooseBVar 0 then return none
+  let body := body.lowerLooseBVars 1 1
+  return if ← propOracle ctx body then some body else none
 
 /-- Log an atom of the formula being rendered. -/
 def logAtom (tex : String) (sort : String) (isVar : Bool := false) (fvar : Option FVarId := none)
@@ -746,39 +755,46 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
   let ctx ← read
   let chains := ctx.rules.filter fun r =>
     r.flatten && r.pat.binder?.isNone && !r.synonym && (r.variant.isNone || r.variant == ctx.variant)
+  -- `bs`: the types of the binders the term is under, outermost first; the
+  -- term is not instantiated into locals, so this is a function of the
+  -- term with the oracles for what it cannot read (phase E).
   -- `arg`: the expression is an argument of an application. A λ over a
   -- proof is its body where the renderer writes it as a form (a proof is
   -- never written); as an argument it is what a rule's pattern binds
   -- (`if h : c then t else e`), and the reading's denotation rebuilds it,
   -- so it stays.
-  let rec go (e : Expr) (arg : Bool := false) : RenderM Expr := do
+  let rec go (bs : Array Expr) (e : Expr) (arg : Bool := false) : RenderM Expr := do
     Denote.trace do return s!"normalise {e.getAppFn.constName?.getD `_} ({e.approxDepth})"
-    if let some e' := unLet? e then return ← go e' arg
+    if let some e' := unLet? e then return ← go bs e' arg
     match e with
     | .forallE n t b bi =>
-      if bi.isInstImplicit && !b.hasLooseBVars then
-        match ← instanceHypothesis? t with
-        | some h => return mkForall n .default (← go h) (← go b)
-        | none => return ← go b
-      let t' ← go t
-      withLocalDecl n bi t' fun x => do mkForallFVars #[x] (← go (b.instantiate1 x))
+      -- An instance binder the body does not mention: a hypothesis, or
+      -- left out (the body's other variables are the outer binders').
+      if bi.isInstImplicit && !b.hasLooseBVar 0 then
+        match ← instanceHypothesis? t bs with
+        | some h =>
+          let h' ← go bs h
+          return .forallE n h' (← go (bs.push h') b) .default
+        | none => return ← go bs (b.lowerLooseBVars 1 1)
+      let t' ← go bs t
+      return .forallE n t' (← go (bs.push t') b) bi
     | .lam n t b bi =>
-      if !arg && (← propOracle #[] t) && !b.hasLooseBVar 0 then return ← go (b.lowerLooseBVars 1 1)
-      let t' ← go t
-      withLocalDecl n bi t' fun x => do mkLambdaFVars #[x] (← go (b.instantiate1 x))
+      if !arg && (← propOracle bs t) && !b.hasLooseBVar 0 then return ← go bs (b.lowerLooseBVars 1 1)
+      let t' ← go bs t
+      return .lam n t' (← go (bs.push t') b) bi
     | .app .. =>
       if e.isAppOfArity ``Exists 2 then
         if let .lam _ t b _ := e.appArg! then
-          if (← propOracle #[] t) && !b.hasLooseBVar 0 then return ← go (mkAnd t (b.lowerLooseBVars 1 1))
+          if (← propOracle bs t) && !b.hasLooseBVar 0 then return ← go bs (mkAnd t (b.lowerLooseBVars 1 1))
       -- A chain of three or more operands of one type, rebracketed: the
       -- notation declares it associative. A chain whose operands differ in
       -- type (`(a, b, c)`) is bracketed as its types demand, and left.
       for r in chains do
         if e.getAppFn.isConstOf r.head && (← r.tryMatch e).isSome then
           let ops ← chainOperands r e
-          let homogeneous ← chainHomogeneous ops e
+          let homogeneous ← chainHomogeneous ops e bs
           if ops.size ≥ 3 && homogeneous then
-            let ops ← ops.mapM go
+            let ops ← ops.mapM (go bs)
             -- The outer application, with its two explicit arguments replaced.
             let some (_, #[_, _]) ← explicitArgsLoose e | break
             let some ci := (← getEnv).find? e.getAppFn.constName! | break
@@ -798,10 +814,10 @@ partial def normalise (g : Validate.Grammar) (e : Expr) : RenderM Expr := do
               let rev := ops.reverse
               return rev.toList.tail!.foldl (fun acc o => node o acc) rev[0]!
             else return ops.toList.tail!.foldl node ops[0]!
-      e.withApp fun f args => do return mkAppN (← go f) (← args.mapM (go · (arg := true)))
-    | .mdata _ e => go e arg
+      e.withApp fun f args => do return mkAppN (← go bs f) (← args.mapM (go bs · (arg := true)))
+    | .mdata _ e => go bs e arg
     | _ => pure e
-  let e ← go e
+  let e ← go #[] e
   applySynonyms (← synonymEquations g) e
 
 /-- The holes of a denotation the text left open: its metavariables that

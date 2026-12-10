@@ -39,6 +39,8 @@ structure Report where
   recorded : Nat := 0
   /-- Formulas whose denotation was judged again. -/
   judged : Nat := 0
+  /-- Formulas whose part was normalised again, as the notation reads it. -/
+  normalised : Nat := 0
   /-- What disagrees with the bundle, or could not be checked. -/
   problems : Array String := #[]
   /-- Entries passed over, and why. -/
@@ -128,14 +130,26 @@ partial def withScope {α : Type} (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr
       withLocalDecl n (Record.binderInfoOf b.bi) t fun x =>
         withScope { c with fvars := c.fvars.push x } memo rest k
 
+/-- The renderer's context and the grammar for a notation variant, as the
+export has them, for normalising a part as the notation reads it
+(`Render.normalise`). -/
+def viewContext (s : Settings) (variant : Option String) : MetaM (Render.Ctx × Validate.Grammar) := do
+  let used ← IO.mkRef #[]
+  let ctx ← renderCtx s variant used
+  let g := Validate.notationGrammar ctx.rules variant ctx.callVars ctx.subscriptVars ctx.casesMatch
+    ctx.listLiterals
+  return ({ ctx with grammar := some g }, g)
+
 /-- Judge one formula again: in its scope, with fresh metavariables for its
-holes, the denotation has the formula's type, and is definitionally equal
-to the formula as read exactly when the bundle says so. Returns the
-problems, and whether a denotation was judged. -/
-def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (key view : String) (f : Formula) :
-    MetaM (Array String × Bool) := do
+holes, the part as the notation reads it is the recorded term, the
+denotation has the formula's type, is definitionally equal to the formula
+as read exactly when the bundle says so, and refines the recorded
+skeleton. Returns the problems, whether a denotation was judged, and
+whether the part was normalised again. -/
+def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (view : Render.Ctx × Validate.Grammar)
+    (key viewName : String) (f : Formula) : MetaM (Array String × Bool × Bool) := do
   let memo ← IO.mkRef {}
-  let at_ := s!"{key} ({view}): ${f.tex}$"
+  let at_ := s!"{key} ({viewName}): ${f.tex}$"
   try
     withScope { terms } memo f.scope.toList fun c => do
       let mut c := c
@@ -147,11 +161,31 @@ def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (key view 
       let normalised ← term c memo f.normalised
       let τ ← inferType normalised
       let mut problems := #[]
+      -- The part as the notation reads it, computed again, is the recorded
+      -- term, up to the holes the synonym equations leave open.
+      let part ← term c memo f.part
+      let (rctx, g) := view
+      let again ← try some <$> (Render.normalise g part).run rctx catch _ => pure none
+      let renormalised ← match again with
+        | some n' =>
+          let noCoe : Name → Option (Nat × Nat) := fun _ => none
+          unless Skeleton.refines noCoe n' normalised && Skeleton.refines noCoe normalised n' do
+            let at' := match Skeleton.mismatch noCoe n' normalised with
+              | some (a, b) => s!"; at {a} against {b}"
+              | none => match Skeleton.mismatch noCoe normalised n' with
+                | some (a, b) => s!"; at {b} against {a}"
+                | none => ""
+            problems := problems.push s!"{at_}: the part as the notation reads it, \
+              {← ppExpr n'}, is not the recorded term {← ppExpr normalised}{at'}"
+          pure true
+        | none =>
+          problems := problems.push s!"{at_}: the part could not be read by the notation again"
+          pure false
       match f.denotation with
       | none =>
         if f.verdict == "validated" then
           problems := problems.push s!"{at_} is recorded as validated, with no denotation"
-        return (problems, false)
+        return (problems, false, renormalised)
       | some di =>
         let den ← term c memo di
         let typed ← try
@@ -173,17 +207,19 @@ def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (key view 
           let skel ← term c memo si
           unless Skeleton.refines coe skel den do
             problems := problems.push s!"{at_}: the denotation does not refine the recorded skeleton"
-        return (problems, true)
-  catch e => return (#[s!"{at_} could not be decoded: {← e.toMessageData.toString}"], false)
+        return (problems, true, renormalised)
+  catch e => return (#[s!"{at_} could not be decoded: {← e.toMessageData.toString}"], false, false)
 
 /-- Audit one entry: its statement against the environment's, and each
 formula recorded for it. -/
-def entry (terms : Array Node) (coe : Name → Option (Nat × Nat)) (key : String)
+def entry (terms : Array Node) (coe : Name → Option (Nat × Nat))
+    (viewOf : String → MetaM (Render.Ctx × Validate.Grammar)) (key : String)
     (e : Entry (Image TeX) Verdict) : MetaM (Report → Report) := do
   let mut problems := #[]
   let mut statements := 0
   let mut recorded := 0
   let mut judged := 0
+  let mut normalised := 0
   if let some si := e.statement.stmt then
     let memo ← IO.mkRef {}
     let name := e.decl.name.toName
@@ -201,20 +237,30 @@ def entry (terms : Array Node) (coe : Name → Option (Nat × Nat)) (key : Strin
             are not {e.decl.name}'s, {ci.levelParams}"
       catch ex => problems := problems.push s!"{key}: the statement could not be decoded: {← ex.toMessageData.toString}"
   for (view, fs) in e.statement.formulas do
+    let v ← viewOf view
     for f in fs do
       recorded := recorded + 1
-      let (ps, j) ← formula terms coe key view f
+      let (ps, j, n) ← formula terms coe v key view f
       problems := problems ++ ps
       if j then judged := judged + 1
+      if n then normalised := normalised + 1
   return fun r => { r with entries := r.entries + 1, statements := r.statements + statements,
                            recorded := r.recorded + recorded, judged := r.judged + judged,
-                           problems := r.problems ++ problems }
+                           normalised := r.normalised + normalised, problems := r.problems ++ problems }
 
 /-- Audit a bundle against an environment. The core context is the
 export's, with its heartbeat limit per entry. -/
 def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Nat := 1000000)
-    (rules : Array NotationRule := #[]) : IO Report := do
+    (rules : Array NotationRule := #[]) (settings : Settings := {}) : IO Report := do
   let coe := Skeleton.coercions env rules
+  -- The renderer's context and grammar, once per notation variant.
+  let views : IO.Ref (Array (Option String × Render.Ctx × Validate.Grammar)) ← IO.mkRef #[]
+  let viewOf (view : String) : MetaM (Render.Ctx × Validate.Grammar) := do
+    let variant := (parseViewSpec view).variant
+    if let some (_, c, g) := (← views.get).find? (·.1 == variant) then return (c, g)
+    let (c, g) ← viewContext settings variant
+    views.modify (·.push (variant, c, g))
+    return (c, g)
   let options := Lean.maxHeartbeats.set ({} : Options) maxHeartbeats
   let coreCtx : Core.Context := {
     fileName := "<imprimatur-audit>", fileMap := default, maxHeartbeats := maxHeartbeats * 1000, options }
@@ -226,7 +272,7 @@ def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Na
     if e.decl.kind == .challenge then
       r := { r with skipped := r.skipped.push s!"{key}: a challenge, exported from its own environment" }
       continue
-    let act : CoreM (Report → Report) := (entry b.terms coe key e).run' {} {}
+    let act : CoreM (Report → Report) := (entry b.terms coe viewOf key e).run' {} {}
     match ← (act.toIO coreCtx { env }).toBaseIO with
     | .ok (f, _) => r := f r
     | .error ex => r := { r with entries := r.entries + 1, problems := r.problems.push s!"{key}: {ex}" }
@@ -248,6 +294,6 @@ def Report.render (r : Report) : String :=
   String.join (r.problems.toList.map (· ++ "\n")) ++
   String.join (r.skipped.toList.map fun s => s!"skipped: {s}\n") ++
   s!"audit: {r.entries} entries, {r.statements} statements, {r.recorded} formulas recorded, \
-     {r.judged} judged again, {r.problems.size} disagree\n"
+     {r.normalised} read by the notation again, {r.judged} judged again, {r.problems.size} disagree\n"
 
 end Imprimatur.Audit
