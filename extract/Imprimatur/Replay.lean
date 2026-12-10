@@ -300,16 +300,12 @@ def openedCell : ReplayM (Cell ReplayM (Array (FVarId × Name × Expr))) := do
 
 /-- Run `x` in the record's own world from empty logs; then the world is as
 it was and the logs are the earlier ones with `x`'s after them. What `x`
-returns and logs is a function of the record and `x` alone. -/
-def isolated {α : Type} (x : ReplayM α) : ReplayM α := do
-  let s ← get
-  set ({ world := (← read).world₀ } : State)
-  let r : Except String α ← tryCatch (.ok <$> x) (fun e => pure (.error e))
-  let s' ← get
-  set ({ world := s.world, logs := s.logs.append s'.logs } : State)
-  match r with
-  | .ok a => pure a
-  | .error e => throw e
+returns and logs is a function of the record and `x` alone. Written on the
+monad's representation (the record, a state, the answer and the state
+left), so that the model's lemma about it is its definition. -/
+def isolated {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
+  let (r, s') := x env { world := env.world₀ }
+  (r, { world := s.world, logs := s.logs.append s'.logs })
 
 /-- Open a local and continue under it; the local context is restored after. -/
 def withLocal {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → ReplayM α) : ReplayM α := do

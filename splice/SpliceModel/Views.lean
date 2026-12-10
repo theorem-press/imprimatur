@@ -159,13 +159,13 @@ inductive Anatomy.ReadsConcl : Concl (List Char) → Concl A.Part → Prop
 
 /-- What the notation prints of what the prose view says: each part on one
 line, and a definition as the math view's one line. -/
-def Anatomy.printProse (u : Layout.Prose A.Part (Math A.Part)) : Layout.Prose (List Char) (List Char) :=
+def Anatomy.printProse (u : Layout.Prose A.Part (Layout.Math A.Part)) : Layout.Prose (List Char) (List Char) :=
   u.map A.print fun d => mathText (d.map A.printDoc)
 
 /-- A sentence reads back as what the view says: Let as its variables,
 Assume as its hypotheses, Then as its conclusion; *We define* as the math
 view's text of the definition, each of whose parts reads back. -/
-inductive Anatomy.ReadsProse : Layout.Prose (List Char) (List Char) → Layout.Prose A.Part (Math A.Part) → Prop
+inductive Anatomy.ReadsProse : Layout.Prose (List Char) (List Char) → Layout.Prose A.Part (Layout.Math A.Part) → Prop
   /-- *We define* -/
   | define {f : List Char} {d : Math A.Part} : f = mathText (d.map A.printDoc) →
     (∀ q ∈ d.parts, A.ReadsPart (A.print q) q) → ReadsProse (.define f) (.define d)
@@ -321,7 +321,7 @@ theorem Anatomy.readsConcl_map {W : World} (A : Anatomy W) :
 
 /-- What the view says, each part printed, reads back as what it says. -/
 theorem Anatomy.readsProse_map {W : World} (A : Anatomy W) :
-    ∀ {u : Layout.Prose A.Part (Math A.Part)}, (∀ q ∈ u.parts, A.ReadsPart (A.print q) q) →
+    ∀ {u : Layout.Prose A.Part (Layout.Math A.Part)}, (∀ q ∈ u.parts, A.ReadsPart (A.print q) q) →
       A.ReadsProse (A.printProse u) u
   | .define d, h => .define rfl (by simpa [Prose.parts] using h)
   | .statement s, h => by

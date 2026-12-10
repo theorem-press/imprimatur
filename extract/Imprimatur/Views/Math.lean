@@ -330,36 +330,39 @@ def equationRow (eqn : Expr) (width : Nat := 100000) : RenderIn m String := do
   let (lhs, rhs) ← equationParts eqn
   return Layout.mathRow width (← printPart lhs, ← rhs.mapM printPart)
 
-/-- The `math` view with theorem modifiers (DESIGN §9.1):
+/-- What the `math` view says under its theorem modifiers (DESIGN §9.1), as
+parts: `unfold` first unfolds the statement's head; `rule`, a theorem's
+hypotheses over its conclusion, as an inference rule; `forall`, the
+statement with its outer quantifiers, one formula; `def`, a definition as
+its equations, aligned; else what `mathParts` says. -/
+def mathPartsWith (c : ConstantInfo) (opts : Array (String × String)) : RenderIn m (Layout.Math Part) :=
+  Host.isolated do
+    let has (k : String) := opts.any (·.1 == k)
+    let c ← if has "unfold" then unfoldConst c else pure c
+    let isThm := c matches .thmInfo _ | .axiomInfo _
+    let isDef := c matches .defnInfo _
+    if has "rule" && isThm then
+      statementParts c.type fun _ hyps concl => withConventions hyps fun hyps => do
+        return .rule (← hyps.toList.mapM fun (_, h) => partOf h) (← partOf concl)
+    else if has "forall" then
+      return .formula (← partOf c.type)
+    else if has "def" && isDef then do
+      match ← Host.eqnTypes? c.name with
+      | some es =>
+        return .equations (← es.toList.mapM fun e => do equationParts (← nameEqnBinders (restoreEqnNames e) c.name))
+      | none => mathParts c
+    else mathParts c
 
-- `rule`: a theorem's hypotheses over its conclusion, as an inference rule;
-- `forall`: the statement with its outer quantifiers;
-- `def`: a definition as its equations, aligned;
-- `names=full`: no namespaces are left out. -/
+/-- The `math` view under its options: what it says, as parts
+(`mathPartsWith`); then each printed; then the shared layout
+(`Layout.mathLayout`). `names=full` prints with no namespace stripped. -/
 def mathViewWith (c : ConstantInfo) (width : Nat) (opts : Array (String × String)) :
     RenderIn m String := do
-  let has (k : String) := opts.any (·.1 == k)
   -- A definition's equations display it.
-  if has "def" then noteShown c.name
+  if opts.any (·.1 == "def") then noteShown c.name
   let full := opts.any (· == ("names", "full"))
-  let isThm := c matches .thmInfo _ | .axiomInfo _
-  let isDef := c matches .defnInfo _
   withReader (fun ctx => if full then { ctx with strip := #[] } else ctx) do
-    -- What the view says, as parts; then each printed; then the shared
-    -- layout (`Layout.mathLayout`).
-    let parts : RenderIn m (Layout.Math Part) := Host.isolated <|
-      if has "rule" && isThm then
-        statementParts c.type fun _ hyps concl => withConventions hyps fun hyps => do
-          return .rule (← hyps.toList.mapM fun (_, h) => partOf h) (← partOf concl)
-      else if has "forall" then
-        return .formula (← partOf c.type)
-      else if has "def" && isDef then do
-        match ← Host.eqnTypes? c.name with
-        | some es =>
-          return .equations (← es.toList.mapM fun e => do equationParts (← nameEqnBinders (restoreEqnNames e) c.name))
-        | none => mathParts c
-      else mathParts c
-    return Layout.mathLayout (← (← parts).mapM printPart) width
+    return Layout.mathLayout (← (← mathPartsWith c opts).mapM printPart) width
 
 /-- A formula on one line, as the prose view sets it in `$…$`. -/
 def formulaChars (e : Expr) : RenderIn m (List Char) := do
@@ -387,8 +390,9 @@ def conclParts (concl : Expr) (listed : Bool := false) (fuel : Nat := maxFuel) :
 /-- What the `prose` view of a constant says (`Layout.Prose`): the formulas
 of its sentence, each rendered, and which part each plays. The layout,
 `Layout.proseLayout`, sets them out; `proseView` is the two together. -/
-def proseParts (c : ConstantInfo) (listed : Bool := false) :
+def proseParts (c : ConstantInfo) (listed : Bool := false) (unfold : Bool := false) :
     RenderIn m (Layout.Prose Part (Layout.Math Part)) := Host.isolated do
+  let c ← if unfold then unfoldConst c else pure c
   unless c matches .thmInfo _ | .axiomInfo _ do
     return .define (← mathParts c)
   statementParts c.type fun vars hyps concl => withConventions hyps fun hyps => do
@@ -426,9 +430,9 @@ def proseParts (c : ConstantInfo) (listed : Bool := false) :
 
 /-- What the `prose` view says, each part printed on one line, a definition
 as the math view's line (`Layout.mathText`): what the layout sets out. -/
-def gatherProse (c : ConstantInfo) (listed : Bool := false) :
+def gatherProse (c : ConstantInfo) (listed : Bool := false) (unfold : Bool := false) :
     RenderIn m (Layout.Prose (List Char) (List Char)) := do
-  (← proseParts c listed).mapM printText fun d => do return Layout.mathText (← d.mapM printPart)
+  (← proseParts c listed unfold).mapM printText fun d => do return Layout.mathText (← d.mapM printPart)
 
 /-- The formulas of a sentence, for a report. -/
 private def proseFormulas : Layout.Prose (List Char) (List Char) → List (List Char)
@@ -448,10 +452,11 @@ the sentence back only when it is plain (`Layout.Prose.Plain`: no dollar in
 a formula, no comma-space in a name, no `\in` among a group's names, no
 closing brace in a label), so a sentence that is not plain is reported as
 not validated (DESIGN §18.4), where the formulas are. `items=list` sets a
-conjunction's parts as a list (docs/prose-items.md). -/
+conjunction's parts as a list (docs/prose-items.md); `unfold` unfolds the
+statement's head first. -/
 def proseView (c : ConstantInfo) (width : Nat) (opts : Array (String × String) := #[]) : RenderIn m String := do
   let _ := width
-  let pr ← gatherProse c (opts.any (· == ("items", "list")))
+  let pr ← gatherProse c (opts.any (· == ("items", "list"))) (opts.any (·.1 == "unfold"))
   if let some problems := (← read).problems then
     unless pr.plain do
       -- Reported without the links' wrappers, as the reader sees the formula.

@@ -5,6 +5,23 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The model of the extractor (`model/`, not shipped) reads the splicer's
+  model's development and notation off the extractor's own functions run
+  over the pure host (`Model.Record`: `Development.ofEnv`, with the parts a
+  view shows as `proseParts`, `mathPartsWith` and `rulesParts` run from the
+  record's own world, and `Notation.ofRules`, with a part printed as
+  `printPart` run the same way), and proves the extractor adequate to it
+  (`Model.Adequacy`): whatever the `math`, `prose` or `rules` view of a
+  declaration answers, run over the pure host from any state, is the
+  model's rendering of that declaration in that view (`math_adequate`,
+  `prose_adequate`, `rules_adequate`), for a `math` view without
+  `names=full`, a `prose` view without `items=list` or `unfold`, and a
+  `rules` view whose names are all constructors. The proofs rest on the
+  standard axioms (`lint/axioms` now runs on the model too). For this, the
+  rules figure gathers its items before printing (`rulesParts`), the math
+  view's options are read by its gatherer (`mathPartsWith`), and `unfold`
+  is applied inside the gatherers rather than before the view. Nothing
+  rendered changes (docs/verified-extraction.md, phase F, step 4).
 - The host that answers from the record (`Imprimatur.Replay`) is pure:
   `ReaderT Env (ExceptT String (StateM State))`, with no `IO`, so that
   running it is a function of the record (`Replay.run`). Its state is a

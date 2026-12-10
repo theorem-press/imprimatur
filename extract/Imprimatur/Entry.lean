@@ -464,7 +464,6 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
         -- `unfold` (DESIGN §9.1): the statement with its head definition
         -- unfolded, for a theorem whose statement is a named proposition.
         let act : Render.Ctx MetaM → MetaM String := fun ctx => do
-          let c ← if spec.opts.any (·.1 == "unfold") then (Views.unfoldConst c).run ctx else pure c
           if base == "math" then (Views.mathViewWith c s.width spec.opts).run ctx
           else (Views.proseView c s.width spec.opts).run ctx
         let (res, ps) ← run act

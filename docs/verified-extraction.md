@@ -716,6 +716,36 @@ above, with what it found:
   model's `ofEnv` and `ofRules` rest on: `(parts).mapM printPart` from any
   state is `parts.map (print env)` with the problems concatenated, by
   induction on the parts.
+- **`ofEnv`, `ofRules`, adequacy (step 4, third part).** In `model/`,
+  `Model.Record` is the record and the renderer's context; `eval R x` runs
+  a computation of the renderer over the pure host from the record's own
+  world, a function. `Development.ofEnv M R width` has Lean's constants as
+  statements, the extractor's `Part`, `gather := eval (proseParts c)`,
+  `math v c := eval (mathPartsWith c opts)`, `ctors := eval (rulesParts …)`
+  when every item is a rule, and the metadata (`Meta`: kind, statement,
+  trust, hashes) as parameters; `Notation.ofRules R V` is a validator `V`
+  (a parameter still) with `print := eval (printPart p)`. `Model.Adequacy`
+  proves the extractor adequate to them: `Returns env x b` says `x` answers
+  `b` from every state it answers from; it is closed under `pure`, `bind`,
+  `map`, `if` and the layouts' monadic maps (`Math`, `Prose` with its
+  statement, groups, hypotheses and conclusion, `Rule`, `Item`), and an
+  isolated computation returns what it answers from the record's own world
+  (`returns_isolated`, from `isolated`'s definition on the monad's
+  representation). Hence `printPart` returns `print`, each gatherer returns
+  the model's parts, and `mathViewWith`, `proseView` and `rulesView`
+  return the layouts of the model's parts printed by the model's notation;
+  `math_adequate`, `prose_adequate` and `rules_adequate` conclude that
+  when the extractor's view answers `t`, `(ofEnv M R width).render
+  (ofRules R V) v c = some [.gen t]`. 107 theorems on the standard axioms
+  (`lint/axioms` runs on `model/` too). The hypotheses name what the model
+  does not yet cover: a `math` view with `names=full` (a second notation),
+  a `prose` view with `items=list` or `unfold` (the model's prose has no
+  options), a `rules` figure naming a non-constructor, groups and displays
+  (the model's statements are declarations), and the context: the extractor
+  builds one per view (`ctx.view`, the variant, the grammar when
+  validating), where the model has one record. Still to do in this step:
+  `problems v S = #[] → AcceptsAll S` (the validator as `ofRules`'s `V`),
+  and the top-level statement over the export's dispatch (`renderView`).
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

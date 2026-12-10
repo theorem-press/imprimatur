@@ -993,6 +993,16 @@ inductive Item (α : Type)
   /-- a name that is no constructor, left as a comment -/
   | missing (name : List Char)
 
+/-- `Item.map`: a rule's formulas mapped; a missing name kept. -/
+def Item.map {α β : Type} (f : α → β) : Item α → Item β
+  | .rule ru => .rule (ru.map f)
+  | .missing n => .missing n
+
+/-- `Item.map`, in a monad. -/
+def Item.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) : Item α → m (Item β)
+  | .rule ru => .rule <$> ru.mapM f
+  | .missing n => pure (.missing n)
+
 /-- Rules, as the items of a figure. -/
 def ruleItems {α : Type} (rs : List (Rule α)) : List (Item α) := rs.map .rule
 

@@ -77,7 +77,6 @@ def renderView (s : Settings) (base : Ctx MetaM) (c : Option ConstantInfo) (g : 
   | some c =>
     if spec.base == "math" || spec.base == "prose" then
       run fun ctx => do
-        let c ← if spec.opts.any (·.1 == "unfold") then (Views.unfoldConst c).run ctx else pure c
         if spec.base == "math" then (Views.mathViewWith c s.width spec.opts).run ctx
         else (Views.proseView c s.width spec.opts).run ctx
     else if spec.base == "rules" then

@@ -148,21 +148,25 @@ def selectCtors (ctors : Array Name) (incl excl : Array String) : Array Name :=
   ctors.filter fun c =>
     (incl.isEmpty || incl.contains (short c)) && !excl.contains (short c)
 
-/-- What a `rules` figure shows: a rule per constructor, in order, and a
-comment for a name that is no constructor. -/
-def gatherRules (ctors : Array Name) : RenderIn m (List (Layout.Item (List Char))) := do
+/-- What a `rules` figure shows, as parts: a rule per constructor, in
+order, and a comment for a name that is no constructor. -/
+def rulesParts (ctors : Array Name) : RenderIn m (List (Layout.Item Part)) := Host.isolated do
   let env := (← read).env
   let styles := (← read).rulesStyles
-  let mut out : Array (Layout.Item (List Char)) := #[]
+  let mut out : Array (Layout.Item Part) := #[]
   for c in ctors do
     match env.find? c with
     | some ci@(.ctorInfo i) =>
       -- The figure displays the inductive its rules belong to, which the
       -- table of conventions points to (a predicate a convention hides).
       noteShown i.induct
-      out := out.push (.rule (← (← ruleParts ci (styles.find? (·.induct == i.induct))).mapM printText))
+      out := out.push (.rule (← ruleParts ci (styles.find? (·.induct == i.induct))))
     | _ => out := out.push (.missing c.toString.toList)
   return out.toList
+
+/-- What a `rules` figure shows, each part printed on one line. -/
+def gatherRules (ctors : Array Name) : RenderIn m (List (Layout.Item (List Char))) := do
+  (← rulesParts ctors).mapM (·.mapM printText)
 
 /-- The `rules` view of constructors: what the figure shows, laid out by
 `Imprimatur.Layout.figureLayout`. The parser reads a rule back only when it

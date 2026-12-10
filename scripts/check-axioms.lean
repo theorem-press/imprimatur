@@ -5,14 +5,18 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Lean
 
 /-!
-# lint/axioms: the splicer's theorems rest on Lean's standard axioms only
+# lint/axioms: the theorems rest on Lean's standard axioms only
 
-Every theorem in the modules of the splicer's verified code and its proofs
-(`Splice.Core.*` and `SpliceModel.*`) may depend on `propext`,
+Every theorem in the checked modules may depend on `propext`,
 `Classical.choice` and `Quot.sound`, and on nothing else: no `sorryAx`, no
 axiom of the project's, and no `Lean.ofReduceBool` (`native_decide`).
-Run in `splice/` with `lake env lean --run ../scripts/check-axioms.lean`
-after `lake build SpliceModel` (scripts/test-all.sh does).
+The arguments are the root module to import and the module prefixes to
+check; with none, the splicer's verified code and its proofs
+(`SpliceModel`; `Splice.Core.*` and `SpliceModel.*`). Run in `splice/`
+with `lake env lean --run ../scripts/check-axioms.lean` after `lake build
+SpliceModel`, and in `model/` with `lake env lean --run
+../scripts/check-axioms.lean Model Model` after `lake build`
+(scripts/test-all.sh does both).
 -/
 
 open Lean
@@ -20,18 +24,22 @@ open Lean
 /-- The axioms a theorem may depend on. -/
 def allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
-/-- Whether a module is the verified code or its proofs. -/
-def checked (m : Name) : Bool :=
-  (`Splice.Core).isPrefixOf m || (`SpliceModel).isPrefixOf m
+/-- Whether a module is among those checked. -/
+def checked (prefixes : List Name) (m : Name) : Bool :=
+  prefixes.any (·.isPrefixOf m)
 
-def main : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
+  let root := (args.head?.map String.toName).getD `SpliceModel
+  let prefixes := match args.tail? with
+    | some (_ :: _) => (args.drop 1).map String.toName
+    | _ => [`Splice.Core, `SpliceModel]
   initSearchPath (← findSysroot)
-  let env ← importModules #[{ module := `SpliceModel }] {}
+  let env ← importModules #[{ module := root }] {}
   let mut thms : Array Name := #[]
   for (n, ci) in env.constants.map₁.toList do
     let some idx := env.getModuleIdxFor? n | continue
     let some mod := env.header.moduleNames[idx.toNat]? | continue
-    if checked mod && ci matches .thmInfo _ && !n.isInternal then thms := thms.push n
+    if checked prefixes mod && ci matches .thmInfo _ && !n.isInternal then thms := thms.push n
   let ctx : Core.Context := { fileName := "<check-axioms>", fileMap := default }
   let (bad, _) ← (do
       let mut bad : Array (Name × Array Name) := #[]

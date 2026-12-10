@@ -1214,7 +1214,7 @@ imprimatur/
     SpliceModel/                  the model, its laws and Theorem 1 (§18.2)
     test/
   model/                          Lake package "imprimatur-model", not shipped: the model of the extractor
-                                  over extract/ and splice/ (docs/verified-extraction.md, phase F)
+                                  over extract/ and splice/, and its adequacy (docs/verified-extraction.md, phase F)
   testkit/                        test-only package: harness, golden files, seeded generator
   test/                           fixtures/ (Lean projects), tex/ (documents), bundles/
   scripts/                        test-all.sh, lint.sh, e2e.sh, and the lint checks

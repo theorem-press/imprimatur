@@ -67,6 +67,9 @@ if want model; then
   # both shipped packages; not shipped.
   step "extractor model"
   (cd model && lake build --wfail)
+  # lint/axioms for the model: its adequacy theorems rest on the standard axioms only.
+  step "model theorems' axioms"
+  (cd model && lake env lean --run ../scripts/check-axioms.lean Model Model)
 fi
 if want lint; then
   step lint
