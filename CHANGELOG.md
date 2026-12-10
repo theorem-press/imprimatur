@@ -5,6 +5,18 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- `imprimatur replay`: the extractor exports the document's bundle with
+  every judgement Lean answered recorded (`imprimatur-export
+  --judgements`), then renders every entry's views again over a host that
+  answers only from that record (`Imprimatur.Replay`, `imprimatur-export
+  --replay`), with the development's constants and the notation rules as
+  the export had them, and requires each view's text, its verdicts and its
+  formula records to come out the same. The views that are Lean's text or
+  the document's index, and a project's custom views, are not replayed. On
+  the uktax example 61 views are rendered again and none differ: the
+  bundle is a function of the development, the rules and the recorded
+  judgements, the running form of the adequacy phase F proves
+  (docs/verified-extraction.md, decision 5).
 - Whether an argument is a proof, which the renderer asks of every argument
   it writes, is read off the term (`Render.proofOracle`: the argument's
   type by `Typing.typeOf`, a proposition by `Gather.isProp?`), with Lean's

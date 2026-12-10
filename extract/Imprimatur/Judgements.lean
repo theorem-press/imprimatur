@@ -102,7 +102,7 @@ def record {α : Type} (kind : String) (args : Array Expr) (texts : Array String
     let l ← get
     return some { kind, scope, args, texts, holes := l.holes, levelHoles := l.levelHoles, answer }
   try
-    if let some g ← act.run' {} then logRef.modify (·.push g)
+    if let some g ← act.run' { instantiate := false, allowDead := true } then logRef.modify (·.push g)
   catch _ => pure ()
 
 /-- Compute an answer, and record it. -/

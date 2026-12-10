@@ -128,6 +128,12 @@ partial def rewriteSynonyms (syns : Array (NotationRule × Validate.Reading)) : 
         return .node rule.pat.shape kids
     return r
 
+/-- A rule's name in the record of its equation (`Imprimatur.Judgements`):
+its origin, head, pattern, template and variant, which tell it from a rule
+that writes another term the same way. -/
+def ruleKey (r : NotationRule) : String :=
+  s!"{r.origin}|{r.pat.head}|{repr r.pat}|{r.template}|{r.variant.getD ""}"
+
 /-- The key of the caches: the variant and the rules, so that the tests,
 which run several notations in one process, do not share entries. -/
 def cacheKey (rules : Array NotationRule) (variant : Option String) : String :=

@@ -175,9 +175,6 @@ class Host (m : Type → Type) [Monad m] where
   /-- A rule's signature against a match (`Pat.signatureMismatch`,
   docs/notation-types.md): what fails, by the types inferred. -/
   signatureMismatch : Pat → Array (Name × Expr) → Expr → m (Option String)
-  /-- A term rewritten top down: at each subterm, `pre` may replace it, and
-  the rewriting goes on into the result's children. -/
-  transform : Expr → (Expr → m (Option Expr)) → m Expr
   /-- A synonym's equation (`Imprimatur.Synonyms`) opened afresh and applied. -/
   applyEquation : AbstractMVarsResult → Array Expr → m Expr
   /-- A reading's denotation at the type expected (`Denote.run`). -/
@@ -399,7 +396,6 @@ instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
   moduleOf? n := fun _ => Host.moduleOf? n
   litEq e v := fun _ => Host.litEq e v
   signatureMismatch p bs e := fun _ => Host.signatureMismatch p bs e
-  transform e pre := fun c => Host.transform e fun s => pre s c
   applyEquation ab args := fun _ => Host.applyEquation ab args
   denote rules atoms r τ := fun _ => Host.denote rules atoms r τ
   wellTyped e insts τ := fun _ => Host.wellTyped e insts τ
@@ -1005,6 +1001,22 @@ def unLet? (e : Expr) : Option Expr :=
     some (match f with | .lam _ _ b _ => b.instantiate1 v | _ => .app f v)
   | _ => none
 
+/-- A term rewritten top down, as `Meta.transform` rewrites: at each subterm,
+`pre` may replace it, and the rewriting goes on into the result's children,
+an application's head and arguments each visited. Binders are not opened:
+a rewrite that matches under a binder sees the term's own bound variables,
+the same in every host. -/
+partial def transform (e : Expr) (pre : Expr → RenderIn m (Option Expr)) : RenderIn m Expr := do
+  let e ← (·.getD e) <$> pre e
+  match e with
+  | .app .. => e.withApp fun f args => do return mkAppN (← transform f pre) (← args.mapM (transform · pre))
+  | .lam n t b bi => return .lam n (← transform t pre) (← transform b pre) bi
+  | .forallE n t b bi => return .forallE n (← transform t pre) (← transform b pre) bi
+  | .letE n t v b nd => return .letE n (← transform t pre) (← transform v pre) (← transform b pre) nd
+  | .mdata d b => return .mdata d (← transform b pre)
+  | .proj s i b => return .proj s i (← transform b pre)
+  | e => pure e
+
 /-- An expression with the synonym equations applied: each subterm a synonym
 rule matches becomes what the rule writes it as. -/
 def applySynonyms (eqs : Array (NotationRule × AbstractMVarsResult)) (e : Expr) : RenderIn m Expr := do
@@ -1012,7 +1024,7 @@ def applySynonyms (eqs : Array (NotationRule × AbstractMVarsResult)) (e : Expr)
   -- The synonym applies where the renderer would have used it: where no
   -- rule it prefers (`candidates`) matches first.
   let eqs ← eqs.mapM fun (r, ab) => do return (r, ab, ← candidates r.head)
-  Host.transform e fun sub => do
+  transform e fun sub => do
     for (r, ab, preferred) in eqs do
       unless sub.getAppFn.isConstOf r.head do continue
       let mut taken := false
@@ -1361,7 +1373,10 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
         if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
         else "not validated"
       | none => if alike then "skipped" else "validated"
-    let den := if typed.size == 1 then some typed[0]!.2.term else none
+    -- The terms as Lean has them, assigned holes filled, through the host:
+    -- a host that cannot assign a hole records the same.
+    let den ← if typed.size == 1 then some <$> Host.instantiate typed[0]!.2.term else pure none
+    let e' ← Host.instantiate e'
     -- The skeleton of the one reading its denotation refines
     -- (`Imprimatur.Skeleton`, phase E): the term before elaboration.
     let skeleton ← match typed[0]? with
@@ -2175,7 +2190,6 @@ instance instHostMetaM : Host MetaM where
   litEq := leanLit
   signatureMismatch p bs e := Judgements.recording "signature-mismatch" (#[e] ++ bs.map (·.2))
     (#[toString (repr p)] ++ bs.map (·.1.toString)) (p.signatureMismatch bs e) (Judgements.encOpt Judgements.encStr)
-  transform e pre := Meta.transform e (pre := fun sub => do return .continue (← pre sub))
   applyEquation ab args := Judgements.recording "equation" (#[ab.expr] ++ args)
     (#[toString ab.numMVars] ++ ab.paramNames.map (·.toString))
     (do let (_, _, lam) ← openAbstractMVarsResult ab; return lam.beta args) Judgements.encTerm

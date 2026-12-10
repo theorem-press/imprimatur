@@ -56,6 +56,7 @@ def usage : String :=
        imprimatur [--config FILE] accept KEY... | --all
        imprimatur [--config FILE] show KEY [--view VIEW]... [--timing] [--log] [--no-checker] [--no-install]
        imprimatur [--config FILE] audit [--no-install]   (judge again what .imprimatur/bundle.json records)
+       imprimatur [--config FILE] replay [--no-install]  (render again over the judgements recorded, and compare)
        imprimatur toolchain install VERSION   (external mode; build does it when none is cached)
        imprimatur [--config FILE] scan|apply|check|strip|migrate-slots ...  (see imprimatur-splice --help)"
 
@@ -286,6 +287,46 @@ def runAudit (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × 
   let code : UInt32 := if out.exitCode == 0 then 0 else if out.exitCode == 1 then 1 else 2
   return (code, out.stdout ++ (if out.stderr.isEmpty then "" else out.stderr))
 
+/-- `imprimatur replay`: export the document's bundle again with every
+judgement Lean answers recorded (`imprimatur-export --judgements`, to
+`.imprimatur/replay.json`), then render every entry's views again over a
+host that answers only from that record and compare (`--replay`;
+docs/verified-extraction.md, phase F). Prints what differs and one line of
+counts; the exit code is the extractor's: 1 when anything differs or a
+judgement is missing. -/
+def runReplay (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × String) := do
+  let cfgFile := a.config.getD "imprimatur.toml"
+  let cfgText ← (IO.FS.readFile (root / cfgFile) : IO String)
+  let cfg ← match Config.parse cfgText with
+    | .ok c => pure c
+    | .error e => throw s!"{cfgFile}: {e}"
+  let doc ← (Doc.loadIO cfg root : IO Doc)
+  if cfg.imports.isEmpty && doc.manifests.all (·.solutionModule.isNone) then
+    throw s!"{cfgFile}: set imports, the Lean modules to read declarations from"
+  if hasErrors doc.diags then
+    return (1, "\n".intercalate (doc.diags.map (·.render)).toList ++ "\n")
+  let work := root / ".imprimatur"
+  IO.FS.createDirAll work
+  let workAbs ← IO.FS.realPath work
+  let bundle := workAbs / "replay.json"
+  let reqs := workAbs / "requests.json"
+  writeAtomic reqs (requests doc none)
+  let leanDir := root / cfg.leanProject
+  unless ← leanDir.pathExists do throw s!"lean_project {cfg.leanProject} does not exist"
+  let external ← externalExtractor cfg leanDir a
+  let base := (← IO.FS.realPath root).toString
+  let runExtractor (args : Array String) : IO IO.Process.Output := do
+    let lakeArgs := match external with
+      | some exe => #["env", exe.toString] ++ args
+      | none => #["exe", "imprimatur-export"] ++ args
+    IO.Process.output { cmd := "lake", args := lakeArgs, cwd := leanDir }
+  let out ← runExtractor #["--requests", reqs.toString, "--out", bundle.toString, "--base", base, "--judgements"]
+  if out.exitCode != 0 then
+    return (2, s!"the export with the judgements recorded failed:\n{out.stdout}{out.stderr}")
+  let out ← runExtractor #["--requests", reqs.toString, "--replay", bundle.toString, "--base", base]
+  let code : UInt32 := if out.exitCode == 0 then 0 else if out.exitCode == 1 then 1 else 2
+  return (code, out.stdout ++ (if out.stderr.isEmpty then "" else out.stderr))
+
 /-- Load the document, write requests (all of the document's, or `only`
 one key's), and run the extractor. Returns the bundle's path relative to
 `root`, and the extractor's warnings; or, if the document has errors, those
@@ -472,6 +513,12 @@ def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) :=
     else if a.command == "audit" then
       try
         match ← (runAudit root a).run with
+        | .ok r => return r
+        | .error e => return (2, s!"error: {e}\n")
+      catch e => return (2, s!"error: {e}\n")
+    else if a.command == "replay" then
+      try
+        match ← (runReplay root a).run with
         | .ok r => return r
         | .error e => return (2, s!"error: {e}\n")
       catch e => return (2, s!"error: {e}\n")

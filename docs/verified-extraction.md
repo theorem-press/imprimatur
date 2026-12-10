@@ -587,6 +587,65 @@ What stays trusted at the end: Lean's judgements as the host answers them
 estimate is nine weeks against the row's three; the difference is the
 totality step and the views' shape, which the row did not see.
 
+## Phase F, as built (first step)
+
+Built on 2026-12-10 (branch `pure-host`), the first step of the staged plan
+above, with what it found:
+
+- **The record.** `imprimatur-export --judgements` has Lean's host record
+  every answer it gives (`Imprimatur.Judgements`): the judgements the
+  readings fall back to, `instantiate`, the elaboration of a reading
+  (`denote`, `typed`, `agrees`, `holes`), the printer, the matcher, a
+  synonym's equation applied, the equations themselves, and the metadata
+  (a docstring, equation lemmas, a signature, a type's code, a module). A
+  record is the question as the replay will ask it: the local context as
+  the formula records write a scope, the term arguments interned in the
+  bundle's table *uninstantiated* (a host that cannot assign a hole must
+  spell the same question), a variable outside the local context (an atom
+  of a formula rendered under a binder since closed) as a hole named by
+  its order, and the answer with any term as an index. A question asked
+  before is on record already. On uktax, 1,856 records; the bundle grows
+  from 0.5 to 1.1 MB.
+- **The host.** `Imprimatur.Replay`: a reader of the record and a state
+  (locals of its own with fresh names, the holes decoded with their
+  recorded types, the table, the formula records written, the index's
+  events), with failure; its cells are references, and so is its state,
+  since Lean's `try … catch` keeps what a failed computation did. Every
+  operation of `Render.Host` is a lookup, except the locals, the literal
+  comparison (syntactic), `fail`, `attempt` and `guard`; the record module
+  is written over a host too (`Record.Host`), so the replay writes its
+  records as Lean does.
+- **The replay.** `imprimatur-export --replay bundle.json` renders every
+  entry's covered views again (`math`, `prose`, `rules`, `grammar`,
+  `clauses`, of a declaration, a group or a display) over the replay's
+  context built from Lean's for its data, and compares; `imprimatur
+  replay` exports with the record and replays. On uktax: 73 entries, 61
+  views rendered again, 0 differ, 0 judgements missing. The e2e tests
+  replay every example.
+- **What it took to agree.** Four things, each a place where the two
+  hosts spelt a question or an answer differently: the synonym rewriting
+  opened binders in Lean (`Meta.transform`) and not in the replay, so it is
+  now one traversal over the term's own bound variables in every host
+  (`Render.transform`), and the host's `transform` operation is gone; the
+  record instantiated metavariables while the replay cannot, so a
+  question is spelt uninstantiated, and the formula record's denotation
+  and normalised term are instantiated through the host
+  (`Host.instantiate`, itself recorded) before they are recorded; a
+  synonym's equation was named by its rule's origin and template, which
+  two rules may share, so it is named by head, pattern and variant too;
+  and whether an argument is a proof, asked of every argument written,
+  was Lean's alone, and is now read off the term (`proofOracle`), with
+  Lean's answer the fallback. Three further operations were made the
+  renderer's rather than the host's: destructuring a `match` (over the
+  host's matcher), the synonym templates (pure), and the matcher's answer
+  (`Render.Matcher`, four fields, instead of Lean's `MatcherApp`).
+- **What the replay shows, and does not.** That the bundle's covered
+  views are a function of the development's constants, the rules and the
+  recorded judgements, by running the same generic code at a host that
+  knows nothing else. It does not show that the judgements are right
+  (the audit does, for the final ones), nor anything of the views it does
+  not cover.
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),

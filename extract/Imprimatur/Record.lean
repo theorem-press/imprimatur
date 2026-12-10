@@ -184,6 +184,18 @@ structure Local where
   denotation's), or one that stands for anything (a skeleton's), named by
   its own name and listed nowhere. -/
   typedHoles : Bool := true
+  /-- Whether a variable outside the scope may be interned, as a hole named
+  `'k` by the order found (a judgement's question may mention the atoms of
+  a formula rendered under a binder since closed); else it is an error. -/
+  allowDead : Bool := false
+  /-- The variables outside the scope found so far. -/
+  deadVars : Array FVarId := #[]
+  /-- Whether a term's metavariables are instantiated before it is interned:
+  a formula's record is of the terms as Lean has them, assigned holes
+  filled; a judgement's question (`Imprimatur.Judgements`) is of the terms
+  as the renderer passed them, since a host that cannot assign a hole must
+  spell the same question. -/
+  instantiate : Bool := true
 
 /-- Interning in a formula's scope, over the host. -/
 abbrev InternM (m : Type → Type) := StateT Local m
@@ -221,7 +233,7 @@ variable [Fails m]
 hole, recorded with its type. A free variable outside the scope is an
 error, and the formula is not recorded. -/
 partial def term (e : Expr) : InternM m Nat := do
-  let e ← Host.instantiate e
+  let e ← if (← get).instantiate then Host.instantiate e else pure e
   let closed := !e.hasFVar && !e.hasMVar
   if closed then
     if let some i := (← Host.getTable).closed[Key.mk e]? then return i
@@ -230,9 +242,17 @@ partial def term (e : Expr) : InternM m Nat := do
   let i ← match e with
     | .bvar i => add (.bvar i)
     | .fvar f =>
-      let some i := (← get).fvars.findIdx? (· == f)
-        | Fails.fail s!"the variable {mkFVar f} is not in the formula's scope"
-      add (.fvar i)
+      match (← get).fvars.findIdx? (· == f) with
+      | some i => add (.fvar i)
+      | none =>
+        unless (← get).allowDead do Fails.fail s!"the variable {mkFVar f} is not in the formula's scope"
+        let k ← match (← get).deadVars.findIdx? (· == f) with
+          | some k => pure k
+          | none =>
+            let k := (← get).deadVars.size
+            modify fun l => { l with deadVars := l.deadVars.push f }
+            pure k
+        add (.hole s!"'{k}")
     | .mvar v =>
       if !(← get).typedHoles then return ← add (.hole (nameToString v.name))
       let n ← match (← get).holeNames[v]? with
@@ -240,7 +260,7 @@ partial def term (e : Expr) : InternM m Nat := do
         | none =>
           -- The type first, so that a hole's type mentions only holes
           -- before it; the name is taken once the type's holes have theirs.
-          let t ← term (← Host.instantiate (← Host.mvarType v))
+          let t ← term (← Host.mvarType v)
           let n := s!"?{(← get).holes.size}"
           modify fun l => { l with holes := l.holes.push (n, t), holeNames := l.holeNames.insert v n }
           pure n
