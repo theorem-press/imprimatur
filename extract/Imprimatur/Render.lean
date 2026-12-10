@@ -713,6 +713,23 @@ def sortOracle (env : Gather.Env) (e : Expr) : m String := do
     if ← Host.checking then Host.eprintln s!"read: sort: left to Lean: {e}"
     lean
 
+/-- Whether `e` is a proof: its type, read off the term (`Typing.typeOf`), is
+a proposition by its syntax (`Gather.isProp?`); else the host's judgement
+(`Host.isProof`). The counts go to `ReadCheck` under `proof`. A proof is
+never written, so every argument of an application is asked. -/
+def proofOracle (env : Gather.Env) (e : Expr) : m Bool := do
+  match Typing.typeOf env #[] e >>= Gather.isProp? env #[] with
+  | some b =>
+    if ← Host.checking then
+      let b' ← Host.isProof e
+      noteRead "proof" true (b != b') s!"the term says {b} and Lean says {b'} of {e}"
+    else noteRead "proof" true
+    return b
+  | none =>
+    noteRead "proof" false
+    if ← Host.checking then Host.eprintln s!"read: proof: left to Lean: {e}"
+    Host.isProof e
+
 /-- Whether a chain's operands all have the chain's type, with reducible
 definitions unfolded: read off the terms (`Typing.typeOf`, `Typing.whnfR`),
 else by Lean's `isDefEq` of the types it infers; the counts go to
@@ -1611,7 +1628,7 @@ mutual
           -- arguments' sorts to the result's, so that the application reads
           -- back with a known sort, and `|f x|` is the cardinality of what
           -- `f x` is (#90). Proofs are not shown, so not counted.
-          let shown ← args.filterM fun a => do return !(← Host.isProof a)
+          let shown ← args.filterM fun a => do return !(← proofOracle (← ctxEnv) a)
           let sorts ← shown.mapM fun a => shownSortOf a
           let sort := sorts.foldr (fun a acc => s!"({a} → {acc})") (← sortOf e)
           logAtom t sort (expr := some f)
@@ -1651,7 +1668,7 @@ mutual
     let mut parts : Array Doc := #[.child Doc.maxPrec f]
     for a in args do
       -- Proofs are not shown.
-      if ← Host.isProof a then continue
+      if ← proofOracle (← ctxEnv) a then continue
       parts := parts.push (.tex "\\,")
       parts := parts.push (.child Doc.maxPrec (← render a))
     if parts.size == 1 then return f

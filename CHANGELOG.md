@@ -5,6 +5,11 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- Whether an argument is a proof, which the renderer asks of every argument
+  it writes, is read off the term (`Render.proofOracle`: the argument's
+  type by `Typing.typeOf`, a proposition by `Gather.isProp?`), with Lean's
+  judgement as the fallback; `IMPRIMATUR_GATHER_DEBUG=1` counts the reads
+  under `proof` (docs/verified-extraction.md, phase F).
 - The modules the extractor and the splicer share are one Lake package,
   `bundle/` (`imprimatur-bundle`: the bundle's type, the views' layouts and
   the reader's grammar), which both shipped packages require by path in
