@@ -5,6 +5,17 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The `math`, `prose` and `rules` views say what a statement shows as parts
+  first, then print each (`Views.Part`: a term over the binders the view
+  had opened, which printing opens again, with the conventions' renderings
+  of its variables), as the splicer's model has them. Two things the views
+  print change with it: the witness of *there is x such that* in a prose
+  conclusion is a part, read back like the rest (it was the variable's
+  name alone); and a definition shown in prose is what the math view says
+  of it (`Layout.Prose` has the definition's kind as a second type). The
+  math view's hypotheses are read back before its conclusion. The paper's
+  text is unchanged; the bundles' records gain the witnesses and reorder
+  (docs/verified-extraction.md, phase F, step 4).
 - What the `math` view says of a declaration is data of the shared layout
   module (`Layout.Math`: hypotheses over a conclusion, a definition's
   arguments and body, `name : type`, one formula, a rule, equations), set

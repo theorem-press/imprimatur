@@ -104,6 +104,10 @@ structure Cell (m : Type → Type) (α : Type) where
   /-- Update its contents. -/
   modify : (α → α) → m Unit
 
+/-- A host's cell, seen from a reader over the host. -/
+def Cell.lift {m : Type → Type} {ρ α : Type} (c : Cell m α) : Cell (ReaderT ρ m) α :=
+  { get := fun _ => c.get, modify := fun f _ => c.modify f }
+
 /-- A cell over a reference. -/
 def Cell.ofRef {m : Type → Type} [MonadLiftT IO m] {α : Type} (r : IO.Ref α) : Cell m α :=
   { get := monadLift (r.get : IO α), modify := fun f => monadLift (r.modify f : IO Unit) }
@@ -131,8 +135,10 @@ and clocks. Lean's host is `instHostMetaM`, at the end of this module; a
 model's host answers the judgements from its parameters and keeps the
 logs as state. -/
 class Host (m : Type → Type) [Monad m] where
-  /-- A fresh cell holding `a`. -/
-  cell {α : Type} : α → m (Cell m α)
+  /-- A fresh cell for a formula's atoms. -/
+  atomsCell : m (Cell m (Array Atom))
+  /-- A fresh cell for the binders a matcher opens. -/
+  openedCell : m (Cell m (Array (FVarId × Name × Expr)))
   /-- Open a local of type `t` and continue under it. -/
   withLocal {α : Type} : Name → BinderInfo → Expr → (Expr → m α) → m α
   /-- Rename locals and continue. -/
@@ -141,6 +147,8 @@ class Host (m : Type → Type) [Monad m] where
   localName? : FVarId → m (Option Name)
   /-- A local's type, likewise. -/
   localType? : FVarId → m (Option Expr)
+  /-- A local's binder info, likewise. -/
+  localBinderInfo? : FVarId → m (Option BinderInfo)
   /-- A term with its metavariables instantiated. -/
   instantiate : Expr → m Expr
   /-- Run; `none` on failure. -/
@@ -375,13 +383,13 @@ instance {m : Type → Type} [Monad m] {α : Type} [Nonempty α] : Nonempty (Ren
 the context passed along, so that the renderer's code asks the host
 directly. -/
 instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
-  cell a := fun _ => do
-    let c ← Host.cell a
-    return { get := fun _ => c.get, modify := fun f _ => c.modify f }
+  atomsCell := fun _ => do return Cell.lift (← Host.atomsCell)
+  openedCell := fun _ => do return Cell.lift (← Host.openedCell)
   withLocal n bi t k := fun c => Host.withLocal n bi t fun x => k x c
   withRenamed rs k := fun c => Host.withRenamed rs (k c)
   localName? f := fun _ => Host.localName? f
   localType? f := fun _ => Host.localType? f
+  localBinderInfo? f := fun _ => Host.localBinderInfo? f
   instantiate e := fun _ => Host.instantiate e
   attempt x := fun c => Host.attempt (x c)
   guard x := fun c => Host.guard (x c)
@@ -518,7 +526,7 @@ def destructureWith {α : Type} (ctx : Ctx m) (scopeNow : m (Array (FVarId × Na
   if (app.alts[0]!).containsFVar yid || app.params.any (·.containsFVar yid) then return none
   let some eqn := eqnTypes[0]? | return none
   let nParams := app.params.size
-  let opened : Cell m (Array (FVarId × Name × Expr)) ← Host.cell #[]
+  let opened : Cell m (Array (FVarId × Name × Expr)) ← Host.openedCell
   let binder' : Name → BinderInfo → Expr → (Expr → m (Option α)) → m (Option α) :=
     fun n bi t k' => binder n bi t fun x => do
       opened.modify (·.push (x.fvarId!, n, t))
@@ -913,7 +921,7 @@ def withRenames {α : Type} (rs : Array (FVarId × Name)) (k : RenderIn m α) : 
 record of each binder it opens, with its renames, for the scope; `scopeNow`
 is what the record says so far. -/
 def mkOpener : RenderIn m (MatchHost m Doc × m (Array (FVarId × Name × Expr))) := do
-  let opened : Cell m (Array (FVarId × Name × Expr)) ← (Host.cell #[] : m _)
+  let opened : Cell m (Array (FVarId × Name × Expr)) ← (Host.openedCell : m _)
   let binder : Name → BinderInfo → Expr → (Expr → m (Option Doc)) → m (Option Doc) :=
     fun n bi t k' => Host.withLocal n bi t fun x => do
       opened.modify (·.push (x.fvarId!, n, t))
@@ -1507,7 +1515,7 @@ mutual
   | fuel + 1 => do
     let ctx ← read
     if let (some problems, none) := (ctx.problems, ctx.atoms) then
-      let atoms₀ : Cell m (Array Atom) ← (Host.cell #[] : m _)
+      let atoms₀ : Cell m (Array Atom) ← (Host.atomsCell : m _)
       let t0 ← Host.now
       let d ← withReader (fun c => { c with atoms := some atoms₀ }) (renderF fuel e)
       let renderMs₀ := (← Host.now) - t0
@@ -1541,7 +1549,7 @@ mutual
             stop := true
           else
             level := level + 1
-            let atoms' : Cell m (Array Atom) ← (Host.cell #[] : m _)
+            let atoms' : Cell m (Array Atom) ← (Host.atomsCell : m _)
             let t1 ← Host.now
             let d' ← withReader (fun c => { c with atoms := some atoms', explicit := level }) (renderF fuel e)
             let renderMs' := (← Host.now) - t1
@@ -2226,7 +2234,8 @@ def encMatcher : Judgements.Enc (Option (Matcher × Array Expr)) := Judgements.e
 
 /-- Lean as the renderer's host. -/
 instance instHostMetaM : Host MetaM where
-  cell a := do return Cell.ofRef (← IO.mkRef a)
+  atomsCell := do return Cell.ofRef (← IO.mkRef #[])
+  openedCell := do return Cell.ofRef (← IO.mkRef #[])
   withLocal n bi t k := withLocalDecl n bi t k
   withRenamed rs k := do
     let mut lctx ← getLCtx
@@ -2234,6 +2243,7 @@ instance instHostMetaM : Host MetaM where
     withLCtx lctx (← getLocalInstances) k
   localName? f := do return ((← getLCtx).find? f).map (·.userName)
   localType? f := do return ((← getLCtx).find? f).map (·.type)
+  localBinderInfo? f := do return ((← getLCtx).find? f).map (·.binderInfo)
   instantiate e := Judgements.recording "instantiate" #[e] #[] (instantiateMVars e) Judgements.encTerm
   attempt x := try some <$> x catch _ => pure none
   guard := leanGuard

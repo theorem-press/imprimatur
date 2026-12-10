@@ -82,12 +82,12 @@ def testSource : TestM Unit := group "source" do
 /-- The prose layout and its parser on a listed conclusion
 (docs/prose-items.md): the text, and the round trip. -/
 def testLayout : TestM Unit := group "layout" do
-  let pr : Layout.Prose (List Char) := .statement
+  let pr : Layout.Prose (List Char) (List Char) := .statement
     { vars := [], hyps := [], concl := .conjuncts ["a".toList, "b".toList, "c".toList] true }
   checkEq "extract/layout/items-list" (Layout.proseLayout pr)
     "\\LeanProse{\\begin{LeanItems}\\item[(1)] $a$, \\item[(2)] $b$ and \\item[(3)] $c$\\end{LeanItems}.}"
   checkEq "extract/layout/items-list-round-trip" (Layout.proseSentence (Layout.proseChars pr)) (some pr)
-  let inline : Layout.Prose (List Char) := .statement
+  let inline : Layout.Prose (List Char) (List Char) := .statement
     { vars := [], hyps := [], concl := .conjuncts ["a".toList, "b".toList] false }
   checkEq "extract/layout/items-inline" (Layout.proseLayout inline) "\\LeanProse{(1)~$a$ and (2)~$b$.}"
 

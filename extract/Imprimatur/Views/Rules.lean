@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Imprimatur.Render
 import ImprimaturBundle.Layout
+import Imprimatur.Views.Part
 
 /-!
 # The `rules` view
@@ -106,16 +107,13 @@ def conventionTeX (tex : String) (name : Name) : String :=
 
 /-- One rule, gathered: its label and mark, its premises and its conclusion
 rendered. -/
-def gatherRule (c : ConstantInfo) (style : Option RulesStyle) :
-    RenderIn m (Layout.Rule (List Char)) := do
+def ruleParts (c : ConstantInfo) (style : Option RulesStyle) : RenderIn m (Layout.Rule Part) := do
   let (label, key) ← ruleLabel c.name style
   let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) c.type
   go parts parts.binders.toList #[] #[] #[] fun premises concl overrides => do
     withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides }) do
-      let ps ← premises.mapM fun p => do return ((← render p).render 100000).toList
-      let cs := ((← render concl).render 100000).toList
       let mark := (style.bind (·.labelMacro)).map fun m => { name := m.toList, key := key.toList }
-      return { mark, label := label.toList, premises := ps.toList, concl := cs }
+      return { mark, label := label.toList, premises := ← premises.toList.mapM (partOf ·), concl := ← partOf concl }
 where
   /-- Open the binders the gatherer sorted: a premise is an explicit binder
   whose type is a proposition (`Gather.premises`), unless a convention hides
@@ -162,7 +160,7 @@ def gatherRules (ctors : Array Name) : RenderIn m (List (Layout.Item (List Char)
       -- The figure displays the inductive its rules belong to, which the
       -- table of conventions points to (a predicate a convention hides).
       noteShown i.induct
-      out := out.push (.rule (← gatherRule ci (styles.find? (·.induct == i.induct))))
+      out := out.push (.rule (← (← ruleParts ci (styles.find? (·.induct == i.induct))).mapM printText))
     | _ => out := out.push (.missing c.toString.toList)
   return out.toList
 

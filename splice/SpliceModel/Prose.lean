@@ -492,7 +492,7 @@ theorem parseStatement_statementToks {s : Statement (List Char)}
       simp [afterAssume, finish_concl hc]
 
 /-- **The parser undoes the layout, on tokens.** -/
-theorem parseProse_proseToks : ∀ {p : Prose (List Char)}, p.Plain → parseProse (proseToks p) = some p
+theorem parseProse_proseToks : ∀ {p : Prose (List Char) (List Char)}, p.Plain → parseProse (proseToks p) = some p
   | .define f, _ => by simp [proseToks, parseProse]
   | .statement s, ⟨hv, hh, hc⟩ => by
     obtain ⟨hp, hne⟩ := parseStatement_statementToks hv hh hc
@@ -715,7 +715,7 @@ theorem wf_statementToks {s : Statement (List Char)}
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
     subst ht; trivial
 
-theorem wf_proseToks : ∀ {p : Prose (List Char)}, p.Plain → ∀ t ∈ proseToks p, TokWF t
+theorem wf_proseToks : ∀ {p : Prose (List Char) (List Char)}, p.Plain → ∀ t ∈ proseToks p, TokWF t
   | .define f, h => by
     intro t ht
     simp only [proseToks, List.mem_cons, List.not_mem_nil, or_false] at ht
@@ -729,7 +729,7 @@ theorem wf_proseToks : ∀ {p : Prose (List Char)}, p.Plain → ∀ t ∈ proseT
 
 /-! ## The theorem -/
 
-theorem proseSentence_proseChars {pr : Prose (List Char)} (h : pr.Plain) :
+theorem proseSentence_proseChars {pr : Prose (List Char) (List Char)} (h : pr.Plain) :
     proseSentence (proseChars pr) = some pr := by
   unfold proseSentence proseChars
   rw [lex_printToks (wf_proseToks h)]
@@ -738,7 +738,7 @@ theorem proseSentence_proseChars {pr : Prose (List Char)} (h : pr.Plain) :
 
 /-- **The prose parser undoes the layout**, when the sentence is plain. This
 is the extractor's layout and the extractor's parser. -/
-theorem proseSentence_proseLayout {pr : Prose (List Char)} (h : pr.Plain) :
+theorem proseSentence_proseLayout {pr : Prose (List Char) (List Char)} (h : pr.Plain) :
     proseSentence (proseLayout pr).toList = some pr := by
   rw [proseLayout, String.toList_ofList]
   exact proseSentence_proseChars h

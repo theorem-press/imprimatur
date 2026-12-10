@@ -4218,21 +4218,6 @@
         "math|def=": [
           {
             "agrees": true,
-            "denotation": 674,
-            "level_holes": ["?u0", "?u1"],
-            "normalised": 674,
-            "part": 674,
-            "scope": [
-              ["e", 41, "d"],
-              ["τ", 1, "d"],
-              ["h", 670, "d"]
-            ],
-            "skeleton": 683,
-            "tex": "0 < \\LeanVar{Nat}{\\tau}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 670,
             "level_holes": ["?u0"],
             "normalised": 670,
@@ -4244,6 +4229,21 @@
             ],
             "skeleton": 672,
             "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 674,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 674,
+            "part": 674,
+            "scope": [
+              ["e", 41, "d"],
+              ["τ", 1, "d"],
+              ["h", 670, "d"]
+            ],
+            "skeleton": 683,
+            "tex": "0 < \\LeanVar{Nat}{\\tau}",
             "verdict": "validated"
           }
         ],
@@ -4262,21 +4262,6 @@
         "math|names=full": [
           {
             "agrees": true,
-            "denotation": 674,
-            "level_holes": ["?u0", "?u1"],
-            "normalised": 674,
-            "part": 674,
-            "scope": [
-              ["e", 41, "d"],
-              ["τ", 1, "d"],
-              ["h", 670, "d"]
-            ],
-            "skeleton": 683,
-            "tex": "0 < \\LeanVar{Nat}{\\tau}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 670,
             "level_holes": ["?u0"],
             "normalised": 670,
@@ -4288,6 +4273,21 @@
             ],
             "skeleton": 672,
             "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{Stlc.size}\\,\\LeanVar{Stlc.Tm}{e}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 674,
+            "level_holes": ["?u0", "?u1"],
+            "normalised": 674,
+            "part": 674,
+            "scope": [
+              ["e", 41, "d"],
+              ["τ", 1, "d"],
+              ["h", 670, "d"]
+            ],
+            "skeleton": 683,
+            "tex": "0 < \\LeanVar{Nat}{\\tau}",
             "verdict": "validated"
           }
         ],
@@ -4391,22 +4391,6 @@
         "math|def=": [
           {
             "agrees": true,
-            "denotation": 173,
-            "normalised": 173,
-            "part": 173,
-            "scope": [
-              ["e₁", 41, "i"],
-              ["e₁'", 41, "i"],
-              ["e₂", 41, "i"],
-              ["h", 167, "d"],
-              ["hv", 155, "d"]
-            ],
-            "skeleton": 173,
-            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 167,
             "normalised": 167,
             "part": 167,
@@ -4436,6 +4420,22 @@
             "skeleton": 155,
             "tex": "\\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}}",
             "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 173,
+            "normalised": 173,
+            "part": 173,
+            "scope": [
+              ["e₁", 41, "i"],
+              ["e₁'", 41, "i"],
+              ["e₂", 41, "i"],
+              ["h", 167, "d"],
+              ["hv", 155, "d"]
+            ],
+            "skeleton": 173,
+            "tex": "\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}}",
+            "verdict": "validated"
           }
         ],
         "math|forall=": [
@@ -4450,22 +4450,6 @@
           }
         ],
         "math|names=full": [
-          {
-            "agrees": true,
-            "denotation": 173,
-            "normalised": 173,
-            "part": 173,
-            "scope": [
-              ["e₁", 41, "i"],
-              ["e₁'", 41, "i"],
-              ["e₂", 41, "i"],
-              ["h", 167, "d"],
-              ["hv", 155, "d"]
-            ],
-            "skeleton": 173,
-            "tex": "\\LeanVar{Stlc.Tm}{e_{1}}\\; \\LeanVar{Stlc.Tm}{e_{2}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}\\; \\LeanVar{Stlc.Tm}{e_{2}}",
-            "verdict": "validated"
-          },
           {
             "agrees": true,
             "denotation": 167,
@@ -4496,6 +4480,22 @@
             ],
             "skeleton": 155,
             "tex": "\\LeanMathConst{Stlc.IsValue}\\,\\LeanVar{Stlc.Tm}{e_{2}}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 173,
+            "normalised": 173,
+            "part": 173,
+            "scope": [
+              ["e₁", 41, "i"],
+              ["e₁'", 41, "i"],
+              ["e₂", 41, "i"],
+              ["h", 167, "d"],
+              ["hv", 155, "d"]
+            ],
+            "skeleton": 173,
+            "tex": "\\LeanVar{Stlc.Tm}{e_{1}}\\; \\LeanVar{Stlc.Tm}{e_{2}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}\\; \\LeanVar{Stlc.Tm}{e_{2}}",
             "verdict": "validated"
           }
         ],

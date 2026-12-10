@@ -271,11 +271,13 @@ structure Statement (α : Type) where
   concl : Concl α
   deriving Repr, BEq, Inhabited, DecidableEq
 
-/-- What the prose view says: of a definition, *We define f*; of a theorem,
-its sentence. -/
-inductive Prose (α : Type) where
+/-- What the prose view says: of a definition, *We define f*, where `f` is
+what the math view says of it (`β`: a `Math` of parts in the model, its one
+line of text once printed); of a theorem, a sentence over its parts
+(`α`). -/
+inductive Prose (α : Type) (β : Type) where
   /-- *We define f*. -/
-  | define (formula : α)
+  | define (formula : β)
   /-- A theorem's sentence. -/
   | statement (s : Statement α)
   deriving Repr, BEq, Inhabited, DecidableEq
@@ -307,10 +309,43 @@ def Concl.map {α β : Type} (f : α → β) : Concl α → Concl β
 def Statement.map {α β : Type} (f : α → β) (s : Statement α) : Statement β :=
   { vars := s.vars.map (VarGroup.map f), hyps := s.hyps.map (Hyp.map f), concl := s.concl.map f }
 
-/-- Apply `f` to the formulas of the prose view. -/
-def Prose.map {α β : Type} (f : α → β) : Prose α → Prose β
-  | .define x => .define (f x)
+/-- Apply `f` to the formulas of the prose view, and `g` to a definition. -/
+def Prose.map {α β γ δ : Type} (f : α → β) (g : γ → δ) : Prose α γ → Prose β δ
+  | .define x => .define (g x)
   | .statement s => .statement (s.map f)
+
+/-! ### Mapping the formulas, in a monad: the extractor prints each part in
+its own order, which the records keep. -/
+
+/-- `VarKind.map`, in a monad. -/
+def VarKind.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) : VarKind α → m (VarKind β)
+  | .ofType ty => .ofType <$> f ty
+  | .type => pure .type
+  | .prop => pure .prop
+
+/-- `VarGroup.map`, in a monad: the names, then the type. -/
+def VarGroup.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) (g : VarGroup α) : m (VarGroup β) := do
+  return { names := ← g.names.mapM f, kind := ← g.kind.mapM f }
+
+/-- `Hyp.map`, in a monad. -/
+def Hyp.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) (hy : Hyp α) : m (Hyp β) := do
+  return { label := hy.label, formula := ← f hy.formula }
+
+/-- `Concl.map`, in a monad: a witness before its body. -/
+def Concl.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) : Concl α → m (Concl β)
+  | .formula x => .formula <$> f x
+  | .conjuncts xs l => do return .conjuncts (← xs.mapM f) l
+  | .iff lhs rhs => do return .iff (← f lhs) (← f rhs)
+  | .exists_ w body => do return .exists_ (← f w) (← body.mapM f)
+
+/-- `Statement.map`, in a monad: the variables, the hypotheses, the conclusion. -/
+def Statement.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) (s : Statement α) : m (Statement β) := do
+  return { vars := ← s.vars.mapM (VarGroup.mapM f), hyps := ← s.hyps.mapM (Hyp.mapM f), concl := ← s.concl.mapM f }
+
+/-- `Prose.map`, in a monad. -/
+def Prose.mapM {m : Type → Type} [Monad m] {α β γ δ : Type} (f : α → m β) (g : γ → m δ) : Prose α γ → m (Prose β δ)
+  | .define x => .define <$> g x
+  | .statement s => .statement <$> s.mapM f
 
 /-! ## What the math view says -/
 
@@ -351,6 +386,15 @@ def Math.parts {α : Type} : Math α → List α
   | .rule ps c => ps ++ [c]
   | .equations rows => rows.flatMap fun (l, r) => l :: r.toList
 
+/-- `Math.map`, in a monad: the parts in the order `Math.parts` lists them. -/
+def Math.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) : Math α → m (Math β)
+  | .implication hs c => do return .implication (← hs.mapM f) (← f c)
+  | .definition n as b => do return .definition n (← as.mapM f) (← f b)
+  | .typed n t => .typed n <$> f t
+  | .formula x => .formula <$> f x
+  | .rule ps c => do return .rule (← ps.mapM f) (← f c)
+  | .equations rows => do return .equations (← rows.mapM fun (l, r) => do return (← f l, ← r.mapM f))
+
 /-- A function applied to arguments, as the renderer writes it: `f\,a\,b`,
 each at the highest precedence; `f` alone when there are none. -/
 def applyDoc (f : Doc) (args : List Doc) : Doc :=
@@ -381,6 +425,10 @@ def mathRow (width : Nat) : Doc × Option Doc → String
     let rhs := (rhs.render width).replace " \\LeanBreak " " \\\\ &\\qquad "
     s!"{lhs.render 100000} &= {rhs}"
   | (f, none) => f.render 100000
+
+/-- What the math view says, as one line of text: what the prose view's *We
+define* shows of a definition. -/
+def mathText (d : Math Doc) : List Char := ((mathDoc d).render 100000).toList
 
 /-- What the math view prints, in `\LeanMath{…}`. Typeset mathematics is
 wider than the `\footnotesize` monospace that `width` is measured in, so a
@@ -598,15 +646,15 @@ def statementToks (s : Statement (List Char)) : List Tok :=
     [thenToks (letToks s.vars ++ assumeToks s.hyps) s.concl]) ++ [.kw .endK]
 
 /-- The tokens of the prose view. -/
-def proseToks : Prose (List Char) → List Tok
+def proseToks : Prose (List Char) (List Char) → List Tok
   | .define f => [.kw .prose, .kw .weDefine, .formula f, .kw .endK]
   | .statement s => .kw .prose :: statementToks s
 
 /-- **The prose layout:** the text of the prose view. -/
-def proseChars (pr : Prose (List Char)) : List Char := printToks (proseToks pr)
+def proseChars (pr : Prose (List Char) (List Char)) : List Char := printToks (proseToks pr)
 
 /-- The prose layout, as a string. -/
-def proseLayout (pr : Prose (List Char)) : String := String.ofList (proseChars pr)
+def proseLayout (pr : Prose (List Char) (List Char)) : String := String.ofList (proseChars pr)
 
 /-! ## The lexer -/
 
@@ -783,13 +831,13 @@ def parseStatement : List Tok → Option (Statement (List Char))
   | ts => finish [] [] ts
 
 /-- The prose view, from its tokens. -/
-def parseProse : List Tok → Option (Prose (List Char))
+def parseProse : List Tok → Option (Prose (List Char) (List Char))
   | [.kw .prose, .kw .weDefine, .formula f, .kw .endK] => some (.define f)
   | .kw .prose :: ts => (parseStatement ts).map .statement
   | _ => none
 
 /-- **The prose parser:** the prose view, taken apart. -/
-def proseSentence (cs : List Char) : Option (Prose (List Char)) := (lex cs).bind parseProse
+def proseSentence (cs : List Char) : Option (Prose (List Char) (List Char)) := (lex cs).bind parseProse
 
 /-! ## Plain formulas
 
@@ -830,7 +878,7 @@ def Hyp.Plain (hy : Hyp (List Char)) : Prop :=
     | none => True
 
 /-- A sentence whose parts are plain. -/
-def Prose.Plain : Prose (List Char) → Prop
+def Prose.Plain : Prose (List Char) (List Char) → Prop
   | .define f => Layout.Plain f
   | .statement s => (∀ g ∈ s.vars, g.Plain) ∧ (∀ hy ∈ s.hyps, hy.Plain) ∧ s.concl.Plain
 
@@ -890,11 +938,11 @@ theorem Hyp.plain_iff {hy : Hyp (List Char)} : hy.plain = true ↔ hy.Plain := b
   cases hy.label <;> simp [Layout.plain_iff]
 
 /-- Whether a sentence's parts are plain. -/
-def Prose.plain : Prose (List Char) → Bool
+def Prose.plain : Prose (List Char) (List Char) → Bool
   | .define f => Layout.plain f
   | .statement s => s.vars.all VarGroup.plain && s.hyps.all Hyp.plain && s.concl.plain
 
-theorem Prose.plain_iff : ∀ {pr : Prose (List Char)}, pr.plain = true ↔ pr.Plain
+theorem Prose.plain_iff : ∀ {pr : Prose (List Char) (List Char)}, pr.plain = true ↔ pr.Plain
   | .define _ => Layout.plain_iff
   | .statement _ => by
     simp [Prose.plain, Prose.Plain, List.all_eq_true, VarGroup.plain_iff, Hyp.plain_iff, Concl.plain_iff, and_assoc]
@@ -933,6 +981,10 @@ structure Rule (α : Type) where
 /-- Apply `f` to the formulas of a rule. -/
 def Rule.map {α β : Type} (f : α → β) (ru : Rule α) : Rule β :=
   { mark := ru.mark, label := ru.label, premises := ru.premises.map f, concl := f ru.concl }
+
+/-- `Rule.map`, in a monad: the premises, then the conclusion. -/
+def Rule.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) (ru : Rule α) : m (Rule β) := do
+  return { mark := ru.mark, label := ru.label, premises := ← ru.premises.mapM f, concl := ← f ru.concl }
 
 /-- An item of a figure: a rule, or a name that is no constructor. -/
 inductive Item (α : Type)

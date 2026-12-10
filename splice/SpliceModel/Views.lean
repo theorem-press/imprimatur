@@ -56,9 +56,10 @@ def Concl.parts {α : Type} : Concl α → List α
   | .iff a b => [a, b]
   | .exists_ w c => w :: c.parts
 
-/-- The formulas the prose view shows, in order. -/
-def Prose.parts {α : Type} : Prose α → List α
-  | .define f => [f]
+/-- The formulas the prose view shows, in order: a definition's, as the math
+view says it; a sentence's. -/
+def Prose.parts {α : Type} : Prose α (Math α) → List α
+  | .define d => d.parts
   | .statement s => (s.vars.map groupParts).flatten ++ s.hyps.map (·.formula) ++ s.concl.parts
 
 /-- The formulas a rule shows: its conclusion, then its premises. -/
@@ -82,8 +83,9 @@ structure Anatomy (W : World) where
   print : Part → List Char
   /-- a part printed as a document, which a layout breaks into lines -/
   printDoc : Part → Layout.Doc
-  /-- what the prose view says of a statement: its parts, in their places -/
-  gather : W.Stmt → Option (Layout.Prose Part)
+  /-- what the prose view says of a statement: its parts, in their places;
+  of a definition, what the math view says -/
+  gather : W.Stmt → Option (Layout.Prose Part (Layout.Math Part))
   /-- what the rules view says of an inductive predicate: its constructors,
   as rules -/
   ctors : W.Stmt → Option (List (Layout.Rule Part))
@@ -155,11 +157,18 @@ inductive Anatomy.ReadsConcl : Concl (List Char) → Concl A.Part → Prop
   | exists_ {w : List Char} {w' : A.Part} {c : Concl (List Char)} {c' : Concl A.Part} :
     A.ReadsPart w w' → ReadsConcl c c' → ReadsConcl (.exists_ w c) (.exists_ w' c')
 
+/-- What the notation prints of what the prose view says: each part on one
+line, and a definition as the math view's one line. -/
+def Anatomy.printProse (u : Layout.Prose A.Part (Math A.Part)) : Layout.Prose (List Char) (List Char) :=
+  u.map A.print fun d => mathText (d.map A.printDoc)
+
 /-- A sentence reads back as what the view says: Let as its variables,
-Assume as its hypotheses, Then as its conclusion. -/
-inductive Anatomy.ReadsProse : Layout.Prose (List Char) → Layout.Prose A.Part → Prop
+Assume as its hypotheses, Then as its conclusion; *We define* as the math
+view's text of the definition, each of whose parts reads back. -/
+inductive Anatomy.ReadsProse : Layout.Prose (List Char) (List Char) → Layout.Prose A.Part (Math A.Part) → Prop
   /-- *We define* -/
-  | define {f : List Char} {q : A.Part} : A.ReadsPart f q → ReadsProse (.define f) (.define q)
+  | define {f : List Char} {d : Math A.Part} : f = mathText (d.map A.printDoc) →
+    (∀ q ∈ d.parts, A.ReadsPart (A.print q) q) → ReadsProse (.define f) (.define d)
   /-- a sentence -/
   | statement {s : Statement (List Char)} {u : Statement A.Part} :
     A.ReadsGroups s.vars u.vars → A.ReadsHyps s.hyps u.hyps → A.ReadsConcl s.concl u.concl →
@@ -186,7 +195,7 @@ inductive Anatomy.ReadsRules : List (Layout.Rule (List Char)) → List (Layout.R
 the statement, each part printed by the notation, and the formulas set out
 as the sentence by the extractor's layout. -/
 def Anatomy.PrintsProse (S : W.Stmt) (r : Body) : Prop :=
-  ∃ u, A.gather S = some u ∧ r = [.gen (proseLayout (u.map A.print))]
+  ∃ u, A.gather S = some u ∧ r = [.gen (proseLayout (A.printProse u))]
 
 /-- The notation is faithful on a statement: each part the prose view shows,
 printed, reads back as itself. -/
@@ -244,7 +253,7 @@ structure Anatomy.Sound : Prop where
   /-- what the notation prints of a statement that reads back is plain: no
   dollar in a formula, and a group's names come apart from each other and
   their type -/
-  plain : ∀ S r, W.render "prose" S = some r → W.Reads r S → ∀ u, A.gather S = some u → (u.map A.print).Plain
+  plain : ∀ S r, W.render "prose" S = some r → W.Reads r S → ∀ u, A.gather S = some u → (A.printProse u).Plain
   /-- the world prints prose as the anatomy does -/
   prose : ∀ S r, W.render "prose" S = some r → A.PrintsProse S r
   /-- a prose rendering that reads back reads back formula by formula -/
@@ -312,8 +321,9 @@ theorem Anatomy.readsConcl_map {W : World} (A : Anatomy W) :
 
 /-- What the view says, each part printed, reads back as what it says. -/
 theorem Anatomy.readsProse_map {W : World} (A : Anatomy W) :
-    ∀ {u : Layout.Prose A.Part}, (∀ q ∈ u.parts, A.ReadsPart (A.print q) q) → A.ReadsProse (u.map A.print) u
-  | .define f, h => .define (h f (by simp [Prose.parts]))
+    ∀ {u : Layout.Prose A.Part (Math A.Part)}, (∀ q ∈ u.parts, A.ReadsPart (A.print q) q) →
+      A.ReadsProse (A.printProse u) u
+  | .define d, h => .define rfl (by simpa [Prose.parts] using h)
   | .statement s, h => by
     simp only [Prose.parts, List.mem_append] at h
     exact .statement (A.readsGroups_map fun q hq => h q (Or.inl (Or.inl hq)))
@@ -352,7 +362,7 @@ theorem Anatomy.Sound.proseShows {W : World} {A : Anatomy W} (hA : A.Sound) {S :
   have hF := hA.formulas S r hr hR
   have hpl := hA.plain S r hr hR
   obtain ⟨u, hu, rfl⟩ := hA.prose S r hr
-  refine ⟨u.map A.print, u, ?_, hu, A.readsProse_map (hF u hu)⟩
+  refine ⟨A.printProse u, u, ?_, hu, A.readsProse_map (hF u hu)⟩
   rw [Body.text_gen, proseLayout, String.toList_ofList]
   exact proseSentence_proseChars (hpl u hu)
 

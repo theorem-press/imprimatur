@@ -679,6 +679,23 @@ above, with what it found:
   axioms. Still to do in this step: `Part` as a term in its scope
   (`Array Binder × Expr`, the shape of the bundle's formula records), which
   `ofEnv` needs in step 4.
+- **Gather, then print (step 4, first part).** The views are written in
+  the model's shape: `Views.Part` is a term over the binders the view had
+  opened when it found it (name, binder info, type over the earlier ones),
+  with the renderings a metavariable convention gives its variables, by
+  position, and whether it is a `case`'s pattern; `partOf` abstracts the
+  renderer's scope into one, `withPart` opens it again and `printPart`
+  renders it. `proseParts`, `mathParts`, `ruleParts` and `equationParts`
+  gather; the views print with the layouts' monadic maps (`Prose.mapM`,
+  `Math.mapM`, `Rule.mapM`, in the order the parts are listed) and then set
+  out as before. `Layout.Prose α β`: a definition shown in prose is what the
+  math view says of it (`β`, a `Math` of parts; its one line of text,
+  `Layout.mathText`, once printed), where the model had one formula and the
+  extractor a composite the model did not describe. The witness of *there
+  is x such that* is a part, read back, where it was the variable's name
+  alone: the model always read it back, and the extractor now does. The
+  goldens change in those two ways and in the order of the math view's
+  records.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

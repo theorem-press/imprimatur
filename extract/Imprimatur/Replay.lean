@@ -269,11 +269,13 @@ def withRenamed {α : Type} (rs : Array (FVarId × Name)) (k : ReplayM α) : Rep
 
 /-- The replay as the renderer's host. -/
 instance : Host ReplayM where
-  cell := cell
+  atomsCell := cell #[]
+  openedCell := cell #[]
   withLocal := withLocal
   withRenamed := withRenamed
   localName? f := do return ((← get).locals.find? (·.fvarId == f)).map (·.name)
   localType? f := do return ((← get).locals.find? (·.fvarId == f)).map (·.type)
+  localBinderInfo? f := do return ((← get).locals.find? (·.fvarId == f)).map (·.bi)
   instantiate e := ask "instantiate" #[e] #[] decTerm
   attempt x := try some <$> x catch _ => pure none
   guard x := try .ok <$> x catch e => do

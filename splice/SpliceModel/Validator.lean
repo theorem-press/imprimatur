@@ -118,8 +118,9 @@ structure Development where
   sig : Stmt → Hash
   /-- a part of a statement: a subterm a view shows as a formula -/
   Part : Type
-  /-- what the prose view says of a statement: its parts, in their places -/
-  gather : Stmt → Option (Layout.Prose Part)
+  /-- what the prose view says of a statement: its parts, in their places;
+  of a definition, what the math view says -/
+  gather : Stmt → Option (Layout.Prose Part (Layout.Math Part))
   /-- what the rules view says of an inductive predicate: its constructors,
   as rules -/
   ctors : Stmt → Option (List (Layout.Rule Part))
@@ -145,6 +146,12 @@ structure Notation (Part : Type) extends Validator Part where
 def Notation.text {Part : Type} (N : Notation Part) (q : Part) : List Char :=
   ((N.print q).render 100000).toList
 
+/-- What the notation prints of what the prose view says: each part on one
+line, a definition as the math view's one line (`Anatomy.printProse`). -/
+def Notation.prose {Part : Type} (N : Notation Part) (u : Layout.Prose Part (Layout.Math Part)) :
+    Layout.Prose (List Char) (List Char) :=
+  u.map N.text fun d => mathText (d.map N.print)
+
 namespace Development
 
 variable (L : Development) (N : Notation L.Part)
@@ -157,12 +164,12 @@ part printed as a document, and the formula set out by the math layout at
 the development's width. -/
 def render (v : View) (S : L.Stmt) : Option Body :=
   match v with
-  | "prose" => (L.gather S).map fun u => [.gen (proseLayout (u.map N.text))]
+  | "prose" => (L.gather S).map fun u => [.gen (proseLayout (N.prose u))]
   | "rules" => (L.ctors S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map N.text))))]
   | _ => (L.math v S).map fun u => [.gen (mathLayout (u.map N.print) L.width)]
 
 theorem render_prose (S : L.Stmt) :
-    L.render N "prose" S = (L.gather S).map fun u => [.gen (proseLayout (u.map N.text))] := rfl
+    L.render N "prose" S = (L.gather S).map fun u => [.gen (proseLayout (N.prose u))] := rfl
 
 theorem render_rules (S : L.Stmt) :
     L.render N "rules" S =
@@ -179,7 +186,7 @@ each rule of the rules view is plain and each of its formulas is accepted;
 and the one formula of each other view is accepted. This is what the
 extractor checks of a statement before it writes its renderings. -/
 def AcceptsAll (S : L.Stmt) : Prop :=
-  (∀ u, L.gather S = some u → (u.map N.text).Plain ∧ ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q) ∧
+  (∀ u, L.gather S = some u → (N.prose u).Plain ∧ ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q) ∧
   (∀ qs, L.ctors S = some qs →
     ∀ q ∈ qs, (q.map N.text).Plain ∧ ∀ p ∈ q.parts, N.toValidator.Accepts (N.text p) p) ∧
   (∀ v u, L.math v S = some u → ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q)

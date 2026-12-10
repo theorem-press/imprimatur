@@ -28,6 +28,8 @@ import Imprimatur.Judgements
 import Imprimatur.Replay
 import Imprimatur.ReplayRun
 import Imprimatur.Render
+import Imprimatur.Views.Part
+import Imprimatur.Pure
 import Imprimatur.Views.Math
 import Imprimatur.Views.Rules
 import Imprimatur.Views.Grammar
