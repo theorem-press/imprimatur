@@ -650,7 +650,8 @@ unsafe def auditTest : TestM Unit := do
     | .error e => fail "extract/audit/parse" e; return
   checkEq "extract/audit/round-trip" (Bundle.render b) r.bundle
   check "extract/audit/terms-recorded" (b.terms.size > 100) (toString b.terms.size)
-  let rep ← Audit.run env b
+  let rules ← Audit.rulesFor env ({} : Settings).notationPacks
+  let rep ← Audit.run env b (rules := rules)
   checkEq "extract/audit/agrees" rep.problems #[]
   check "extract/audit/statements" (rep.statements ≥ 10) (toString rep.statements)
   check "extract/audit/judged" (rep.judged ≥ 20) s!"{rep.judged} of {rep.recorded}"
@@ -684,7 +685,7 @@ unsafe def auditTest : TestM Unit := do
   let (entries, _) := b.entries.foldl (fun (acc, done) (k, e) =>
     let (e', done') := flip e done
     (acc.push (k, e'), done')) (#[], false)
-  let rep' ← Audit.run env { b with entries }
+  let rep' ← Audit.run env { b with entries } (rules := rules)
   check "extract/audit/tampered-record" (rep'.problems.size ≥ 1 &&
     rep'.problems.all fun p => (p.splitOn "definitionally equal").length > 1 || (p.splitOn "recorded as validated").length > 1)
     (toString rep'.problems)
@@ -693,11 +694,11 @@ unsafe def auditTest : TestM Unit := do
   let swapped := b.entries.map fun (k, e) =>
     if e.statement.stmt == stmts[0]? then (k, { e with statement := { e.statement with stmt := stmts[1]? } })
     else (k, e)
-  let rep'' ← Audit.run env { b with entries := swapped }
+  let rep'' ← Audit.run env { b with entries := swapped } (rules := rules)
   check "extract/audit/tampered-statement" (rep''.problems.size ≥ 1 &&
     rep''.problems.all fun p => (p.splitOn "the statement recorded is not the type").length > 1) (toString rep''.problems)
   -- A bundle without terms is not auditable, and says so.
-  let rep₀ ← Audit.run env { b with terms := #[] }
+  let rep₀ ← Audit.run env { b with terms := #[] } (rules := rules)
   check "extract/audit/no-terms" (rep₀.problems.size == 1 && (rep₀.problems[0]!.startsWith "the bundle records no terms"))
 
 /-- The fixture tests, in parts. Each imports a Lean environment, and

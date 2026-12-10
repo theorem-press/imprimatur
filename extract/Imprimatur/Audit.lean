@@ -5,6 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Lean
 import Imprimatur.Bundle
 import Imprimatur.Record
+import Imprimatur.Skeleton
+import Imprimatur.Entry
 
 /-!
 # The audit (`imprimatur audit`)
@@ -88,8 +90,11 @@ partial def term (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr)) (i : Nat) : Me
       let some f := c.fvars[k]? | throwError "variable {k} is not in the formula's scope"
       pure f
     | .hole n =>
-      let some m := c.holes[n]? | throwError "the hole {n} is not declared"
-      pure m
+      -- A denotation's hole is the metavariable made for it; a skeleton's,
+      -- named in no list, stands for anything (`Skeleton.refines`).
+      match c.holes[n]? with
+      | some m => pure m
+      | none => pure (.mvar ⟨nameOfString n⟩)
     | .sort l => .sort <$> level c l
     | .const n ls => return .const (nameOfString n) (← ls.toList.mapM (level c))
     | .app f a => return .app (← term c memo f) (← term c memo a)
@@ -127,7 +132,8 @@ partial def withScope {α : Type} (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr
 holes, the denotation has the formula's type, and is definitionally equal
 to the formula as read exactly when the bundle says so. Returns the
 problems, and whether a denotation was judged. -/
-def formula (terms : Array Node) (key view : String) (f : Formula) : MetaM (Array String × Bool) := do
+def formula (terms : Array Node) (coe : Name → Option (Nat × Nat)) (key view : String) (f : Formula) :
+    MetaM (Array String × Bool) := do
   let memo ← IO.mkRef {}
   let at_ := s!"{key} ({view}): ${f.tex}$"
   try
@@ -161,13 +167,19 @@ def formula (terms : Array Node) (key view : String) (f : Formula) : MetaM (Arra
             {if agrees then "is" else "is not"}"
         if f.verdict == "validated" && !(typed && f.agrees) then
           problems := problems.push s!"{at_} is recorded as validated, but not as well typed and agreeing"
+        -- The denotation refines the reading's skeleton: the term before
+        -- elaboration, with holes filled and coercions inserted.
+        if let some si := f.skeleton then
+          let skel ← term c memo si
+          unless Skeleton.refines coe skel den do
+            problems := problems.push s!"{at_}: the denotation does not refine the recorded skeleton"
         return (problems, true)
   catch e => return (#[s!"{at_} could not be decoded: {← e.toMessageData.toString}"], false)
 
 /-- Audit one entry: its statement against the environment's, and each
 formula recorded for it. -/
-def entry (terms : Array Node) (key : String) (e : Entry (Image TeX) Verdict) :
-    MetaM (Report → Report) := do
+def entry (terms : Array Node) (coe : Name → Option (Nat × Nat)) (key : String)
+    (e : Entry (Image TeX) Verdict) : MetaM (Report → Report) := do
   let mut problems := #[]
   let mut statements := 0
   let mut recorded := 0
@@ -191,7 +203,7 @@ def entry (terms : Array Node) (key : String) (e : Entry (Image TeX) Verdict) :
   for (view, fs) in e.statement.formulas do
     for f in fs do
       recorded := recorded + 1
-      let (ps, j) ← formula terms key view f
+      let (ps, j) ← formula terms coe key view f
       problems := problems ++ ps
       if j then judged := judged + 1
   return fun r => { r with entries := r.entries + 1, statements := r.statements + statements,
@@ -200,8 +212,9 @@ def entry (terms : Array Node) (key : String) (e : Entry (Image TeX) Verdict) :
 
 /-- Audit a bundle against an environment. The core context is the
 export's, with its heartbeat limit per entry. -/
-def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Nat := 1000000) :
-    IO Report := do
+def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Nat := 1000000)
+    (rules : Array NotationRule := #[]) : IO Report := do
+  let coe := Skeleton.coercions env rules
   let options := Lean.maxHeartbeats.set ({} : Options) maxHeartbeats
   let coreCtx : Core.Context := {
     fileName := "<imprimatur-audit>", fileMap := default, maxHeartbeats := maxHeartbeats * 1000, options }
@@ -213,11 +226,21 @@ def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Na
     if e.decl.kind == .challenge then
       r := { r with skipped := r.skipped.push s!"{key}: a challenge, exported from its own environment" }
       continue
-    let act : CoreM (Report → Report) := (entry b.terms key e).run' {} {}
+    let act : CoreM (Report → Report) := (entry b.terms coe key e).run' {} {}
     match ← (act.toIO coreCtx { env }).toBaseIO with
     | .ok (f, _) => r := f r
     | .error ex => r := { r with entries := r.entries + 1, problems := r.problems.push s!"{key}: {ex}" }
   return r
+
+/-- The notation rules in scope for an audit: the project's, and the packs
+named, as the export has them. -/
+def rulesFor (env : Environment) (packs : Array String) : IO (Array NotationRule) := do
+  let act : CoreM (Array NotationRule) := do
+    let (ps, _) ← (packRules packs).run' {} {}
+    return projectRules env ++ ps
+  match ← (act.toIO { fileName := "<imprimatur-audit>", fileMap := default } { env }).toBaseIO with
+  | .ok (rs, _) => return rs
+  | .error _ => return projectRules env
 
 /-- The report, as `imprimatur audit` prints it: each problem, then one
 line of counts. -/

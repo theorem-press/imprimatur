@@ -160,7 +160,8 @@ inductive Node where
   | bvar (i : Nat)
   /-- the `i`-th variable of the formula's scope -/
   | fvar (i : Nat)
-  /-- a metavariable left open, named in `Formula.holes` -/
+  /-- a metavariable left open, named in `Formula.holes`; a skeleton's
+  hole, which stands for anything, is named in no list -/
   | hole (name : String)
   /-- `Sort l` -/
   | sort (l : Nat)
@@ -217,6 +218,9 @@ structure Formula where
   normalised : Nat
   /-- the one well-typed reading's denotation, when there is exactly one -/
   denotation : Option Nat := none
+  /-- the skeleton of that reading the denotation refines: the term before
+  elaboration, its holes unnamed (`Imprimatur.Skeleton`) -/
+  skeleton : Option Nat := none
   /-- Lean's verdict: the denotation is definitionally equal to `normalised`,
   with reducible definitions and instances unfolded -/
   agrees : Bool := false
@@ -596,6 +600,7 @@ def Formula.toJson (f : Formula) : Json :=
       .arr #[.str n, Lean.toJson t]))]) ++
     [("part", Lean.toJson f.part), ("normalised", Lean.toJson f.normalised)] ++
     opt "denotation" (f.denotation.map Lean.toJson) ++
+    opt "skeleton" (f.skeleton.map Lean.toJson) ++
     [("agrees", .bool f.agrees)]
 
 /-- The JSON of an entry. -/
@@ -777,10 +782,11 @@ def Formula.ofJson (where_ : String) (j : Json) : Except String Formula := do
   let part ← natOf s!"{where_}.part" (← field where_ j "part")
   let normalised ← natOf s!"{where_}.normalised" (← field where_ j "normalised")
   let denotation ← optional j "denotation" (natOf s!"{where_}.denotation")
+  let skeleton ← optional j "skeleton" (natOf s!"{where_}.skeleton")
   let agrees ← (optional j "agrees" fun s => match s.getBool? with
     | .ok b => pure b
     | .error _ => throw s!"{where_}.agrees must be a boolean").map (·.getD false)
-  return { tex, explicit, verdict, scope, levelHoles, holes, part, normalised, denotation, agrees }
+  return { tex, explicit, verdict, scope, levelHoles, holes, part, normalised, denotation, skeleton, agrees }
 
 private def hashOf (where_ : String) (j : Json) : Except String Hash :=
   match j.getStr? with

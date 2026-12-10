@@ -114,6 +114,10 @@ structure Local where
   levelHoleNames : Std.HashMap LMVarId String := {}
   /-- Open subterms interned in this scope. -/
   memo : Std.HashMap Key Nat := {}
+  /-- Whether a metavariable is a hole with a type to record (a
+  denotation's), or one that stands for anything (a skeleton's), named by
+  its own name and listed nowhere. -/
+  typedHoles : Bool := true
 
 /-- Interning in a formula's scope. -/
 abbrev InternM := StateT Local MetaM
@@ -151,6 +155,7 @@ partial def term (e : Expr) : InternM Nat := do
         | throwError "the variable {mkFVar f} is not in the formula's scope"
       add (.fvar i)
     | .mvar m =>
+      if !(← get).typedHoles then return ← add (.hole (nameToString m.name))
       let n ← match (← get).holeNames[m]? with
         | some n => pure n
         | none =>
@@ -199,7 +204,7 @@ def statement (levelParams : List Name) (type : Expr) : MetaM (Nat × Array Stri
 formula whose terms cannot be interned (a variable outside the scope) is
 not recorded, and the reason is returned. -/
 def formula (tex : String) (explicit : Nat) (verdict : String) (part normalised : Expr)
-    (denotation : Option Expr) (agrees : Bool) : MetaM (Except String Unit) := do
+    (denotation : Option Expr) (agrees : Bool) (skeleton : Option Expr := none) : MetaM (Except String Unit) := do
   let act : InternM Formula := do
     let scope ← scope
     let part ← term part
@@ -207,9 +212,16 @@ def formula (tex : String) (explicit : Nat) (verdict : String) (part normalised 
     let denotation ← match denotation with
       | some d => some <$> term d
       | none => pure none
+    let skeleton ← match skeleton with
+      | some s =>
+        modify fun l => { l with typedHoles := false }
+        let i ← term s
+        modify fun l => { l with typedHoles := true }
+        pure (some i)
+      | none => pure none
     let l ← get
     return { tex, explicit, verdict, scope, levelHoles := l.levelHoles, holes := l.holes,
-             part, normalised, denotation, agrees }
+             part, normalised, denotation, skeleton, agrees }
   try
     let f ← act.run' {}
     pendingRef.modify (·.push f)

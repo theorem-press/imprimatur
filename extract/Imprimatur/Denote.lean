@@ -884,6 +884,9 @@ structure Denotation where
   insts : Array MVarId
   /-- How many nodes denote no term in particular (`Ctx.gaps`). -/
   gaps : Nat := 0
+  /-- The reading denoted: the one read, or its rewriting by the synonyms
+  (`Render.rewriteSynonyms`), whose skeleton the term refines. -/
+  reading : Reading := .node "" []
   deriving Inhabited
 
 /-- The denotation of a reading; or why the denotation does not cover it,

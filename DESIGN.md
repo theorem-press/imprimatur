@@ -755,10 +755,11 @@ and cone are theirs, united.
   its universe parameters, `levels`; and for each view read back, under
   `formulas`, a record per formula: its TeX, the term it was rendered from
   (`part`), that term as the notation reads it (`normalised`), the one
-  well-typed reading's denotation when there is one, and Lean's verdict on
-  the two (`agrees`), with the variables in scope and the holes the
-  denotation leaves open. A bundle from an extractor before these fields
-  has none of them, and the audit says so.
+  well-typed reading's denotation when there is one, the skeleton of the
+  reading it refines (`skeleton`, §18.4), and Lean's verdict on the two
+  (`agrees`), with the variables in scope and the holes the denotation
+  leaves open. A bundle from an extractor before these fields has none of
+  them, and the audit says so.
 
 ## 9. TeX syntax
 
@@ -1502,6 +1503,25 @@ Lean's answer and counts them by kind (`Imprimatur.ReadCheck`). What is
 left to Lean in the renderer: its pretty-printer for a subterm nothing
 renders (`delab`), a matcher's equations for a `case`, the synonym
 equations (phase E), and the two judgements of validation.
+
+**The skeleton of a reading.** Before Lean elaborates it, a reading
+denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at
+its children's skeletons, a hole at every position the text does not
+write (implicit and instance arguments, universe levels, proofs, a
+binder's type the text leaves open), the built-in forms as the binders and
+applications they are, an atom as what it names, a numeral as
+`OfNat.ofNat` at holes. It is a pure function of the reading, the rules,
+the atoms and the environment's view; where the elaborator would choose
+(rules of one shape, a chain's two bracketings) it gives every choice. The
+denotation the elaborator computes is a *refinement* of one skeleton: the
+skeleton with its holes filled, a coercion inserted where a type did not
+fit (Lean's registered coercion functions, the notation's coercion rules),
+and a value wrapped as `fun h : p => a` where a function from a proof was
+expected; the rest is the same term up to binder names, universe levels
+and metadata. That is the whole of what elaboration adds to the reading,
+and it is one of the judgements the end-to-end theorem is parametrised by:
+the bundle records the skeleton the denotation refines (§8, `skeleton`),
+and the audit checks the refinement again.
 
 **What the bundle records, and the audit.** The check rests on two of
 Lean's judgements: that the one reading's denotation has the formula's

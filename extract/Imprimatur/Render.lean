@@ -18,6 +18,7 @@ import Imprimatur.Denote
 import Imprimatur.Record
 import Imprimatur.Gather
 import Imprimatur.Typing
+import Imprimatur.Skeleton
 import Imprimatur.ReadCheck
 
 /-!
@@ -894,7 +895,7 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
       match ← Denote.run rules atoms r (some τ) with
       | .ok d =>
         Denote.trace do return "denoted; typing"
-        if ← Denote.wellTyped d.term d.insts (some τ) then return some d
+        if ← Denote.wellTyped d.term d.insts (some τ) then return some { d with reading := r }
         if debug then
           IO.eprintln s!"validate: ill typed {r.text} = {← withOptions (pp.explicit.set · true) (ppExpr (← instantiateMVars d.term))} : {← ppExpr τ}"
         return none
@@ -1072,7 +1073,27 @@ def validate (e : Expr) (d : Doc) (atoms : Array Atom)
         else "not validated"
       | none => if alike then "skipped" else "validated"
     let den := if typed.size == 1 then some typed[0]!.2.term else none
-    match ← Record.formula tex ctx.explicit verdict e e' den (agreed.getD false) with
+    -- The skeleton of the one reading its denotation refines
+    -- (`Imprimatur.Skeleton`, phase E): the term before elaboration.
+    let skeleton ← match typed[0]? with
+      | some (_, d) =>
+        if typed.size != 1 then pure none else do
+          let den ← instantiateMVars d.term
+          let inputs : Skeleton.Inputs := { env := ← gatherEnv, rules, atoms }
+          let coe := Skeleton.coercions (← getEnv) rules
+          let skels := Skeleton.candidates inputs d.reading
+          let found := skels.find? (Skeleton.refines coe · den)
+          ReadCheck.note "skeleton" found.isSome
+          if found.isNone && (← ReadCheck.on) then
+            let at_ := match skels.head? with
+              | some s => match Skeleton.mismatch coe s den with
+                | some (a, b) => s!"\n  at skeleton {a}\n  denoted     {b}"
+                | none => ""
+              | none => ""
+            IO.eprintln s!"read: skeleton: none of {skels.length} refined by the denotation of {tex}\n  denoted  {← ppExpr den}{at_}"
+          pure found
+      | none => pure none
+    match ← Record.formula tex ctx.explicit verdict e e' den (agreed.getD false) skeleton with
     | .ok () => pure ()
     | .error msg => if debug then IO.eprintln s!"validate: {msg}"
   -- A grammar category's metavariable stands for that category (the BNF
