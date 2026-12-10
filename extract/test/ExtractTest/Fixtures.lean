@@ -697,6 +697,14 @@ unsafe def auditTest : TestM Unit := do
   let rep'' ← Audit.run env { b with entries := swapped } (rules := rules)
   check "extract/audit/tampered-statement" (rep''.problems.size ≥ 1 &&
     rep''.problems.all fun p => (p.splitOn "the statement recorded is not the type").length > 1) (toString rep''.problems)
+  -- Tampered: a formula's recorded normalisation is another formula's term.
+  let parts := b.entries.flatMap fun (_, e) => e.statement.formulas.flatMap fun (_, fs) => fs.map (·.part)
+  let retargeted := b.entries.map fun (k, e) =>
+    (k, { e with statement := { e.statement with formulas := e.statement.formulas.map fun (v, fs) =>
+      (v, fs.map fun f => if some f.part == parts[0]? then { f with normalised := parts.back?.getD 0 } else f) } })
+  let rep₃ ← Audit.run env { b with entries := retargeted } (rules := rules)
+  check "extract/audit/tampered-normalised" (rep₃.problems.size ≥ 1 &&
+    rep₃.problems.any fun p => (p.splitOn "as the notation reads it").length > 1) (toString rep₃.problems)
   -- A bundle without terms is not auditable, and says so.
   let rep₀ ← Audit.run env { b with terms := #[] } (rules := rules)
   check "extract/audit/no-terms" (rep₀.problems.size == 1 && (rep₀.problems[0]!.startsWith "the bundle records no terms"))

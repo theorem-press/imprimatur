@@ -5,6 +5,12 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The formula as the notation reads it (`Render.normalise`) is computed
+  over the term's own bound variables, a function of the term with the
+  readings and Lean's judgement for what they leave undecided, and
+  `imprimatur audit` computes it again for every recorded formula and
+  requires the recorded term (docs/verified-extraction.md, phase E, second
+  part).
 - A reading's skeleton: the term it denotes before Lean elaborates it, a
   hole at every position the text does not write, computed as a pure
   function of the reading, the rules and the atoms (`Imprimatur.Skeleton`,
