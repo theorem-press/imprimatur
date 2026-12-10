@@ -42,17 +42,16 @@ def signatureRow (d : Name) : RenderM String := do
   let ty ← nameEqnBinders ci.type (some d)
   -- Which binders are propositions is the gatherer's to say (`Gather.statement`).
   let parts ← Gather.statement (m := RenderM) (fun ctx t => propOracle ctx t) ty
-  forallTelescope ty fun xs body => do
+  withTelescope ty none fun xs body => do
     let lhs ← render (mkAppN (.const d (ci.levelParams.map mkLevelParam)) xs)
     let res ← render body
     let mut binders : Array String := #[]
     for (x, b) in xs.zip parts.binders do
-      let decl ← x.fvarId!.getDecl
-      if decl.binderInfo.isInstImplicit then continue
-      let t := decl.type
+      if b.bi.isInstImplicit then continue
+      let t ← scopeType x.fvarId!
       let tTeX := (← render t).render 100000
       if b.role == .hyp then binders := binders.push s!"${tTeX}$"
-      else binders := binders.push s!"${← wrapVar (← varNameT decl.userName t) t} \\in {tTeX}$"
+      else binders := binders.push s!"${← wrapVar (← varNameT (← scopeName x.fvarId!) t) t} \\in {tTeX}$"
     let text := if binders.isEmpty then "" else "for " ++ ", ".intercalate binders.toList
     return s!"\\LeanClause\{{lhs.render 100000} \\in {res.render 100000}}\{{text}}"
 
@@ -76,7 +75,8 @@ def clausesView (decls : Array Name) (types : Option (Array String) := none) : R
     let doc ← docSentence d
     if wantsSignature types d then rows := rows.push (← signatureRow d)
     -- The definition of a type shows the metavariable that ranges over it.
-    let isType ← forallTelescope (← getConstInfo d).type fun _ b => return b.isSort
+    -- A type former: its type ends in a `Sort` (`Gather.conclusionSort?`).
+    let isType := (Gather.conclusionSort? (← getConstInfo d).type).isSome
     let mv := if isType then (cats.find? (·.1 == d)).map (·.2) else none
     for (e, n) in es.toList.zip (List.range es.size) do
       let eqn ← nameEqnBinders (restoreEqnNames (← getConstInfo e).type) d
@@ -114,21 +114,20 @@ def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : Re
         fieldNames.mapM fun f => do
           let proj := ty ++ f
           let pci ← getConstInfo proj
-          let fty ← forallBoundedTelescope pci.type (some (i.numParams + 1)) fun xs body => do
+          let fty ← withTelescope pci.type (some (i.numParams + 1)) fun xs body => do
             let self := xs.back!
-            let lctx := (← getLCtx).setUserName self.fvarId! (if hasCat then Name.mkSimple letter else `self)
-            Meta.withLCtx lctx (← getLocalInstances) do
+            withRenames #[(self.fvarId!, if hasCat then Name.mkSimple letter else `self)] do
               withFieldsNamed ty xs.pop self body fun body =>
                 return (← render body).render 100000
           return s!"\\LeanEntry\{\\mathit\{{TeX.escape f.toString}} : {fty}}\{\\leanslot\{{proj}}\{{← docSentence proj}}}"
       else if isStructure env ty then
         (selectNames i.ctors.toArray incl excl).mapM fun c => do
           let ci ← getConstInfo c
-          forallTelescope ci.type fun xs _ => do
+          withTelescope ci.type none fun xs _ => do
             let fields := xs.extract i.numParams xs.size
             let parts ← fields.mapM fun x => do
-              let n := (← x.fvarId!.getUserName).eraseMacroScopes.toString
-              return s!"\\mathit\{{n}} : {(← render (← inferType x)).render 100000}"
+              let n := (← scopeName x.fvarId!).eraseMacroScopes.toString
+              return s!"\\mathit\{{n}} : {(← render (← scopeType x.fvarId!)).render 100000}"
             -- A record of many fields is set three fields to a row.
             let rows := (List.range ((parts.size + 2) / 3)).map fun k =>
               ",\\ ".intercalate (parts.extract (3 * k) (3 * k + 3)).toList

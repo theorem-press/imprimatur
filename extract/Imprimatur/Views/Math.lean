@@ -55,7 +55,7 @@ where
     | [] => k vars hyps (parts.concl.instantiateRev xs)
     | b :: rest =>
       let t := b.type.instantiateRev xs
-      withLocalDecl b.name b.bi t fun x => do
+      withBinder b.name b.bi t fun x => do
         match b.role with
         | .inst =>
           -- An instance binder is a hypothesis when a notation rule writes it
@@ -111,7 +111,7 @@ def withConventions {α : Type} (hyps : Array (Name × Expr))
         hidden := true
         if let some (v, tex) := cv.metavar then
           if let some (_, .fvar f) := bs.find? (·.1 == v) then
-            let plain := varTeX #[] (← f.getUserName)
+            let plain := varTeX #[] (← scopeName f)
             let sub := match plain.splitOn "_" with
               | _ :: rest@(_ :: _) => "_" ++ "_".intercalate rest
               | _ => ""
@@ -155,7 +155,7 @@ def mathDoc (c : ConstantInfo) : RenderM Doc := do
   | .defnInfo d =>
     if Trust.isRecursive env c.name || Trust.isAux env c.name then typedDoc c
     else
-      lambdaTelescope d.value fun xs v => do
+      withLambdaTelescope d.value fun xs v => do
         let lhs ← apply (.tex (constTeX (← read).strip c.name)) xs
         let rhs ← render v
         return .node 0 #[.child 0 lhs, .brk, .tex " \\mathrel{:=} ", .child 0 rhs]
@@ -358,7 +358,7 @@ partial def gatherConcl (concl : Expr) (listed : Bool := false) : RenderM (Layou
   -- proof the body does not mention is `p ∧ q`, not "there is h such that q".
   match ← Gather.conclStep (m := RenderM) (fun ctx t => propOracle ctx t) #[] concl with
   | .exists_ n t bi b =>
-    withLocalDecl n bi t fun x => do
+    withBinder n bi t fun x => do
       return .exists_ (← Render.wrapVar (← varNameT n t) t).toList (← gatherConcl (b.instantiate1 x) listed)
   | .conjuncts cs => return .conjuncts (← cs.toList.mapM formulaChars) listed
   | .iff l r => return .iff (← formulaChars l) (← formulaChars r)

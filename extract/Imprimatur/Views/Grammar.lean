@@ -49,7 +49,7 @@ def withFieldsNamed {α : Type} (structName : Name) (params : Array Expr) (self 
     (body : Expr) (k : Expr → RenderM α) : RenderM α := do
   -- The structure's universe levels are `self`'s type's, read off the binder.
   let selfTy ← match self with
-    | .fvar f => pure (← f.getDecl).type
+    | .fvar f => scopeType f
     | _ => inferType self
   let lvls := selfTy.getAppFn.constLevels!
   -- The fields' types at the parameters and `self` (`Gather.fieldTypes`):
@@ -65,7 +65,7 @@ where
     | (f, fty) :: fs => do
       let proj := mkAppN (.const (structName ++ f) lvls) (params.push self)
       let ty := replace fty
-      withLocalDeclD f ty fun v =>
+      withBinder f .default ty fun v =>
         go fs (idx + 1) (subst.push (proj, v) |>.push (.proj structName idx self, v)) lvls
 
 /-- The letters an index of a grammar's list may take, in order; one a
@@ -84,7 +84,7 @@ keeps its binder name. -/
 def listOverrides (args : Array Expr) : RenderM (Array (FVarId × String)) := do
   let style := (← read).grammarLists
   if style == "names" then return #[]
-  let names ← args.mapM fun x => do varName (← x.fvarId!.getUserName)
+  let names ← args.mapM fun x => do varName (← scopeName x.fvarId!)
   let taken := names ++ (projectCategories (← getEnv)).map (·.2) ++ (← read).metavars.map (·.tex)
   let mut letters := indexLetters.filter (!taken.contains ·)
   let mut out : Array (FVarId × String) := #[]
@@ -93,7 +93,7 @@ def listOverrides (args : Array Expr) : RenderM (Array (FVarId × String)) := do
     let (.const h _, #[elem]) := (ty.getAppFn, ty.getAppArgs) | continue
     unless h == ``List || h == ``Array do continue
     let some _ ← categoryLetter? elem | continue
-    let base := (← varNameT (← x.fvarId!.getUserName) elem) ++ String.ofList (List.replicate out.size '\'')
+    let base := (← varNameT (← scopeName x.fvarId!) elem) ++ String.ofList (List.replicate out.size '\'')
     let text ← if style == "overline" then pure s!"\\overline\{{base}}" else do
       let i := letters.head?.getD "n"
       letters := letters.drop 1
@@ -103,7 +103,7 @@ def listOverrides (args : Array Expr) : RenderM (Array (FVarId × String)) := do
 
 /-- One constructor as an alternative. -/
 def alternative (c : ConstantInfo) : RenderM String := do
-  forallTelescope c.type fun xs _ => do
+  withTelescope c.type none fun xs _ => do
     -- Only the constructor's own arguments: parameters are not shown.
     let .ctorInfo i := c | return ""
     let args := xs.extract i.numParams xs.size
@@ -147,7 +147,7 @@ def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderM S
   if isStructure env c.name then
     -- The header is the type in its notation, with its category's letter
     -- when it has one (`i ∈ Image(τ)`).
-    let tyTeX ← forallTelescope c.type fun xs _ => do
+    let tyTeX ← withTelescope c.type none fun xs _ => do
       return (← render (mkAppN (.const c.name (c.levelParams.map Level.param)) xs)).render 100000
     let head := if hasCat then s!"{catTeX} \\in {tyTeX}" else tyTeX
     out := out.push s!"\\LeanStructure\{{head}}\{{TeX.markdown (doc.getD "")}}"
@@ -158,10 +158,9 @@ def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderM S
       -- A field's type keeps its own binders (`kind : Key → Kind`): only the
       -- structure's parameters and the `self` binder are opened, `self`
       -- is written as the category's letter, and its fields by their names.
-      let ty ← forallBoundedTelescope pci.type (some (nparams + 1)) fun xs body => do
+      let ty ← withTelescope pci.type (some (nparams + 1)) fun xs body => do
         let self := xs.back!
-        let lctx := (← getLCtx).setUserName self.fvarId! (if hasCat then Name.mkSimple cat else `self)
-        Meta.withLCtx lctx (← getLocalInstances) do
+        withRenames #[(self.fvarId!, if hasCat then Name.mkSimple cat else `self)] do
           withFieldsNamed c.name xs.pop self body fun body =>
             return (← render body).render 100000
       let fdoc ← findDocString? env proj
