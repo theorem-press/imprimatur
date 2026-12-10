@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Imprimatur.Render
 import Imprimatur.TeX
 import Imprimatur.Compat
-import Imprimatur.Bundle
+import ImprimaturBundle.Bundle
 import Imprimatur.Views.Lean
 
 /-!
@@ -38,12 +38,14 @@ namespace Imprimatur.Views
 
 open Lean Meta Imprimatur.Render
 
+variable {m : Type → Type} [Monad m] [Host m]
+
 /-- The views that index the document. -/
 def indexViews : Array String := #["conventions", "vocabulary", "provenance"]
 
 /-- The first sentence of a docstring, as TeX, without its final stop. -/
-def docSentence (n : Name) : MetaM String := do
-  let d := ((← findDocString? (← getEnv) n).getD "").trimAscii.toString
+def docSentence (n : Name) : RenderIn m String := do
+  let d := ((← Host.docString? n).getD "").trimAscii.toString
   let d := ((d.replace "\n" " ").splitOn ". ")[0]!
   let d := if d.endsWith "." then (d.dropEnd 1).toString else d
   return TeX.markdown d
@@ -52,12 +54,11 @@ def docSentence (n : Name) : MetaM String := do
 (`latex_category Judg Name => "J"`), or else to its parameters and indices.
 A binder Lean named itself (`Vec : Nat → Type`) is named after its type's
 metavariable. -/
-def typeTeX (ty : Name) : RenderM String := do
-  let env ← getEnv
-  let ci ← getConstInfo ty
-  let cats := projectCategories env
+def typeTeX (ty : Name) : RenderIn m String := do
+  let ci ← constInfo ty
+  let cats := (← read).categories
   let c := Expr.const ty (ci.levelParams.map Level.param)
-  if let some (_, args) := (projectCategoryArgs env).find? (·.1 == ty) then
+  if let some (_, args) := (← read).categoryArgs.find? (·.1 == ty) then
     return (← render (mkAppN c (args.map (Expr.const · [])))).render 100000
   withTelescope ci.type none fun xs _ => do
     let mut rs : Array (FVarId × Name) := #[]
@@ -72,17 +73,17 @@ def typeTeX (ty : Name) : RenderM String := do
       return (← render (mkAppN c xs)).render 100000
 
 /-- The live blocks of the document with this key, first first. -/
-def blocksOf (key : String) : RenderM (Array DocBlock) := do
+def blocksOf (key : String) : RenderIn m (Array DocBlock) := do
   let bs := (← read).document.blocks.filter fun b => b.key == key && b.live
   return bs.qsort (·.order < ·.order)
 
 /-- Whether a key is one of an index's own blocks. -/
-def isIndexKey (key : String) : RenderM Bool := do
+def isIndexKey (key : String) : RenderIn m Bool := do
   return (← read).document.blocks.any fun b =>
     b.key == key && indexViews.contains ((b.view.splitOn "|")[0]!.splitOn ":")[0]!
 
 /-- Where a block is: its key, as written, and its page if it has a label. -/
-def whereTeX (key : String) : RenderM String := do
+def whereTeX (key : String) : RenderIn m String := do
   let bs ← blocksOf key
   let name := match (key.splitOn ".").getLast? with
     | some last => if key.contains ' ' then key else last
@@ -94,7 +95,7 @@ def whereTeX (key : String) : RenderM String := do
 
 /-- The first block, in document order, among these keys; none if none is in
 the document. -/
-def firstOf (keys : Array String) : RenderM (Option (Nat × String)) := do
+def firstOf (keys : Array String) : RenderIn m (Option (Nat × String)) := do
   let mut best : Option (Nat × String) := none
   for k in keys do
     if ← isIndexKey k then continue
@@ -105,10 +106,10 @@ def firstOf (keys : Array String) : RenderM (Option (Nat × String)) := do
 /-- The table of conventions: each category's metavariable and the type it
 ranges over, in the order the document first shows them. Categories that
 share a metavariable are listed together. -/
-def conventionsView : RenderM String := do
-  let ev ← indexEvents.get
+def conventionsView : RenderIn m String := do
+  let ev ← Host.events
   let mut rows : Array (Nat × String × Name × String × Nat) := #[]
-  for ((ty, tex), i) in (projectCategories (← getEnv)).zipIdx do
+  for ((ty, tex), i) in (← read).categories.zipIdx do
     let shown := ev.filterMap fun | .shows k n => if n == ty then some k else none | _ => none
     let seen := ev.filterMap fun | .category k t => if t == ty then some k else none | _ => none
     -- Where the type is shown, as a grammar or a definition; else where its
@@ -145,7 +146,7 @@ def conventionsView : RenderM String := do
         firstOf used) | continue
     convs := convs.push (order, tex, pred, ← whereTeX key)
   for (_, tex, pred, wh) in convs.qsort (·.1 < ·.1) do
-    let ci ← getConstInfo pred
+    let ci ← constInfo pred
     let range := (← render (.const pred (ci.levelParams.map Level.param))).render 100000
     out := out ++ s!"${tex}$ & ${range}$ & \\leanslot\{{pred}}\{{← docSentence pred}} & {wh}\\\\\n"
   out := out ++ "\\end{longtable}\n"
@@ -156,7 +157,7 @@ def conventionsView : RenderM String := do
 
 /-- The text of a rule as the reader sees it: the template, with its
 variables written as the document writes variables. -/
-def ruleTeX (r : NotationRule) : RenderM String := do
+def ruleTeX (r : NotationRule) : RenderIn m String := do
   let ms := (← read).metavars
   -- Longest names first, so `#x₁` is not read as `#x` and `₁`.
   let vs := r.pat.vars.qsort (·.toString.length > ·.toString.length)
@@ -178,20 +179,15 @@ def packageOf (mod : Name) : String :=
 line (the table's column breaks it at its spaces), and as plain text for a
 tooltip (docs/constant-types.md). The type is Lean's own text, not the
 paper's notation, and is not read back. -/
-def typeCodeOf (ty : Expr) (levelParams : Array String) : RenderM (String × String) := do
-  let strip := (← read).strip
-  let openDecls := strip.toList.map (OpenDecl.simple · [])
-  let fmt ← (withTheReader Core.Context (fun ctx => { ctx with openDecls }) (ppExpr ty) : MetaM _)
-  let line := " ".intercalate (((fmt.pretty 100000).splitOn "\n").map (·.trimAscii.toString))
-  let bound := boundNames ty levelParams
-  let ctx : LeanCtx := { env := ← getEnv, openDecls, bound }
+def typeCodeOf (ty : Expr) (levelParams : Array String) : RenderIn m (String × String) := do
+  let (code, line) ← Host.typeCode (← read).strip ty levelParams
   -- The tooltip's text says the paper's word for a type the notation
   -- writes as one, with Lean's name in brackets (`Render.withWords`).
-  return (renderLines ctx line "" "", TeX.escape (withWords line (← wordNotations)))
+  return (code, TeX.escape (withWords line (← wordNotations)))
 
 /-- A constant's type, as `typeCodeOf` sets one. -/
-def typeCode (n : Name) : RenderM (String × String) := do
-  let ci ← getConstInfo n
+def typeCode (n : Name) : RenderIn m (String × String) := do
+  let ci ← constInfo n
   typeCodeOf ci.type (ci.levelParams.toArray.map (·.toString))
 
 /-- The notation that the document uses, grouped by package, with a gloss for
@@ -201,22 +197,21 @@ are left out unless the block asks for them (`packs=true`). Each constant's
 type is a column unless `types=false`, and its first row carries
 `\LeanIndexRow{constant}{type}`, the target of the links from its symbols
 in the formulas and the source of their tooltips (docs/constant-types.md). -/
-def vocabularyView (srcOf : Name → MetaM (Option Source))
-    (opts : Array (String × String)) : RenderM String := do
-  let env ← getEnv
+def vocabularyView (srcOf : Name → m (Option Source))
+    (opts : Array (String × String)) : RenderIn m String := do
   let types := !opts.any (· == ("types", "false"))
   let roots := (← read).imports.map (·.getRoot)
   -- A constant a notation file defines has no module: it is the project's,
-  -- under its name's root (`Compat.notationSources`).
-  let fromNotation ← Compat.notationSources.get
-  let modOf (n : Name) : Option Name :=
-    match env.getModuleIdxFor? n with
-    | some idx => Compat.moduleName? env idx
-    | none => if fromNotation.any (·.1 == n) then some n.getRoot else none
+  -- under its name's root (`Host.notationConsts`).
+  let fromNotation ← Host.notationConsts
+  let modOf (n : Name) : RenderIn m (Option Name) := do
+    match ← Host.moduleOf? n with
+    | some md => return some md
+    | none => return if fromNotation.contains n then some n.getRoot else none
   let packs := opts.any (· == ("packs", "true"))
   let scope := ((opts.find? (·.1 == "scope")).map (·.2)).getD "library"
-  let cats := projectCategories env
-  let ev ← indexEvents.get
+  let cats := (← read).categories
+  let ev ← Host.events
   let mut seen : Array (Name × String) := #[]
   let mut rows : Array (String × Name × NotationRule) := #[]
   for e in ev do
@@ -226,11 +221,12 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     let head := r.pat.head
     -- The library's notation: rules whose patterns mention only constants of
     -- modules outside the project. The project's: the others.
-    let some mod := modOf head | continue
+    let some mod ← modOf head | continue
     -- The project's constant the pattern mentions first, and its package.
-    let own := r.pat.consts.findSome? fun n => match modOf n with
-      | some m => if roots.contains m.getRoot then some (m.getRoot, n) else none
-      | none => none
+    let own ← r.pat.consts.findSomeM? fun n => do
+      return match ← modOf n with
+        | some md => if roots.contains md.getRoot then some (md.getRoot, n) else none
+        | none => none
     if (scope == "library" && own.isSome) || (scope == "project" && own.isNone) then continue
     -- A category's type is in the table of conventions.
     if own.isSome && r.pat.consts.size == 1 && cats.any (·.1 == head) then continue
@@ -266,8 +262,8 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     -- The project's constants link to their Lean, and a dependency's into
     -- its package (DESIGN §11).
     let name ← match ← srcOf head with
-      | some s =>
-        if s.package.isSome || (modOf head).any (roots.contains ·.getRoot) then pure (sourceRef s name)
+      | some s => do
+        if s.package.isSome || (← modOf head).any (roots.contains ·.getRoot) then pure (sourceRef s name)
         else pure name
       | none => pure name
     -- The constant's first row is the target of the links from its symbols
@@ -278,7 +274,7 @@ def vocabularyView (srcOf : Name → MetaM (Option Source))
     -- its own signature, which its links' tooltip gives, under the key the
     -- links use.
     let (code, ruleType) ← if !r.pat.ownSignature then pure (code, "") else
-      match ← r.pat.signature with
+      match ← Host.signature r.pat with
       | some (sig, params) =>
         let (c, p) ← typeCodeOf sig (params.map (·.toString))
         pure (c, s!"\\LeanRuleType\{{r.refKey (TeX.escape shown.toString)}}\{{p}}")
@@ -294,9 +290,9 @@ def standardAxioms : Array Name := #[``propext, ``Classical.choice, ``Quot.sound
 /-- Each result the document states, in document order: where it is, its Lean
 declaration, the declaration's source, and the axioms it rests on beyond the
 standard ones. Definitions are listed too with `kinds=all`. -/
-def provenanceView (srcOf : Name → MetaM (Option Source))
-    (axOf : Name → MetaM (Array Name)) (opts : Array (String × String)) : RenderM String := do
-  let env ← getEnv
+def provenanceView (srcOf : Name → m (Option Source))
+    (axOf : Name → m (Array Name)) (opts : Array (String × String)) : RenderIn m String := do
+  let env := (← read).env
   let all := opts.any (· == ("kinds", "all"))
   let blocks := (← read).document.blocks.filter (·.live) |>.qsort (·.order < ·.order)
   let mut done : Array String := #[]
@@ -338,12 +334,12 @@ def provenanceView (srcOf : Name → MetaM (Option Source))
   return out
 
 /-- Run an index view. -/
-def runIndexView (base : String) (srcOf : Name → MetaM (Option Source))
-    (axOf : Name → MetaM (Array Name)) (opts : Array (String × String)) : RenderM String :=
+def runIndexView (base : String) (srcOf : Name → m (Option Source))
+    (axOf : Name → m (Array Name)) (opts : Array (String × String)) : RenderIn m String :=
   match base with
   | "conventions" => conventionsView
   | "vocabulary" => vocabularyView srcOf opts
   | "provenance" => provenanceView srcOf axOf opts
-  | v => throwError "{v} is not a view that indexes the document"
+  | v => Host.fail s!"{v} is not a view that indexes the document"
 
 end Imprimatur.Views

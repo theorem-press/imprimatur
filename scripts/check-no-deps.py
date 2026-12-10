@@ -3,13 +3,15 @@
 # Released under Apache 2.0 license as described in the file LICENSE.
 """Dependency rules of the shipped packages.
 
-lint/no-deps: the shipped packages have no Lake dependencies (DESIGN §4,
-constraint 6), so they can't shift a host project's pins.
+lint/no-deps: the shipped packages have no Lake dependencies but imprimatur's
+own bundle package (bundle/, the modules they share), required by path
+(DESIGN §4, constraint 6), so they can't shift a host project's pins; the
+bundle package has none at all.
 
 lint/splice-imports: the splicer uses nothing from Lean but its JSON library and
   Std.HashMap (both part of the toolchain)
 (DESIGN §4, constraint 2), so it stays independent of Lean's internals. It
-imports only its own libraries: Splice, the bundle's type (Imprimatur.Bundle)
+imports only its own libraries: Splice, the bundle package's modules (ImprimaturBundle.Bundle)
 and its model (SpliceModel).
 """
 import re
@@ -27,8 +29,15 @@ def main():
         if (d / "lakefile.lean").exists():
             errors.append(f"{pkg}: use lakefile.toml, so that this check can read it")
         text = (d / "lakefile.toml").read_text(encoding="utf-8")
-        if "[[require]]" in text:
-            errors.append(f"{pkg}/lakefile.toml: shipped packages must not have [[require]]")
+        requires = [m.group(1) for m in re.finditer(r"\[\[require\]\]\s*\n((?:[^\[\n][^\n]*\n?)*)", text)]
+        for req in requires:
+            fields = dict(re.findall(r'^(\w+)\s*=\s*"([^"]*)"', req, re.M))
+            if fields.get("name") != "imprimatur-bundle" or fields.get("path") != "../bundle":
+                errors.append(f"{pkg}/lakefile.toml: shipped packages may require only imprimatur-bundle, "
+                              f"by path ../bundle, not {fields}")
+    bundle = (ROOT / "bundle" / "lakefile.toml").read_text(encoding="utf-8")
+    if "[[require]]" in bundle:
+        errors.append("bundle/lakefile.toml: the bundle package must have no [[require]]")
     for path in sorted((ROOT / "splice").glob("**/*.lean")):
         if ".lake" in path.parts or "test" in path.relative_to(ROOT / "splice").parts:
             continue
@@ -36,12 +45,12 @@ def main():
             m = re.match(r"^(?:public )?import (?:all )?(\S+)", line)
             own = ("Splice", "SpliceModel")
             if m and not (m.group(1) in own or m.group(1).startswith(tuple(o + "." for o in own))
-                          or m.group(1) in ("Imprimatur.Bundle", "Imprimatur.Layout", "Imprimatur.ReadBack")
+                          or m.group(1) in ("ImprimaturBundle.Bundle", "ImprimaturBundle.Layout", "ImprimaturBundle.ReadBack")
                           or m.group(1).startswith("Lean.Data.Json")
                           or m.group(1) == "Std.Data.HashMap"):
                 errors.append(f"lint/splice-imports: {path.relative_to(ROOT)}:{lineno}: "
                               f"the splicer may import only its own libraries (Splice, SpliceModel, "
-                              f"Imprimatur.Bundle), Lean.Data.Json and Std.Data.HashMap, not {m.group(1)}")
+                              f"ImprimaturBundle.Bundle), Lean.Data.Json and Std.Data.HashMap, not {m.group(1)}")
     for e in errors:
         print(e if e.startswith("lint/") else f"lint/no-deps: {e}", file=sys.stderr)
     return 1 if errors else 0

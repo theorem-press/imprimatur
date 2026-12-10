@@ -7,7 +7,7 @@
 #
 #   scripts/test-all.sh                       everything, on the pinned toolchains
 #   scripts/test-all.sh --toolchain v4.31.0   the extractor on another toolchain
-#   scripts/test-all.sh --only extract        one of: testkit splice extract lint e2e
+#   scripts/test-all.sh --only extract        one of: testkit splice extract model lint e2e
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -18,7 +18,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --toolchain) toolchain="$2"; shift 2 ;;
     --only) only="$2"; shift 2 ;;
-    *) echo "usage: $0 [--toolchain vX.Y.Z] [--only testkit|splice|extract|lint|e2e]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--toolchain vX.Y.Z] [--only testkit|splice|extract|model|lint|e2e]" >&2; exit 2 ;;
   esac
 done
 
@@ -61,6 +61,12 @@ if want extract; then
     (cd "$fx" && ELAN_TOOLCHAIN="leanprover/lean4:$tc" lake build -q -R)
   done
   lean_tests extract "$toolchain"
+fi
+if want model; then
+  # The model of the extractor (docs/verified-extraction.md, phase F): over
+  # both shipped packages; not shipped.
+  step "extractor model"
+  (cd model && lake build --wfail)
 fi
 if want lint; then
   step lint

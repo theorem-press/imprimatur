@@ -1,0 +1,25 @@
+# The model of the extractor (docs/verified-extraction.md, phase F): the
+# development and the notation read off Lean's environment and the notation
+# rules, the extractor's pure function over a pure host, and the adequacy of
+# the running extractor to it. It imports the extractor (extract/) and the
+# splicer's model (SpliceModel, in splice/), which share the bundle package
+# (bundle/). Not shipped; CI builds it.
+name = "imprimatur-model"
+version = "0.0.0"
+defaultTargets = ["Model"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+linter.all = true
+
+[[require]]
+name = "imprimatur"
+path = "../extract"
+
+[[require]]
+name = "imprimatur-splice"
+path = "../splice"
+
+[[lean_lib]]
+name = "Model"

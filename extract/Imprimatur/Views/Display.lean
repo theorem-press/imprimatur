@@ -31,17 +31,19 @@ namespace Imprimatur.Views
 
 open Lean Meta Render
 
+variable {m : Type → Type} [Monad m] [Host m]
+
 /-- The signature of a definition as a row: the definition applied to its
 binders, in the type it returns, `f(x, y) ∈ T`, with the binders' types as
 the row's text, `for x ∈ A, y ∈ B`. An instance binder is left out, as the
 `math` view leaves it out of a statement; a binder that is a proposition is
 written as that proposition. Generic binder names (`a`, `x✝`) are named
 after their categories, as in an equation. -/
-def signatureRow (d : Name) : RenderM String := do
-  let ci ← getConstInfo d
+def signatureRow (d : Name) : RenderIn m String := do
+  let ci ← constInfo d
   let ty ← nameEqnBinders ci.type (some d)
   -- Which binders are propositions is the gatherer's to say (`Gather.statement`).
-  let parts ← Gather.statement (m := RenderM) (fun ctx t => do propOracle (← ctxEnv) ctx t) ty
+  let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) ty
   withTelescope ty none fun xs body => do
     let lhs ← render (mkAppN (.const d (ci.levelParams.map mkLevelParam)) xs)
     let res ← render body
@@ -65,21 +67,21 @@ def wantsSignature (types : Option (Array String)) (d : Name) : Bool :=
 
 /-- The rows of definitions, `lhs ≜ rhs`: the `clauses` view. With `types`,
 a definition's signature row precedes its equations (`signatureRow`). -/
-def clausesView (decls : Array Name) (types : Option (Array String) := none) : RenderM String := do
-  let cats := projectCategories (← getEnv)
+def clausesView (decls : Array Name) (types : Option (Array String) := none) : RenderIn m String := do
+  let cats := (← read).categories
   let mut rows : Array String := #[]
   for d in decls do
-    let some es ← getEqnsFor? d
-      | throwError "{d} has no equations: the clauses view shows definitions"
+    let some es ← Host.eqnTypes? d
+      | Host.fail s!"{d} has no equations: the clauses view shows definitions"
     noteShown d
     let doc ← docSentence d
     if wantsSignature types d then rows := rows.push (← signatureRow d)
     -- The definition of a type shows the metavariable that ranges over it.
     -- A type former: its type ends in a `Sort` (`Gather.conclusionSort?`).
-    let isType := (Gather.conclusionSort? (← getConstInfo d).type).isSome
+    let isType := (Gather.conclusionSort? (← constInfo d).type).isSome
     let mv := if isType then (cats.find? (·.1 == d)).map (·.2) else none
     for (e, n) in es.toList.zip (List.range es.size) do
-      let eqn ← nameEqnBinders (restoreEqnNames (← getConstInfo e).type) d
+      let eqn ← nameEqnBinders (restoreEqnNames e) d
       let row ← equationRow eqn
       let row := row.replace " &= " " \\;\\deq\\; "
       let row := match mv, n with
@@ -91,12 +93,12 @@ def clausesView (decls : Array Name) (types : Option (Array String) := none) : R
   return "\\begin{LeanDisplay}\n" ++ "\\\\\n".intercalate rows.toList ++ "\n\\end{LeanDisplay}"
 
 /-- The rows of grammars: the `grammar|display` view. -/
-def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderM String := do
-  let env ← getEnv
-  let cats := projectCategories env
+def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderIn m String := do
+  let env := (← read).env
+  let cats := (← read).categories
   let mut blocks : Array String := #[]
   for ty in tys do
-    let some (.inductInfo i) := env.find? ty | throwError "{ty} is not an inductive type"
+    let some (.inductInfo i) := env.find? ty | Host.fail s!"{ty} is not an inductive type"
     noteShown ty
     -- The head is the type, with its category's letter when it has one.
     let hasCat := cats.any (·.1 == ty)
@@ -105,24 +107,24 @@ def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : Re
     -- The letter stands for the type: the type is its tooltip (docs/variable-types.md).
     let letter ← if hasCat then wrapVar letter (mkConst ty (i.levelParams.map Level.param)) else pure letter
     let head := s!"\\LeanCategory\{{if hasCat then s!"{letter} \\in {tyTeX}" else tyTeX}}\{\\leanslot\{{ty}}\{{← docSentence ty}}}"
-    let fieldNames := selectNames (if isStructure env ty then getStructureFields env ty else #[]) incl excl
-    let documented ← fieldNames.anyM fun f => return (← findDocString? env (ty ++ f)).isSome
+    let fieldNames := selectNames (if env.isStructure ty then env.fields ty else #[]) incl excl
+    let documented ← fieldNames.anyM fun f => return (← Host.docString? (ty ++ f)).isSome
     let entries ← if documented then
         -- A structure whose fields are documented is set one field to a row,
         -- each with its description; the field's type keeps its own binders,
         -- `self` is written as the category's letter, and its fields by name.
         fieldNames.mapM fun f => do
           let proj := ty ++ f
-          let pci ← getConstInfo proj
+          let pci ← constInfo proj
           let fty ← withTelescope pci.type (some (i.numParams + 1)) fun xs body => do
             let self := xs.back!
             withRenames #[(self.fvarId!, if hasCat then Name.mkSimple letter else `self)] do
               withFieldsNamed ty xs.pop self body fun body =>
                 return (← render body).render 100000
           return s!"\\LeanEntry\{\\mathit\{{TeX.escape f.toString}} : {fty}}\{\\leanslot\{{proj}}\{{← docSentence proj}}}"
-      else if isStructure env ty then
+      else if env.isStructure ty then
         (selectNames i.ctors.toArray incl excl).mapM fun c => do
-          let ci ← getConstInfo c
+          let ci ← constInfo c
           withTelescope ci.type none fun xs _ => do
             let fields := xs.extract i.numParams xs.size
             let parts ← fields.mapM fun x => do
@@ -133,7 +135,7 @@ def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : Re
               ",\\ ".intercalate (parts.extract (3 * k) (3 * k + 3)).toList
             return s!"\\LeanEntry\{\\\{{",}{}\\\\\n\\LeanEntry{\\quad ".intercalate rows}\\}}\{}"
       else (selectNames i.ctors.toArray incl excl).mapM fun c => do
-        return s!"\\LeanEntry\{{← alternative (← getConstInfo c)}}\{\\leanslot\{{c}}\{{← docSentence c}}}"
+        return s!"\\LeanEntry\{{← alternative (← constInfo c)}}\{\\leanslot\{{c}}\{{← docSentence c}}}"
     blocks := blocks.push (head ++ "\\\\\n" ++ "\\\\\n".intercalate entries.toList)
   return "\\begin{LeanDisplay}\n" ++ "\\\\[.5ex]\n".intercalate blocks.toList ++ "\n\\end{LeanDisplay}"
 

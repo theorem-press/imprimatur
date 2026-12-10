@@ -86,7 +86,7 @@ Each view becomes two steps:
 ### One source for the layout, proved where the toolchain is pinned
 
 The layout functions, their parsers, and the shared precedence policy go in
-one pure module, `bundle/Layout.lean`, beside `bundle/Bundle.lean`. It is
+one pure module, `bundle/ImprimaturBundle/Layout.lean`, beside `bundle/ImprimaturBundle/Bundle.lean`. It is
 copied, byte for byte, into the extractor (`extract/Imprimatur/Layout.lean`)
 and the splice package (`splice/Imprimatur/Layout.lean`), and
 `lint/bundle-copies` keeps the copies equal.
@@ -148,7 +148,7 @@ otherwise.
 | Phase | Work | Exit |
 |---|---|---|
 | 0 | **Gate.** The extractor's golden bundles and the end-to-end suite are the differential test: any change to a rendering fails them. Add golden cases for the prose features the fixtures don't yet cover (labels, nested *there is*, *be a proposition*). | Goldens cover every prose and rules form. |
-| 1 | **Shared layout module.** `bundle/Layout.lean` with `ProseData`, `proseLayout` and the prose parser, total and core-only; copies in `extract/` and `splice/`; `lint/bundle-copies` extended. `proseView` becomes `gatherProse` and `proseLayout`. | Goldens byte-identical; builds on the toolchain matrix. |
+| 1 | **Shared layout module.** `bundle/ImprimaturBundle/Layout.lean` with `ProseData`, `proseLayout` and the prose parser, total and core-only; copies in `extract/` and `splice/`; `lint/bundle-copies` extended. `proseView` becomes `gatherProse` and `proseLayout`. | Goldens byte-identical; builds on the toolchain matrix. |
 | 2 | **Prose theorem.** The round trip, proved in `SpliceModel` for the full layout; `SpliceModel.Prose` replaced by the shared module; the paper's Theorem 6.2 restated. | Proved; the paper checks clean. |
 | 3 | **Rules.** `FigureData`, `figureLayout` and the figure parser in the module; `rulesView` becomes `gatherRules` and `figureLayout`; the round trip proved; the anatomy's `rules` assumption becomes a theorem. | Goldens byte-identical; proved. |
 | 4 | **Precedence.** `holeNeeds` in the module, used by `fillTemplate` and `ofRule`; the `Doc.render` parenthesisation lemma (`Doc` moves into the module, made total). | Validation results unchanged on every fixture; proved. |

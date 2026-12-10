@@ -3,7 +3,7 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Lean
-import Imprimatur.Bundle
+import ImprimaturBundle.Bundle
 import Imprimatur.TeX
 import Imprimatur.Compat
 import Imprimatur.Requests
@@ -246,7 +246,9 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used := Render.Cell.ofRef used,
            rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links,
            document := s.document, key, root, imports := s.imports,
-           categories := projectCategories env, categoriesStyle }
+           categories := projectCategories env, categoriesStyle, conventions := projectConventions env,
+           rulesStyles := projectRulesStyles env, ruleLabels := projectRuleLabels env,
+           categoryArgs := projectCategoryArgs env }
 
 /-- The context for a view whose formulas are read back: with the grammar of
 the notation in scope (`Validate.notationGrammar`) and the synonym rules'

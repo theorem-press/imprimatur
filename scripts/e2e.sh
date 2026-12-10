@@ -335,14 +335,16 @@ fi
 
 # e2e/stale-extractor: an extractor built from other sources than this
 # imprimatur's is rebuilt by the next build or check (#86). With the sources
-# at IMPRIMATUR_SOURCE changed (a copy of extract/ with a comment added),
-# `check --no-install` warns and runs the cached one, and `check` says so
-# and rebuilds, which changes the stamp. Last, since it leaves the cache built
-# from the copy, which any later run would rebuild again, saying so.
+# at IMPRIMATUR_SOURCE changed (a copy of extract/ and of bundle/ beside it,
+# with a comment added), `check --no-install` warns and runs the cached one,
+# and `check` says so and rebuilds, which changes the stamp. Last, since it
+# leaves the cache built from the copy, which any later run would rebuild
+# again, saying so.
 echo "== e2e/stale-extractor"
 if [ -d e2e-out/external ]; then
-  copy="$ROOT/e2e-out/extract-copy"; rm -rf "$copy"; mkdir -p "$copy"
+  copy="$ROOT/e2e-out/sources-copy/extract"; rm -rf "$ROOT/e2e-out/sources-copy"; mkdir -p "$copy" "$copy/../bundle"
   (cd extract && tar --exclude=.lake --exclude=test -cf - .) | (cd "$copy" && tar -xf -)
+  (cd bundle && tar --exclude=.lake -cf - .) | (cd "$copy/../bundle" && tar -xf -)
   printf '\n-- e2e/stale-extractor: other sources than the checkout\n' >> "$copy/Imprimatur/Version.lean"
   stamp="$IMPRIMATUR_CACHE/toolchains/$(sed 's/.*://' examples/external/host/lean-toolchain)/sources.sha256"
   [ -f "$stamp" ] || { echo "  FAIL: the install left no stamp at $stamp"; status=1; }

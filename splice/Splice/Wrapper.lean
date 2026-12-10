@@ -83,15 +83,22 @@ def cacheDir : IO System.FilePath := do
   let home := (← IO.getEnv "HOME").getD "."
   return (home : System.FilePath) / ".cache" / "imprimatur"
 
-/-- The extractor for a toolchain, in the cache. -/
+/-- The extractor for a toolchain, in the cache: the cache holds, per
+toolchain, a copy of the extractor's package (`extract/`) and of the bundle
+package it requires by path (`bundle/`, as `../bundle`), built there. -/
 def cachedExtractor (version : String) : IO System.FilePath := do
-  return (← cacheDir) / "toolchains" / version / ".lake" / "build" / "bin" / "imprimatur-export"
+  return (← cacheDir) / "toolchains" / version / "extract" / ".lake" / "build" / "bin" / "imprimatur-export"
 
 /-- The extractor's sources: `IMPRIMATUR_SOURCE`, or `extract/` in the
 repository this program was built in. -/
 def sourceDir : IO System.FilePath := do
   if let some d := ← IO.getEnv "IMPRIMATUR_SOURCE" then return d
   return (← IO.appDir) / ".." / ".." / ".." / ".." / "extract"
+
+/-- The bundle package's sources: `bundle/` beside the extractor's, as
+`extract/lakefile.toml` requires it. -/
+def bundleSourceDir : IO System.FilePath := do
+  return (← sourceDir) / ".." / "bundle"
 
 /-- Whether a source file or directory is left out of the install: the
 build directory and the tests. -/
@@ -117,37 +124,56 @@ partial def sourceFiles (dir : System.FilePath) (rel : String := "") :
     else out := out.push (r, ← IO.FS.readBinFile e.path)
   return out
 
-/-- A digest of the extractor's sources at `dir`: the files `copySources`
-copies, in path order, each with its contents. It stamps an install, and a
-run compares it with the sources at hand (#86). -/
-def sourcesDigest (dir : System.FilePath) : IO String := do
-  let files := (← sourceFiles dir).qsort (·.1 < ·.1)
+/-- A digest of the extractor's sources at `dir` and the bundle package's at
+`bundleDir`: the files `copySources` copies, each under its package's name,
+in path order, each with its contents. It stamps an install, and a run
+compares it with the sources at hand (#86). -/
+def sourcesDigest (dir bundleDir : System.FilePath) : IO String := do
+  let files := ((← sourceFiles dir "extract") ++ (← sourceFiles bundleDir "bundle")).qsort (·.1 < ·.1)
   let bytes := files.foldl (fun acc (r, b) => acc ++ (r ++ "\n").toUTF8 ++ b ++ "\n".toUTF8) ByteArray.empty
   return Sha256.hex (Sha256.hash bytes)
+
+/-- Whether the extractor's sources, and the bundle package's beside them,
+are at `src`. -/
+def sourcesPresent (src : System.FilePath) : IO Bool := do
+  return (← (src / "Imprimatur.lean").pathExists) && (← (src / ".." / "bundle" / "lakefile.toml").pathExists)
 
 /-- The stamp of a cached extractor: the digest of the sources it was built
 from, beside its `lean-toolchain`. -/
 def stampFile (version : String) : IO System.FilePath := do
   return (← cacheDir) / "toolchains" / version / "sources.sha256"
 
+/-- Clear a copied package's sources, keeping its build directory. -/
+def clearSources (dst : System.FilePath) : IO Unit := do
+  unless ← dst.pathExists do return
+  for e in ← dst.readDir do
+    if e.fileName == ".lake" then continue
+    if ← e.path.isDir then IO.FS.removeDirAll e.path else IO.FS.removeFile e.path
+
 /-- `imprimatur toolchain install VERSION`: build the extractor for a
-toolchain into the cache (DESIGN §6.3 A). The sources are copied afresh;
-the build directory stays, so a rebuild is incremental. The stamp is written
-last, so a failed build leaves none. -/
+toolchain into the cache (DESIGN §6.3 A). The sources of the extractor's
+package and of the bundle package are copied afresh, side by side as the
+repository has them; the build directories stay, so a rebuild is
+incremental. The stamp is written last, so a failed build leaves none. -/
 def installToolchain (version : String) : ExceptT String IO String := do
   let version := toolchainVersion version
   let src ← (sourceDir : IO _)
-  unless ← (src / "Imprimatur.lean").pathExists do
-    throw s!"the extractor's sources are not at {src}; set IMPRIMATUR_SOURCE to imprimatur's extract/ directory"
+  let bundleSrc ← (bundleSourceDir : IO _)
+  unless ← (sourcesPresent src : IO _) do
+    throw s!"the extractor's sources are not at {src}, with the bundle package beside them; \
+      set IMPRIMATUR_SOURCE to imprimatur's extract/ directory"
   let dst := (← (cacheDir : IO _)) / "toolchains" / version
-  if ← dst.pathExists then
-    for e in ← dst.readDir do
-      if e.fileName == ".lake" then continue
-      if ← e.path.isDir then IO.FS.removeDirAll e.path else IO.FS.removeFile e.path
-  let digest ← (sourcesDigest src : IO _)
-  copySources src dst
-  IO.FS.writeFile (dst / "lean-toolchain") s!"leanprover/lean4:{version}\n"
-  discard <| lake dst #["build", "-q", "imprimatur-export"]
+  -- A cache of the layout before the bundle package (the extractor's sources
+  -- at the top) is cleared the same way; its build directory is left.
+  clearSources dst
+  clearSources (dst / "extract")
+  clearSources (dst / "bundle")
+  let digest ← (sourcesDigest src bundleSrc : IO _)
+  copySources src (dst / "extract")
+  copySources bundleSrc (dst / "bundle")
+  IO.FS.writeFile (dst / "extract" / "lean-toolchain") s!"leanprover/lean4:{version}\n"
+  IO.FS.writeFile (dst / "bundle" / "lean-toolchain") s!"leanprover/lean4:{version}\n"
+  discard <| lake (dst / "extract") #["build", "-q", "imprimatur-export"]
   IO.FS.writeFile (← (stampFile version : IO _)) (digest ++ "\n")
   return s!"imprimatur: the extractor for Lean {version} is in {dst}\n"
 
@@ -157,10 +183,10 @@ none. Without sources at hand there is nothing to compare, and it is used
 as it is. -/
 def extractorStale (version : String) : IO Bool := do
   let src ← sourceDir
-  unless ← (src / "Imprimatur.lean").pathExists do return false
+  unless ← sourcesPresent src do return false
   let stamp ← stampFile version
   let recorded ← if ← stamp.pathExists then pure (← IO.FS.readFile stamp).trimAscii.toString else pure ""
-  return recorded != (← sourcesDigest src)
+  return recorded != (← sourcesDigest src (← bundleSourceDir))
 
 /-- The views the document asks for `key`, if it uses it. -/
 def docViews (doc : Doc) (key : String) : Option (Array String) := Id.run do

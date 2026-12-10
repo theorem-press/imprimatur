@@ -119,8 +119,10 @@ the blueprint ecosystem.
 6. **No extra pins on dependencies.** A tool that brings its own versions of
    `batteries` or `Cli` into a Mathlib project can shift Mathlib's pins and
    force Mathlib to rebuild from source; the survey cites this happening with
-   LeanArchitect. The extractor therefore depends on Lean core only and has no
-   Lake dependencies at all.
+   LeanArchitect. The extractor therefore depends on Lean core only, and its
+   one Lake dependency is imprimatur's own bundle package (`bundle/`, the
+   modules it shares with the splicer), which depends on nothing and so pins
+   nothing of the host's.
 7. **The module system hides proof bodies at lower levels.** Since Lean 4.2x,
    `.olean` data comes in levels (`exported` < `server` < `private`). Checks
    for axioms and `sorry` need the proof bodies, which are only in `private`.
@@ -282,9 +284,12 @@ environment that contains the host's modules and the notation module.
   finds no extractor cached for the host's toolchain builds it the same way,
   saying so on stderr, before the export phase it times; `--no-install`
   fails instead, for CI that must not compile what it did not ask for
-  (#119). The install stamps the cache with a digest of the sources it
-  copied, and a run whose sources (`extract/` beside the program, or
-  `IMPRIMATUR_SOURCE`) differ from the stamp rebuilds the extractor the same
+  (#119). The install copies the extractor's package and the bundle
+  package it requires, side by side as the repository has them, and builds
+  there; it stamps the cache with a digest of the sources it copied, and a
+  run whose sources (`extract/` and `bundle/` beside the program, or
+  `IMPRIMATUR_SOURCE` with `bundle/` beside it) differ from the stamp
+  rebuilds the extractor the same
   way, saying so; `--no-install` warns and runs the cached one. So a cache
   shared by several checkouts follows whichever imprimatur runs, instead of
   silently serving another's renderings (#86).
@@ -333,8 +338,8 @@ name = "PaperTeX"
 **C. Inside the project.** The host adds `require imprimatur … subDir =
 "extract"` and a library for the notation module.
 
-- Because imprimatur has no dependencies, this cannot disturb Mathlib's pins
-  (constraint 6).
+- Because imprimatur depends on nothing but its own bundle package, this
+  cannot disturb Mathlib's pins (constraint 6).
 - It is the simplest mode when you own the project and its lakefile is not
   an artifact in its own right. Project A was planned this way, but uses
   external mode (§16).
@@ -700,12 +705,14 @@ has a definition of truth behind it: a model, rather than a program.
 ## 8. The bundle (`imprimatur-bundle/1`)
 
 The bundle is a Lean type, `Bundle (Image TeX) Verdict` in
-`bundle/Bundle.lean`, and the file is its JSON: the extractor writes it
+`bundle/ImprimaturBundle/Bundle.lean`, and the file is its JSON: the extractor writes it
 with `Bundle.render` and the splicer reads it with `Bundle.parse`, and an
-extractor's bundle survives the round trip byte for byte. The module is
-copied into both packages (constraint 6 forbids a shared dependency) and
-into the paper's model, under the module name the extractor gives it;
-`lint/bundle-copies` keeps the copies equal. An entry is `Entry σ π`, what a
+extractor's bundle survives the round trip byte for byte. The module is one
+of the bundle package (`bundle/`, `imprimatur-bundle`; the module `ImprimaturBundle.Bundle`, its namespace `Imprimatur`), which both shipped
+packages require by path and which depends on nothing (constraint 6), so
+that the splicer's model and the extractor share one definition, and the
+model of the extractor (`model/`, docs/verified-extraction.md) can import
+both. An entry is `Entry σ π`, what a
 key names, its statement as `σ` and the verdict on its proof as `π`; the
 file is at the statement's images (`Image`: the hashes and the views) and
 the verdict (`Verdict`: axioms, `sorry`, the cone), and the model of the
@@ -1179,7 +1186,11 @@ imprimatur/
   lakefile.toml  lean-toolchain  lake-manifest.json
                                   the root package: the extractor, read from extract/, for Reservoir
                                   and for `require` without a subDir (lint/root-package)
-  extract/                        Lake package "imprimatur" (no dependencies)
+  bundle/                         Lake package "imprimatur-bundle" (no dependencies): the modules both
+    ImprimaturBundle/Bundle.lean  shipped packages require by path: the bundle's type (§8), the views'
+    ImprimaturBundle/Layout.lean  layouts and the reader's grammar and algebra of sorts (§18.3)
+    ImprimaturBundle/ReadBack.lean
+  extract/                        Lake package "imprimatur" (requires bundle/)
     Imprimatur/Doc.lean           IR and LaTeX emitter (escaping, precedence, widths, flattening)
     Imprimatur/Render.lean        Expr → Doc; delaborator fallback; telescopes, metavariables, cases
     Imprimatur/Notation.lean      the registry and its environment extension
@@ -1190,18 +1201,20 @@ imprimatur/
     Imprimatur/CustomViews.lean   @[latex_view]
     Imprimatur/Entry.lean         bundle entries, and the views run for each
     Imprimatur/Trust.lean         axioms, sorry, dependency cone, stmtHash, sigHash
-    Imprimatur/Export.lean        Requests.lean  Bundle.lean  TeX.lean  Sha256.lean  Version.lean
+    Imprimatur/Export.lean        Requests.lean  TeX.lean  Sha256.lean  Version.lean
     Imprimatur/Compat.lean        differences between toolchains
     Main.lean                     imprimatur-export (also the external-mode runner)
     test/                         unit tests and golden bundles of the fixtures
   splice/                         Lake package "imprimatur-splice"
     Splice/Text.lean  Splice/Sha256.lean  Splice/Toml.lean  Splice/Config.lean
-    Imprimatur/Bundle.lean  Splice/Diag.lean  Splice/Scan.lean  Splice/Doc.lean
+    Splice/Diag.lean  Splice/Scan.lean  Splice/Doc.lean
     Splice/Slots.lean  Splice/Apply.lean  Splice/Check.lean  Splice/Strip.lean
     Splice/Manifests.lean  Splice/Cli.lean  Splice/Wrapper.lean  Splice/Version.lean
     Main.lean  SpliceWrapper.lean imprimatur-splice, and the imprimatur wrapper
     SpliceModel/                  the model, its laws and Theorem 1 (§18.2)
     test/
+  model/                          Lake package "imprimatur-model", not shipped: the model of the extractor
+                                  over extract/ and splice/ (docs/verified-extraction.md, phase F)
   testkit/                        test-only package: harness, golden files, seeded generator
   test/                           fixtures/ (Lean projects), tex/ (documents), bundles/
   scripts/                        test-all.sh, lint.sh, e2e.sh, and the lint checks
@@ -1541,11 +1554,18 @@ atoms and the problems found are cells of the host, `Render.Cell`, in the
 context; the index's events, the timing and validation logs, the check
 mode's counts, the debug flags). The synonym equations are elaborated once
 per notation by Lean (`Imprimatur.Synonyms`) and handed to the renderer as
-data (`Ctx.synonyms`, `Ctx.synonymTemplates`), as the categories and their
-style are (`Ctx.categories`). A model of the extractor renders over a pure
-host whose judgements are its parameters and whose cells are its state
-(docs/verified-extraction.md, phase F); the views, which are written in
-`RenderM`, are the next to be made generic.
+data (`Ctx.synonyms`, `Ctx.synonymTemplates`), as are the notation module's
+declarations the views read (`Ctx.categories`, `conventions`,
+`rulesStyles`, `ruleLabels`, `categoryArgs`). The views (`Views/*.lean`)
+are written over the same host: what they ask of the development beyond
+its terms is the host's metadata (a docstring, a definition's equation
+lemmas, whether a definition is recursive, a head unfolded once, whether
+a type ends in `Prop`, a rule's signature, a type as Lean prints it, the
+constants a notation file declares, the index's events), and a view's
+error is the host's `fail`. The `lean` view, which is Lean's own text, is
+`MetaM`. A model of the extractor renders over a pure host whose
+judgements are its parameters, whose metadata is data, and whose cells
+are its state (docs/verified-extraction.md, phase F).
 
 **The skeleton of a reading.** Before Lean elaborates it, a reading
 denotes a term with holes (`Imprimatur.Skeleton`): the rule's pattern at
@@ -1701,7 +1721,7 @@ less the proof that the extractor's bundle is the model's.
   check runs with the entry's heartbeat budget afresh per formula, and a
   formula that exhausts it is not validated, as for the parser.
 - **The proved part.** The chart parser that counts at most two readings
-  is one total module, `Imprimatur.ReadBack`, proved sound and complete
+  is one total module, `ImprimaturBundle.ReadBack`, proved sound and complete
   for any algebra of sorts (docs/verified-validator.md,
   docs/pollack-consistency.md): every reading it returns is a reading in
   the grammar (`SpliceModel.readBack_sound`), and every reading in the
@@ -1748,7 +1768,7 @@ less the proof that the extractor's bundle is the model's.
   the notation's `synonym` declarations, which Lean does not check; and
   that `Validate.ofRule` follows `Render.fillTemplate`, where the
   precedence each hole needs is one function they share, `Doc.holeNeeds`
-  in the module `Imprimatur.Layout`, so that part holds by construction.
+  in the module `ImprimaturBundle.Layout`, so that part holds by construction.
   Making the emitter drop the parentheses its holes need is caught
   as misreads (`(\lambda r\, q.\, …) = M` read as
   `\lambda r\, q.\, (… = M)`).
@@ -1780,8 +1800,8 @@ model's `Development.render` says, the layouts around the notation's
 formulas
 (docs/verified-extractor.md and docs/verified-validator.md say what is
 proved instead: the prose and rules layouts, the emitter's parentheses and
-the holes' precedences are the shared module `Imprimatur.Layout`, the
-parser that reads formulas back is the shared module `Imprimatur.ReadBack`,
+the holes' precedences are the shared module `ImprimaturBundle.Layout`, the
+parser that reads formulas back is the shared module `ImprimaturBundle.ReadBack`,
 and the paper's theorems are about them; that the grammar holds every
 rendering, coercion chains included, holds by construction, the renderer
 deciding with the parser's own functions, `Doc.holeNeeds` and

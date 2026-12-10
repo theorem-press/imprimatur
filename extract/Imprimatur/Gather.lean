@@ -43,6 +43,8 @@ structure Env where
   find? : Name → Option ConstantInfo
   /-- A structure's fields, in order; none for any other name. -/
   fields : Name → Array Name := fun _ => #[]
+  /-- Whether a name is a structure's. -/
+  isStructure : Name → Bool := fun _ => false
   /-- A free variable's type, when the terms are read in a local context
   (the extractor's, under the binders it has opened); none in the model. -/
   fvarType? : FVarId → Option Expr := fun _ => none

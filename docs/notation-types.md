@@ -144,7 +144,7 @@ side, two are theorems.
    `NNReal` from `ENNReal`). This is the one property that connects Lean's
    types to the parametric theorems.
 3. **The algebra's laws, proved.** `STerm.compat`, `bind` and `expected` are
-   total and structural in `bundle/ReadBack.lean` since coercion-chains
+   total and structural in `bundle/ImprimaturBundle/ReadBack.lean` since coercion-chains
    phase B1, so the five laws `SortLaws.lean` tests (parse after render,
    the cut, and the monotonicity of `compat`, `bind` and `expected` under
    it) can be proved in `SpliceModel`, with reflexivity of `compat` on known

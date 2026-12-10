@@ -152,7 +152,7 @@ It says nothing about the *proof* of preservation, and cannot: the splicer
 never sees Lean. It carries two images of the *statement*, a hash that
 names its meaning and TeX that shows it, and a verdict on the proof. That
 is the whole interface, and it is a Lean type, `Bundle (Image TeX) Verdict`
-in [bundle/Bundle.lean](bundle/Bundle.lean), of which the file is the JSON.
+in [bundle/ImprimaturBundle/Bundle.lean](bundle/ImprimaturBundle/Bundle.lean), of which the file is the JSON.
 
 The type comes with its meaning. A bundle is *true* of a development when
 every claim it makes holds of the statement it is about: the hash is that

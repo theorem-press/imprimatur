@@ -128,7 +128,7 @@ readings of the text, and they cannot collide with it.
 
 ### The shared rule
 
-`Imprimatur.Validate.Chain` in `bundle/ReadBack.lean`, which the parser,
+`Imprimatur.Validate.Chain` in `bundle/ImprimaturBundle/ReadBack.lean`, which the parser,
 its specification (`SpliceModel.Reads.coe`) and the renderer all use. It
 is the rule before route B with one change. The chain records the
 argument sorts of the coercions on it, not the sorts asked for: the
@@ -412,7 +412,7 @@ byte-identical unless it says otherwise.
 | Phase | Work | Exit |
 |---|---|---|
 | B0 | **A bounded chain, measured.** Done: the count bound tried and rejected, the depth cap and the three-part chain rule adopted (above); the counterexamples read correctly; goldens byte-identical; the paper at 58 seconds. | Done. |
-| B1 | **Lean's algebra, total and in the module.** Done: `STerm`, `parse` (fuel: the text's length), `render`, `compat`, `expected` (by `subst`), `bind` are total in `bundle/ReadBack.lean`, structural on the term; `leanSorts` is the extractor's algebra; `lint/verified` covers them. | Done: goldens byte-identical. |
+| B1 | **Lean's algebra, total and in the module.** Done: `STerm`, `parse` (fuel: the text's length), `render`, `compat`, `expected` (by `subst`), `bind` are total in `bundle/ImprimaturBundle/ReadBack.lean`, structural on the term; `leanSorts` is the extractor's algebra; `lint/verified` covers them. | Done: goldens byte-identical. |
 | B2 | **The laws, tested.** Done: `extract/test/ExtractTest/SortLaws.lean` states the cut `trunc`, the order `below` and the five laws below as properties of `leanSorts` on random sorts and bindings (10,000 cases under three seeds, all pass); `ChainLaws.lean` reads random texts under random grammars of the counterexamples' shapes under the rule, under a plain count of twelve and under a cap three deeper, and compares the readings (3,300 cases, all agree). In CI the cap is one deeper, on at most 100 cases a run, since each level of depth costs about ten times the last (three deeper took over five minutes on 300 cases). No clause of the algebra fails a law. | Done. |
 | B3 | **The laws, proved**, for the total algebra. Done 2026-12-08 (`splice/SpliceModel/Sorts.lean`, docs/notation-types.md property 3): the two truncation laws, the cut below the sort, and compatibility monotone under the order (a sort compatible with another stays so when either is cut). Still tested, not proved: that a sort parses back from its text, and the laws of `bind` and `expected`, which pass through text. | Proved; `lint/axioms` clean. |
 | B4 | **Normalisation.** `Reads∞` in `SpliceModel`; `φ_D` on derivations; the small-model theorem; `Reads∞ → Reads` under the bound. | Proved. |

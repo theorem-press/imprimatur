@@ -95,6 +95,22 @@ Taken on 2026-12-09, in the conversation that wrote the conjectures.
    bundle records what Lean judged, and an audit program recomputes it.
    The theorem's residue is then concrete and inspectable, whatever the
    state of the proofs.
+6. **The shared modules are a package** (taken 2026-12-10, for phase F).
+   The model of the extractor imports the extractor (`extract/`, which
+   imports Lean) and the splicer's model (`SpliceModel`, in `splice/`),
+   and the two shipped packages each carried byte-identical copies of the
+   modules they share, under one module name, which Lake cannot resolve
+   in one workspace. The copies are now one Lake package, `bundle/`
+   (`imprimatur-bundle`, modules `ImprimaturBundle.Bundle`, `Layout` and
+   `ReadBack`, namespaces `Imprimatur.*` as before), which both shipped
+   packages require by path and which depends on nothing, so a host
+   project's pins are undisturbed (DESIGN §4, constraint 6, reworded). The
+   module prefix changed from `Imprimatur` because a Lake library owns
+   every submodule of its roots: the extractor's library `Imprimatur` would
+   claim `Imprimatur.Bundle` as its own. The alternative, a `model/`
+   package with a lint-checked copy of `SpliceModel`, was not taken: the
+   theorem would then be about a copy of the splicer's model, with a
+   byte-equality lint as the link.
 
 ## Phase A, as built
 
@@ -198,7 +214,7 @@ Built on 2026-12-10 (branch `audit`). What differs from the plan:
   hash, not a serialisation: anything longer than 64 characters is its
   SHA-256, and no program can rebuild the term from it. The bundle instead
   carries a table, `terms`, of Lean's `Expr` as data (`Imprimatur.Node`,
-  bundle/Bundle.lean): one node per distinct subterm, children by index,
+  bundle/ImprimaturBundle/Bundle.lean): one node per distinct subterm, children by index,
   so that a subterm shared by the statement, the formula and its
   denotation is written once, and universe levels as nodes too. Every
   node is an array of scalars, one line of the file. The Notation fixture's
@@ -398,10 +414,28 @@ readings, built here, and the monad, to come.
   `moduleOf?`, `transform` and `applyEquation` (for the synonyms), `event`,
   `now`, `heartbeats`, `flag`, `eprintln`, `trace`, `checking`, `note`,
   `timing`, `logging`, `log`. Goldens and the examples' papers are byte
-  for byte what they were. The views (`Views/*.lean`) are still written in
-  `RenderM`: they ask Lean for docstrings, equation lemmas, structure
-  fields and module names, which a model would take as data; making them
-  generic is the remaining step before phase F's `extract`.
+  for byte what they were.
+- **The views over the host** (branch `generic-views`). The `math`,
+  `prose`, `rules`, `grammar`, `clauses` and index views are written in
+  `RenderIn m` too. What they asked Lean for beyond the terms is the
+  host's metadata: `docString?`, `eqnTypes?` (a definition's equation
+  lemmas, which Lean generates on demand, so their types come from the
+  host and not from the environment's view, a snapshot), `auxiliary`
+  (recursive, or a helper), `delta?`, `endsInProp`, `signature`,
+  `typeCode` (a type as Lean prints it), `notationConsts`, `events`, and
+  `fail` for a view's error. The notation module's declarations the views
+  read are context data (`conventions`, `rulesStyles`, `ruleLabels`,
+  `categoryArgs`); a structure's fields and whether a name is a structure
+  are the environment's view (`Gather.Env.isStructure`). Two functions
+  that opened Lean's locals to rename or rebuild binders are written over
+  the term's own binders instead: `nameEqnBinders` (an equation lemma's
+  binders named after their categories, a pure function of the term, the
+  view and the categories) and `unfoldStatement`. The `lean` view stays
+  `MetaM`: it is Lean's text, trusted as Lean is. Goldens and the examples'
+  papers unchanged. With this, `extract/Imprimatur/` mentions `MetaM` at
+  extraction time only in the hosts' instances, `Entry.lean`'s
+  orchestration, and the `lean` view; phase F's `extract` can instantiate
+  the renderer and the views at a pure host.
 
 ## Phase E, as built (first part)
 
@@ -459,6 +493,100 @@ Built on 2026-12-10 (branch `pure-denote`). What differs from the plan:
   denotation's elaboration that the skeleton's refinement describes: the
   host's `denote`, `wellTyped` and `agrees` (phase D, the monad).
 
+## Phase F, design (2026-12-10, for review)
+
+Written after phase D closed and the bundle package was built (decision 6),
+from a reading of `SpliceModel.Validator`, `Views`, `Basic` and `Summary`
+against the extractor as it now is. What the plan's phase F row assumed,
+and what is found:
+
+- **The abstract model's views are coarser than the extractor's.**
+  `Development.render` prints `prose` by `proseLayout` over the printed
+  parts and `rules` by `figureLayout`, which is what the extractor does
+  (both layouts are the shared module's); but every other view is "one
+  part, printed" (`formula v S`), and `document_pollack_formula` reads the
+  block's whole text back as that part. The extractor's `math` view of a
+  theorem renders each hypothesis and the conclusion as its own formula,
+  each validated on its own, and composes them as a `Doc` broken at the
+  view's width (`\LeanMath{h₁ \wedge h₂ \implies c}` with `\LeanBreak`s);
+  `grammar` and `clauses` print rows with slots (`\leanslot{id}{doc}`),
+  whose default texts are docstrings; custom views print anything. So
+  adequacy cannot be stated for those views until `Development` has their
+  shape: an anatomy per view, as `Prose` and `Rules` have, with a layout in
+  the shared module (`mathLayout` over `Doc`s, since the breaking is the
+  `Doc`'s, not the strings'), and slots as segments with their default
+  text as data. The first version of the theorem can cover `prose`, `rules`
+  and `math`, and leave `grammar`, `clauses` and custom views outside with
+  `lean` and the index views (decision 4 extended), since the paper's
+  conjectures are about statements.
+- **A part is a term in a scope.** The parts of a statement are subterms
+  under the binders the view opened: terms with free variables whose
+  names and types are the renderer's scope (`Ctx.scope`). `Part := Expr`
+  alone does not print; `Part := Scope × Expr` does, with `print` the
+  renderer at a pure host in a context with that scope.
+- **The renderer is `partial`.** 49 definitions on the formula path
+  (`render` and its mutual block, `normalise`, `withTelescope`, the
+  gatherers' telescopes) are `partial`, so Lean has no equations for them
+  and nothing can be proved of them by unfolding, which the phase F row
+  assumed ("adequacy by unfolding"). Each recurses on a term through
+  `instantiate1`, which is not structural; a fuel argument (the term's
+  depth, or `Expr.approxDepth`) makes them total. This is mechanical, and
+  it must come before any proof about the running code; without it, the
+  model's `extract` can be *defined as* the generic code at a pure host
+  and run, but not reasoned about.
+- **`validate` is more than `Accepts`.** The model's `Validator.Accepts`
+  is: the parser returns readings with no flag set, exactly one is
+  `typed`, and that one `denotes` the part. The extractor's `validate`
+  has, besides, the two further levels of explicitness, the synonym
+  rewrite of an ill-typed reading, gaps (a λ over a pattern), variables
+  that print alike, the category check, and the record for the audit. The
+  proof that "no problem reported" implies `AcceptsAll` is a proof about
+  that logic, and it needs `normalise` total.
+
+The staged plan, in the order the pieces unblock each other:
+
+1. **A pure host, and replay** (the first deliverable, and the concrete form
+   of decision 5). `Model.Host`: a state monad over a `Model.State` (the
+   cells, a counter for fresh locals, the logs), whose judgements
+   (`isProp`, `inferType`, `defEqR`, `isProof`, `typeKey`, `denote`,
+   `wellTyped`, `agrees`, `openHoles`, `instantiate`) are answered from a
+   table of recorded judgements, and whose metadata (`docString?`,
+   `eqnTypes?`, `signature`, `typeCode`, …) is data; `print` and
+   `matcher` as parameters; `fail` as `Except`. The extractor's export
+   path is run over it: `extract E R meta judgements rs`. The audit grows
+   a `--replay` mode: with the bundle's records and a table of Lean's
+   answers recorded during the export (the bundle gains them, as it gained
+   the terms), the pure host re-renders every entry and the bundle must
+   come out byte for byte. This shows, by running it, that the bundle is a
+   function of the development, the rules and the recorded judgements, and
+   it is what the adequacy theorem will later state. Two weeks.
+2. **Totality.** Fuel through the renderer's mutual block, `normalise`,
+   the telescopes and the gatherers' loops; `partial` removed on the
+   formula path; goldens unchanged (the fuel is never reached on a term's
+   own depth). One week.
+3. **The model's shape.** `Development` with an anatomy per covered view
+   (`math` added: hypotheses and conclusion as parts, `mathLayout` in the
+   shared module, and the extractor's `mathDoc` written with it, goldens
+   unchanged); `Part := Scope × Expr`; `Notation.print` to `Doc`. The
+   abstract theorems (`Development.sound`, `document_pollack_*`,
+   `Summary`) re-proved for the new shape. Two weeks.
+4. **`ofEnv`, `ofRules`, and adequacy.** `Development.ofEnv E meta` and
+   `Notation.ofRules R judgements`, defined as the pure-host run of the
+   extractor's gatherers and renderer, so that `Development.extract (ofEnv
+   E) (ofRules R) rs = extract E R meta judgements rs` holds by unfolding
+   the (now total) definitions; and `problems v S = #[] → AcceptsAll S`,
+   the proof about `validate`'s logic. Three weeks, the uncertain one.
+5. **The theorems.** `clean_paper_true_of_lean` and `block_shows` from
+   `Summary.paper_true` and `document_pollack_*` at `ofEnv`/`ofRules`;
+   `lint/axioms`; the paper's conjectures generated from the Lean. One
+   week.
+
+What stays trusted at the end: Lean's judgements as the host answers them
+(recorded, audited, replayed), the splicer's parsing of the paper
+(`checkDoc_sound`'s hypotheses), and the shared modules' totality lint. The
+estimate is nine weeks against the row's three; the difference is the
+totality step and the views' shape, which the row did not see.
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),
@@ -476,8 +604,8 @@ the calls into Lean's elaborator (`isDefEq`, `inferType`, `whnf`,
 | Views/Index.lean, Quote.lean, Views/Math.lean, Views/Grammar.lean, Trust.lean, Views/Rules.lean, Views/Lean.lean, Views/Display.lean | 1–7 each | index types, quoting, the `lean` view's pretty-printing, a few `isProp`s |
 
 What is already pure and proved: the layouts and the emitter
-(`bundle/Layout.lean`, docs/verified-extractor.md), the parser and the
-grammar's construction from rules (`bundle/ReadBack.lean`,
+(`bundle/ImprimaturBundle/Layout.lean`, docs/verified-extractor.md), the parser and the
+grammar's construction from rules (`bundle/ImprimaturBundle/ReadBack.lean`,
 docs/verified-validator.md; `formulaGrammar` since #178), the splicer
 (docs/verified-splicer.md). The model's `Validator` already takes `typed`
 and `denotes` as parameters (`splice/SpliceModel/Validator.lean`), and
@@ -643,7 +771,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | A | **Casts shown.** `showCoercions`, the visible forms, the two-round `validate`, `agrees` by `isDefEq` alone; `Skel` removed. | **Built, 2026-12-10**, PR #180 (`casts-shown`); "Phase A, as built" above records what differs from this row. Goldens change on the formulas the gate counted and on binder types the text left open; the examples' misreads are unchanged; the paper's one formula is confirmed when the paper repins; the sample's counts with this extractor are in the paper repo's `sweep/results/2026-12-10-casts-shown.md`: 495 of 515 validated, against 476 before. |
 | B | **The bundle records, the audit checks.** Serialised statements and denotations; `imprimatur audit`; CI runs it. | **Built, 2026-12-10** (branch `audit`); "Phase B, as built" below records what differs from this row. The audit is clean on the Notation fixture and on every example, and the end-to-end tests run it; the schema gains fields rather than a version; the golden bundles grow by their tables of terms. |
 | C | **Gathering, pure.** `Imprimatur.Gather`; the syntactic `isProp`; differential test; `Entry.lean` calls it. | **Built, 2026-12-10** (branch `gather`); "Phase C, as built" below. Goldens byte-identical, the examples' papers too; on the fixtures 775 binders decided from the syntax, the examples 206, the sample 343: 0 left to Lean, 0 against Lean. |
-| D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | **Built, 2026-12-10** (branches `pure-render`, `pure-scope`, `pure-ctx`, `generic-render`): the readings (`Imprimatur.Typing`), the renderer's scope, the context's fields, then the matcher and the renderer over a host (`MatchHost`, `Render.Host`, `RenderIn m`); "Phase D, as built" below; goldens and the examples' papers byte-identical throughout. `Render.lean` and `Notation.lean` mention `MetaM` only in Lean's instances of the hosts; the views are still `RenderM`. |
+| D | **Rendering, pure.** Syntactic matching, pure sort keys and chains, `Expr → Doc` in the shared module; `Render.lean` and `Notation.lean` free of `MetaM` at extraction time. | **Built, 2026-12-10** (branches `pure-render`, `pure-scope`, `pure-ctx`, `generic-render`): the readings (`Imprimatur.Typing`), the renderer's scope, the context's fields, then the matcher and the renderer over a host (`MatchHost`, `Render.Host`, `RenderIn m`); "Phase D, as built" below; goldens and the examples' papers byte-identical throughout. `Render.lean`, `Notation.lean` and the views mention `MetaM` only in Lean's instances of the hosts and the `lean` view. |
 | E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | **Built, 2026-12-10** in two parts (branches `pure-denote`, `pure-normalise`): the skeleton and the refinement, then `normalise` over the term's bound variables with the synonym equations as data and the audit normalising every part again; "Phase E, as built" below. Goldens gain the skeleton; nothing rendered changes. |
 | F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
 | G | **Paper and docs.** As above. | `check` clean; the conjectures are generated theorems. |
