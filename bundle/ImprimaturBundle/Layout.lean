@@ -312,6 +312,88 @@ def Prose.map {α β : Type} (f : α → β) : Prose α → Prose β
   | .define x => .define (f x)
   | .statement s => .statement (s.map f)
 
+/-! ## What the math view says -/
+
+/-- What the `math` view says of a declaration, over its parts (`α`:
+documents in the extractor, statement parts in the paper's model). -/
+inductive Math (α : Type) where
+  /-- A theorem: its hypotheses, if any, imply its conclusion. -/
+  | implication (hyps : List α) (concl : α)
+  /-- A definition: the constant, named as the paper names it, applied to
+  its arguments, is its body. -/
+  | definition (name : String) (args : List α) (body : α)
+  /-- A declaration as `name : type`. -/
+  | typed (name : String) (type : α)
+  /-- A statement as one formula (`forall`). -/
+  | formula (f : α)
+  /-- An inference rule (`rule`): the premises over the conclusion. -/
+  | rule (premises : List α) (concl : α)
+  /-- A definition's equations (`def`): each a left-hand side with its
+  right-hand side, or a formula that is no equation. -/
+  | equations (rows : List (α × Option α))
+  deriving Repr, BEq, Inhabited
+
+/-- Apply `f` to the formulas of the math view. -/
+def Math.map {α β : Type} (f : α → β) : Math α → Math β
+  | .implication hs c => .implication (hs.map f) (f c)
+  | .definition n as b => .definition n (as.map f) (f b)
+  | .typed n t => .typed n (f t)
+  | .formula x => .formula (f x)
+  | .rule ps c => .rule (ps.map f) (f c)
+  | .equations rows => .equations (rows.map fun (l, r) => (f l, r.map f))
+
+/-- The formulas the math view shows, in order. -/
+def Math.parts {α : Type} : Math α → List α
+  | .implication hs c => hs ++ [c]
+  | .definition _ as b => as ++ [b]
+  | .typed _ t => [t]
+  | .formula x => [x]
+  | .rule ps c => ps ++ [c]
+  | .equations rows => rows.flatMap fun (l, r) => l :: r.toList
+
+/-- A function applied to arguments, as the renderer writes it: `f\,a\,b`,
+each at the highest precedence; `f` alone when there are none. -/
+def applyDoc (f : Doc) (args : List Doc) : Doc :=
+  if args.isEmpty then f
+  else .node (Doc.maxPrec - 1) (#[.child Doc.maxPrec f] ++ (args.flatMap fun a => [.tex "\\,", .child Doc.maxPrec a]).toArray)
+
+/-- The document of what the math view says, for the forms the renderer
+sets as one formula: hypotheses conjoined over the conclusion, the
+definition's left-hand side and body, `name : type`, or the formula. The
+other two forms (`rule`, `equations`) are set by `mathLayout` directly. -/
+def mathDoc : Math Doc → Doc
+  | .implication [] c => c
+  | .implication hs c =>
+    let conj : Array Doc := (hs.zipIdx.flatMap fun (h, i) =>
+      (if i > 0 then [Doc.brk, .tex " \\wedge "] else []) ++ [Doc.child 36 h]).toArray
+    .node 25 #[.child 26 (.node 35 conj), .brk, .tex " \\implies ", .child 25 c]
+  | .definition n as b => .node 0 #[.child 0 (applyDoc (.tex n) as), .brk, .tex " \\mathrel{:=} ", .child 0 b]
+  | .typed n t => .node 0 #[.tex n, .tex " : ", .child 0 t]
+  | .formula x => x
+  | .rule _ c => c
+  | .equations rows => (rows.head?.map (·.1)).getD (.tex "")
+
+/-- A row of a definition's equations, `lhs &= rhs` with the right-hand side
+broken at `width` and its lines aligned after the `=`; a formula that is no
+equation on one line. -/
+def mathRow (width : Nat) : Doc × Option Doc → String
+  | (lhs, some rhs) =>
+    let rhs := (rhs.render width).replace " \\LeanBreak " " \\\\ &\\qquad "
+    s!"{lhs.render 100000} &= {rhs}"
+  | (f, none) => f.render 100000
+
+/-- What the math view prints, in `\LeanMath{…}`. Typeset mathematics is
+wider than the `\footnotesize` monospace that `width` is measured in, so a
+formula breaks at three quarters of it (60 characters by default); a rule's
+premises and conclusion are each one line, as are the equations' left-hand
+sides. -/
+def mathLayout (d : Math Doc) (width : Nat) : String :=
+  let body := match d with
+    | .rule ps c => "\\inferrule{" ++ " \\\\ ".intercalate (ps.map (·.render 100000)) ++ "}{" ++ c.render 100000 ++ "}"
+    | .equations rows => "\\begin{aligned}" ++ " \\\\ ".intercalate (rows.map (mathRow (width * 3 / 4))) ++ "\\end{aligned}"
+    | d => (mathDoc d).render (width * 3 / 4)
+  "\\LeanMath{" ++ body ++ "}"
+
 /-! ## Tokens -/
 
 /-- The fixed words of a sentence. -/

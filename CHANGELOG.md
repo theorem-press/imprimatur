@@ -5,6 +5,17 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- What the `math` view says of a declaration is data of the shared layout
+  module (`Layout.Math`: hypotheses over a conclusion, a definition's
+  arguments and body, `name : type`, one formula, a rule, equations), set
+  out by `Layout.mathLayout`; the extractor's view builds the data and
+  calls the layout, as the prose and rules views do. The splicer's model
+  gives every view but prose and rules this shape (`Development.math`, the
+  notation printing a part as a document, `Anatomy.Math`), and
+  `document_pollack_math` says of such a block that it is the math layout
+  of the parts the view says and that each part's formula reads back as
+  the part (docs/verified-extraction.md, phase F, step 3). Nothing rendered
+  changes.
 - Every function on the formula path is total: the renderer and its
   mutual block, `normalise`, the telescopes, the readings (`Gather`,
   `Typing`), the pattern matcher, the pattern's structure, the synonym

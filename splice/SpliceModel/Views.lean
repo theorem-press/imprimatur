@@ -77,13 +77,21 @@ structure Anatomy (W : World) where
   Part : Type
   /-- when a formula reads back as a part -/
   ReadsPart : List Char → Part → Prop
-  /-- a part printed as a formula, by the notation -/
+  /-- a part printed as a formula on one line, by the notation: the text
+  the validator reads back -/
   print : Part → List Char
+  /-- a part printed as a document, which a layout breaks into lines -/
+  printDoc : Part → Layout.Doc
   /-- what the prose view says of a statement: its parts, in their places -/
   gather : W.Stmt → Option (Layout.Prose Part)
   /-- what the rules view says of an inductive predicate: its constructors,
   as rules -/
   ctors : W.Stmt → Option (List (Layout.Rule Part))
+  /-- what the math view says of a statement, by the view as the document
+  writes it -/
+  math : View → W.Stmt → Option (Layout.Math Part)
+  /-- the width the math view breaks its formulas at -/
+  width : Nat
 
 section
 variable {W : World} (A : Anatomy W)
@@ -208,10 +216,30 @@ constructor, in order. -/
 def Anatomy.Rules (r : Body) (S : W.Stmt) : Prop :=
   ∃ fs qs, figure (Body.text r).toList = some fs ∧ A.ctors S = some qs ∧ A.ReadsRules fs qs
 
-/-- The anatomy is the world's. The world prints prose and rules as the
-anatomy does, with the extractor's layouts; and a rendering that reads back
-is plain, and reads back formula by formula, which is what the validator
-checks. -/
+/-- A body is a statement printed in the math view: what the view says of
+the statement, each part printed as a document, and set out by the
+extractor's math layout at the anatomy's width. -/
+def Anatomy.PrintsMath (v : View) (S : W.Stmt) (r : Body) : Prop :=
+  ∃ u, A.math v S = some u ∧ r = [.gen (mathLayout (u.map A.printDoc) A.width)]
+
+/-- The notation is faithful on a statement in the math view: each part the
+view shows, printed on one line, reads back as itself. -/
+def Anatomy.FaithfulMath (v : View) (S : W.Stmt) : Prop :=
+  ∀ u, A.math v S = some u → ∀ q ∈ u.parts, A.ReadsPart (A.print q) q
+
+/-- A math rendering shows a statement: the body is the math layout of the
+parts the view says, each printed, and each part's formula reads back as
+the part. The layout is not undone (nothing in the splicer reads a math
+block apart); what is shown is that the block is this layout of these
+parts. -/
+def Anatomy.Math (v : View) (r : Body) (S : W.Stmt) : Prop :=
+  ∃ u, A.math v S = some u ∧ r = [.gen (mathLayout (u.map A.printDoc) A.width)] ∧
+    ∀ q ∈ u.parts, A.ReadsPart (A.print q) q
+
+/-- The anatomy is the world's. The world prints prose, rules and math as
+the anatomy does, with the extractor's layouts; and a rendering that reads
+back is plain (where a parser takes it apart), and reads back formula by
+formula, which is what the validator checks. -/
 structure Anatomy.Sound : Prop where
   /-- what the notation prints of a statement that reads back is plain: no
   dollar in a formula, and a group's names come apart from each other and
@@ -229,6 +257,10 @@ structure Anatomy.Sound : Prop where
   rules : ∀ S r, W.render "rules" S = some r → A.PrintsRules S r
   /-- a rules rendering that reads back reads back formula by formula -/
   ruleFormulas : ∀ S r, W.render "rules" S = some r → W.Reads r S → A.FaithfulRules S
+  /-- the world prints every other view as the math anatomy does -/
+  math : ∀ v S r, v ≠ "prose" → v ≠ "rules" → W.render v S = some r → A.PrintsMath v S r
+  /-- a math rendering that reads back reads back formula by formula -/
+  mathFormulas : ∀ v S r, v ≠ "prose" → v ≠ "rules" → W.render v S = some r → W.Reads r S → A.FaithfulMath v S
 
 end
 
@@ -344,6 +376,20 @@ theorem Anatomy.Sound.rulesShow {W : World} {A : Anatomy W} (hA : A.Sound) {S : 
     obtain ⟨q', hq', rfl⟩ := List.mem_map.mp hq
     exact hpl qs hqs q' hq'
 
+/-- A math rendering has no slots. -/
+theorem Anatomy.Sound.mathIds {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
+    (hv : v ≠ "prose") (hw : v ≠ "rules") (hr : W.render v S = some r) : ids r = [] := by
+  obtain ⟨u, _, rfl⟩ := hA.math v S r hv hw hr
+  rfl
+
+/-- **A math rendering shows its statement.** When it reads back, it is the
+math layout of the parts the view says, and each reads back as its part. -/
+theorem Anatomy.Sound.mathShows {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
+    (hv : v ≠ "prose") (hw : v ≠ "rules") (hr : W.render v S = some r) (hR : W.Reads r S) : A.Math v r S := by
+  have hF := hA.mathFormulas v S r hv hw hr hR
+  obtain ⟨u, hu, rfl⟩ := hA.math v S r hv hw hr
+  exact ⟨u, hu, rfl, hF u hu⟩
+
 section
 variable {W : World} {A : Anatomy W} {b : Bundle} {d : Doc}
 
@@ -374,6 +420,16 @@ theorem rules_true (hA : A.Sound) (hb : b.True W id) (hc : check b d = []) {k : 
     ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render "rules" S = some r ∧ A.Rules r S := by
   obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.rulesIds h
   exact ⟨S, hS, ht, hr, hA.rulesShow hr hR⟩
+
+/-- **A math block shows the statement.** If `check` reports nothing against
+a true bundle, a block of any view but prose and rules names a statement
+Lean proved, is its rendering, is the math layout of the parts the view
+says, and each part's formula reads back as the part. -/
+theorem math_true (hA : A.Sound) (hb : b.True W id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
+    (hv : v ≠ "prose") (hw : v ≠ "rules") (hp : Piece.block k v r ∈ d) :
+    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ A.Math v r S := by
+  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.mathIds hv hw h
+  exact ⟨S, hS, ht, hr, hA.mathShows hv hw hr hR⟩
 
 end
 

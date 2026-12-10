@@ -139,38 +139,38 @@ def conjuncts : Expr → Array Expr
 def inline (e : Expr) : RenderIn m String := do
   return "$" ++ (← render e).render 100000 ++ "$"
 
-/-- `name : type`. -/
-def typedDoc (c : ConstantInfo) : RenderIn m Doc := do
-  return .node 0 #[.tex (constTeX (← read).strip c.name), .tex " : ", .child 0 (← render c.type)]
+/-- `name : type`, as the math view says it. -/
+def typedMath (c : ConstantInfo) : RenderIn m (Layout.Math Doc) := do
+  return .typed (constTeX (← read).strip c.name) (← render c.type)
 
-/-- A constant as a formula (see the module docs). -/
-def mathDoc (c : ConstantInfo) : RenderIn m Doc := do
+/-- What the math view says of a constant (see the module docs,
+`Layout.Math`): a theorem's hypotheses and conclusion, a definition's
+arguments and body (its proof arguments, never written, left out, as
+`apply` leaves them), or `name : type`. -/
+def mathData (c : ConstantInfo) : RenderIn m (Layout.Math Doc) := do
   match c with
   | .thmInfo _ | .axiomInfo _ =>
     statementParts c.type fun _ hyps concl => do
+      -- The conclusion first, then the hypotheses: the order the formulas
+      -- are read back in, which the records keep.
       let concl ← render concl
-      if hyps.isEmpty then return concl
-      let mut parts : Array Doc := #[]
-      for (h, i) in hyps.toList.zip (List.range hyps.size) do
-        if i > 0 then
-          parts := parts.push .brk
-          parts := parts.push (.tex " \\wedge ")
-        parts := parts.push (.child 36 (← render h.2))
-      return .node 25 #[.child 26 (.node 35 parts), .brk, .tex " \\implies ", .child 25 concl]
+      return .implication (← hyps.toList.mapM fun h => render h.2) concl
   | .defnInfo d =>
-    if ← Host.auxiliary c.name then typedDoc c
+    if ← Host.auxiliary c.name then typedMath c
     else
       withLambdaTelescope d.value fun xs v => do
-        let lhs ← apply (.tex (constTeX (← read).strip c.name)) xs
-        let rhs ← render v
-        return .node 0 #[.child 0 lhs, .brk, .tex " \\mathrel{:=} ", .child 0 rhs]
-  | _ => typedDoc c
+        let shown ← xs.toList.filterM fun x => do return !(← proofOracle (← ctxEnv) x)
+        let args ← shown.mapM render
+        return .definition (constTeX (← read).strip c.name) args (← render v)
+  | _ => typedMath c
 
-/-- The `math` view of a constant. Typeset mathematics is wider than the
-`\\footnotesize` monospace that `width` is measured in, so lines break at
-three quarters of it (60 characters by default). -/
+/-- A constant as a formula: the document of what the math view says. -/
+def mathDoc (c : ConstantInfo) : RenderIn m Doc := do
+  return Layout.mathDoc (← mathData c)
+
+/-- The `math` view of a constant, set by the shared layout (`Layout.mathLayout`). -/
 def mathView (c : ConstantInfo) (width : Nat) : RenderIn m String := do
-  return s!"\\LeanMath\{{(← mathDoc c).render (width * 3 / 4)}}"
+  return Layout.mathLayout (← mathData c) width
 
 /-- The binders of an equation lemma, with the names the definition used:
 Lean names the matched argument `x` and renames a pattern variable `x` to
@@ -314,20 +314,20 @@ def nameEqnBinders (e : Expr) (defn : Option Name := none) : RenderIn m Expr := 
     renamed := renamed.push (name', ty, bi)
   return renamed.foldr (fun (n, t, bi) acc => .forallE n t acc bi) body
 
-/-- `lhs = rhs` of an equation statement, with its variables introduced. A
-right-hand side wider than `width` is broken, its lines aligned after the
-`=`. -/
-def equationRow (eqn : Expr) (width : Nat := 100000) : RenderIn m String :=
+/-- `lhs = rhs` of an equation statement, with its variables introduced: the
+two sides, or the one formula where the statement is no equation. -/
+def equationParts (eqn : Expr) : RenderIn m (Doc × Option Doc) :=
   statementParts eqn fun _ _ concl => do
     if concl.isAppOfArity ``Eq 3 then
       -- The arguments on the left are patterns: an injection a rule writes as
       -- its argument is shown (`Render.Ctx.inPattern`).
-      let lhs := (← withReader (fun c => { c with inPattern := true })
-        (render concl.appFn!.appArg!)).render 100000
-      let rhs := (← render concl.appArg!).render width
-      let rhs := rhs.replace " \\LeanBreak " " \\\\ &\\qquad "
-      return s!"{lhs} &= {rhs}"
-    return (← render concl).render 100000
+      let lhs ← withReader (fun c => { c with inPattern := true }) (render concl.appFn!.appArg!)
+      return (lhs, some (← render concl.appArg!))
+    return (← render concl, none)
+
+/-- `lhs = rhs` of an equation statement, as a row (`Layout.mathRow`). -/
+def equationRow (eqn : Expr) (width : Nat := 100000) : RenderIn m String := do
+  return Layout.mathRow width (← equationParts eqn)
 
 /-- The `math` view with theorem modifiers (DESIGN §9.1):
 
@@ -343,23 +343,21 @@ def mathViewWith (c : ConstantInfo) (width : Nat) (opts : Array (String × Strin
   let full := opts.any (· == ("names", "full"))
   let isThm := c matches .thmInfo _ | .axiomInfo _
   let isDef := c matches .defnInfo _
-  let wrap (body : String) : String := "\\LeanMath{" ++ body ++ "}"
   withReader (fun ctx => if full then { ctx with strip := #[] } else ctx) do
-    if has "rule" && isThm then
-      statementParts c.type fun _ hyps concl => withConventions hyps fun hyps => do
-        let ps ← hyps.mapM fun (_, h) => do return (← render h).render 100000
-        let cs := (← render concl).render 100000
-        return wrap ("\\inferrule{" ++ " \\\\ ".intercalate ps.toList ++ "}{" ++ cs ++ "}")
-    else if has "forall" then
-      return wrap ((← render c.type).render (width * 3 / 4))
-    else if has "def" && isDef then
-      match ← Host.eqnTypes? c.name with
-      | some es =>
-        let rows ← es.mapM fun e => do
-          equationRow (← nameEqnBinders (restoreEqnNames e) c.name) (width * 3 / 4)
-        return wrap ("\\begin{aligned}" ++ " \\\\ ".intercalate rows.toList ++ "\\end{aligned}")
-      | none => mathView c width
-    else mathView c width
+    -- What the view says, then the shared layout (`Layout.mathLayout`).
+    let data : RenderIn m (Layout.Math Doc) :=
+      if has "rule" && isThm then
+        statementParts c.type fun _ hyps concl => withConventions hyps fun hyps => do
+          return .rule (← hyps.toList.mapM fun (_, h) => render h) (← render concl)
+      else if has "forall" then
+        return .formula (← render c.type)
+      else if has "def" && isDef then do
+        match ← Host.eqnTypes? c.name with
+        | some es =>
+          return .equations (← es.toList.mapM fun e => do equationParts (← nameEqnBinders (restoreEqnNames e) c.name))
+        | none => mathData c
+      else mathData c
+    return Layout.mathLayout (← data) width
 
 /-- A formula on one line, as the prose view sets it in `$…$`. -/
 def formulaChars (e : Expr) : RenderIn m (List Char) := do

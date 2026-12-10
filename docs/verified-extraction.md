@@ -655,6 +655,30 @@ above, with what it found:
   about a minute. Goldens unchanged. With this, the generic code has
   equations, and a proof about the extractor is a proof by induction on
   the fuel.
+- **The model's shape (step 3, first part).** `Layout.Math α` in the shared
+  module is what the `math` view says, in each of its forms: `implication
+  hyps concl`, `definition name args body`, `typed name type`, `formula`
+  (`forall`), `rule` (`rule`), `equations` (`def`); `Layout.mathDoc` and
+  `Layout.mathLayout` set it out as the extractor did, line for line (the
+  `\LeanMath` wrapper, the width at three quarters, `\inferrule`, the
+  aligned rows), and `Views.Math` builds the data and calls the layout;
+  goldens unchanged, once the conclusion was rendered before the hypotheses
+  again (the records keep the order the formulas are read back in). In the
+  model, `Notation.print` is a part's document and `Notation.text` its one
+  line; `Development.math : View → Stmt → Option (Math Part)` replaces the
+  one-formula `formula`, for every view that is neither prose nor rules,
+  with `width`; `AcceptsAll`'s third clause is over the parts of
+  `math`; the anatomy has `printDoc`, `math` and `width`, and
+  `Anatomy.Sound` two clauses more, discharged by `Development.sound` as
+  the prose ones are. `Anatomy.Math v r S` says the body is the math layout
+  of the parts the view says and each part's formula reads back as its
+  part: no parser undoes the layout (the splicer reads no math block
+  apart), so the theorem is about the layout of these parts, not a
+  decomposition of the text; `math_true`, `document_pollack_math` and the
+  summary's `ReadsAs` follow. `lint/axioms`: 1,008 theorems on the standard
+  axioms. Still to do in this step: `Part` as a term in its scope
+  (`Array Binder × Expr`, the shape of the bundle's formula records), which
+  `ofEnv` needs in step 4.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that
