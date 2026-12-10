@@ -107,6 +107,19 @@ structure Cell (m : Type → Type) (α : Type) where
 def Cell.ofRef {m : Type → Type} [MonadLiftT IO m] {α : Type} (r : IO.Ref α) : Cell m α :=
   { get := monadLift (r.get : IO α), modify := fun f => monadLift (r.modify f : IO Unit) }
 
+/-- A matcher's application, as the renderer reads a `case`: what Lean's
+`MatcherApp` says of it that the rendering uses. -/
+structure Matcher where
+  /-- The matcher's parameters. -/
+  params : Array Expr
+  /-- The discriminants. -/
+  discrs : Array Expr
+  /-- The alternatives, each a λ over its pattern's variables. -/
+  alts : Array Expr
+  /-- The arguments after the alternatives. -/
+  remaining : Array Expr
+  deriving Inhabited
+
 /-- What rendering asks of its host (docs/verified-extraction.md, phase D):
 Lean's local context, for the judgements and its printer (the renderer's
 own scope is the context's); the judgements themselves, `E ⊢ t : Prop`,
@@ -150,7 +163,7 @@ class Host (m : Type → Type) [Monad m] where
   print : Array Name → Expr → (explicit : Bool := false) → m Format
   /-- The matcher, for a `case`: the application and the types of its
   equations, which the branches are read from. -/
-  matcher : Expr → m (Option (MatcherApp × Array Expr))
+  matcher : Expr → m (Option (Matcher × Array Expr))
   /-- Whether a term is a matcher's application. -/
   isMatcherApp : Expr → m Bool
   /-- The module a constant is declared in. -/
@@ -1996,7 +2009,7 @@ mutual
   /-- The branches of a matcher application, from the matcher's equations:
   each alternative's patterns and its right-hand side, rendered in the
   notation in scope. `none` when an equation cannot be read. -/
-  partial def matchBranches (app : MatcherApp) (eqnTypes : Array Expr) :
+  partial def matchBranches (app : Matcher) (eqnTypes : Array Expr) :
       RenderIn m (Option (Array (Array Doc × Doc))) := do
     let nParams := app.params.size
     let nDiscrs := app.discrs.size
@@ -2068,13 +2081,13 @@ def leanPrinter (strip : Array Name) (e : Expr) : MetaM Format := do
 
 /-- Lean's matcher, for a `case`: the application, and the types of its
 equations, which the branches are read from (`Ctx.matcher`). -/
-def leanMatcher (e : Expr) : MetaM (Option (MatcherApp × Array Expr)) := do
+def leanMatcher (e : Expr) : MetaM (Option (Matcher × Array Expr)) := do
   unless ← isMatcherApp e do return none
   let some app ← matchMatcherApp? e | return none
   let some eqns ← (try some <$> Match.getEquationsFor app.matcherName catch _ => pure none)
     | return none
   let tys ← eqns.eqnNames.mapM fun n => do return (← getConstInfo n).type
-  return some (app, tys)
+  return some ({ params := app.params, discrs := app.discrs, alts := app.alts, remaining := app.remaining }, tys)
 
 /-- The environment and local context as the gatherer reads them
 (`Imprimatur.Gather.Env`). -/
