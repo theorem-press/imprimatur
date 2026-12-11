@@ -71,15 +71,15 @@ reports of it. -/
 noncomputable def extract (rs : List (Key × List View)) : Bundle :=
   bundleOf (L.world N) (L.problems N) rs
 
-/-- A block of a view with base `b` reads as its key's statement, formula by
+/-- A block of a view with base `base` reads as its key's statement, formula by
 formula. A prose sentence, or a rules figure, comes apart into formulas,
 each of which reads, in the notation's grammar, only as the part of the
 statement it was printed from; a block of a math view is the math layout of
 the parts the view says, each of which reads only as its part; of a block
 in any other view (`grammar`, `clauses`, a custom view) nothing is said
 here, beyond what Theorem 1 says of every block. -/
-def ReadsAsBase (b : String) (v : View) (r : Body) (k : Key) : Prop :=
-  match b with
+def ReadsAsBase (base : String) (v : View) (r : Body) (k : Key) : Prop :=
+  match base with
   | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S
   | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S
   | "math" => ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S

@@ -363,7 +363,8 @@ statement, formula by formula, in a math, prose or rules view. -/
 theorem block_shows (E : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} {d : SpliceModel.Doc}
     (hb : Bundle.Replays E R width b) (hc : SpliceModel.check b d = []) {k : Key} {v : View} {r : SpliceModel.Body}
     (hp : SpliceModel.Piece.block k v r ∈ d) :
-    ∃ S r', E.stmt k = some S ∧ E.trusted k = true ∧ (world E R width).render v S = some r' ∧
+    ∃ (S : (world E R width).Stmt) (r' : SpliceModel.Body), E.stmt k = some S ∧ E.trusted k = true ∧
+      (world E R width).render v S = some r' ∧
       r = SpliceModel.fill (SpliceModel.slots r) r' ∧ (world E R width).Reads v r' S ∧
       (Development.ofEnv E R width).ReadsAs (Notation.ofRules R (Validator.ofRules R)) v r k := by
   obtain ⟨hd, hpol⟩ := paper_true_of_replays E R width hb hc

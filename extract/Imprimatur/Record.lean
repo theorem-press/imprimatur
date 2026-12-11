@@ -201,7 +201,7 @@ structure Local where
 abbrev InternM (m : Type → Type) := StateT Local m
 
 /-- A universe level's node. -/
-partial def level : Level → InternM m Nat
+def level : Level → InternM m Nat
   | .zero => add .lzero
   | .succ l => do add (.lsucc (← level l))
   | .max a b => do add (.lmax (← level a) (← level b))
