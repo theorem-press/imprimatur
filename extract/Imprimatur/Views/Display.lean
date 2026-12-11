@@ -84,7 +84,8 @@ def eqnBody : Expr → Expr
 a definition's signature row precedes its equations (`signatureRow`); `incl`
 and `excl` select the equations shown (`selectEqn`). -/
 def clausesView (decls : Array Name) (types : Option (Array String) := none)
-    (incl excl : Array String := #[]) : RenderIn m String := do
+    (incl excl : Array String := #[]) : RenderIn m String :=
+  Host.isolated do
   let cats := (← read).categories
   let mut rows : Array String := #[]
   for d in decls do
@@ -116,7 +117,8 @@ def clausesView (decls : Array Name) (types : Option (Array String) := none)
   return "\\begin{LeanDisplay}\n" ++ "\\\\\n".intercalate rows.toList ++ "\n\\end{LeanDisplay}"
 
 /-- The rows of grammars: the `grammar|display` view. -/
-def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderIn m String := do
+def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderIn m String :=
+  Host.isolated do
   let env := (← read).env
   let cats := (← read).categories
   let mut blocks : Array String := #[]

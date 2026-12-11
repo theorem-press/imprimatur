@@ -979,13 +979,27 @@ above, with what it found:
   `model/`. What this leaves to trust is what the plan foresaw: Lean's
   judgements as the record has them (audited, replayed), the splicer's
   parsing of the paper, and the shared modules' totality; and what it
-  leaves to do: the views outside the anatomy (`grammar`, `clauses`, a
-  display's views) render as the extractor does but nothing is said of
-  their reading back, a rules view with a name that is no constructor is
+  leaves to do: a rules view with a name that is no constructor is
   outside, the hypothesis that a bundle replays is checked by the tool and
-  not yet proved of `imprimatur-export`'s own run, goldens for the empty
-  and alike cases, and the paper's conjectures regenerated from the Lean
-  (phase G).
+  not yet proved of `imprimatur-export`'s own run, a golden for the empty
+  case, and the paper's conjectures regenerated from the Lean (phase G).
+- **Every view of a real bundle (step 5, sixth part).** The statement
+  above applied only to bundles whose views are all math, prose or rules,
+  which no example's is (the replay's "not covered" counts). Now the
+  `clauses` and `grammar` views are computed over the record too: the
+  extractor's views run isolated (`Host.isolated`, the identity in Lean's
+  host, so nothing emitted changes; in the pure host their answer is a
+  function of the record), and `Development.ofEnv` renders them by
+  `otherRun` as `ReplayRun.renderView` and `Entry.groupEntry` dispatch (a
+  declaration's clauses or grammar, a display's, `grammar|display`), with
+  nothing claimed of their reading back (`AcceptsView` is `True` off the
+  anatomy). The views the model does not compute (`lean`, the index views,
+  a notation module's custom views) are carried as the exporter wrote them
+  (`Meta.others`), and a bundle replays (`ViewReplays`) when each view
+  either replays over the record or is one of those: the theorem then
+  applies to every bundle the exporter writes, and claims of such a view
+  only that the block is the exporter's rendering, which is decision 4
+  extended. 387 theorems on the standard axioms in `model/`.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

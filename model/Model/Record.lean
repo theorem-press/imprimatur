@@ -113,6 +113,11 @@ structure Meta where
   hash : Stmt → Hash
   /-- the hash of a statement as written -/
   sig : Stmt → Hash
+  /-- the renderings of the views the model does not compute (`lean`, the
+  index views, a notation module's custom views), as the exporter writes
+  them: nothing is claimed of a block in such a view but that it is the
+  exporter's rendering -/
+  others : View → Stmt → Option SpliceModel.Body
 
 /-- The rules of a figure whose items are all rules. -/
 def rulesOf : List (Layout.Item Part) → Option (List (Layout.Rule Part))
@@ -147,13 +152,41 @@ def rulesCtors (v : View) : Stmt → Option (Array Name)
   | .group g => some (selectedCtors v g.ctors)
   | .display _ => none
 
+/-- The computation the extractor runs for a view outside the model's
+anatomy that the record answers (`ReplayRun.renderView`,
+`Entry.groupEntry`): the `clauses` view of a declaration or of a display,
+and the `grammar` view of a declaration (of its type, or with `display` of
+the declaration as a display's member) or of a display. Each runs isolated
+(`Host.isolated`), so its answer is a function of the record. None for any
+other view, or for a group. -/
+def otherRun (v : View) : Stmt → Option (RenderIn ReplayM String)
+  | .decl c =>
+    match (parseViewSpec v).base with
+    | "clauses" => some (clausesView #[c.name] (parseViewSpec v).types)
+    | "grammar" =>
+      if (parseViewSpec v).opts.any (·.1 == "display") then
+        some (displayGrammarView #[c.name] ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
+      else some (grammarView c ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
+    | _ => none
+  | .display ds =>
+    match (parseViewSpec v).base with
+    | "clauses" => some (clausesView ds (parseViewSpec v).types)
+    | "grammar" => some (displayGrammarView ds ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
+    | _ => none
+  | .group _ => none
+
+/-- The bases of the views the model computes over the record: the three the
+anatomy reads, and the two `otherRun` renders. -/
+def modelled : List String := ["math", "prose", "rules", "clauses", "grammar"]
+
 /-- The development the record gives: the statements are Lean's constants,
 and the titles' groups and displays, and what each view says of one is the
 extractor's gatherer run over the record in the view's context, under the
 view's options: the prose and math views say nothing of a title, the rules
-view shows a group's constructors. The views outside the model's anatomy
-(`grammar`, `clauses`, a custom view; a display has only these) are not
-yet modelled: `other` renders nothing. -/
+view shows a group's constructors. A view outside the anatomy renders as
+the extractor's own view run over the record (`otherRun`: `clauses`,
+`grammar`), or, for the views the model does not compute, as the exporter
+wrote it (`Meta.others`). -/
 def Development.ofEnv (M : Meta) (R : Record) (width : Nat) : SpliceModel.Development :=
   { Stmt := Stmt, kind := M.kind, stmt := M.stmt, trusted := M.trusted, hash := M.hash, sig := M.sig,
     Part := Part,
@@ -165,6 +198,8 @@ def Development.ofEnv (M : Meta) (R : Record) (width : Nat) : SpliceModel.Develo
       | .decl c => (eval (R.view v) (mathOf v c)).toOption
       | _ => none,
     width,
-    other := fun _ _ => none }
+    other := fun v S => match otherRun v S with
+      | some x => (eval (R.view v) x).toOption.map fun t => [.gen t]
+      | none => if (parseViewSpec v).base ∈ (["clauses", "grammar"] : List String) then none else M.others v S }
 
 end Imprimatur.Model

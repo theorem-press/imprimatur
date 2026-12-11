@@ -12,9 +12,14 @@ All notable changes to imprimatur are recorded here. Versions follow
   answers the bundle's text and logs no problem where the bundle records
   none) makes the bundle true of the world the record presents
   (`bundle_true`), for the `math`, `prose` and `rules` views of a
-  declaration and the `rules` view of a group; the splicer's `check_sound`
-  then gives the document true and Pollack-consistent. 376 model theorems
-  on the standard axioms (docs/verified-extraction.md, phase F, step 5).
+  declaration, the `rules` view of a group, and the `clauses` and
+  `grammar` views (computed over the record, nothing claimed of their
+  reading back), the remaining views (`lean`, the index views, custom
+  views) taken as the exporter wrote them; the splicer's `check_sound`
+  then gives the document true and Pollack-consistent. The `clauses` and
+  `grammar` views run isolated (`Host.isolated`), which changes nothing in
+  Lean's host. 387 model theorems on the standard axioms
+  (docs/verified-extraction.md, phase F, step 5).
 - A formula that prints as nothing, or in which two free variables print
   alike, is not validated: `Render.decide` names the problem
   (`Problem.empty`, `Problem.alike`), where before the first was answered
