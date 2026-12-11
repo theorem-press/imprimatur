@@ -999,7 +999,11 @@ above, with what it found:
   either replays over the record or is one of those: the theorem then
   applies to every bundle the exporter writes, and claims of such a view
   only that the block is the exporter's rendering, which is decision 4
-  extended. 387 theorems on the standard axioms in `model/`.
+  extended. `block_shows` unfolds the statement for one block, as the
+  paper's second conjecture does: the key names a trusted statement, the
+  body is its rendering with the authors' text in the slots, the rendering
+  reads back, and the block reads only as the statement. 388 theorems on
+  the standard axioms in `model/`.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that
