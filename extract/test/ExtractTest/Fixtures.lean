@@ -62,7 +62,7 @@ def fixtures : Array Fixture := #[
   { dir := "MathlibPack", module := `MathlibPack, strip := #[`MathlibPack],
     keys := #["MathlibPack.types", "MathlibPack.functions", "MathlibPack.arithmetic", "MathlibPack.cards",
       "MathlibPack.predicates", "MathlibPack.sets", "MathlibPack.sums", "MathlibPack.limits",
-      "MathlibPack.graphs", "MathlibPack.polynomials", "MathlibPack.instances"],
+      "MathlibPack.graphs", "MathlibPack.polynomials", "MathlibPack.instances", "MathlibPack.dependent"],
     views := #["math", "prose"] },
   { dir := "Statements", module := `Statements, strip := #[`Statements],
     keys := #["Statements.named", "Statements.bounded", "Statements.withInstance"],
@@ -74,8 +74,9 @@ def fixtures : Array Fixture := #[
       "Stlc.size", "Stlc.step_app", "Preservation", "Stlc.size_pos"],
     views := #["rules", "rules|include=beta,app_right", "rules|exclude=beta", "grammar",
       "math|rule=", "math|forall=", "math|def=", "math|names=full", "fixture.rulelist",
-      "clauses", "clauses|types=", "clauses|types=size", "grammar|display",
-      "grammar|display|exclude=len", "grammar|exclude=unit"] },
+      "clauses", "clauses|types=", "clauses|types=size", "clauses|include=lam,app",
+      "clauses|exclude=var,unit", "grammar|display", "grammar|display|exclude=len",
+      "grammar|exclude=unit"] },
   { dir := "Patterns", module := `Patterns, strip := #[`Patterns],
     keys := #["Patterns.three", "Patterns.nested", "Patterns.side", "Patterns.safeHead",
       "Patterns.konst", "Patterns.ident", "Patterns.Tagged", "Patterns.Side"],
@@ -292,6 +293,8 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
     let env ← Compat.importPrivate #[m]
     let settings : Settings := { imports := #[m], stripNamespaces := #[`Cats] }
     let reqs := #["Cats.lower_eq", "Cats.symm"].map fun k => { key := k, views := #["math"] }
+    let reqs := reqs.push { key := "Cats.two", views := #["math"] }
+    let reqs := reqs.push { key := "Cats.one", views := #["math"] }
     let (entries, _) ← exportEntries env dir settings reqs
     renderBundle entries none
   let math (b k : String) : String :=
@@ -309,6 +312,18 @@ unsafe def categoriesTest : TestM Unit := group "categories" do
   check "extract/categories/strict-print-alike"
     ((problems strict "Cats.symm").any (·.startsWith "category: variables a and b both print as $P$"))
     (toString (problems strict "Cats.symm"))
+  -- A list the project's cons rules write, `\{prog(1); prog(2)\}`, whose
+  -- tail is a one-element list written as its element (`List.cons h List.nil
+  -- => "#h"`), reads back through that rule, a coercion whose pattern has a
+  -- fixed part.
+  let m := math strict "Cats.two"
+  check "extract/categories/list-rule"
+    ((m.splitOn "{\\{}\\LeanRef{Prog.mk}{\\mathsf{prog}(}1); \\LeanRef{Prog.mk}{\\mathsf{prog}(}2)").length > 1) m
+  checkEq "extract/categories/list-rule-reads" (problems strict "Cats.two") #[]
+  let m := math strict "Cats.one"
+  check "extract/categories/singleton-as-element"
+    (m == "\\LeanMath{\\LeanMathConst{one} \\mathrel{:=} \\LeanRef{Prog.mk}{\\mathsf{prog}(}1)}") m
+  checkEq "extract/categories/singleton-reads" (problems strict "Cats.one") #[]
   let clash ← run `Categories.Clash
   check "extract/categories/unique-letter"
     ((problems clash "Cats.lower_eq").any (·.startsWith "category: the metavariable $P$ stands for Cats.Prog, Cats.Rep"))
@@ -479,6 +494,15 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       (((view "Stlc.size" "clauses").splitOn "\\deq").length == 5) (view "Stlc.size" "clauses")
     -- `types=`: every definition's signature row, `f(x) ∈ T` with its
     -- binders' types as the text; `types=size`: only that definition's.
+    -- `include=` and `exclude=` select equations by the constants of their
+    -- left-hand sides: `size`'s `lam` and `app` cases, or all but `var` and `unit`.
+    let incl := view "Lookup and size" "clauses|include=lam,app"
+    check "extract/display/clauses-include"
+      ((incl.splitOn "\\LeanClause").length == 3 && (incl.splitOn "\\leanslot{Stlc.size}").length == 2 &&
+        (incl.splitOn "\\leanslot{Stlc.lookup}").length == 1) incl
+    let excl := view "Lookup and size" "clauses|exclude=var,unit"
+    check "extract/display/clauses-exclude"
+      ((excl.splitOn "\\LeanClause").length == 4 && (excl.splitOn "\\leanslot{Stlc.lookup}").length == 2) excl
     let typed := view "Lookup and size" "clauses|types="
     check "extract/display/clauses-types"
       ((typed.splitOn "\\LeanClause").length == 8 && (typed.splitOn "}{for $").length == 3 &&

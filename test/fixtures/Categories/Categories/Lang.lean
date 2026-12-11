@@ -30,4 +30,10 @@ theorem lower_eq (q : Prog) (r : Rep) (h : lower q = r) : lower q = r := h
 /-- Two programs named `a` and `b`: both written `P`. -/
 theorem symm (a b : Prog) (h : a = b) : b = a := h.symm
 
+/-- Two programs, as a list the notation writes in braces. -/
+def two : List Prog := [.mk 1, .mk 2]
+
+/-- One program, as a list the notation writes as its element. -/
+def one : List Prog := [.mk 1]
+
 end Cats

@@ -289,6 +289,237 @@
         "prose": "\\LeanProse{Let $\\LeanVar{Finset Nat}{s} \\in \\LeanMathConst{Finset}\\,\\mathbb{N}$, $\\LeanVar{Set Nat}{t} \\in \\LeanMathConst{Set}\\,\\mathbb{N}$ and $\\LeanVar{Type}{\\alpha}$ be a type. Then $|\\LeanVar{Finset Nat}{s}| + |\\LeanVar{Set Nat}{t}| = |\\LeanVar{Type}{\\alpha}|$.}"
       }
     },
+    "MathlibPack.dependent": {
+      "axioms": ["sorryAx"],
+      "cone": {
+        "reasons": {},
+        "size": 14,
+        "untrusted": []
+      },
+      "decl": "MathlibPack.dependent",
+      "doc": "An instance binder the statement depends on, stated like the others; a\ncast into `ZMod n`, written as a residue class.",
+      "formulas": {
+        "math": [
+          {
+            "agrees": true,
+            "denotation": 1984,
+            "normalised": 1984,
+            "part": 1984,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 1984,
+            "tex": "\\LeanVar{Type}{k} \\text{ is a field}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2018,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 2013,
+            "part": 2013,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 2038,
+            "tex": "\\LeanMathConst{Ring.unit} = \\LeanMathConst{Ring.unit} \\wedge [\\LeanVar{Nat}{a}]_{\\LeanVar{Nat}{n}} = [\\LeanVar{Int}{b}]_{\\LeanVar{Nat}{n}}",
+            "verdict": "validated"
+          }
+        ],
+        "prose": [
+          {
+            "agrees": true,
+            "denotation": 28,
+            "normalised": 28,
+            "part": 28,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 28,
+            "tex": "\\LeanVar{Type}{k}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 25,
+            "normalised": 25,
+            "part": 25,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 25,
+            "tex": "\\LeanVar{Nat}{a}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 9,
+            "normalised": 9,
+            "part": 9,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 9,
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 32,
+            "normalised": 32,
+            "part": 32,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 32,
+            "tex": "\\LeanVar{Int}{b}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 510,
+            "normalised": 510,
+            "part": 510,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 510,
+            "tex": "\\mathbb{Z}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 39,
+            "normalised": 39,
+            "part": 39,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 39,
+            "tex": "\\LeanVar{Nat}{n}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 9,
+            "normalised": 9,
+            "part": 9,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 9,
+            "tex": "\\mathbb{N}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1984,
+            "normalised": 1984,
+            "part": 1984,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 1984,
+            "tex": "\\LeanVar{Type}{k} \\text{ is a field}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1996,
+            "level_holes": ["?u0"],
+            "normalised": 1996,
+            "part": 1996,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 2025,
+            "tex": "\\LeanMathConst{Ring.unit} = \\LeanMathConst{Ring.unit}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 2017,
+            "level_holes": ["?u0", "?u1", "?u2"],
+            "normalised": 2012,
+            "part": 2012,
+            "scope": [
+              ["k", 634, "d"],
+              ["inst", 1984, "c"],
+              ["a", 9, "d"],
+              ["b", 510, "d"],
+              ["n", 9, "d"]
+            ],
+            "skeleton": 2047,
+            "tex": "[\\LeanVar{Nat}{a}]_{\\LeanVar{Nat}{n}} = [\\LeanVar{Int}{b}]_{\\LeanVar{Nat}{n}}",
+            "verdict": "validated"
+          }
+        ]
+      },
+      "kind": "theorem",
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanProse", "\\LeanSort", "\\LeanUsesSorry", "\\LeanVar", "\\implies", "\\in", "\\leanmetasource", "\\mathbb", "\\text", "\\wedge"],
+      "sigHash": "5160bee9ada3be53dc7abab4dc469026819c6107668376d3ad32f87bcd2ce0cc",
+      "sorry": true,
+      "source": {
+        "line": 96,
+        "path": "MathlibPack/Uses.lean"
+      },
+      "stmt": 2075,
+      "stmtHash": "43702e7f9f5e48c1cd42052e62f6e2a6a0d53120e80633974d276c0cf51d1bfe",
+      "validation": {
+        "math": [],
+        "prose": []
+      },
+      "views": {
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{dependent} (\\LeanBound{k} : \\LeanSort{Type}) [\\LeanConst{Field} \\LeanBound{k}] (\\LeanBound{a} : \\LeanConst{Nat}) (\\LeanBound{b} : \\LeanConst{Int}) (\\LeanBound{n} : \\LeanConst{Nat}) :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{Ring.unit} = \\LeanConst{Ring.unit} ∧ ↑\\LeanBound{a} = ↑\\LeanBound{b}}",
+        "math": "\\LeanMath{\\LeanVar{Type}{k} \\text{ is a field} \\implies \\LeanMathConst{Ring.unit} = \\LeanMathConst{Ring.unit} \\wedge [\\LeanVar{Nat}{a}]_{\\LeanVar{Nat}{n}} = [\\LeanVar{Int}{b}]_{\\LeanVar{Nat}{n}}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{sorryAx}{\\LeanUsesSorry}{An instance binder the statement depends on, stated like the others; a\ncast into \\LeanCodeInline{ZMod n}, written as a residue class.}",
+        "prose": "\\LeanProse{Let $\\LeanVar{Type}{k}$ be a type, $\\LeanVar{Nat}{a} \\in \\mathbb{N}$, $\\LeanVar{Int}{b} \\in \\mathbb{Z}$ and $\\LeanVar{Nat}{n} \\in \\mathbb{N}$. Assume $\\LeanVar{Type}{k} \\text{ is a field}$. Then (1)~$\\LeanMathConst{Ring.unit} = \\LeanMathConst{Ring.unit}$ and (2)~$[\\LeanVar{Nat}{a}]_{\\LeanVar{Nat}{n}} = [\\LeanVar{Int}{b}]_{\\LeanVar{Nat}{n}}$.}"
+      }
+    },
     "MathlibPack.functions": {
       "axioms": ["sorryAx"],
       "cone": {
@@ -741,7 +972,7 @@
       "axioms": ["sorryAx"],
       "cone": {
         "reasons": {},
-        "size": 52,
+        "size": 54,
         "untrusted": []
       },
       "decl": "MathlibPack.instances",
@@ -750,8 +981,8 @@
         "math": [
           {
             "agrees": true,
-            "denotation": 1869,
-            "normalised": 1869,
+            "denotation": 1873,
+            "normalised": 1873,
             "part": 1796,
             "scope": [
               ["V", 634, "d"],
@@ -793,9 +1024,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1869,
+            "skeleton": 1873,
             "tex": "\\LeanVar{Type}{V} \\text{ is finite}",
             "verdict": "validated"
           },
@@ -845,9 +1078,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1871,
+            "skeleton": 1875,
             "tex": "\\LeanVar{Type}{V} \\text{ is nonempty}",
             "verdict": "validated"
           },
@@ -896,7 +1131,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1800,
             "tex": "\\LeanVar{Type}{W} \\text{ is finite}",
@@ -947,7 +1184,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1802,
             "tex": "\\LeanVar{Type}{W} \\text{ is infinite}",
@@ -998,7 +1237,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1804,
             "tex": "\\LeanVar{Type}{W} \\text{ is nontrivial}",
@@ -1049,7 +1290,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1806,
             "tex": "\\LeanVar{Type}{G} \\text{ is a group}",
@@ -1100,7 +1343,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1808,
             "tex": "\\LeanVar{Type}{H} \\text{ is an abelian group}",
@@ -1108,8 +1353,8 @@
           },
           {
             "agrees": true,
-            "denotation": 1872,
-            "normalised": 1872,
+            "denotation": 1876,
+            "normalised": 1876,
             "part": 1811,
             "scope": [
               ["V", 634, "d"],
@@ -1151,9 +1396,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1872,
+            "skeleton": 1876,
             "tex": "\\LeanVar{Type}{A} \\text{ is an abelian group}",
             "verdict": "validated"
           },
@@ -1202,7 +1449,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1814,
             "tex": "\\LeanVar{Type}{R} \\text{ is a ring}",
@@ -1253,7 +1502,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1817,
             "tex": "\\LeanVar{Type}{S} \\text{ is a commutative ring}",
@@ -1304,7 +1555,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1819,
             "tex": "\\LeanVar{Type}{S} \\text{ is Noetherian}",
@@ -1355,7 +1608,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1821,
             "tex": "\\LeanVar{Type}{S} \\text{ is local}",
@@ -1406,7 +1661,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1823,
             "tex": "\\LeanVar{Type}{S} \\text{ is of characteristic zero}",
@@ -1457,7 +1714,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1826,
             "tex": "\\LeanVar{Type}{k} \\text{ is a field}",
@@ -1508,7 +1767,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1830,
             "tex": "\\LeanVar{Type}{M} \\text{ is an } \\LeanVar{Type}{S}\\text{-module}",
@@ -1559,7 +1820,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1833,
             "tex": "\\LeanVar{Type}{M} \\text{ is a finitely generated } \\LeanVar{Type}{S}\\text{-module}",
@@ -1610,7 +1873,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1836,
             "tex": "\\LeanVar{Type}{E} \\text{ is a normed abelian group}",
@@ -1661,7 +1926,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1839,
             "tex": "\\LeanVar{Type}{E} \\text{ is a normed } \\LeanVar{Type}{k}\\text{-vector space}",
@@ -1712,7 +1979,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1842,
             "tex": "\\LeanVar{Type}{E} \\text{ is finite-dimensional over } \\LeanVar{Type}{k}",
@@ -1763,7 +2032,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1846,
             "tex": "\\LeanVar{Type}{B} \\text{ is an } \\LeanVar{Type}{S}\\text{-algebra}",
@@ -1814,7 +2085,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1849,
             "tex": "\\LeanVar{Type}{X} \\text{ is a topological space}",
@@ -1865,7 +2138,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1851,
             "tex": "\\LeanVar{Type}{X} \\text{ is complete}",
@@ -1916,7 +2191,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1853,
             "tex": "\\LeanVar{Type}{X} \\text{ is connected}",
@@ -1967,7 +2244,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1856,
             "tex": "\\LeanVar{Type}{Y} \\text{ is a metric space}",
@@ -1975,10 +2254,10 @@
           },
           {
             "agrees": true,
-            "denotation": 1881,
+            "denotation": 1885,
             "level_holes": ["?u0", "?u1"],
-            "normalised": 1880,
-            "part": 1880,
+            "normalised": 1884,
+            "part": 1884,
             "scope": [
               ["V", 634, "d"],
               ["inst", 1796, "c"],
@@ -2019,9 +2298,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1887,
+            "skeleton": 1891,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           },
@@ -2071,18 +2352,19 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1891,
+            "skeleton": 1895,
             "tex": "1 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 1894,
-            "level_holes": ["?u0"],
-            "normalised": 1894,
-            "part": 1894,
+            "denotation": 1872,
+            "normalised": 1872,
+            "part": 1872,
             "scope": [
               ["V", 634, "d"],
               ["inst", 1796, "c"],
@@ -2123,9 +2405,65 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1898,
+            "skeleton": 1872,
+            "tex": "\\LeanVar{Type}{Z} \\text{ is modelled on } \\LeanVar{Type}{X}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1898,
+            "level_holes": ["?u0"],
+            "normalised": 1898,
+            "part": 1898,
+            "scope": [
+              ["V", 634, "d"],
+              ["inst", 1796, "c"],
+              ["inst", 1798, "c"],
+              ["W", 634, "d"],
+              ["inst", 1800, "c"],
+              ["inst", 1802, "c"],
+              ["inst", 1804, "c"],
+              ["G", 634, "d"],
+              ["inst", 1806, "c"],
+              ["H", 634, "d"],
+              ["inst", 1808, "c"],
+              ["A", 634, "d"],
+              ["inst", 1811, "c"],
+              ["R", 634, "d"],
+              ["inst", 1814, "c"],
+              ["S", 634, "d"],
+              ["inst", 1817, "c"],
+              ["inst", 1819, "c"],
+              ["inst", 1821, "c"],
+              ["inst", 1823, "c"],
+              ["k", 634, "d"],
+              ["inst", 1826, "c"],
+              ["M", 634, "d"],
+              ["inst", 1830, "c"],
+              ["inst", 1833, "c"],
+              ["E", 634, "d"],
+              ["inst", 1836, "c"],
+              ["inst", 1839, "c"],
+              ["inst", 1842, "c"],
+              ["B", 634, "d"],
+              ["inst", 1846, "c"],
+              ["X", 634, "d"],
+              ["inst", 1849, "c"],
+              ["inst", 1851, "c"],
+              ["inst", 1853, "c"],
+              ["Y", 634, "d"],
+              ["inst", 1856, "c"],
+              ["n", 9, "d"],
+              ["inst", 1864, "c"],
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
+            ],
+            "skeleton": 1902,
             "tex": "|\\LeanVar{Type}{V}| \\le \\LeanVar{Nat}{n}",
             "verdict": "validated"
           }
@@ -2176,7 +2514,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 28,
             "tex": "\\LeanVar{Type}{V}",
@@ -2227,7 +2567,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 32,
             "tex": "\\LeanVar{Type}{W}",
@@ -2278,7 +2620,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 728,
             "tex": "\\LeanVar{Type}{G}",
@@ -2329,7 +2673,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 744,
             "tex": "\\LeanVar{Type}{H}",
@@ -2380,7 +2726,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1810,
             "tex": "\\LeanVar{Type}{A}",
@@ -2431,7 +2779,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1813,
             "tex": "\\LeanVar{Type}{R}",
@@ -2482,7 +2832,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1816,
             "tex": "\\LeanVar{Type}{S}",
@@ -2533,7 +2885,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1825,
             "tex": "\\LeanVar{Type}{k}",
@@ -2584,7 +2938,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1829,
             "tex": "\\LeanVar{Type}{M}",
@@ -2635,7 +2991,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1835,
             "tex": "\\LeanVar{Type}{E}",
@@ -2686,7 +3044,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1845,
             "tex": "\\LeanVar{Type}{B}",
@@ -2737,7 +3097,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1848,
             "tex": "\\LeanVar{Type}{X}",
@@ -2788,7 +3150,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1855,
             "tex": "\\LeanVar{Type}{Y}",
@@ -2839,7 +3203,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1863,
             "tex": "\\LeanVar{Nat}{n}",
@@ -2890,7 +3256,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 9,
             "tex": "\\mathbb{N}",
@@ -2898,8 +3266,61 @@
           },
           {
             "agrees": true,
-            "denotation": 1869,
-            "normalised": 1869,
+            "denotation": 1871,
+            "normalised": 1871,
+            "part": 1871,
+            "scope": [
+              ["V", 634, "d"],
+              ["inst", 1796, "c"],
+              ["inst", 1798, "c"],
+              ["W", 634, "d"],
+              ["inst", 1800, "c"],
+              ["inst", 1802, "c"],
+              ["inst", 1804, "c"],
+              ["G", 634, "d"],
+              ["inst", 1806, "c"],
+              ["H", 634, "d"],
+              ["inst", 1808, "c"],
+              ["A", 634, "d"],
+              ["inst", 1811, "c"],
+              ["R", 634, "d"],
+              ["inst", 1814, "c"],
+              ["S", 634, "d"],
+              ["inst", 1817, "c"],
+              ["inst", 1819, "c"],
+              ["inst", 1821, "c"],
+              ["inst", 1823, "c"],
+              ["k", 634, "d"],
+              ["inst", 1826, "c"],
+              ["M", 634, "d"],
+              ["inst", 1830, "c"],
+              ["inst", 1833, "c"],
+              ["E", 634, "d"],
+              ["inst", 1836, "c"],
+              ["inst", 1839, "c"],
+              ["inst", 1842, "c"],
+              ["B", 634, "d"],
+              ["inst", 1846, "c"],
+              ["X", 634, "d"],
+              ["inst", 1849, "c"],
+              ["inst", 1851, "c"],
+              ["inst", 1853, "c"],
+              ["Y", 634, "d"],
+              ["inst", 1856, "c"],
+              ["n", 9, "d"],
+              ["inst", 1864, "c"],
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
+            ],
+            "skeleton": 1871,
+            "tex": "\\LeanVar{Type}{Z}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1873,
+            "normalised": 1873,
             "part": 1796,
             "scope": [
               ["V", 634, "d"],
@@ -2941,9 +3362,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1869,
+            "skeleton": 1873,
             "tex": "\\LeanVar{Type}{V} \\text{ is finite}",
             "verdict": "validated"
           },
@@ -2993,9 +3416,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1871,
+            "skeleton": 1875,
             "tex": "\\LeanVar{Type}{V} \\text{ is nonempty}",
             "verdict": "validated"
           },
@@ -3044,7 +3469,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1800,
             "tex": "\\LeanVar{Type}{W} \\text{ is finite}",
@@ -3095,7 +3522,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1802,
             "tex": "\\LeanVar{Type}{W} \\text{ is infinite}",
@@ -3146,7 +3575,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1804,
             "tex": "\\LeanVar{Type}{W} \\text{ is nontrivial}",
@@ -3197,7 +3628,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1806,
             "tex": "\\LeanVar{Type}{G} \\text{ is a group}",
@@ -3248,7 +3681,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1808,
             "tex": "\\LeanVar{Type}{H} \\text{ is an abelian group}",
@@ -3256,8 +3691,8 @@
           },
           {
             "agrees": true,
-            "denotation": 1872,
-            "normalised": 1872,
+            "denotation": 1876,
+            "normalised": 1876,
             "part": 1811,
             "scope": [
               ["V", 634, "d"],
@@ -3299,9 +3734,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1872,
+            "skeleton": 1876,
             "tex": "\\LeanVar{Type}{A} \\text{ is an abelian group}",
             "verdict": "validated"
           },
@@ -3350,7 +3787,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1814,
             "tex": "\\LeanVar{Type}{R} \\text{ is a ring}",
@@ -3401,7 +3840,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1817,
             "tex": "\\LeanVar{Type}{S} \\text{ is a commutative ring}",
@@ -3452,7 +3893,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1819,
             "tex": "\\LeanVar{Type}{S} \\text{ is Noetherian}",
@@ -3503,7 +3946,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1821,
             "tex": "\\LeanVar{Type}{S} \\text{ is local}",
@@ -3554,7 +3999,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1823,
             "tex": "\\LeanVar{Type}{S} \\text{ is of characteristic zero}",
@@ -3605,7 +4052,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1826,
             "tex": "\\LeanVar{Type}{k} \\text{ is a field}",
@@ -3656,7 +4105,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1830,
             "tex": "\\LeanVar{Type}{M} \\text{ is an } \\LeanVar{Type}{S}\\text{-module}",
@@ -3707,7 +4158,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1833,
             "tex": "\\LeanVar{Type}{M} \\text{ is a finitely generated } \\LeanVar{Type}{S}\\text{-module}",
@@ -3758,7 +4211,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1836,
             "tex": "\\LeanVar{Type}{E} \\text{ is a normed abelian group}",
@@ -3809,7 +4264,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1839,
             "tex": "\\LeanVar{Type}{E} \\text{ is a normed } \\LeanVar{Type}{k}\\text{-vector space}",
@@ -3860,7 +4317,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1842,
             "tex": "\\LeanVar{Type}{E} \\text{ is finite-dimensional over } \\LeanVar{Type}{k}",
@@ -3911,7 +4370,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1846,
             "tex": "\\LeanVar{Type}{B} \\text{ is an } \\LeanVar{Type}{S}\\text{-algebra}",
@@ -3962,7 +4423,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1849,
             "tex": "\\LeanVar{Type}{X} \\text{ is a topological space}",
@@ -4013,7 +4476,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1851,
             "tex": "\\LeanVar{Type}{X} \\text{ is complete}",
@@ -4064,7 +4529,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1853,
             "tex": "\\LeanVar{Type}{X} \\text{ is connected}",
@@ -4115,7 +4582,9 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
             "skeleton": 1856,
             "tex": "\\LeanVar{Type}{Y} \\text{ is a metric space}",
@@ -4123,10 +4592,10 @@
           },
           {
             "agrees": true,
-            "denotation": 1881,
+            "denotation": 1885,
             "level_holes": ["?u0", "?u1"],
-            "normalised": 1880,
-            "part": 1880,
+            "normalised": 1884,
+            "part": 1884,
             "scope": [
               ["V", 634, "d"],
               ["inst", 1796, "c"],
@@ -4167,9 +4636,11 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1887,
+            "skeleton": 1891,
             "tex": "\\LeanVar{Nat}{n} \\ne 0",
             "verdict": "validated"
           },
@@ -4219,18 +4690,19 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1891,
+            "skeleton": 1895,
             "tex": "1 < \\LeanVar{Nat}{n}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 1894,
-            "level_holes": ["?u0"],
-            "normalised": 1894,
-            "part": 1894,
+            "denotation": 1872,
+            "normalised": 1872,
+            "part": 1872,
             "scope": [
               ["V", 634, "d"],
               ["inst", 1796, "c"],
@@ -4271,9 +4743,65 @@
               ["inst", 1856, "c"],
               ["n", 9, "d"],
               ["inst", 1864, "c"],
-              ["inst", 1868, "c"]
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
             ],
-            "skeleton": 1898,
+            "skeleton": 1872,
+            "tex": "\\LeanVar{Type}{Z} \\text{ is modelled on } \\LeanVar{Type}{X}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1898,
+            "level_holes": ["?u0"],
+            "normalised": 1898,
+            "part": 1898,
+            "scope": [
+              ["V", 634, "d"],
+              ["inst", 1796, "c"],
+              ["inst", 1798, "c"],
+              ["W", 634, "d"],
+              ["inst", 1800, "c"],
+              ["inst", 1802, "c"],
+              ["inst", 1804, "c"],
+              ["G", 634, "d"],
+              ["inst", 1806, "c"],
+              ["H", 634, "d"],
+              ["inst", 1808, "c"],
+              ["A", 634, "d"],
+              ["inst", 1811, "c"],
+              ["R", 634, "d"],
+              ["inst", 1814, "c"],
+              ["S", 634, "d"],
+              ["inst", 1817, "c"],
+              ["inst", 1819, "c"],
+              ["inst", 1821, "c"],
+              ["inst", 1823, "c"],
+              ["k", 634, "d"],
+              ["inst", 1826, "c"],
+              ["M", 634, "d"],
+              ["inst", 1830, "c"],
+              ["inst", 1833, "c"],
+              ["E", 634, "d"],
+              ["inst", 1836, "c"],
+              ["inst", 1839, "c"],
+              ["inst", 1842, "c"],
+              ["B", 634, "d"],
+              ["inst", 1846, "c"],
+              ["X", 634, "d"],
+              ["inst", 1849, "c"],
+              ["inst", 1851, "c"],
+              ["inst", 1853, "c"],
+              ["Y", 634, "d"],
+              ["inst", 1856, "c"],
+              ["n", 9, "d"],
+              ["inst", 1864, "c"],
+              ["inst", 1868, "c"],
+              ["Z", 634, "d"],
+              ["inst", 1872, "c"]
+            ],
+            "skeleton": 1902,
             "tex": "|\\LeanVar{Type}{V}| \\le \\LeanVar{Nat}{n}",
             "verdict": "validated"
           }
@@ -4281,23 +4809,23 @@
       },
       "kind": "theorem",
       "macros": ["\\LeanBound", "\\LeanBreak", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanProse", "\\LeanSort", "\\LeanUsesSorry", "\\LeanVar", "\\implies", "\\in", "\\le", "\\leanmetasource", "\\mathbb", "\\ne", "\\text", "\\wedge"],
-      "sigHash": "01b04f97ec5affd1e61cd7995b4b82e0e5d553e0b0ac9842ba931ed181ec539a",
+      "sigHash": "fd8c268ebcce0bc1ac7ded94a4fd69a274bc3b91fdc1a628276d48abda7e352f",
       "sorry": true,
       "source": {
         "line": 85,
         "path": "MathlibPack/Uses.lean"
       },
-      "stmt": 1975,
-      "stmtHash": "36b26c3abe11b209febfed8d7695a5ce2c9e16f702e2eef0998383b4da9f7769",
+      "stmt": 1983,
+      "stmtHash": "cd2d4d55cb73ab1f5de898f324e844cb34aab53b9a63a76bae9c1ae1329a9bbb",
       "validation": {
         "math": [],
         "prose": []
       },
       "views": {
-        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{instances} (\\LeanBound{V} : \\LeanSort{Type}) [\\LeanConst{Fintype} \\LeanBound{V}] [\\LeanConst{Nonempty} \\LeanBound{V}] (\\LeanBound{W} : \\LeanSort{Type}) [\\LeanConst{Finite} \\LeanBound{W}]\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{Infinite} \\LeanBound{W}] [\\LeanConst{Nontrivial} \\LeanBound{W}] (\\LeanBound{G} : \\LeanSort{Type}) [\\LeanConst{Group} \\LeanBound{G}] (\\LeanBound{H} : \\LeanSort{Type}) [\\LeanConst{CommGroup} \\LeanBound{H}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{A} : \\LeanSort{Type}) [\\LeanConst{AddCommGroup} \\LeanBound{A}] (\\LeanBound{R} : \\LeanSort{Type}) [\\LeanConst{Ring} \\LeanBound{R}] (\\LeanBound{S} : \\LeanSort{Type}) [\\LeanConst{CommRing} \\LeanBound{S}]\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{IsNoetherianRing} \\LeanBound{S}] [\\LeanConst{IsLocalRing} \\LeanBound{S}] [\\LeanConst{CharZero} \\LeanBound{S}] (\\LeanBound{k} : \\LeanSort{Type}) [\\LeanConst{Field} \\LeanBound{k}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{M} : \\LeanSort{Type}) [\\LeanConst{Module} \\LeanBound{S} \\LeanBound{M}] [\\LeanConst{Module.Finite} \\LeanBound{S} \\LeanBound{M}] (\\LeanBound{E} : \\LeanSort{Type}) [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{NormedSpace} \\LeanBound{k} \\LeanBound{E}] [\\LeanConst{FiniteDimensional} \\LeanBound{k} \\LeanBound{E}] (\\LeanBound{B} : \\LeanSort{Type}) [\\LeanConst{Algebra} \\LeanBound{S} \\LeanBound{B}] (\\LeanBound{X} : \\LeanSort{Type})\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{TopologicalSpace} \\LeanBound{X}] [\\LeanConst{CompleteSpace} \\LeanBound{X}] [\\LeanConst{ConnectedSpace} \\LeanBound{X}] (\\LeanBound{Y} : \\LeanSort{Type})\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{MetricSpace} \\LeanBound{Y}] (\\LeanBound{n} : \\LeanConst{Nat}) [\\LeanConst{NeZero} \\LeanBound{n}] [\\LeanConst{Fact} (\\LeanNumber{1} < \\LeanBound{n})] : \\LeanConst{Fintype.card} \\LeanBound{V} ≤ \\LeanBound{n}}",
-        "math": "\\LeanMath{\\LeanVar{Type}{V} \\text{ is finite} \\wedge \\LeanVar{Type}{V} \\text{ is nonempty} \\wedge \\LeanVar{Type}{W} \\text{ is finite} \\wedge \\LeanVar{Type}{W} \\text{ is infinite} \\wedge \\LeanVar{Type}{W} \\text{ is nontrivial} \\LeanBreak \\wedge \\LeanVar{Type}{G} \\text{ is a group} \\wedge \\LeanVar{Type}{H} \\text{ is an abelian group} \\wedge \\LeanVar{Type}{A} \\text{ is an abelian group} \\wedge \\LeanVar{Type}{R} \\text{ is a ring} \\LeanBreak \\wedge \\LeanVar{Type}{S} \\text{ is a commutative ring} \\wedge \\LeanVar{Type}{S} \\text{ is Noetherian} \\wedge \\LeanVar{Type}{S} \\text{ is local} \\LeanBreak \\wedge \\LeanVar{Type}{S} \\text{ is of characteristic zero} \\wedge \\LeanVar{Type}{k} \\text{ is a field} \\wedge \\LeanVar{Type}{M} \\text{ is an } \\LeanVar{Type}{S}\\text{-module} \\LeanBreak \\wedge \\LeanVar{Type}{M} \\text{ is a finitely generated } \\LeanVar{Type}{S}\\text{-module} \\wedge \\LeanVar{Type}{E} \\text{ is a normed abelian group} \\LeanBreak \\wedge \\LeanVar{Type}{E} \\text{ is a normed } \\LeanVar{Type}{k}\\text{-vector space} \\wedge \\LeanVar{Type}{E} \\text{ is finite-dimensional over } \\LeanVar{Type}{k} \\LeanBreak \\wedge \\LeanVar{Type}{B} \\text{ is an } \\LeanVar{Type}{S}\\text{-algebra} \\wedge \\LeanVar{Type}{X} \\text{ is a topological space} \\wedge \\LeanVar{Type}{X} \\text{ is complete} \\LeanBreak \\wedge \\LeanVar{Type}{X} \\text{ is connected} \\wedge \\LeanVar{Type}{Y} \\text{ is a metric space} \\wedge \\LeanVar{Nat}{n} \\ne 0 \\wedge 1 < \\LeanVar{Nat}{n} \\implies |\\LeanVar{Type}{V}| \\le \\LeanVar{Nat}{n}}",
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{instances} (\\LeanBound{V} : \\LeanSort{Type}) [\\LeanConst{Fintype} \\LeanBound{V}] [\\LeanConst{Nonempty} \\LeanBound{V}] (\\LeanBound{W} : \\LeanSort{Type}) [\\LeanConst{Finite} \\LeanBound{W}]\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{Infinite} \\LeanBound{W}] [\\LeanConst{Nontrivial} \\LeanBound{W}] (\\LeanBound{G} : \\LeanSort{Type}) [\\LeanConst{Group} \\LeanBound{G}] (\\LeanBound{H} : \\LeanSort{Type}) [\\LeanConst{CommGroup} \\LeanBound{H}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{A} : \\LeanSort{Type}) [\\LeanConst{AddCommGroup} \\LeanBound{A}] (\\LeanBound{R} : \\LeanSort{Type}) [\\LeanConst{Ring} \\LeanBound{R}] (\\LeanBound{S} : \\LeanSort{Type}) [\\LeanConst{CommRing} \\LeanBound{S}]\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{IsNoetherianRing} \\LeanBound{S}] [\\LeanConst{IsLocalRing} \\LeanBound{S}] [\\LeanConst{CharZero} \\LeanBound{S}] (\\LeanBound{k} : \\LeanSort{Type}) [\\LeanConst{Field} \\LeanBound{k}]\\LeanNewline\n\\LeanIndent{2}(\\LeanBound{M} : \\LeanSort{Type}) [\\LeanConst{Module} \\LeanBound{S} \\LeanBound{M}] [\\LeanConst{Module.Finite} \\LeanBound{S} \\LeanBound{M}] (\\LeanBound{E} : \\LeanSort{Type}) [\\LeanConst{NormedAddCommGroup} \\LeanBound{E}]\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{NormedSpace} \\LeanBound{k} \\LeanBound{E}] [\\LeanConst{FiniteDimensional} \\LeanBound{k} \\LeanBound{E}] (\\LeanBound{B} : \\LeanSort{Type}) [\\LeanConst{Algebra} \\LeanBound{S} \\LeanBound{B}] (\\LeanBound{X} : \\LeanSort{Type})\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{TopologicalSpace} \\LeanBound{X}] [\\LeanConst{CompleteSpace} \\LeanBound{X}] [\\LeanConst{ConnectedSpace} \\LeanBound{X}] (\\LeanBound{Y} : \\LeanSort{Type})\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{MetricSpace} \\LeanBound{Y}] (\\LeanBound{n} : \\LeanConst{Nat}) [\\LeanConst{NeZero} \\LeanBound{n}] [\\LeanConst{Fact} (\\LeanNumber{1} < \\LeanBound{n})] (\\LeanBound{Z} : \\LeanSort{Type})\\LeanNewline\n\\LeanIndent{2}[\\LeanConst{ChartedSpace} \\LeanBound{X} \\LeanBound{Z}] : \\LeanConst{Fintype.card} \\LeanBound{V} ≤ \\LeanBound{n}}",
+        "math": "\\LeanMath{\\LeanVar{Type}{V} \\text{ is finite} \\wedge \\LeanVar{Type}{V} \\text{ is nonempty} \\wedge \\LeanVar{Type}{W} \\text{ is finite} \\wedge \\LeanVar{Type}{W} \\text{ is infinite} \\wedge \\LeanVar{Type}{W} \\text{ is nontrivial} \\LeanBreak \\wedge \\LeanVar{Type}{G} \\text{ is a group} \\wedge \\LeanVar{Type}{H} \\text{ is an abelian group} \\wedge \\LeanVar{Type}{A} \\text{ is an abelian group} \\wedge \\LeanVar{Type}{R} \\text{ is a ring} \\LeanBreak \\wedge \\LeanVar{Type}{S} \\text{ is a commutative ring} \\wedge \\LeanVar{Type}{S} \\text{ is Noetherian} \\wedge \\LeanVar{Type}{S} \\text{ is local} \\LeanBreak \\wedge \\LeanVar{Type}{S} \\text{ is of characteristic zero} \\wedge \\LeanVar{Type}{k} \\text{ is a field} \\wedge \\LeanVar{Type}{M} \\text{ is an } \\LeanVar{Type}{S}\\text{-module} \\LeanBreak \\wedge \\LeanVar{Type}{M} \\text{ is a finitely generated } \\LeanVar{Type}{S}\\text{-module} \\wedge \\LeanVar{Type}{E} \\text{ is a normed abelian group} \\LeanBreak \\wedge \\LeanVar{Type}{E} \\text{ is a normed } \\LeanVar{Type}{k}\\text{-vector space} \\wedge \\LeanVar{Type}{E} \\text{ is finite-dimensional over } \\LeanVar{Type}{k} \\LeanBreak \\wedge \\LeanVar{Type}{B} \\text{ is an } \\LeanVar{Type}{S}\\text{-algebra} \\wedge \\LeanVar{Type}{X} \\text{ is a topological space} \\wedge \\LeanVar{Type}{X} \\text{ is complete} \\LeanBreak \\wedge \\LeanVar{Type}{X} \\text{ is connected} \\wedge \\LeanVar{Type}{Y} \\text{ is a metric space} \\wedge \\LeanVar{Nat}{n} \\ne 0 \\wedge 1 < \\LeanVar{Nat}{n} \\wedge \\LeanVar{Type}{Z} \\text{ is modelled on } \\LeanVar{Type}{X} \\implies |\\LeanVar{Type}{V}| \\le \\LeanVar{Nat}{n}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{sorryAx}{\\LeanUsesSorry}{Instance binders, each stated as a hypothesis by a class rule; \\LeanCodeInline{Fact} is\nthe hypothesis itself.}",
-        "prose": "\\LeanProse{Let $\\LeanVar{Type}{V}, \\LeanVar{Type}{W}, \\LeanVar{Type}{G}, \\LeanVar{Type}{H}, \\LeanVar{Type}{A}, \\LeanVar{Type}{R}, \\LeanVar{Type}{S}, \\LeanVar{Type}{k}, \\LeanVar{Type}{M}, \\LeanVar{Type}{E}, \\LeanVar{Type}{B}, \\LeanVar{Type}{X}, \\LeanVar{Type}{Y}$ be types and $\\LeanVar{Nat}{n} \\in \\mathbb{N}$. Assume $\\LeanVar{Type}{V} \\text{ is finite}$, $\\LeanVar{Type}{V} \\text{ is nonempty}$, $\\LeanVar{Type}{W} \\text{ is finite}$, $\\LeanVar{Type}{W} \\text{ is infinite}$, $\\LeanVar{Type}{W} \\text{ is nontrivial}$, $\\LeanVar{Type}{G} \\text{ is a group}$, $\\LeanVar{Type}{H} \\text{ is an abelian group}$, $\\LeanVar{Type}{A} \\text{ is an abelian group}$, $\\LeanVar{Type}{R} \\text{ is a ring}$, $\\LeanVar{Type}{S} \\text{ is a commutative ring}$, $\\LeanVar{Type}{S} \\text{ is Noetherian}$, $\\LeanVar{Type}{S} \\text{ is local}$, $\\LeanVar{Type}{S} \\text{ is of characteristic zero}$, $\\LeanVar{Type}{k} \\text{ is a field}$, $\\LeanVar{Type}{M} \\text{ is an } \\LeanVar{Type}{S}\\text{-module}$, $\\LeanVar{Type}{M} \\text{ is a finitely generated } \\LeanVar{Type}{S}\\text{-module}$, $\\LeanVar{Type}{E} \\text{ is a normed abelian group}$, $\\LeanVar{Type}{E} \\text{ is a normed } \\LeanVar{Type}{k}\\text{-vector space}$, $\\LeanVar{Type}{E} \\text{ is finite-dimensional over } \\LeanVar{Type}{k}$, $\\LeanVar{Type}{B} \\text{ is an } \\LeanVar{Type}{S}\\text{-algebra}$, $\\LeanVar{Type}{X} \\text{ is a topological space}$, $\\LeanVar{Type}{X} \\text{ is complete}$, $\\LeanVar{Type}{X} \\text{ is connected}$, $\\LeanVar{Type}{Y} \\text{ is a metric space}$, $\\LeanVar{Nat}{n} \\ne 0$ and $1 < \\LeanVar{Nat}{n}$. Then $|\\LeanVar{Type}{V}| \\le \\LeanVar{Nat}{n}$.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Type}{V}, \\LeanVar{Type}{W}, \\LeanVar{Type}{G}, \\LeanVar{Type}{H}, \\LeanVar{Type}{A}, \\LeanVar{Type}{R}, \\LeanVar{Type}{S}, \\LeanVar{Type}{k}, \\LeanVar{Type}{M}, \\LeanVar{Type}{E}, \\LeanVar{Type}{B}, \\LeanVar{Type}{X}, \\LeanVar{Type}{Y}$ be types, $\\LeanVar{Nat}{n} \\in \\mathbb{N}$ and $\\LeanVar{Type}{Z}$ be a type. Assume $\\LeanVar{Type}{V} \\text{ is finite}$, $\\LeanVar{Type}{V} \\text{ is nonempty}$, $\\LeanVar{Type}{W} \\text{ is finite}$, $\\LeanVar{Type}{W} \\text{ is infinite}$, $\\LeanVar{Type}{W} \\text{ is nontrivial}$, $\\LeanVar{Type}{G} \\text{ is a group}$, $\\LeanVar{Type}{H} \\text{ is an abelian group}$, $\\LeanVar{Type}{A} \\text{ is an abelian group}$, $\\LeanVar{Type}{R} \\text{ is a ring}$, $\\LeanVar{Type}{S} \\text{ is a commutative ring}$, $\\LeanVar{Type}{S} \\text{ is Noetherian}$, $\\LeanVar{Type}{S} \\text{ is local}$, $\\LeanVar{Type}{S} \\text{ is of characteristic zero}$, $\\LeanVar{Type}{k} \\text{ is a field}$, $\\LeanVar{Type}{M} \\text{ is an } \\LeanVar{Type}{S}\\text{-module}$, $\\LeanVar{Type}{M} \\text{ is a finitely generated } \\LeanVar{Type}{S}\\text{-module}$, $\\LeanVar{Type}{E} \\text{ is a normed abelian group}$, $\\LeanVar{Type}{E} \\text{ is a normed } \\LeanVar{Type}{k}\\text{-vector space}$, $\\LeanVar{Type}{E} \\text{ is finite-dimensional over } \\LeanVar{Type}{k}$, $\\LeanVar{Type}{B} \\text{ is an } \\LeanVar{Type}{S}\\text{-algebra}$, $\\LeanVar{Type}{X} \\text{ is a topological space}$, $\\LeanVar{Type}{X} \\text{ is complete}$, $\\LeanVar{Type}{X} \\text{ is connected}$, $\\LeanVar{Type}{Y} \\text{ is a metric space}$, $\\LeanVar{Nat}{n} \\ne 0$, $1 < \\LeanVar{Nat}{n}$ and $\\LeanVar{Type}{Z} \\text{ is modelled on } \\LeanVar{Type}{X}$. Then $|\\LeanVar{Type}{V}| \\le \\LeanVar{Nat}{n}$.}"
       }
     },
     "MathlibPack.limits": {
@@ -4585,7 +5113,7 @@
       "sigHash": "0ac1b3fa8b32b6ee3e44a760492ea945d0860c572abf3a526ca723ed738ee060",
       "sorry": true,
       "source": {
-        "line": 95,
+        "line": 101,
         "path": "MathlibPack/Uses.lean"
       },
       "stmt": 1794,
@@ -5753,7 +6281,7 @@
       "axioms": ["sorryAx"],
       "cone": {
         "reasons": {},
-        "size": 27,
+        "size": 28,
         "untrusted": []
       },
       "decl": "MathlibPack.types",
@@ -6181,7 +6709,7 @@
         "path": "MathlibPack/Uses.lean"
       },
       "stmt": 246,
-      "stmtHash": "20ef1d42701e83c497cac254ff4699807b1899e988e9b3fdbf82e294865d4254",
+      "stmtHash": "8a734b2a55ce01250e746bd6b2a594b1ea261ebd1c9eba007bf3ef65ac3ff02f",
       "validation": {
         "math": [],
         "prose": []
@@ -8070,36 +8598,40 @@
     ["a", 946, 45],
     ["a", 1866, 1863],
     ["a", 1865, 1867],
+    ["c", "ChartedSpace"],
+    ["a", 1869, 1848],
+    ["v", 40],
+    ["a", 1870, 1871],
     ["a", 1799, 28],
     ["c", "Nonempty", 94],
-    ["a", 1870, 28],
+    ["a", 1874, 28],
     ["a", 1807, 1810],
     ["c", "Ne", 18],
-    ["a", 1873, 9],
-    ["a", 1874, 1863],
+    ["a", 1877, 9],
+    ["a", 1878, 1863],
     ["c", "Zero.toOfNat0", 7],
-    ["a", 1876, 9],
-    ["a", 1877, 1861],
-    ["a", 1142, 1878],
-    ["a", 1875, 1879],
-    ["a", 1875, 1144],
+    ["a", 1880, 9],
+    ["a", 1881, 1861],
+    ["a", 1142, 1882],
+    ["a", 1879, 1883],
+    ["a", 1879, 1144],
     ["c", "Ne", 94],
-    ["a", 1882, 178],
-    ["a", 1883, 1863],
+    ["a", 1886, 178],
+    ["a", 1887, 1863],
     ["a", 182, 1141],
-    ["a", 1885, 173],
-    ["a", 1884, 1886],
+    ["a", 1889, 173],
+    ["a", 1888, 1890],
     ["a", 403, 178],
-    ["a", 1888, 115],
-    ["a", 1889, 184],
-    ["a", 1890, 1863],
+    ["a", 1892, 115],
+    ["a", 1893, 184],
+    ["a", 1894, 1863],
     ["a", 644, 28],
-    ["a", 959, 1892],
-    ["a", 1893, 1863],
-    ["a", 1084, 96],
-    ["a", 1895, 173],
-    ["a", 1896, 1892],
+    ["a", 959, 1896],
     ["a", 1897, 1863],
+    ["a", 1084, 96],
+    ["a", 1899, 173],
+    ["a", 1900, 1896],
+    ["a", 1901, 1863],
     ["a", 1795, 227],
     ["a", 1797, 221],
     ["a", 1799, 227],
@@ -8115,67 +8647,163 @@
     ["a", 1822, 207],
     ["a", 1824, 227],
     ["a", 1827, 857],
-    ["a", 1913, 227],
+    ["a", 1917, 227],
     ["a", 1831, 854],
-    ["a", 1915, 221],
+    ["a", 1919, 221],
     ["a", 1834, 227],
     ["a", 1837, 204],
-    ["a", 1918, 221],
+    ["a", 1922, 221],
     ["a", 1840, 857],
-    ["a", 1920, 212],
+    ["a", 1924, 212],
     ["b", 14],
-    ["a", 1843, 1922],
-    ["a", 1923, 227],
+    ["a", 1843, 1926],
+    ["a", 1927, 227],
     ["a", 1847, 227],
     ["a", 1850, 221],
     ["a", 1852, 212],
     ["a", 1854, 227],
     ["a", 1862, 227],
     ["a", 1866, 221],
-    ["a", 1865, 1930],
-    ["b", 39],
-    ["a", 644, 1932],
-    ["a", 959, 1933],
-    ["a", 1934, 212],
-    ["pi", "inst", "c", 1931, 1935],
-    ["pi", "inst", "c", 1929, 1936],
-    ["pi", "n", "d", 9, 1937],
-    ["pi", "inst", "c", 1928, 1938],
-    ["pi", "Y", "d", 634, 1939],
-    ["pi", "inst", "c", 1927, 1940],
-    ["pi", "inst", "c", 1926, 1941],
-    ["pi", "inst", "c", 1925, 1942],
-    ["pi", "X", "d", 634, 1943],
-    ["pi", "inst", "c", 1924, 1944],
-    ["pi", "B", "d", 634, 1945],
-    ["pi", "inst", "c", 1921, 1946],
-    ["pi", "inst", "c", 1919, 1947],
-    ["pi", "inst", "c", 1917, 1948],
-    ["pi", "E", "d", 634, 1949],
-    ["pi", "inst", "c", 1916, 1950],
-    ["pi", "inst", "c", 1914, 1951],
-    ["pi", "M", "d", 634, 1952],
-    ["pi", "inst", "c", 1912, 1953],
-    ["pi", "k", "d", 634, 1954],
-    ["pi", "inst", "c", 1911, 1955],
-    ["pi", "inst", "c", 1910, 1956],
-    ["pi", "inst", "c", 1909, 1957],
-    ["pi", "inst", "c", 1908, 1958],
-    ["pi", "S", "d", 634, 1959],
-    ["pi", "inst", "c", 1907, 1960],
-    ["pi", "R", "d", 634, 1961],
-    ["pi", "inst", "c", 1906, 1962],
-    ["pi", "A", "d", 634, 1963],
-    ["pi", "inst", "c", 1905, 1964],
-    ["pi", "H", "d", 634, 1965],
-    ["pi", "inst", "c", 1904, 1966],
-    ["pi", "G", "d", 634, 1967],
-    ["pi", "inst", "c", 1903, 1968],
-    ["pi", "inst", "c", 1902, 1969],
-    ["pi", "inst", "c", 1901, 1970],
-    ["pi", "W", "d", 634, 1971],
-    ["pi", "inst", "c", 1900, 1972],
-    ["pi", "inst", "c", 1899, 1973],
-    ["pi", "V", "d", 634, 1974]
+    ["a", 1865, 1934],
+    ["a", 1869, 851],
+    ["a", 1936, 227],
+    ["b", 41],
+    ["a", 644, 1938],
+    ["a", 959, 1939],
+    ["a", 1940, 201],
+    ["pi", "inst", "c", 1937, 1941],
+    ["pi", "Z", "d", 634, 1942],
+    ["pi", "inst", "c", 1935, 1943],
+    ["pi", "inst", "c", 1933, 1944],
+    ["pi", "n", "d", 9, 1945],
+    ["pi", "inst", "c", 1932, 1946],
+    ["pi", "Y", "d", 634, 1947],
+    ["pi", "inst", "c", 1931, 1948],
+    ["pi", "inst", "c", 1930, 1949],
+    ["pi", "inst", "c", 1929, 1950],
+    ["pi", "X", "d", 634, 1951],
+    ["pi", "inst", "c", 1928, 1952],
+    ["pi", "B", "d", 634, 1953],
+    ["pi", "inst", "c", 1925, 1954],
+    ["pi", "inst", "c", 1923, 1955],
+    ["pi", "inst", "c", 1921, 1956],
+    ["pi", "E", "d", 634, 1957],
+    ["pi", "inst", "c", 1920, 1958],
+    ["pi", "inst", "c", 1918, 1959],
+    ["pi", "M", "d", 634, 1960],
+    ["pi", "inst", "c", 1916, 1961],
+    ["pi", "k", "d", 634, 1962],
+    ["pi", "inst", "c", 1915, 1963],
+    ["pi", "inst", "c", 1914, 1964],
+    ["pi", "inst", "c", 1913, 1965],
+    ["pi", "inst", "c", 1912, 1966],
+    ["pi", "S", "d", 634, 1967],
+    ["pi", "inst", "c", 1911, 1968],
+    ["pi", "R", "d", 634, 1969],
+    ["pi", "inst", "c", 1910, 1970],
+    ["pi", "A", "d", 634, 1971],
+    ["pi", "inst", "c", 1909, 1972],
+    ["pi", "H", "d", 634, 1973],
+    ["pi", "inst", "c", 1908, 1974],
+    ["pi", "G", "d", 634, 1975],
+    ["pi", "inst", "c", 1907, 1976],
+    ["pi", "inst", "c", 1906, 1977],
+    ["pi", "inst", "c", 1905, 1978],
+    ["pi", "W", "d", 634, 1979],
+    ["pi", "inst", "c", 1904, 1980],
+    ["pi", "inst", "c", 1903, 1981],
+    ["pi", "V", "d", 634, 1982],
+    ["a", 1824, 28],
+    ["a", 19, 28],
+    ["c", "Ring.unit"],
+    ["a", 1986, 28],
+    ["c", "CommRing.toRing"],
+    ["a", 1988, 28],
+    ["c", "Field.toCommRing"],
+    ["a", 1990, 28],
+    ["a", 1991, 73],
+    ["a", 1989, 1992],
+    ["a", 1987, 1993],
+    ["a", 1985, 1994],
+    ["a", 1995, 1994],
+    ["a", 17, 1996],
+    ["a", 6, 39],
+    ["a", 19, 1998],
+    ["a", 82, 1998],
+    ["c", "instNatCastZMod"],
+    ["a", 2001, 39],
+    ["a", 2000, 2002],
+    ["a", 2003, 25],
+    ["a", 1999, 2004],
+    ["c", "Int.cast", 7],
+    ["a", 2006, 1998],
+    ["c", "instIntCastZMod"],
+    ["a", 2008, 39],
+    ["a", 2007, 2009],
+    ["a", 2010, 32],
+    ["a", 2005, 2011],
+    ["a", 1997, 2012],
+    ["a", 528, 25],
+    ["a", 2010, 2014],
+    ["a", 1999, 2015],
+    ["a", 2016, 2011],
+    ["a", 1997, 2017],
+    ["a", 95, 115],
+    ["a", 1986, 426],
+    ["a", 2020, 96],
+    ["a", 2019, 2021],
+    ["a", 1986, 173],
+    ["a", 2023, 103],
+    ["a", 2022, 2024],
+    ["a", 17, 2025],
+    ["a", 102, 138],
+    ["c", "Int.cast", 108],
+    ["a", 2028, 188],
+    ["a", 2029, 110],
+    ["a", 2030, 25],
+    ["a", 2027, 2031],
+    ["c", "Int.cast", 113],
+    ["a", 2033, 124],
+    ["a", 2034, 324],
+    ["a", 2035, 32],
+    ["a", 2032, 2036],
+    ["a", 2026, 2037],
+    ["c", "Int.cast", 101],
+    ["a", 2039, 96],
+    ["a", 2040, 173],
+    ["a", 2041, 25],
+    ["a", 189, 2042],
+    ["a", 2028, 178],
+    ["a", 2044, 115],
+    ["a", 2045, 32],
+    ["a", 2043, 2046],
+    ["a", 19, 201],
+    ["a", 1986, 201],
+    ["a", 1988, 201],
+    ["a", 1990, 201],
+    ["a", 2051, 207],
+    ["a", 2050, 2052],
+    ["a", 2049, 2053],
+    ["a", 2048, 2054],
+    ["a", 2055, 2054],
+    ["a", 17, 2056],
+    ["a", 6, 227],
+    ["a", 19, 2058],
+    ["a", 82, 2058],
+    ["a", 2001, 227],
+    ["a", 2060, 2061],
+    ["a", 2062, 212],
+    ["a", 2059, 2063],
+    ["a", 2006, 2058],
+    ["a", 2008, 227],
+    ["a", 2065, 2066],
+    ["a", 2067, 221],
+    ["a", 2064, 2068],
+    ["a", 2057, 2069],
+    ["pi", "n", "d", 9, 2070],
+    ["pi", "b", "d", 510, 2071],
+    ["pi", "a", "d", 9, 2072],
+    ["pi", "inst", "c", 1916, 2073],
+    ["pi", "k", "d", 634, 2074]
   ]
 }

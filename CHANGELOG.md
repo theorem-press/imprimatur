@@ -5,6 +5,17 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- Reading a formula back, a coercion rule whose pattern has fixed parts is
+  applied as its pattern: a one-element list written as its element
+  (`latex_notation List.cons (α := Prog) h List.nil => "#h"`) reads back
+  through that rule, the head applied to the element and to the pattern's
+  constants, where a coercion was applied as its head applied to the
+  element alone (`Imprimatur.Denote`).
+- `include=` and `exclude=` on a `clauses` block select a definition's
+  equations by the constants of their left-hand sides, so a display can show
+  some cases of a definition by cases (`[include=randomized,noInterference]`
+  on the meaning of the assumptions), as they select the rules of a `rules`
+  figure.
 - The formula's grammar reads as the notation's
   (`splice/SpliceModel/GrammarPruning.lean`, `model/`): the validator reads a
   formula in a grammar of its own tokens (`Validate.formulaGrammar`: the
@@ -467,7 +478,16 @@ All notable changes to imprimatur are recorded here. Versions follow
   of the judge); stacked, so that it is not also read as the floor of a real
   division, `⌊a / b⌋`, which a cast operand would allow. For the read-back,
   the arithmetic rules are homogeneous in sort (`a + b` is of its operands'
-  sort).
+  sort). Also from the judge's second round, over 500 statements: the base
+  of a power keeps its parentheses, so `(-1)^{k}` is not `-1^{k}` (a hole is
+  last in a template only if no hole follows it, braced ones included,
+  which also ends the `a^{-b^{c}}` ambiguity); an instance binder the
+  statement depends on through implicit arguments (`[Field k]` under
+  `MvPolynomial ι k`) is stated as a non-dependent one is; a cast into
+  `ZMod n` is written as the residue class `[a]_n`, since `↑u = 0` there is
+  a congruence (a constrained pattern binds its constraints' variables, the
+  `n` of `@Nat.cast (ZMod n) a`); and `ChartedSpace H M` is "M is modelled
+  on H".
 
 - A `mathlib` notation pack (#36), on by default with the other four, from
   a sweep of the 4,907 statements of google-deepmind/formal-conjectures

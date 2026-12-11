@@ -149,6 +149,145 @@
             "verdict": "validated"
           }
         ],
+        "clauses|exclude=var,unit": [
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "skeleton": 15,
+            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 244,
+            "level_holes": ["?u0", "?u1", "?u2"],
+            "normalised": 244,
+            "part": 244,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "skeleton": 254,
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 268,
+            "normalised": 268,
+            "part": 268,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 268,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 280,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 280,
+            "part": 280,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 294,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 295,
+            "normalised": 295,
+            "part": 295,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 295,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 300,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6"],
+            "normalised": 300,
+            "part": 300,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 324,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|include=lam,app": [
+          {
+            "agrees": true,
+            "denotation": 268,
+            "normalised": 268,
+            "part": 268,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 268,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 280,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 280,
+            "part": 280,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 294,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 295,
+            "normalised": 295,
+            "part": 295,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 295,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 300,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6"],
+            "normalised": 300,
+            "part": 300,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 324,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          }
+        ],
         "clauses|types=": [
           {
             "agrees": true,
@@ -540,6 +679,8 @@
       "stmtHash": "9646ccca0e62aeb34bac35add63666386fb31d88ce4b0393dfe0af672c630067",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -550,6 +691,8 @@
       },
       "views": {
         "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
+        "clauses|exclude=var,unit": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\n\\end{LeanDisplay}",
+        "clauses|include=lam,app": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\n\\end{LeanDisplay}",
         "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\in \\LeanMathConst{Option}\\,\\LeanMathConst{Ty}}{for $\\LeanVar{Context (Ctx)}{\\Gamma} \\in \\LeanRef{Ctx}{\\mathit{Context}}$, $\\LeanVar{Nat}{i} \\in \\mathbb{N}$}\\\\\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
         "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i} \\;\\deq\\; \\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?}{\\leanslot{Stlc.lookup}{Lookup in a context}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
         "fixture.rulelist": "\\textsf{Lookup and size}"
@@ -566,6 +709,8 @@
       "doc": "A theorem with hypotheses (for the `rule` and `forall` modifiers).",
       "errors": {
         "clauses": "Stlc.step_app has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.step_app has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.step_app has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.step_app has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.step_app has no equations: the clauses view shows definitions",
         "grammar": "the grammar view needs an inductive type",
@@ -578,6 +723,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -665,6 +812,8 @@
       "stmtHash": "a89b1dbdcec418d3aed4cb5fa598881a30819d69a4bd5e0006f63648a3dec5d2",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -697,6 +846,8 @@
       "decl": "Prod",
       "errors": {
         "clauses": "Stlc.Ty has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Ty has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Ty has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Ty has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Ty has no equations: the clauses view shows definitions",
         "math|def=": "Prod names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|def=",
@@ -709,6 +860,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -851,6 +1004,8 @@
       "stmtHash": "d19cac7ea59c8bfca71dd1d5660d58a6a09c49ccd248b8a09c603bf42c1c491d",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -877,6 +1032,8 @@
       "decl": "Run",
       "errors": {
         "clauses": "Stlc.Run has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Run has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Run has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Run has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Run has no equations: the clauses view shows definitions",
         "math|def=": "Run names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|def=",
@@ -889,6 +1046,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -1041,6 +1200,8 @@
       "stmtHash": "8c8677fef3083534b235af5489a539d5fd3bce37841671923929ae7a95d9382e",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -1068,11 +1229,15 @@
       "doc": "A typing claim.",
       "errors": {
         "clauses": "Stlc.Claim has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Claim has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Claim has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Claim has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Claim has no equations: the clauses view shows definitions"
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -1320,6 +1485,8 @@
       "stmtHash": "69713b9806cea917f9d537d4f29cd56ad1bfe803367a25a404b590c06957b355",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -1363,6 +1530,8 @@
       "doc": "Typing. Labels come from docstrings.",
       "errors": {
         "clauses": "Stlc.HasType has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.HasType has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.HasType has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.HasType has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.HasType has no equations: the clauses view shows definitions",
         "grammar": "Stlc.HasType is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types",
@@ -1370,6 +1539,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -1891,6 +2062,8 @@
       "stmtHash": "bcd5ea338db26567bb6b94bdb39bb976c43ce9cc88b3cfdf909cb0e25c08eb36",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -1932,11 +2105,15 @@
       "doc": "A run: some steps, and the term at each.",
       "errors": {
         "clauses": "Stlc.Run has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Run has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Run has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Run has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Run has no equations: the clauses view shows definitions"
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -2170,6 +2347,8 @@
       "stmtHash": "8c8677fef3083534b235af5489a539d5fd3bce37841671923929ae7a95d9382e",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -2213,6 +2392,8 @@
       "doc": "Small-step reduction. Labels come from the constructor names.",
       "errors": {
         "clauses": "Stlc.Step has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Step has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Step has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Step has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Step has no equations: the clauses view shows definitions",
         "grammar": "Stlc.Step is an inductive predicate; the rules view shows predicates, the grammar view shows inductive types",
@@ -2220,6 +2401,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -2616,6 +2799,8 @@
       "stmtHash": "e76370a2950fdd08ee59ebd5aa660ed4a3f08a206b7de94adeceed2c40323e36",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -2657,11 +2842,15 @@
       "doc": "Terms, with de Bruijn variables.",
       "errors": {
         "clauses": "Stlc.Tm has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Tm has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Tm has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Tm has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Tm has no equations: the clauses view shows definitions"
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -3026,6 +3215,8 @@
       "stmtHash": "8cfc6f91ea41d3a118e34916502a747519762ee3516598d311beff5f21dae928",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -3069,11 +3260,15 @@
       "doc": "Trees of terms: a grammar with a list of its own category.",
       "errors": {
         "clauses": "Stlc.Tree has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Tree has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Tree has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Tree has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Tree has no equations: the clauses view shows definitions"
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -3315,6 +3510,8 @@
       "stmtHash": "4d483e54cda811ab3172b7365cdeaa594f86f080efc9d197ab4b52f15f443d4c",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -3358,11 +3555,15 @@
       "doc": "Types.",
       "errors": {
         "clauses": "Stlc.Ty has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Ty has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Ty has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Ty has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Ty has no equations: the clauses view shows definitions"
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -3586,6 +3787,8 @@
       "stmtHash": "d19cac7ea59c8bfca71dd1d5660d58a6a09c49ccd248b8a09c603bf42c1c491d",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -3734,6 +3937,118 @@
             "part": 263,
             "skeleton": 267,
             "tex": "1",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|exclude=var,unit": [
+          {
+            "agrees": true,
+            "denotation": 268,
+            "normalised": 268,
+            "part": 268,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 268,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 280,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 280,
+            "part": 280,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 294,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 295,
+            "normalised": 295,
+            "part": 295,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 295,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 300,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6"],
+            "normalised": 300,
+            "part": 300,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 324,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|include=lam,app": [
+          {
+            "agrees": true,
+            "denotation": 268,
+            "normalised": 268,
+            "part": 268,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 268,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 280,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3"],
+            "normalised": 280,
+            "part": 280,
+            "scope": [
+              ["_", 2, "d"],
+              ["e", 41, "d"]
+            ],
+            "skeleton": 294,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 295,
+            "normalised": 295,
+            "part": 295,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 295,
+            "tex": "\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}})",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 300,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6"],
+            "normalised": 300,
+            "part": 300,
+            "scope": [
+              ["e₁", 41, "d"],
+              ["e₂", 41, "d"]
+            ],
+            "skeleton": 324,
+            "tex": "\\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1",
             "verdict": "validated"
           }
         ],
@@ -4160,6 +4475,8 @@
       "stmtHash": "1023a99e325d3da1e08812cdb3962a3e3e4f6cf68660997333e3a8967a0d3b63",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -4174,6 +4491,8 @@
       },
       "views": {
         "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
+        "clauses|exclude=var,unit": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\n\\end{LeanDisplay}",
+        "clauses|include=lam,app": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\n\\end{LeanDisplay}",
         "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
         "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\in \\mathbb{N}}{for $\\LeanVar{Tm}{e} \\in \\LeanMathConst{Tm}$}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.var}{x}_{\\LeanVar{Nat}{\\_}} \\;\\deq\\; 1}{\\leanslot{Stlc.size}{The size of a term, by recursion (for the \\LeanCodeInline{def} modifier)}}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanRef{Tm.lam}{\\lambda{:}}\\LeanVar{Ty}{\\_}.\\, \\LeanVar{Tm}{e}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,(\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}}) \\;\\deq\\; \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{1}} + \\LeanMathConst{size}\\,\\LeanVar{Tm}{e_{2}} + 1}{}\\\\\n\\LeanClause{\\LeanMathConst{size}\\,\\LeanRef{Tm.unit}{()} \\;\\deq\\; 1}{}\n\\end{LeanDisplay}",
         "fixture.rulelist": "\\textsf{Stlc.size}",
@@ -4196,6 +4515,8 @@
       "doc": "A clash with the paper's metavariables, for translation validation: `τ`\nstands for types (`latex_category Ty`), but here it names a number.",
       "errors": {
         "clauses": "Stlc.size_pos has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.size_pos has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.size_pos has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.size_pos has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.size_pos has no equations: the clauses view shows definitions",
         "grammar": "the grammar view needs an inductive type",
@@ -4208,6 +4529,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -4336,6 +4659,8 @@
       "stmtHash": "d0a319c63731ab4a768538cb0ec931fbfc204910d44cfe74bf7bf6518b79433d",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -4369,6 +4694,8 @@
       "doc": "A theorem with hypotheses (for the `rule` and `forall` modifiers).",
       "errors": {
         "clauses": "Stlc.step_app has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.step_app has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.step_app has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.step_app has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.step_app has no equations: the clauses view shows definitions",
         "grammar": "the grammar view needs an inductive type",
@@ -4381,6 +4708,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -4546,6 +4875,8 @@
       "stmtHash": "a89b1dbdcec418d3aed4cb5fa598881a30819d69a4bd5e0006f63648a3dec5d2",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -4578,6 +4909,8 @@
       "decl": "Types and terms",
       "errors": {
         "clauses": "Stlc.Ty has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "Stlc.Ty has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "Stlc.Ty has no equations: the clauses view shows definitions",
         "clauses|types=": "Stlc.Ty has no equations: the clauses view shows definitions",
         "clauses|types=size": "Stlc.Ty has no equations: the clauses view shows definitions",
         "math|def=": "Types and terms names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not math|def=",
@@ -4590,6 +4923,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -4947,6 +5282,8 @@
       "stmtHash": "a2aa2a46dc71fde644ebe9e8e6fd6907384ef0082d2b210dde96aeee5ddf2f9a",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -4973,6 +5310,8 @@
       "decl": "Typing and evaluation",
       "errors": {
         "clauses": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not clauses",
+        "clauses|exclude=var,unit": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not clauses|exclude=var,unit",
+        "clauses|include=lam,app": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not clauses|include=lam,app",
         "clauses|types=": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not clauses|types=",
         "clauses|types=size": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not clauses|types=size",
         "grammar": "Typing and evaluation names no declaration, so only a group's rules view, a display's clauses or grammar view, or a custom view applies, not grammar",
@@ -5248,6 +5587,28 @@
             "verdict": "validated"
           }
         ],
+        "clauses|exclude=var,unit": [
+          {
+            "agrees": true,
+            "denotation": 567,
+            "normalised": 567,
+            "part": 567,
+            "skeleton": 567,
+            "tex": "\\LeanMathConst{stepAtoms}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 514,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6", "?u7", "?u8", "?u9", "?u10", "?u11"],
+            "normalised": 514,
+            "part": 514,
+            "skeleton": 563,
+            "tex": "\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|include=lam,app": [],
         "clauses|types=": [
           {
             "agrees": true,
@@ -5384,6 +5745,8 @@
       "stmtHash": "e500640511668546ea30cddba9900e74651e4810ffcf50bc9853bed3a5e2400b",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -5398,6 +5761,8 @@
       },
       "views": {
         "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepAtoms} \\;\\deq\\; \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}{\\leanslot{stepAtoms}{Its atoms: the value and the term}}\n\\end{LeanDisplay}",
+        "clauses|exclude=var,unit": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepAtoms} \\;\\deq\\; \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}{\\leanslot{stepAtoms}{Its atoms: the value and the term}}\n\\end{LeanDisplay}",
+        "clauses|include=lam,app": "\\begin{LeanDisplay}\n\n\\end{LeanDisplay}",
         "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepAtoms} \\in \\LeanMathConst{Array}\\,\\LeanMathConst{Imprimatur.Validate.Prod}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepAtoms} \\;\\deq\\; \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}{\\leanslot{stepAtoms}{Its atoms: the value and the term}}\n\\end{LeanDisplay}",
         "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepAtoms} \\;\\deq\\; \\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``e''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none}, \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,1024\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}val''})\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,\\LeanMathConst{Option.none})}{\\leanslot{stepAtoms}{Its atoms: the value and the term}}\n\\end{LeanDisplay}",
         "fixture.rulelist": "\\textsf{stepAtoms}",
@@ -5449,6 +5814,28 @@
             "verdict": "validated"
           }
         ],
+        "clauses|exclude=var,unit": [
+          {
+            "agrees": true,
+            "denotation": 599,
+            "normalised": 599,
+            "part": 599,
+            "skeleton": 599,
+            "tex": "\\LeanMathConst{stepGrammar}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 587,
+            "level_holes": ["?u0", "?u1", "?u2"],
+            "normalised": 587,
+            "part": 587,
+            "skeleton": 597,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|include=lam,app": [],
         "clauses|types=": [
           {
             "agrees": true,
@@ -5583,6 +5970,8 @@
       "stmtHash": "bc80699891d52807f8bcf755dbf276981812bec9c9a48ef8f6ea03b1d314ec2e",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -5597,6 +5986,8 @@
       },
       "views": {
         "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepGrammar} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}{\\leanslot{stepGrammar}{The grammar the validator builds for the step: the one rule whose tokens occur, and the two atoms}}\n\\end{LeanDisplay}",
+        "clauses|exclude=var,unit": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepGrammar} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}{\\leanslot{stepGrammar}{The grammar the validator builds for the step: the one rule whose tokens occur, and the two atoms}}\n\\end{LeanDisplay}",
+        "clauses|include=lam,app": "\\begin{LeanDisplay}\n\n\\end{LeanDisplay}",
         "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepGrammar} \\in \\LeanMathConst{Imprimatur.Validate.Grammar}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepGrammar} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}{\\leanslot{stepGrammar}{The grammar the validator builds for the step: the one rule whose tokens occur, and the two atoms}}\n\\end{LeanDisplay}",
         "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepGrammar} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.formulaGrammar}\\,(\\LeanMathConst{HAppend.hAppend}\\,\\LeanMathConst{stlcProds}\\,\\LeanMathConst{forms})\\,\\LeanMathConst{stepAtoms}\\,(\\LeanMathConst{Imprimatur.Validate.tokenize}\\,\\LeanMathConst{stepTeX})}{\\leanslot{stepGrammar}{The grammar the validator builds for the step: the one rule whose tokens occur, and the two atoms}}\n\\end{LeanDisplay}",
         "fixture.rulelist": "\\textsf{stepGrammar}",
@@ -5619,6 +6010,8 @@
       "doc": "The validator's grammar for the step is the rule and the two atoms: of\nthe twelve rules of `Stlc` and the built-in forms, one has all its tokens\nin the formula.",
       "errors": {
         "clauses": "stepGrammar_eq has no equations: the clauses view shows definitions",
+        "clauses|exclude=var,unit": "stepGrammar_eq has no equations: the clauses view shows definitions",
+        "clauses|include=lam,app": "stepGrammar_eq has no equations: the clauses view shows definitions",
         "clauses|types=": "stepGrammar_eq has no equations: the clauses view shows definitions",
         "clauses|types=size": "stepGrammar_eq has no equations: the clauses view shows definitions",
         "grammar": "the grammar view needs an inductive type",
@@ -5631,6 +6024,8 @@
       },
       "formulas": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -5699,6 +6094,8 @@
       "stmtHash": "cd40d53f60d9911466d807602b13285ba3dd4dc5e182a9c65660894fe4d84a47",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -5761,6 +6158,28 @@
             "verdict": "validated"
           }
         ],
+        "clauses|exclude=var,unit": [
+          {
+            "agrees": true,
+            "denotation": 474,
+            "normalised": 474,
+            "part": 474,
+            "skeleton": 474,
+            "tex": "\\LeanMathConst{stepProd}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 398,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6", "?u7", "?u8", "?u9", "?u10", "?u11", "?u12", "?u13"],
+            "normalised": 398,
+            "part": 398,
+            "skeleton": 472,
+            "tex": "\\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|include=lam,app": [],
         "clauses|types=": [
           {
             "agrees": true,
@@ -5895,6 +6314,8 @@
       "stmtHash": "348d81fd51ea7e166f55a2c3012e0dd8876599d954333be397935e8d5a7ee3a0",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -5909,6 +6330,8 @@
       },
       "views": {
         "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepProd} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}{\\leanslot{stepProd}{The production of reduction's rule}}\n\\end{LeanDisplay}",
+        "clauses|exclude=var,unit": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepProd} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}{\\leanslot{stepProd}{The production of reduction's rule}}\n\\end{LeanDisplay}",
+        "clauses|include=lam,app": "\\begin{LeanDisplay}\n\n\\end{LeanDisplay}",
         "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepProd} \\in \\LeanMathConst{Imprimatur.Validate.Prod}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepProd} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}{\\leanslot{stepProd}{The production of reduction's rule}}\n\\end{LeanDisplay}",
         "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepProd} \\;\\deq\\; \\LeanMathConst{Imprimatur.Validate.Prod.mk}\\,\\text{``Stlc.Step''}\\,\\text{``Prop''}\\,10\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,11, \\LeanMathConst{Imprimatur.Validate.Sym.tok}\\,\\text{``\\textbackslash{}longrightarrow''}, \\LeanMathConst{Imprimatur.Validate.Sym.hole}\\,\\text{``Stlc.Tm''}\\,10)\\,\\mathrm{false}\\,\\mathrm{false}\\,\\mathrm{false}\\,(\\LeanMathConst{Option.some}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, 1, 0)))}{\\leanslot{stepProd}{The production of reduction's rule}}\n\\end{LeanDisplay}",
         "fixture.rulelist": "\\textsf{stepProd}",
@@ -5959,6 +6382,27 @@
             "verdict": "validated"
           }
         ],
+        "clauses|exclude=var,unit": [
+          {
+            "agrees": true,
+            "denotation": 476,
+            "normalised": 476,
+            "part": 476,
+            "skeleton": 476,
+            "tex": "\\LeanMathConst{stepTeX}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 475,
+            "normalised": 475,
+            "part": 475,
+            "skeleton": 475,
+            "tex": "\\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}",
+            "verdict": "validated"
+          }
+        ],
+        "clauses|include=lam,app": [],
         "clauses|types=": [
           {
             "agrees": true,
@@ -6088,6 +6532,8 @@
       "stmtHash": "2201e12080e9f811eabb8fd54d0da99fc3194d4308eea9c8a87e77f702a202fc",
       "validation": {
         "clauses": [],
+        "clauses|exclude=var,unit": [],
+        "clauses|include=lam,app": [],
         "clauses|types=": [],
         "clauses|types=size": [],
         "fixture.rulelist": [],
@@ -6102,6 +6548,8 @@
       },
       "views": {
         "clauses": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepTeX} \\;\\deq\\; \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}{\\leanslot{stepTeX}{The TeX of a step between a value and a term, its wrappers included}}\n\\end{LeanDisplay}",
+        "clauses|exclude=var,unit": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepTeX} \\;\\deq\\; \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}{\\leanslot{stepTeX}{The TeX of a step between a value and a term, its wrappers included}}\n\\end{LeanDisplay}",
+        "clauses|include=lam,app": "\\begin{LeanDisplay}\n\n\\end{LeanDisplay}",
         "clauses|types=": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepTeX} \\in \\LeanMathConst{String}}{}\\\\\n\\LeanClause{\\LeanMathConst{stepTeX} \\;\\deq\\; \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}{\\leanslot{stepTeX}{The TeX of a step between a value and a term, its wrappers included}}\n\\end{LeanDisplay}",
         "clauses|types=size": "\\begin{LeanDisplay}\n\\LeanClause{\\LeanMathConst{stepTeX} \\;\\deq\\; \\text{``\\textbackslash{}LeanVar\\{Tm\\}\\{\\textbackslash{}val\\} \\textbackslash{}LeanRef\\{Step\\}\\{\\textbackslash{}longrightarrow\\} \\textbackslash{}LeanVar\\{Tm\\}\\{e\\}''}}{\\leanslot{stepTeX}{The TeX of a step between a value and a term, its wrappers included}}\n\\end{LeanDisplay}",
         "fixture.rulelist": "\\textsf{stepTeX}",
