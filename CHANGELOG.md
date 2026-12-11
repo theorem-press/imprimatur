@@ -16,6 +16,21 @@ All notable changes to imprimatur are recorded here. Versions follow
   some cases of a definition by cases (`[include=randomized,noInterference]`
   on the meaning of the assumptions), as they select the rules of a `rules`
   figure.
+- The formula's grammar reads as the notation's
+  (`splice/SpliceModel/GrammarPruning.lean`, `model/`): the validator reads a
+  formula in a grammar of its own tokens (`Validate.formulaGrammar`: the
+  notation's productions whose tokens all occur in it, then its atoms,
+  compiled afresh), and a formula it accepts reads back as its part in the
+  notation's grammar with the atoms too
+  (`Validator.accepts_readsPart_unpruned`, `Model.readsPart_unpruned`). The
+  proof is a simulation of the reading relation under the renumbering of
+  productions and lists that pruning makes (`Reads.prune`), and that the
+  two grammars are so related, by induction on the productions compiled
+  (`prunes_formulaGrammar`). It asks of the notation's productions that none
+  names a variable and that a coercion is one hole, which
+  `prunable_notationGrammar` proves of the notation grammar of any rules;
+  `Validate.ofRule` builds its production through `ruleProd`, the same
+  production as before, so that what its `coercion` flag means is a lemma.
 - A view that reports no problem is one the record's validator accepts
   (`model/`, `Model.Clean`, `Model.Accepted`): `math_accepts`,
   `prose_accepts` and `rules_accepts` say that when the extractor's `math`,

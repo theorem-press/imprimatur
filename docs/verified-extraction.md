@@ -841,9 +841,48 @@ above, with what it found:
   does not report at all), so such a formula passes the extractor with
   nothing said. Both are hypotheses of the theorems (`Readable`); the
   second is a gap to close in the extractor. 332 theorems on the standard
-  axioms. Still to do: the pruning lemma (`formulaGrammar` reads the same
-  as the notation's grammar), groups and displays, the per-view context,
-  and the document-level statement of step 5.
+  axioms.
+- **The formula's grammar reads as the notation's (step 4, seventh part).**
+  The validator reads a formula in a grammar of its own
+  (`Validate.formulaGrammar`, #178): the notation's productions whose tokens
+  all occur in the formula, then its atoms, compiled afresh, which
+  renumbers the productions and lists the reading relation names by index
+  (the production an operand of a chain may not be made by, the list a tail
+  continues). `SpliceModel.GrammarPruning` shows nothing is lost, in three
+  parts. Compiling a production's symbols onto a grammar is the compilation
+  onto the empty grammar, relocated (`compileSyms_reloc`; its tails point
+  into the lists it made, `compileSyms_tailsIn`; its tokens are all in its
+  body, so a production whose body was read is present,
+  `present_of_compile`). Two grammars related by a renumbering of kept
+  productions and lists (`Prunes`: a production present in the formula is
+  kept, as is a coercion; variables' names read the same; the chain rule is
+  the same) read alike (`Reads.prune`, by induction on the reading
+  relation, for a question naming kept indices only, `LiveQ`; a body read
+  has its tokens in the text, `tokens_read`). And the notation's grammar
+  with the atoms, `Grammar.of (ps ++ atoms)`, and the formula's are so
+  related (`prunes_formulaGrammar`), by induction on the productions
+  compiled, with an invariant (`BuildInv`) that each body's and list's
+  indices are the grammar's; it asks of the notation's productions that
+  none names a variable (the atoms do) and that a coercion is present. Hence
+  `Validator.accepts_readsPart_unpruned`: a formula the validator accepts,
+  reading in the formula's grammar, reads back as its part in the
+  notation's grammar extended with the atoms (`of_append`,
+  `of_prods_fst`). In `model/`, `ReadInv` records the formula's grammar too
+  (the context's notation productions, `baseProds`, pruned to the text's
+  tokens, with the atoms), and `withPart` keeps those productions;
+  `Validator.unpruned R` is the record's validator reading in
+  `unprunedGrammar R q`, and `readsPart_unpruned`: a part the record's
+  validator accepts as its text reads back as the part in the unpruned
+  grammar, for a notation whose productions are `Prunable` (none a
+  variable's name, a coercion one hole). `Validate.ofRule` now builds its
+  production through `ruleProd`, so that `ofRule_prunable` is a line, the
+  built-in forms are checked one by one (`builtins_prunable`), and
+  `prunable_notationGrammar` discharges the hypothesis for the notation
+  grammar of any rules; `readsPart_unpruned_of_ctx` takes a context that
+  validates in that grammar, as `ReplayRun.runView` builds it. 345 theorems
+  on the standard axioms in `model/`, 48 more in the splicer's model.
+  Still to do: groups and displays, the per-view context, and the
+  document-level statement of step 5.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

@@ -131,6 +131,20 @@ partial def _root_.Imprimatur.Pat.shape : Pat → String
   | .pi _ d b => s!"(∀ _ : {d.shape}, {b.shape})"
   | .arrow d c => s!"({d.shape} → {c.shape})"
 
+/-- A rule's production from what its template gave: a coercion when the
+symbols are one hole (a rule that shows one variable and nothing else), the
+children's order when there is no list, and the sort of a chain whose type
+the pattern leaves open known only by its head (`Prod`). -/
+def ruleProd (name sort : String) (prec : Nat) (syms : Array Sym) (chain : Bool) (shownVars vars : Array String) :
+    Prod :=
+  let coercion := match syms with
+    | #[.hole ..] => true
+    | _ => false
+  let hasList := syms.any fun | .list .. => true | _ => false
+  let order := if hasList then none else some (shownVars.map fun v => vars.idxOf v)
+  let sort := if chain && sort.contains '?' then (sort.splitOn "(")[0]! else sort
+  { name, sort, prec, syms := syms.toList, coercion, chain, order }
+
 /-- The production of a notation rule. It mirrors `Render.fillTemplate`:
 the template's text is terminals; a shown variable is a hole of its sort,
 at the precedence the emitter needs there (none inside braces or in an
@@ -139,79 +153,76 @@ more elsewhere); a flattened chain repeats its second operand after the
 separator; a folded binder's variable is a list, each of its own type. A
 rule that shows one variable and nothing else is a coercion; a synonym has
 no production. -/
-def ofRule (r : NotationRule) : Option Prod := Id.run do
-  if r.synonym then return none
-  let vars := r.pat.vars.map (·.toString)
-  let name := r.pat.shape
-  let some parts := (splitTemplate r.template vars).toOption | return none
-  let hidden := r.hides.map (·.1.toString)
-  let sortOf (v : String) : String := ((r.holeSorts.find? (·.1.toString == v)).map (·.2)).getD "*"
-  -- A type variable that one hole alone mentions, and the rule's sort does
-  -- not, is bound by what fills that hole and read by nothing (`HAppend α β
-  -- γ` gives each operand its own): it is left unknown, so that the hole's
-  -- fillers of several sorts make one answer, not one each.
-  let mentions (s : String) : List String := (STerm.tyvars (STerm.parse s)).eraseDups
-  let counts : List String :=
-    (vars.filter (!hidden.contains ·)).toList.flatMap (fun v => mentions (sortOf v)) ++ mentions r.sort
-  let lone (a : String) : Bool := counts.count a == 1 && !(mentions r.sort).contains a
-  let sortOf (v : String) : String :=
-    let so := sortOf v
-    if (mentions so).any lone then ((STerm.parse so).mapVars fun a => if lone a then "*" else a).render else so
-  let shownCount := (vars.filter (!hidden.contains ·)).size
-  let chain := r.flatten && r.pat.binder?.isNone
-  let folded : Option String := if r.flatten then r.pat.binder?.map (·.1.toString) else none
-  -- A variable the pattern binds is an atom in the production: a bound
-  -- variable's name, or a pattern in parentheses (`λ (a, b). e`), never an
-  -- expression such as `n ∈ s`.
-  let binders := r.pat.binderVars.map (·.toString)
-  let mut syms : Array Sym := #[]
-  let mut depth := 0
-  let mut holeIdx := 0
-  let mut chainSep : Array String := #[]
-  let mut shownVars : Array String := #[]
-  let mut partIdx := 0
-  for p in parts do
-    partIdx := partIdx + 1
-    match p with
-    | .inl t =>
-      let ts := tokenize t
-      if chain && holeIdx == 1 && chainSep.isEmpty then chainSep := ts
-      syms := syms ++ ts.map .tok
-      depth := TeX.braceDepth t depth
-    | .inr v =>
-      if hidden.contains v then
-        holeIdx := holeIdx + 1
-        continue
-      -- The precedence the hole needs: the renderer's own policy. A hole is
-      -- first or last among all the shown holes, braced ones included, so
-      -- the base of `#a^{#b}` is not last and keeps its parentheses.
-      let need := Doc.holeNeeds r.prec r.assoc depth (partIdx == 1 || partIdx == parts.size)
-        (shownVars.size == 0) (shownVars.size + 1 == shownCount)
-      -- A chain's operands may each be of their own type (a tuple
-      -- `(a, b, c)`), so a type variable among them is left open.
+def ofRule (r : NotationRule) : Option Prod :=
+  (ofRule.parts r).map fun (name, syms, chain, shownVars, vars) => ruleProd name r.sort r.prec syms chain shownVars vars
+where
+  /-- What the template gives: the production's name, symbols, whether it
+  is a chain, the variables shown in order, and the pattern's variables. -/
+  parts (r : NotationRule) : Option (String × Array Sym × Bool × Array String × Array String) := Id.run do
+    if r.synonym then return none
+    let vars := r.pat.vars.map (·.toString)
+    let name := r.pat.shape
+    let some parts := (splitTemplate r.template vars).toOption | return none
+    let hidden := r.hides.map (·.1.toString)
+    let sortOf (v : String) : String := ((r.holeSorts.find? (·.1.toString == v)).map (·.2)).getD "*"
+    -- A type variable that one hole alone mentions, and the rule's sort does
+    -- not, is bound by what fills that hole and read by nothing (`HAppend α β
+    -- γ` gives each operand its own): it is left unknown, so that the hole's
+    -- fillers of several sorts make one answer, not one each.
+    let mentions (s : String) : List String := (STerm.tyvars (STerm.parse s)).eraseDups
+    let counts : List String :=
+      (vars.filter (!hidden.contains ·)).toList.flatMap (fun v => mentions (sortOf v)) ++ mentions r.sort
+    let lone (a : String) : Bool := counts.count a == 1 && !(mentions r.sort).contains a
+    let sortOf (v : String) : String :=
       let so := sortOf v
-      let so := if chain && so.contains '?' then "*" else so
-      let hole := Sym.hole so need
-      shownVars := shownVars.push v
-      if chain && holeIdx == 1 then
-        syms := syms.push (.list [hole] chainSep.toList 1)
-      else if folded == some v then
-        -- The variables of a fold each have their own type.
-        syms := syms.push (.list [.hole "*" need] (tokenize r.sep).toList 1)
-      else if binders.contains v then
-        syms := syms.push (.hole "*" Doc.maxPrec)
-      else
-        syms := syms.push hole
-      holeIdx := holeIdx + 1
-  let coercion := match syms with
-    | #[.hole ..] => true
-    | _ => false
-  let hasList := syms.any fun | .list .. => true | _ => false
-  let order := if hasList then none else some (shownVars.map fun v => vars.idxOf v)
-  -- Likewise the sort of a chain whose type the pattern leaves open is known
-  -- only by its head (`Prod`).
-  let sort := if chain && r.sort.contains '?' then (r.sort.splitOn "(")[0]! else r.sort
-  return some { name, sort, prec := r.prec, syms := syms.toList, coercion, chain, order }
+      if (mentions so).any lone then ((STerm.parse so).mapVars fun a => if lone a then "*" else a).render else so
+    let shownCount := (vars.filter (!hidden.contains ·)).size
+    let chain := r.flatten && r.pat.binder?.isNone
+    let folded : Option String := if r.flatten then r.pat.binder?.map (·.1.toString) else none
+    -- A variable the pattern binds is an atom in the production: a bound
+    -- variable's name, or a pattern in parentheses (`λ (a, b). e`), never an
+    -- expression such as `n ∈ s`.
+    let binders := r.pat.binderVars.map (·.toString)
+    let mut syms : Array Sym := #[]
+    let mut depth := 0
+    let mut holeIdx := 0
+    let mut chainSep : Array String := #[]
+    let mut shownVars : Array String := #[]
+    let mut partIdx := 0
+    for p in parts do
+      partIdx := partIdx + 1
+      match p with
+      | .inl t =>
+        let ts := tokenize t
+        if chain && holeIdx == 1 && chainSep.isEmpty then chainSep := ts
+        syms := syms ++ ts.map .tok
+        depth := TeX.braceDepth t depth
+      | .inr v =>
+        if hidden.contains v then
+          holeIdx := holeIdx + 1
+          continue
+        -- The precedence the hole needs: the renderer's own policy. A hole is
+        -- first or last among all the shown holes, braced ones included, so
+        -- the base of `#a^{#b}` is not last and keeps its parentheses.
+        let need := Doc.holeNeeds r.prec r.assoc depth (partIdx == 1 || partIdx == parts.size)
+          (shownVars.size == 0) (shownVars.size + 1 == shownCount)
+        -- A chain's operands may each be of their own type (a tuple
+        -- `(a, b, c)`), so a type variable among them is left open.
+        let so := sortOf v
+        let so := if chain && so.contains '?' then "*" else so
+        let hole := Sym.hole so need
+        shownVars := shownVars.push v
+        if chain && holeIdx == 1 then
+          syms := syms.push (.list [hole] chainSep.toList 1)
+        else if folded == some v then
+          -- The variables of a fold each have their own type.
+          syms := syms.push (.list [.hole "*" need] (tokenize r.sep).toList 1)
+        else if binders.contains v then
+          syms := syms.push (.hole "*" Doc.maxPrec)
+        else
+          syms := syms.push hole
+        holeIdx := holeIdx + 1
+    return some (name, syms, chain, shownVars, vars)
 
 /-- Rules that print alike at compatible sorts (DESIGN §18.3, side condition
 1; docs/notation-types.md, property 4; #99): two rules, neither a synonym

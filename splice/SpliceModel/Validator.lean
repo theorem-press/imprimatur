@@ -47,7 +47,8 @@ structure Validator (Part : Type) where
   and the part's atoms (its variables, literals and constants without
   notation) as productions of their own; the extractor keeps of the
   notation only the productions whose tokens all occur in the formula
-  (`Imprimatur.Validate.formulaGrammar`), which read the same -/
+  (`Imprimatur.Validate.formulaGrammar`), which read the same
+  (`SpliceModel.GrammarPruning`, `Validator.accepts_readsPart_unpruned`) -/
   grammar : Part → Grammar
   /-- the sort a part is read at -/
   sort : Part → String
