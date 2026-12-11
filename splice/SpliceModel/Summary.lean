@@ -73,17 +73,16 @@ noncomputable def extract (rs : List (Key × List View)) : Bundle :=
 /-- A block of view `v` reads as its key's statement, formula by formula. A
 prose sentence, or a rules figure, comes apart into formulas, each of which
 reads, in the notation's grammar, only as the part of the statement it was
-printed from; a block of any other view is one formula, which reads only as
-the part the view shows. -/
+printed from; a block of any other view is the math layout of the parts the
+view says, each of which reads only as its part. -/
 def ReadsAs (v : View) (r : Body) (k : Key) : Prop :=
   match v with
   | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N).Prose r S
   | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N).Rules r S
-  | _ => ∀ S, L.stmt k = some S → ∀ q, L.formula v S = some q → N.toValidator.ReadsPart (Body.text r).toList q
+  | _ => ∀ S, L.stmt k = some S → (L.anatomy N).Math v r S
 
 theorem readsAs_other {v : View} (hv : v ≠ "prose") (hw : v ≠ "rules") (r : Body) (k : Key) :
-    L.ReadsAs N v r k =
-      ∀ S, L.stmt k = some S → ∀ q, L.formula v S = some q → N.toValidator.ReadsPart (Body.text r).toList q := by
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N).Math v r S := by
   unfold ReadsAs
   split <;> simp_all
 
@@ -128,11 +127,11 @@ theorem pollack_of_check {b : Bundle} {d : Doc} (hb : b.True (L.world N) id)
     cases hS'
     exact hP
   · rw [L.readsAs_other N hv hw]
-    intro S hS q hq
-    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack_formula N hb hc hv hw hp
+    intro S hS
+    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack_math N hb hc hv hw hp
     rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
     cases hS'
-    exact hP q hq
+    exact hP
 
 /-- **Checking is sound.** If `check` reports nothing against a bundle that
 is true of the world the development presents in the notation, the document

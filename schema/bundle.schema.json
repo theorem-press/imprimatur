@@ -83,6 +83,47 @@
      ]
     }
    }
+  },
+  "judgements": {
+   "description": "The judgements Lean answered while the entries were rendered, when the export recorded them (imprimatur-export --judgements; docs/verified-extraction.md, phase F), for the replay: each with its kind, the variables in scope when it was asked (as a formula record's scope), its term arguments (indices into terms), its string arguments, the holes left open, and Lean's answer, in which any term is an index into terms.",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "kind",
+     "answer"
+    ],
+    "properties": {
+     "kind": {
+      "type": "string"
+     },
+     "scope": {
+      "type": "array"
+     },
+     "args": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     },
+     "texts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "holes": {
+      "type": "array"
+     },
+     "level_holes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "answer": {}
+    }
+   }
   }
  },
  "$defs": {

@@ -27,8 +27,9 @@ open Imprimatur
 
 /-- The usage message. -/
 def usage : String :=
-  "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose]\n\
+  "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose] [--judgements]\n\
    \x20      imprimatur-export --requests requests.json --audit bundle.json [--base DIR]\n\
+   \x20      imprimatur-export --requests requests.json --replay bundle.json [--base DIR]\n\
    \x20      imprimatur-export --version"
 
 /-- Parse `--flag value` pairs. -/
@@ -43,7 +44,8 @@ unsafe def main (args : List String) : IO UInt32 := do
     IO.println s!"imprimatur-export {version} (Lean {leanVersion})"
     return 0
   let audit := flag args "--audit"
-  let (some reqPath, some outPath) := (flag args "--requests", (flag args "--out").orElse fun _ => audit)
+  let replay := flag args "--replay"
+  let (some reqPath, some outPath) := (flag args "--requests", ((flag args "--out").orElse fun _ => audit).orElse fun _ => replay)
     | IO.eprintln usage; return 2
   let text ← match ← (IO.FS.readFile reqPath).toBaseIO with
     | .ok t => pure t
@@ -63,6 +65,9 @@ unsafe def main (args : List String) : IO UInt32 := do
   -- (`Imprimatur.ReadCheck`, docs/verified-extraction.md, phases C and D).
   let gatherDebug := (← IO.getEnv "IMPRIMATUR_GATHER_DEBUG") == some "1"
   ReadCheck.set gatherDebug
+  -- `--judgements`: record every judgement Lean answers while rendering, in
+  -- the bundle, for the replay (`Imprimatur.Judgements`).
+  Judgements.set (args.contains "--judgements")
   let tStart ← IO.monoMsNow
   -- The host's search path (from `lake env`), then this program's own library,
   -- which a notation module may import (external mode, DESIGN §6.3 A). The
@@ -96,6 +101,27 @@ unsafe def main (args : List String) : IO UInt32 := do
     else Compat.elaborateNotation (settings.notationFiles.map fun f => base / System.FilePath.mk f) settings.imports
       (names := settings.notationFiles)
   let tLoad ← IO.monoMsNow
+  -- `--replay`: render the bundle's entries again over the host that answers
+  -- from the record, and compare (`Imprimatur.Replay`).
+  if let some bundlePath := replay then
+    let env ← match ← load.toBaseIO with
+      | .ok env => pure env
+      | .error e =>
+        IO.eprintln s!"imprimatur-export: cannot import {settings.imports}: {e}\n\
+          (is the Lean project built? run `lake build` in it)"
+        return (1 : UInt32)
+    let text ← match ← (IO.FS.readFile bundlePath).toBaseIO with
+      | .ok t => pure t
+      | .error e => IO.eprintln s!"imprimatur-export: cannot read {bundlePath}: {e}"; return (2 : UInt32)
+    let b ← match Bundle.parse text with
+      | .ok b => pure b
+      | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
+    -- A bundle with nothing recorded (no formula asked Lean anything) replays
+    -- as well as any; one exported without `--judgements` shows up as
+    -- judgements missing.
+    let r ← Replay.replayBundle env b settings
+    IO.print r.render
+    return if r.problems.isEmpty && r.missing.isEmpty then 0 else 1
   -- `--audit`: judge again what the bundle recorded, in this environment.
   if let some bundlePath := audit then
     let env ← match ← load.toBaseIO with

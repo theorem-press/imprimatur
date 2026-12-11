@@ -257,9 +257,15 @@ per notation and the renderer takes as data. -/
 def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
   let g := Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
     ctx.listLiterals
-  return { ctx with grammar := some g,
-                    synonyms := ← Synonyms.synonymEquations ctx.rules ctx.variant g,
-                    synonymTemplates := ← Synonyms.synonymTemplates ctx.rules ctx.variant g }
+  -- The equations are Lean's elaboration: recorded for the replay as data
+  -- of the notation (`Imprimatur.Judgements`).
+  let synonyms ← Judgements.recording "synonyms" #[] #[ctx.variant.getD ""]
+    (Synonyms.synonymEquations ctx.rules ctx.variant g)
+    (Judgements.encArr fun (r, ab) => do
+      return Json.mkObj [("rule", .str (Synonyms.ruleKey r)), ("term", ← Judgements.encTerm ab.expr),
+        ("mvars", toJson ab.numMVars), ("params", toJson (ab.paramNames.map (·.toString)))])
+  return { ctx with grammar := some g, synonyms,
+                    synonymTemplates := Synonyms.synonymTemplates ctx.rules ctx.variant g }
 
 /-- Run a view that renders mathematics. The formulas it renders are read
 back unless the configuration says not to (DESIGN §18.4); the problems
@@ -458,7 +464,6 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
         -- `unfold` (DESIGN §9.1): the statement with its head definition
         -- unfolded, for a theorem whose statement is a named proposition.
         let act : Render.Ctx MetaM → MetaM String := fun ctx => do
-          let c ← if spec.opts.any (·.1 == "unfold") then (Views.unfoldConst c).run ctx else pure c
           if base == "math" then (Views.mathViewWith c s.width spec.opts).run ctx
           else (Views.proseView c s.width spec.opts).run ctx
         let (res, ps) ← run act

@@ -587,6 +587,172 @@ What stays trusted at the end: Lean's judgements as the host answers them
 estimate is nine weeks against the row's three; the difference is the
 totality step and the views' shape, which the row did not see.
 
+## Phase F, as built (first step)
+
+Built on 2026-12-10 (branch `pure-host`), the first step of the staged plan
+above, with what it found:
+
+- **The record.** `imprimatur-export --judgements` has Lean's host record
+  every answer it gives (`Imprimatur.Judgements`): the judgements the
+  readings fall back to, `instantiate`, the elaboration of a reading
+  (`denote`, `typed`, `agrees`, `holes`), the printer, the matcher, a
+  synonym's equation applied, the equations themselves, and the metadata
+  (a docstring, equation lemmas, a signature, a type's code, a module). A
+  record is the question as the replay will ask it: the local context as
+  the formula records write a scope, the term arguments interned in the
+  bundle's table *uninstantiated* (a host that cannot assign a hole must
+  spell the same question), a variable outside the local context (an atom
+  of a formula rendered under a binder since closed) as a hole named by
+  its order, and the answer with any term as an index. A question asked
+  before is on record already. On uktax, 1,856 records; the bundle grows
+  from 0.5 to 1.1 MB.
+- **The host.** `Imprimatur.Replay`: a reader of the record and a state
+  (locals of its own with fresh names, the holes decoded with their
+  recorded types, the table, the formula records written, the index's
+  events), with failure; its cells are references, and so is its state,
+  since Lean's `try … catch` keeps what a failed computation did. Every
+  operation of `Render.Host` is a lookup, except the locals, the literal
+  comparison (syntactic), `fail`, `attempt` and `guard`; the record module
+  is written over a host too (`Record.Host`), so the replay writes its
+  records as Lean does.
+- **The replay.** `imprimatur-export --replay bundle.json` renders every
+  entry's covered views again (`math`, `prose`, `rules`, `grammar`,
+  `clauses`, of a declaration, a group or a display) over the replay's
+  context built from Lean's for its data, and compares; `imprimatur
+  replay` exports with the record and replays. On uktax: 73 entries, 61
+  views rendered again, 0 differ, 0 judgements missing. The e2e tests
+  replay every example.
+- **What it took to agree.** Four things, each a place where the two
+  hosts spelt a question or an answer differently: the synonym rewriting
+  opened binders in Lean (`Meta.transform`) and not in the replay, so it is
+  now one traversal over the term's own bound variables in every host
+  (`Render.transform`), and the host's `transform` operation is gone; the
+  record instantiated metavariables while the replay cannot, so a
+  question is spelt uninstantiated, and the formula record's denotation
+  and normalised term are instantiated through the host
+  (`Host.instantiate`, itself recorded) before they are recorded; a
+  synonym's equation was named by its rule's origin and template, which
+  two rules may share, so it is named by head, pattern and variant too;
+  and whether an argument is a proof, asked of every argument written,
+  was Lean's alone, and is now read off the term (`proofOracle`), with
+  Lean's answer the fallback. Three further operations were made the
+  renderer's rather than the host's: destructuring a `match` (over the
+  host's matcher), the synonym templates (pure), and the matcher's answer
+  (`Render.Matcher`, four fields, instead of Lean's `MatcherApp`).
+- **Totality (step 2).** The 49 `partial` definitions on the formula path
+  are `def`s: each recursion that is not structural on the term (a binder
+  opened with `instantiate1`, a `let` read through, a chain collected, a
+  pattern's children in an array) is structural on a fuel instead, a
+  million steps (`Gather.maxFuel`), out of which a function answers its
+  simplest fallback (an empty rendering, no reading, no skeleton). The
+  renderer's mutual block, `normalise`, the telescopes, `transform`, the
+  readings, the matcher (`Pat.matchExprKF`, its loops over constraints and
+  arguments included), the pattern's structure, the synonym templates, the
+  skeleton's three blocks, `refines` and `mismatch`, and the views'
+  recursions; where a function is called from outside with its old
+  signature, the fuelled one has an `F` suffix and the old name supplies
+  the fuel. Lean's structural recursion compiles the renderer's block in
+  about a minute. Goldens unchanged. With this, the generic code has
+  equations, and a proof about the extractor is a proof by induction on
+  the fuel.
+- **The model's shape (step 3, first part).** `Layout.Math α` in the shared
+  module is what the `math` view says, in each of its forms: `implication
+  hyps concl`, `definition name args body`, `typed name type`, `formula`
+  (`forall`), `rule` (`rule`), `equations` (`def`); `Layout.mathDoc` and
+  `Layout.mathLayout` set it out as the extractor did, line for line (the
+  `\LeanMath` wrapper, the width at three quarters, `\inferrule`, the
+  aligned rows), and `Views.Math` builds the data and calls the layout;
+  goldens unchanged, once the conclusion was rendered before the hypotheses
+  again (the records keep the order the formulas are read back in). In the
+  model, `Notation.print` is a part's document and `Notation.text` its one
+  line; `Development.math : View → Stmt → Option (Math Part)` replaces the
+  one-formula `formula`, for every view that is neither prose nor rules,
+  with `width`; `AcceptsAll`'s third clause is over the parts of
+  `math`; the anatomy has `printDoc`, `math` and `width`, and
+  `Anatomy.Sound` two clauses more, discharged by `Development.sound` as
+  the prose ones are. `Anatomy.Math v r S` says the body is the math layout
+  of the parts the view says and each part's formula reads back as its
+  part: no parser undoes the layout (the splicer reads no math block
+  apart), so the theorem is about the layout of these parts, not a
+  decomposition of the text; `math_true`, `document_pollack_math` and the
+  summary's `ReadsAs` follow. `lint/axioms`: 1,008 theorems on the standard
+  axioms. Still to do in this step: `Part` as a term in its scope
+  (`Array Binder × Expr`, the shape of the bundle's formula records), which
+  `ofEnv` needs in step 4.
+- **Gather, then print (step 4, first part).** The views are written in
+  the model's shape: `Views.Part` is a term over the binders the view had
+  opened when it found it (name, binder info, type over the earlier ones),
+  with the renderings a metavariable convention gives its variables, by
+  position, and whether it is a `case`'s pattern; `partOf` abstracts the
+  renderer's scope into one, `withPart` opens it again and `printPart`
+  renders it. `proseParts`, `mathParts`, `ruleParts` and `equationParts`
+  gather; the views print with the layouts' monadic maps (`Prose.mapM`,
+  `Math.mapM`, `Rule.mapM`, in the order the parts are listed) and then set
+  out as before. `Layout.Prose α β`: a definition shown in prose is what the
+  math view says of it (`β`, a `Math` of parts; its one line of text,
+  `Layout.mathText`, once printed), where the model had one formula and the
+  extractor a composite the model did not describe. The witness of *there
+  is x such that* is a part, read back, where it was the variable's name
+  alone: the model always read it back, and the extractor now does. The
+  goldens change in those two ways and in the order of the math view's
+  records.
+- **The pure host, and isolation (step 4, second part).** The replay's
+  host is pure, `ReaderT Env (ExceptT String (StateM State))`, and running
+  it a function (`Replay.run : Env → State → ReplayM α → Except String α ×
+  State`); the `EIO` host with reference cells is gone, and `imprimatur
+  replay` runs over the pure one (uktax: 61 views, 0 differ). Its state is
+  a world (locals, fresh names, the holes' types, the table) and logs (the
+  rules used, the problems, the atoms and the binders opened as slots, the
+  formula records, the index's events, the questions missing, the
+  failures). The adequacy theorem needs a part's printing to be a function
+  of the part, which a run in whatever state the view reached is not, so
+  the host has one operation more: `isolated x` runs `x` in the record's
+  own world (no locals, the bundle's table; `Env.world₀`) from empty logs,
+  restores the world and appends `x`'s logs to the earlier ones. `printPart`
+  and the gatherers (`proseParts`, `mathParts`, `ruleParts`, the math
+  view's parts) run isolated; in Lean's host `isolated x = x`. What
+  `isolated` returns and logs is, by its definition, `Replay.run env
+  (initial env) x` up to the logs' concatenation, which is the lemma the
+  model's `ofEnv` and `ofRules` rest on: `(parts).mapM printPart` from any
+  state is `parts.map (print env)` with the problems concatenated, by
+  induction on the parts.
+- **`ofEnv`, `ofRules`, adequacy (step 4, third part).** In `model/`,
+  `Model.Record` is the record and the renderer's context; `eval R x` runs
+  a computation of the renderer over the pure host from the record's own
+  world, a function. `Development.ofEnv M R width` has Lean's constants as
+  statements, the extractor's `Part`, `gather := eval (proseParts c)`,
+  `math v c := eval (mathPartsWith c opts)`, `ctors := eval (rulesParts …)`
+  when every item is a rule, and the metadata (`Meta`: kind, statement,
+  trust, hashes) as parameters; `Notation.ofRules R V` is a validator `V`
+  (a parameter still) with `print := eval (printPart p)`. `Model.Adequacy`
+  proves the extractor adequate to them: `Returns env x b` says `x` answers
+  `b` from every state it answers from; it is closed under `pure`, `bind`,
+  `map`, `if` and the layouts' monadic maps (`Math`, `Prose` with its
+  statement, groups, hypotheses and conclusion, `Rule`, `Item`), and an
+  isolated computation returns what it answers from the record's own world
+  (`returns_isolated`, from `isolated`'s definition on the monad's
+  representation). Hence `printPart` returns `print`, each gatherer returns
+  the model's parts, and `mathViewWith`, `proseView` and `rulesView`
+  return the layouts of the model's parts printed by the model's notation;
+  `math_adequate`, `prose_adequate` and `rules_adequate` conclude that
+  when the extractor's view answers `t`, `(ofEnv M R width).render
+  (ofRules R V) v c = some [.gen t]`. 107 theorems on the standard axioms
+  (`lint/axioms` runs on `model/` too). The hypotheses name what the model
+  does not yet cover: a `math` view with `names=full` (a second notation),
+  a `prose` view with `items=list` or `unfold` (the model's prose has no
+  options), a `rules` figure naming a non-constructor, groups and displays
+  (the model's statements are declarations), and the context: the extractor
+  builds one per view (`ctx.view`, the variant, the grammar when
+  validating), where the model has one record. Still to do in this step:
+  `problems v S = #[] → AcceptsAll S` (the validator as `ofRules`'s `V`),
+  and the top-level statement over the export's dispatch (`renderView`).
+- **What the replay shows, and does not.** That the bundle's covered
+  views are a function of the development's constants, the rules and the
+  recorded judgements, by running the same generic code at a host that
+  knows nothing else. It does not show that the judgements are right
+  (the audit does, for the final ones), nor anything of the views it does
+  not cover.
+
 ## Where things stand
 
 From an inventory of `extract/Imprimatur/` (10,409 lines, 2026-12-09),

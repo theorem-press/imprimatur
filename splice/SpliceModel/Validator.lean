@@ -118,22 +118,39 @@ structure Development where
   sig : Stmt → Hash
   /-- a part of a statement: a subterm a view shows as a formula -/
   Part : Type
-  /-- what the prose view says of a statement: its parts, in their places -/
-  gather : Stmt → Option (Layout.Prose Part)
+  /-- what the prose view says of a statement: its parts, in their places;
+  of a definition, what the math view says -/
+  gather : Stmt → Option (Layout.Prose Part (Layout.Math Part))
   /-- what the rules view says of an inductive predicate: its constructors,
   as rules -/
   ctors : Stmt → Option (List (Layout.Rule Part))
-  /-- the part a view that shows a statement as one formula (`math`, and
-  the rest) shows it as -/
-  formula : View → Stmt → Option Part
+  /-- what the math view says of a statement, in each of its forms
+  (`Layout.Math`: hypotheses over a conclusion, a definition, `name :
+  type`, one formula, a rule, equations), by the view as the document
+  writes it (`math`, `math|def=`, …); the view the extractor sets as
+  one formula with a layout, and which this model gives every view that is
+  neither prose nor rules -/
+  math : View → Stmt → Option (Layout.Math Part)
+  /-- the width the math view breaks its formulas at -/
+  width : Nat
 
 /-- A notation for the parts of a development, as its authors write it: how
 a part is printed, and, read as a grammar, what the validator knows (the
 sorts, the grammar, and for each part the sort it is read at and the
 reading the renderer expects). -/
 structure Notation (Part : Type) extends Validator Part where
-  /-- a part printed as a formula -/
-  print : Part → List Char
+  /-- a part printed as a formula: a document, which the layouts break -/
+  print : Part → Layout.Doc
+
+/-- A part printed on one line: the text the validator reads back. -/
+def Notation.text {Part : Type} (N : Notation Part) (q : Part) : List Char :=
+  ((N.print q).render 100000).toList
+
+/-- What the notation prints of what the prose view says: each part on one
+line, a definition as the math view's one line (`Anatomy.printProse`). -/
+def Notation.prose {Part : Type} (N : Notation Part) (u : Layout.Prose Part (Layout.Math Part)) :
+    Layout.Prose (List Char) (List Char) :=
+  u.map N.text fun d => mathText (d.map N.print)
 
 namespace Development
 
@@ -142,22 +159,24 @@ variable (L : Development) (N : Notation L.Part)
 /-- A statement rendered in a view, by the notation: in `prose`, the parts
 the view says, each printed, and the sentence set out by the layout; in
 `rules`, the constructors as rules, each formula printed, and the figure
-set out by the layout; in any other view, the one part it shows, printed. -/
+set out by the layout; in any other view, what the math view says, each
+part printed as a document, and the formula set out by the math layout at
+the development's width. -/
 def render (v : View) (S : L.Stmt) : Option Body :=
   match v with
-  | "prose" => (L.gather S).map fun u => [.gen (proseLayout (u.map N.print))]
-  | "rules" => (L.ctors S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map N.print))))]
-  | _ => (L.formula v S).map fun q => [.gen (String.ofList (N.print q))]
+  | "prose" => (L.gather S).map fun u => [.gen (proseLayout (N.prose u))]
+  | "rules" => (L.ctors S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map N.text))))]
+  | _ => (L.math v S).map fun u => [.gen (mathLayout (u.map N.print) L.width)]
 
 theorem render_prose (S : L.Stmt) :
-    L.render N "prose" S = (L.gather S).map fun u => [.gen (proseLayout (u.map N.print))] := rfl
+    L.render N "prose" S = (L.gather S).map fun u => [.gen (proseLayout (N.prose u))] := rfl
 
 theorem render_rules (S : L.Stmt) :
     L.render N "rules" S =
-      (L.ctors S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map N.print))))] := rfl
+      (L.ctors S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map N.text))))] := rfl
 
-theorem render_other {v : View} (hv : v ≠ "prose") (hw : v ≠ "rules") (S : L.Stmt) :
-    L.render N v S = (L.formula v S).map fun q => [.gen (String.ofList (N.print q))] := by
+theorem render_math {v : View} (hv : v ≠ "prose") (hw : v ≠ "rules") (S : L.Stmt) :
+    L.render N v S = (L.math v S).map fun u => [.gen (mathLayout (u.map N.print) L.width)] := by
   unfold render
   split <;> simp_all
 
@@ -167,10 +186,10 @@ each rule of the rules view is plain and each of its formulas is accepted;
 and the one formula of each other view is accepted. This is what the
 extractor checks of a statement before it writes its renderings. -/
 def AcceptsAll (S : L.Stmt) : Prop :=
-  (∀ u, L.gather S = some u → (u.map N.print).Plain ∧ ∀ q ∈ u.parts, N.toValidator.Accepts (N.print q) q) ∧
+  (∀ u, L.gather S = some u → (N.prose u).Plain ∧ ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q) ∧
   (∀ qs, L.ctors S = some qs →
-    ∀ q ∈ qs, (q.map N.print).Plain ∧ ∀ p ∈ q.parts, N.toValidator.Accepts (N.print p) p) ∧
-  (∀ v q, L.formula v S = some q → N.toValidator.Accepts (N.print q) q)
+    ∀ q ∈ qs, (q.map N.text).Plain ∧ ∀ p ∈ q.parts, N.toValidator.Accepts (N.text p) p) ∧
+  (∀ v u, L.math v S = some u → ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q)
 
 /-- The world the development presents in the notation: what the
 development states and proves, rendered by the notation, where a rendering
@@ -184,7 +203,8 @@ def world : World :=
 by the notation, and read as a part when every reading in the grammar is
 the expected one. -/
 def anatomy : Anatomy (L.world N) :=
-  { Part := L.Part, ReadsPart := N.toValidator.ReadsPart, print := N.print, gather := L.gather, ctors := L.ctors }
+  { Part := L.Part, ReadsPart := N.toValidator.ReadsPart, print := N.text, printDoc := N.print,
+    gather := L.gather, ctors := L.ctors, math := L.math, width := L.width }
 
 /-- **The anatomy is sound.** The world prints as the anatomy says by
 definition, and what the validator accepts is plain and reads back formula
@@ -203,6 +223,11 @@ theorem sound : (L.anatomy N).Sound where
     obtain ⟨ps, hps, hp⟩ := List.mem_flatten.mp hp
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hps
     exact N.toValidator.accepts_readsPart (((hR : L.AcceptsAll N _).2.1 qs hqs q hq).2 p hp)
+  math := fun v S r hv hw hr => by
+    obtain ⟨u, hu, rfl⟩ := Option.map_eq_some_iff.mp ((L.render_math N hv hw S).symm.trans hr)
+    exact ⟨u, hu, rfl⟩
+  mathFormulas := fun v _ _ _ _ _ hR u hu q hq =>
+    N.toValidator.accepts_readsPart ((hR : L.AcceptsAll N _).2.2 v u hu q hq)
 
 section
 variable {b : Bundle} {d : Doc}
@@ -226,22 +251,16 @@ theorem document_pollack_rules (hb : b.True (L.world N) id) (hc : check b d = []
       (L.world N).render "rules" S = some r ∧ (L.anatomy N).Rules r S :=
   rules_true (L.sound N) hb hc hp
 
-/-- **Pollack-consistency of a document, formulas.** The same of a block of
-any other view, which shows its statement as one formula: the formula
-reads, in the notation's grammar, only as the part it was printed from. -/
-theorem document_pollack_formula (hb : b.True (L.world N) id) (hc : check b d = []) {k : Key} {v : View}
+/-- **Pollack-consistency of a document, math.** The same of a block of any
+other view, which shows its statement as the math view does: the block is
+the math layout of the parts the view says, each printed, and each part's
+formula reads, in the notation's grammar, only as the part it was printed
+from. -/
+theorem document_pollack_math (hb : b.True (L.world N) id) (hc : check b d = []) {k : Key} {v : View}
     {r : Body} (hv : v ≠ "prose") (hw : v ≠ "rules") (hp : Piece.block k v r ∈ d) :
     ∃ S, (L.world N).stmt k = some S ∧ (L.world N).trusted k = true ∧ (L.world N).render v S = some r ∧
-      ∀ q, L.formula v S = some q → N.toValidator.ReadsPart (Body.text r).toList q := by
-  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun S r' h => by
-    obtain ⟨q, -, rfl⟩ := Option.map_eq_some_iff.mp ((L.render_other N hv hw S).symm.trans h)
-    rfl
-  refine ⟨S, hS, ht, hr, fun q hq => ?_⟩
-  obtain ⟨q', hq', rfl⟩ := Option.map_eq_some_iff.mp ((L.render_other N hv hw S).symm.trans hr)
-  rw [hq] at hq'
-  cases hq'
-  rw [Body.text_gen, String.toList_ofList]
-  exact N.toValidator.accepts_readsPart ((hR : L.AcceptsAll N S).2.2 v q hq)
+      (L.anatomy N).Math v r S :=
+  math_true (L.sound N) hb hc hv hw hp
 
 end
 

@@ -185,7 +185,7 @@ unsafe def codec (env : Environment) : IO (Array (String × Bool)) := runMeta en
     let (f, _) ← (do
         let scope ← Record.scope
         let t ← Record.term e
-        pure (scope, t) : Record.InternM _).run {}
+        pure (scope, t) : Record.InternM MetaM _).run {}
     let (scope, t) := f
     let memo ← IO.mkRef {}
     let back ← Audit.withScope { terms := ← Record.table } memo scope.toList fun c => do

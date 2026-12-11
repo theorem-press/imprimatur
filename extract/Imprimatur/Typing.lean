@@ -28,7 +28,7 @@ open Lean Imprimatur.Gather
 applied reduced, a constant `delta` admits unfolded at its arguments, a
 projection of a constructor's application reduced to the field. `none`
 when the fuel runs out: the caller asks Lean. -/
-partial def whnf (env : Env) (delta : Name → Bool) (e : Expr) (fuel : Nat := 64) : Option Expr :=
+def whnf (env : Env) (delta : Name → Bool) (e : Expr) (fuel : Nat := 64) : Option Expr :=
   match fuel with
   | 0 => none
   | fuel + 1 =>
@@ -80,7 +80,10 @@ variable's binder type; a free variable's, from the view's local context; a
 domain's and body's sorts give; a literal's; a projection's as its field's
 type at the structure's arguments. `none` for a metavariable, or where the
 reading would need more than the fuel allows. -/
-partial def typeOf (env : Env) (ctx : Array Expr) (e : Expr) : Option Expr :=
+def typeOf (env : Env) (ctx : Array Expr) (e : Expr) (fuel : Nat := Gather.maxFuel) : Option Expr :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
   match e with
   | .bvar i => (ctx[ctx.size - 1 - i]?).map (·.liftLooseBVars 0 (i + 1))
   | .fvar f => env.fvarType? f
@@ -88,7 +91,7 @@ partial def typeOf (env : Env) (ctx : Array Expr) (e : Expr) : Option Expr :=
   | .sort l => some (.sort (.succ l))
   | .const c us => (env.find? c).map fun ci => ci.type.instantiateLevelParams ci.levelParams us
   | .app .. => do
-    let mut ty ← typeOf env ctx e.getAppFn
+    let mut ty ← typeOf env ctx e.getAppFn fuel
     for a in e.getAppArgs do
       let ty' ← whnfR env ty
       match ty' with
@@ -96,20 +99,20 @@ partial def typeOf (env : Env) (ctx : Array Expr) (e : Expr) : Option Expr :=
       | _ => none
     return ty
   | .lam x t b bi => do
-    let bt ← typeOf env (ctx.push t) b
+    let bt ← typeOf env (ctx.push t) b fuel
     return .forallE x t bt bi
   | .forallE _ t b _ => do
-    let st ← typeOf env ctx t >>= whnfR env
-    let sb ← typeOf env (ctx.push t) b >>= whnfR env
+    let st ← typeOf env ctx t fuel >>= whnfR env
+    let sb ← typeOf env (ctx.push t) b fuel >>= whnfR env
     match st, sb with
     | .sort u, .sort v => some (.sort (mkLevelIMax' u v))
     | _, _ => none
-  | .letE _ _ v b _ => typeOf env ctx (b.instantiate1 v)
+  | .letE _ _ v b _ => typeOf env ctx (b.instantiate1 v) fuel
   | .lit (.natVal _) => some (mkConst ``Nat)
   | .lit (.strVal _) => some (mkConst ``String)
-  | .mdata _ e => typeOf env ctx e
+  | .mdata _ e => typeOf env ctx e fuel
   | .proj s i x => do
-    let xt ← typeOf env ctx x >>= whnfR env
+    let xt ← typeOf env ctx x fuel >>= whnfR env
     let .const s' us := xt.getAppFn | none
     guard (s' == s)
     let f ← (env.fields s)[i]?
@@ -143,28 +146,31 @@ included; `?m` for a metavariable, `'x` for a free variable; `*` when
 unknown. `none` where the reading cannot decide what the elaborator would,
 so the caller asks it: a type's unfolding that outruns the fuel, an
 argument whose type the term does not carry. -/
-partial def sortKey (env : Env) (ctx : Array Expr) (t : Expr) : Option String := do
+def sortKey (env : Env) (ctx : Array Expr) (t : Expr) (fuel : Nat := Gather.maxFuel) : Option String :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 => do
   let t ← whnfR env t
   match t with
   | .sort .zero => return "Prop"
   | .sort u => return if u.isNeverZero then "Sort" else "Sort*"
   | .forallE _ d b _ =>
     if b.hasLooseBVars then return "*"
-    let d ← sortKey env ctx d
-    let b ← sortKey env ctx b
+    let d ← sortKey env ctx d fuel
+    let b ← sortKey env ctx b fuel
     return if d == "*" && b == "*" then "*" else s!"({d} → {b})"
   | _ =>
     if t.getAppFn.isConst then
       match functionTypeOf? env t with
       | none => none
-      | some (some f) => return ← sortKey env ctx f
+      | some (some f) => return ← sortKey env ctx f fuel
       | some none => pure ()
     match t.getAppFn with
     | .const n _ =>
       let mut args : Array String := #[]
       for x in t.getAppArgs do
         let xt ← typeOf env ctx x >>= whnfR env
-        if xt.isSort then args := args.push (← sortKey env ctx x)
+        if xt.isSort then args := args.push (← sortKey env ctx x fuel)
       return if args.isEmpty then n.toString else s!"{n}({", ".intercalate args.toList})"
     | .mvar m => return s!"?{m.name}"
     | .fvar f => return s!"'{f.name}"

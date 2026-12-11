@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Imprimatur.Render
 import ImprimaturBundle.Layout
+import Imprimatur.Views.Part
 
 /-!
 # The `rules` view
@@ -106,21 +107,18 @@ def conventionTeX (tex : String) (name : Name) : String :=
 
 /-- One rule, gathered: its label and mark, its premises and its conclusion
 rendered. -/
-partial def gatherRule (c : ConstantInfo) (style : Option RulesStyle) :
-    RenderIn m (Layout.Rule (List Char)) := do
+def ruleParts (c : ConstantInfo) (style : Option RulesStyle) : RenderIn m (Layout.Rule Part) := Host.isolated do
   let (label, key) ← ruleLabel c.name style
   let parts ← Gather.statement (m := RenderIn m) (fun ctx t => do propOracle (← ctxEnv) ctx t) c.type
   go parts parts.binders.toList #[] #[] #[] fun premises concl overrides => do
     withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides }) do
-      let ps ← premises.mapM fun p => do return ((← render p).render 100000).toList
-      let cs := ((← render concl).render 100000).toList
       let mark := (style.bind (·.labelMacro)).map fun m => { name := m.toList, key := key.toList }
-      return { mark, label := label.toList, premises := ps.toList, concl := cs }
+      return { mark, label := label.toList, premises := ← premises.toList.mapM (partOf ·), concl := ← partOf concl }
 where
   /-- Open the binders the gatherer sorted: a premise is an explicit binder
   whose type is a proposition (`Gather.premises`), unless a convention hides
   it; a variable a convention renders gets its rendering. -/
-  go {α : Type} [Nonempty α] (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (premises : Array Expr)
+  go {α : Type} (parts : Gather.Parts) (bs : List Gather.Binder) (xs : Array Expr) (premises : Array Expr)
       (overrides : Array (FVarId × String))
       (k : Array Expr → Expr → Array (FVarId × String) → RenderIn m α) : RenderIn m α := do
     match bs with
@@ -150,21 +148,25 @@ def selectCtors (ctors : Array Name) (incl excl : Array String) : Array Name :=
   ctors.filter fun c =>
     (incl.isEmpty || incl.contains (short c)) && !excl.contains (short c)
 
-/-- What a `rules` figure shows: a rule per constructor, in order, and a
-comment for a name that is no constructor. -/
-def gatherRules (ctors : Array Name) : RenderIn m (List (Layout.Item (List Char))) := do
+/-- What a `rules` figure shows, as parts: a rule per constructor, in
+order, and a comment for a name that is no constructor. -/
+def rulesParts (ctors : Array Name) : RenderIn m (List (Layout.Item Part)) := Host.isolated do
   let env := (← read).env
   let styles := (← read).rulesStyles
-  let mut out : Array (Layout.Item (List Char)) := #[]
+  let mut out : Array (Layout.Item Part) := #[]
   for c in ctors do
     match env.find? c with
     | some ci@(.ctorInfo i) =>
       -- The figure displays the inductive its rules belong to, which the
       -- table of conventions points to (a predicate a convention hides).
       noteShown i.induct
-      out := out.push (.rule (← gatherRule ci (styles.find? (·.induct == i.induct))))
+      out := out.push (.rule (← ruleParts ci (styles.find? (·.induct == i.induct))))
     | _ => out := out.push (.missing c.toString.toList)
   return out.toList
+
+/-- What a `rules` figure shows, each part printed on one line. -/
+def gatherRules (ctors : Array Name) : RenderIn m (List (Layout.Item (List Char))) := do
+  (← rulesParts ctors).mapM (·.mapM printText)
 
 /-- The `rules` view of constructors: what the figure shows, laid out by
 `Imprimatur.Layout.figureLayout`. The parser reads a rule back only when it

@@ -105,36 +105,45 @@ def synonymTemplate (g : Validate.Grammar) (r : NotationRule) : Option Validate.
 /-- A reading matched against a synonym's template reading, whose `?v`
 leaves are holes: what fills each hole, by the hole's name, or nothing
 where they differ. -/
-partial def matchTemplate (t r : Validate.Reading) (acc : List (String × Validate.Reading) := []) :
-    Option (List (String × Validate.Reading)) :=
+def matchTemplate (t r : Validate.Reading) (acc : List (String × Validate.Reading) := [])
+    (fuel : Nat := Gather.maxFuel) : Option (List (String × Validate.Reading)) :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
   match t, r with
   | .node n [], r =>
     if n.startsWith "?" then some ((n, r) :: acc)
     else if r == .node n [] then some acc else none
   | .node n ks, .node n' ks' =>
     if n != n' || ks.length != ks'.length then none
-    else (ks.zip ks').foldlM (init := acc) fun acc (k, k') => matchTemplate k k' acc
+    else (ks.zip ks').foldlM (init := acc) fun acc (k, k') => matchTemplate k k' acc fuel
 
 /-- A reading with each subtree shaped as a synonym's template rewritten to
 the synonym's pattern, children in the order the pattern shows them: `v ∈
 Val` read as `Membership.mem[Val; v]`, where no instance makes that well
 typed, is `IsValue[v]`, which the synonym declares it to mean. -/
-partial def rewriteSynonyms (syns : Array (NotationRule × Validate.Reading)) : Validate.Reading → Validate.Reading
-  | .node n ks => Id.run do
-    let r := Validate.Reading.node n (ks.map (rewriteSynonyms syns))
+def rewriteSynonyms (syns : Array (NotationRule × Validate.Reading)) (rd : Validate.Reading)
+    (fuel : Nat := Gather.maxFuel) : Validate.Reading :=
+  match fuel, rd with
+  | 0, rd => rd
+  | fuel + 1, .node n ks => Id.run do
+    let r := Validate.Reading.node n (ks.map (rewriteSynonyms syns · fuel))
     for (rule, t) in syns do
       if let some bs := matchTemplate t r then
         let kids := (Denote.shownVars rule).toList.filterMap fun v => (bs.find? (·.1 == s!"?{v}")).map (·.2)
         return .node rule.pat.shape kids
     return r
 
+/-- A rule's name in the record of its equation (`Imprimatur.Judgements`):
+its origin, head, pattern, template and variant, which tell it from a rule
+that writes another term the same way. -/
+def ruleKey (r : NotationRule) : String :=
+  s!"{r.origin}|{r.pat.head}|{repr r.pat}|{r.template}|{r.variant.getD ""}"
+
 /-- The key of the caches: the variant and the rules, so that the tests,
 which run several notations in one process, do not share entries. -/
 def cacheKey (rules : Array NotationRule) (variant : Option String) : String :=
   s!"{variant.getD ""}|{rules.size}|{hash (rules.map fun r => (r.template, r.pat.head.toString))}"
-
-/-- The synonym template readings computed so far, by notation variant. -/
-initialize synonymTemplateCache : IO.Ref (Array (String × Array (NotationRule × Validate.Reading))) ← IO.mkRef #[]
 
 /-- The synonym equations computed so far, by notation variant: they are
 closed terms, the same for every view and entry of a run. -/
@@ -168,16 +177,12 @@ def synonymEquations (rules : Array NotationRule) (variant : Option String) (g :
   synonymCache.modify (·.push (key, eqs))
   return eqs
 
-/-- The synonym template readings of the notation in scope, computed once
-per variant (`synonymTemplateCache`). -/
+/-- The synonym template readings of the notation in scope: a pure function
+of the rules, the variant and the grammar. -/
 def synonymTemplates (rules : Array NotationRule) (variant : Option String) (g : Validate.Grammar) :
-    IO (Array (NotationRule × Validate.Reading)) := do
-  let key := cacheKey rules variant
-  if let some (_, ts) := (← synonymTemplateCache.get).find? (·.1 == key) then return ts
-  let ts := rules.filterMap fun r =>
+    Array (NotationRule × Validate.Reading) :=
+  rules.filterMap fun r =>
     if r.synonym && (r.variant.isNone || r.variant == variant) then (synonymTemplate g r).map (r, ·) else none
-  synonymTemplateCache.modify (·.push (key, ts))
-  return ts
 
 
 end Imprimatur.Synonyms

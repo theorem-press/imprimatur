@@ -105,7 +105,7 @@ def keywords : List String :=
 def sorts : List String := ["Type", "Prop", "Sort"]
 
 /-- The names bound anywhere in an expression, and its universe parameters. -/
-partial def boundNames (e : Expr) (acc : Array String := #[]) : Array String :=
+def boundNames (e : Expr) (acc : Array String := #[]) : Array String :=
   match e with
   | .forallE n t b _ | .lam n t b _ =>
     boundNames b (boundNames t (acc.push n.eraseMacroScopes.toString))

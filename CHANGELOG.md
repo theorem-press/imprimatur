@@ -5,6 +5,84 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The model of the extractor (`model/`, not shipped) reads the splicer's
+  model's development and notation off the extractor's own functions run
+  over the pure host (`Model.Record`: `Development.ofEnv`, with the parts a
+  view shows as `proseParts`, `mathPartsWith` and `rulesParts` run from the
+  record's own world, and `Notation.ofRules`, with a part printed as
+  `printPart` run the same way), and proves the extractor adequate to it
+  (`Model.Adequacy`): whatever the `math`, `prose` or `rules` view of a
+  declaration answers, run over the pure host from any state, is the
+  model's rendering of that declaration in that view (`math_adequate`,
+  `prose_adequate`, `rules_adequate`), for a `math` view without
+  `names=full`, a `prose` view without `items=list` or `unfold`, and a
+  `rules` view whose names are all constructors. The proofs rest on the
+  standard axioms (`lint/axioms` now runs on the model too). For this, the
+  rules figure gathers its items before printing (`rulesParts`), the math
+  view's options are read by its gatherer (`mathPartsWith`), and `unfold`
+  is applied inside the gatherers rather than before the view. Nothing
+  rendered changes (docs/verified-extraction.md, phase F, step 4).
+- The host that answers from the record (`Imprimatur.Replay`) is pure:
+  `ReaderT Env (ExceptT String (StateM State))`, with no `IO`, so that
+  running it is a function of the record (`Replay.run`). Its state is a
+  world (the locals, the fresh names, the holes' types, the table) and
+  logs (the rules used, the problems, a formula's atoms, the records, the
+  index's events), and the host has one operation more, `isolated`: a
+  computation run in the record's own world from empty logs, its logs
+  appended after. A part's printing and a view's gathering run isolated,
+  so that in the pure host each is a function of the record and its
+  argument alone; in Lean's host `isolated` is the computation itself. The
+  renderer's cells are typed (`atomsCell`, `openedCell`), slots of the
+  logs in the pure host. `imprimatur replay` runs over this host; nothing
+  rendered changes (docs/verified-extraction.md, phase F, step 4).
+- The `math`, `prose` and `rules` views say what a statement shows as parts
+  first, then print each (`Views.Part`: a term over the binders the view
+  had opened, which printing opens again, with the conventions' renderings
+  of its variables), as the splicer's model has them. Two things the views
+  print change with it: the witness of *there is x such that* in a prose
+  conclusion is a part, read back like the rest (it was the variable's
+  name alone); and a definition shown in prose is what the math view says
+  of it (`Layout.Prose` has the definition's kind as a second type). The
+  math view's hypotheses are read back before its conclusion. The paper's
+  text is unchanged; the bundles' records gain the witnesses and reorder
+  (docs/verified-extraction.md, phase F, step 4).
+- What the `math` view says of a declaration is data of the shared layout
+  module (`Layout.Math`: hypotheses over a conclusion, a definition's
+  arguments and body, `name : type`, one formula, a rule, equations), set
+  out by `Layout.mathLayout`; the extractor's view builds the data and
+  calls the layout, as the prose and rules views do. The splicer's model
+  gives every view but prose and rules this shape (`Development.math`, the
+  notation printing a part as a document, `Anatomy.Math`), and
+  `document_pollack_math` says of such a block that it is the math layout
+  of the parts the view says and that each part's formula reads back as
+  the part (docs/verified-extraction.md, phase F, step 3). Nothing rendered
+  changes.
+- Every function on the formula path is total: the renderer and its
+  mutual block, `normalise`, the telescopes, the readings (`Gather`,
+  `Typing`), the pattern matcher, the pattern's structure, the synonym
+  templates, the skeleton and its refinement, and the views' recursions
+  take fuel (`Gather.maxFuel`, a million steps, more than any term spends),
+  with structural recursion on it, in place of `partial`. The public names
+  keep their signatures; the fuelled functions carry an `F` suffix where a
+  wrapper supplies the fuel. Nothing rendered changes
+  (docs/verified-extraction.md, phase F, step 2).
+- `imprimatur replay`: the extractor exports the document's bundle with
+  every judgement Lean answered recorded (`imprimatur-export
+  --judgements`), then renders every entry's views again over a host that
+  answers only from that record (`Imprimatur.Replay`, `imprimatur-export
+  --replay`), with the development's constants and the notation rules as
+  the export had them, and requires each view's text, its verdicts and its
+  formula records to come out the same. The views that are Lean's text or
+  the document's index, and a project's custom views, are not replayed. On
+  the uktax example 61 views are rendered again and none differ: the
+  bundle is a function of the development, the rules and the recorded
+  judgements, the running form of the adequacy phase F proves
+  (docs/verified-extraction.md, decision 5).
+- Whether an argument is a proof, which the renderer asks of every argument
+  it writes, is read off the term (`Render.proofOracle`: the argument's
+  type by `Typing.typeOf`, a proposition by `Gather.isProp?`), with Lean's
+  judgement as the fallback; `IMPRIMATUR_GATHER_DEBUG=1` counts the reads
+  under `proof` (docs/verified-extraction.md, phase F).
 - The modules the extractor and the splicer share are one Lake package,
   `bundle/` (`imprimatur-bundle`: the bundle's type, the views' layouts and
   the reader's grammar), which both shipped packages require by path in

@@ -34,6 +34,7 @@ jobs:
           path: |
             ~/.elan/toolchains
             testkit/.lake
+            bundle/.lake
             splice/.lake
             splice/test/.lake
           key: splice-${{ hashFiles('splice/lean-toolchain', '**/lakefile.toml') }}-${{ github.sha }}
@@ -61,6 +62,7 @@ jobs:
         with:
           path: |
             ~/.elan/toolchains
+            bundle/.lake
             extract/.lake
             extract/test/.lake
           key: extract-${{ matrix.toolchain }}-${{ hashFiles('**/lakefile.toml') }}-${{ github.sha }}
@@ -73,6 +75,30 @@ jobs:
           name: bundles-${{ matrix.toolchain }}
           path: extract/test/out/**/*.bundle.json
           if-no-files-found: ignore
+
+  # The model of the extractor and its adequacy theorems (docs/verified-extraction.md,
+  # phase F), over both shipped packages, with the axioms check.
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan/toolchains
+            bundle/.lake
+            extract/.lake
+            splice/.lake
+            model/.lake
+          key: model-${{ hashFiles('model/lean-toolchain', '**/lakefile.toml') }}-${{ github.sha }}
+          restore-keys: model-${{ hashFiles('model/lean-toolchain', '**/lakefile.toml') }}-
+      - name: Extractor model and its axioms
+        run: scripts/test-all.sh --only model
 
   cross-toolchain:
     needs: extract

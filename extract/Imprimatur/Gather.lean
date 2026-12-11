@@ -109,13 +109,21 @@ def stripForalls (t : Expr) : Nat → Option Expr
     | .mdata _ e => stripForalls e (n + 1)
     | _ => none
 
+/-- The fuel the readings and the renderer run with: each step of a reading
+that is not structural on the term (a `let` read through, a binder opened)
+spends one, and a term's reading takes a step per subterm at most. Every
+function on the formula path is total over its fuel
+(docs/verified-extraction.md, phase F), and this is more than any term a
+development states will spend. -/
+def maxFuel : Nat := 1000000
+
 /-- Whether a term whose type is `ty` is a proposition: `ty` is a `Sort`,
 and the sort is `Prop`; a `∀`, a literal, a variable (a type a binder
 gives, which no unfolding makes a `Sort`), or a term headed by an inductive
 type, a constructor, an axiom or an opaque constant is no `Sort`, so the
 term is no proposition; a term headed by a definition, a recursor, a
 projection or a redex may unfold to a `Sort`, and is undecided. -/
-partial def propOfType (env : Env) : Expr → Option Bool
+def propOfType (env : Env) : Expr → Option Bool
   | .sort l => some (isPropSort l)
   | .forallE .. => some false
   | .mdata _ e => propOfType env e
@@ -134,12 +142,15 @@ partial def propOfType (env : Env) : Expr → Option Bool
 /-- Whether the type `t` is a proposition, decided from its syntax, in a
 context of binder types (outermost first) that its loose variables refer
 to; `none` where only unfolding would tell (see the module docs). -/
-partial def isProp? (env : Env) (ctx : Array Expr) (t : Expr) : Option Bool :=
+def isProp? (env : Env) (ctx : Array Expr) (t : Expr) (fuel : Nat := maxFuel) : Option Bool :=
+  match fuel with
+  | 0 => none
+  | fuel + 1 =>
   match t with
-  | .mdata _ e => isProp? env ctx e
+  | .mdata _ e => isProp? env ctx e fuel
   | .sort _ => some false
-  | .forallE _ d b _ => isProp? env (ctx.push d) b
-  | .letE _ _ v b _ => isProp? env ctx (b.instantiate1 v)
+  | .forallE _ d b _ => isProp? env (ctx.push d) b fuel
+  | .letE _ _ v b _ => isProp? env ctx (b.instantiate1 v) fuel
   | .lam .. | .lit _ => some false
   | .mvar m => (env.mvarType? m).bind (propOfType env)
   | _ =>
@@ -162,7 +173,7 @@ partial def isProp? (env : Env) (ctx : Array Expr) (t : Expr) : Option Bool :=
 /-- The sort a type ends in, when its binders end in a `Sort` without
 unfolding: an inductive type's type, to tell a predicate (`Prop`) from a
 type. -/
-partial def conclusionSort? : Expr → Option Level
+def conclusionSort? : Expr → Option Level
   | .sort l => some l
   | .forallE _ _ b _ => conclusionSort? b
   | .mdata _ e => conclusionSort? e
@@ -172,21 +183,25 @@ partial def conclusionSort? : Expr → Option Level
 conclusion, lets read through. `prop ctx t` says whether the type `t`,
 over the binder types `ctx`, is a proposition: `isProp?` with an oracle for
 what it leaves undecided. -/
-partial def statement {m : Type → Type} [Monad m] (prop : Array Expr → Expr → m Bool) (type : Expr)
-    (acc : Array Binder := #[]) : m Parts := do
+def statement {m : Type → Type} [Monad m] (prop : Array Expr → Expr → m Bool) (type : Expr)
+    (acc : Array Binder := #[]) (fuel : Nat := maxFuel) : m Parts :=
+  match fuel with
+  | 0 => pure { binders := acc, concl := type }
+  | fuel + 1 => do
   match type with
   | .forallE n t b bi =>
     let role ← if bi.isInstImplicit then pure .inst
       else if ← prop (acc.map (·.type)) t then pure .hyp else pure .var
-    statement prop b (acc.push { name := n, type := t, bi, role })
+    statement prop b (acc.push { name := n, type := t, bi, role }) fuel
   | e =>
     match unLet? e with
-    | some e' => statement prop e' acc
+    | some e' => statement prop e' acc fuel
     | none => return { binders := acc, concl := e }
 
 /-- The conjuncts of `a ∧ (b ∧ c)`. -/
-partial def conjuncts (e : Expr) : Array Expr :=
-  if e.isAppOfArity ``And 2 then #[e.appFn!.appArg!] ++ conjuncts e.appArg! else #[e]
+def conjuncts : Expr → Array Expr
+  | .app (.app (.const ``And _) a) b => #[a] ++ conjuncts b
+  | e => #[e]
 
 /-- One step of a conclusion's shape, as the prose view says it. -/
 inductive ConclStep where
@@ -205,13 +220,16 @@ over a proof the body does not mention is `p ∧ q`; `∃ x, p` is *there is*;
 a conjunction is its conjuncts; `↔` is *if and only if*; anything else a
 formula. `prop ctx t` as for `statement`, `ctx` the binder types in
 scope. -/
-partial def conclStep {m : Type → Type} [Monad m] (prop : Array Expr → Expr → m Bool) (ctx : Array Expr)
-    (e : Expr) : m ConclStep := do
-  if let some e' := unLet? e then return ← conclStep prop ctx e'
+def conclStep {m : Type → Type} [Monad m] (prop : Array Expr → Expr → m Bool) (ctx : Array Expr)
+    (e : Expr) (fuel : Nat := maxFuel) : m ConclStep :=
+  match fuel with
+  | 0 => pure (.formula e)
+  | fuel + 1 => do
+  if let some e' := unLet? e then return ← conclStep prop ctx e' fuel
   if e.isAppOfArity ``Exists 2 then
     if let .lam n t b bi := e.appArg! then
       if (← prop ctx t) && !b.hasLooseBVar 0 then
-        return ← conclStep prop ctx (mkApp2 (mkConst ``And) t (b.lowerLooseBVars 1 1))
+        return ← conclStep prop ctx (mkApp2 (mkConst ``And) t (b.lowerLooseBVars 1 1)) fuel
       return .exists_ n t bi b
   let cs := conjuncts e
   if cs.size > 1 then return .conjuncts cs

@@ -116,7 +116,8 @@ with the table of terms recorded for the audit (`Imprimatur.Record`). -/
 def renderBundle (entries : Array (String × Entry (Image TeX) Verdict)) (project? : Option String) :
     IO String := do
   return Bundle.render {
-    producer := producer project?, entries := entries.qsort (·.1 < ·.1), terms := ← Record.table }
+    producer := producer project?, entries := entries.qsort (·.1 < ·.1), terms := ← Record.table,
+    judgements := ← Judgements.take }
 
 /-- Render every requested entry from `env`, except `@challenge` keys. -/
 def exportBundle (env : Environment) (root : System.FilePath) (s : Settings)

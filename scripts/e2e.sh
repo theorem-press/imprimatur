@@ -169,6 +169,14 @@ for dir in examples/*/; do
   else
     echo "  FAIL: audit"; sed 's/^/    /' "$work/audit.txt" | tail -20; status=1
   fi
+  # The replay (docs/verified-extraction.md, phase F): the bundle exported
+  # with the judgements recorded, rendered again over a host that answers
+  # only from the record, must come out the same, for every example.
+  if (cd "$work" && "$IMPRIMATUR" replay > replay.txt 2>&1); then
+    tail -1 "$work/replay.txt" | sed 's/^/  /'
+  else
+    echo "  FAIL: replay"; sed 's/^/    /' "$work/replay.txt" | tail -20; status=1
+  fi
   # The validation log of the steps (`--log`): every line a formula with a
   # verdict; the semantics example validates formulas, so some say so.
   if [ -f "$work/.imprimatur/validation.jsonl" ] && grep -qv '"verdict":"' "$work/.imprimatur/validation.jsonl"; then
