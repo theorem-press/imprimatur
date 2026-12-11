@@ -906,9 +906,28 @@ above, with what it found:
   constructor's own, under `include` and `exclude`); `prose_adequate`,
   `rules_adequate`, `prose_accepts` and `rules_accepts` hold for every
   prose and rules view, where they excluded `items=list`, `unfold` and the
-  selection. Nothing rendered or reported changes. Still to do: the
-  per-view context (the variant, and `names=full`), groups and displays,
-  and the document-level statement.
+  selection. Nothing rendered or reported changes.
+- **The notation is the view's (step 5, second part).** A view names a
+  variant of the rules, and `names=full` prints with no namespace stripped,
+  so the notation a block is printed and read in is the view's: the
+  development's world takes `N : View → Notation` and prints and validates
+  a view with `N v`; the anatomy is a family too (`Development.anatomy N
+  v`, `Anatomy.Sound (A : View → Anatomy W)`), and `document_pollack*`,
+  `ReadsAs` and `Pollack` read a block in the anatomy at its view. In
+  `model/`, the record holds the base context, and `Record.view R v` is the
+  record in the view's context as `ReplayRun.runView` builds it (`viewCtx`:
+  the variant and view, the problems cell, no atoms, the notation grammar
+  at the variant, the variant's synonyms as the record answers and their
+  templates, and nothing stripped for `names=full`); `Notation.ofRules R V
+  v` prints in `R.view v`, `Validator.ofRules R v` is the record's validator
+  there, and `ofEnv` gathers each view in its context. The adequacy and
+  acceptance theorems are stated at the view's context, so `names=full` is
+  no longer apart: the math view's change of context for it is the identity
+  on the view's (`viewCtx_full`, by `Ctx.strip_eta`), and the hypotheses
+  that the context has the problems cell and no atoms are discharged by
+  definition. 354 theorems on the standard axioms in `model/`. Still to do:
+  groups and displays, the extractor's two gaps (`Readable`), and the
+  document-level statement.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

@@ -1784,7 +1784,10 @@ extractor's two inputs
   it writes, `Layout.Prose.plain` and `Rule.plain`, and reports a failure
   as not validated). A view is dispatched on its parsed base, as the
   extractor dispatches it (`parseViewSpec`): `prose|items=list` is a prose
-  view. So the anatomy is sound with no hypothesis (`Development.sound`),
+  view; and the notation is the view's (`N : View → Notation`), since a
+  view names a variant of the rules and `names=full` strips no namespace.
+  So the anatomy, one per view, is sound with no hypothesis
+  (`Development.sound`),
   and each formula of a block that checks clean, in a prose, rules or math
   view, reads only as the part it was printed from (`document_pollack`,
   `document_pollack_rules`, `document_pollack_math`; of a block in any

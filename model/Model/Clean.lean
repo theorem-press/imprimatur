@@ -540,7 +540,7 @@ theorem accepts_of_clean (R : Record) (q : Part) (hp : R.ctx.problems = some pro
     {d : Layout.Doc} {r : Read} (h : eval R (printRead q) = .ok (d, some r))
     (hc : (logs R (printRead q)).problems.isEmpty = true) (hts : (Validate.tokenize r.tex).isEmpty = false)
     (hal : r.alike = false) :
-    (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q :=
+    (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q :=
   let ⟨hn, hd⟩ := decided_of_clean R q hp ha h hc hts
   accepts_of_decide R q h hd hn hal
 

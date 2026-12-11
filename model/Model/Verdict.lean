@@ -359,6 +359,10 @@ def Validator.ofRecord (R : Record) : SpliceModel.Validator Part :=
     typed := fun q rd => (readOf R q).any fun r => r.judged.any fun j => j.reading == rd && j.typed,
     denotes := fun q rd => (readOf R q).any fun r => r.judged.any fun j => j.reading == rd && j.agrees }
 
+/-- The validator the record gives at each view: the record's, in the
+view's context. -/
+def Validator.ofRules (R : Record) : View → SpliceModel.Validator Part := fun v => Validator.ofRecord (R.view v)
+
 /-- **The decision is sound.** When `decide` finds no problem with what was
 read and answers `done`, and no two free variables print alike, exactly one
 reading is judged well typed, the parser raised no flag, and that reading
@@ -454,12 +458,12 @@ denotes the part, and the parser raised no flag. -/
 theorem accepts_of_decide (R : Record) (q : Part) {d : Layout.Doc} {r : Read}
     (h : eval R (printRead q) = .ok (d, some r))
     (hd : (Render.decide r).verdict = .done) (hp : (Render.decide r).problem = none) (ha : r.alike = false) :
-    (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q := by
+    (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q := by
   obtain ⟨htex, hrb, -⟩ := printRead_inv R q h
   obtain ⟨rd, h1, h2, h3⟩ := decide_accepts r hd hp ha
   have hro : readOf R q = some r := by unfold readOf; rw [h]
-  have htext : (Notation.ofRules R (Validator.ofRecord R)).text q = (d.render 100000).toList := by
-    simp only [SpliceModel.Notation.text, Notation.ofRules, print_eq R q h]
+  have htext : (Notation.ofRecord R (Validator.ofRecord R)).text q = (d.render 100000).toList := by
+    simp only [SpliceModel.Notation.text, Notation.ofRecord, print_eq R q h]
   rw [htext]
   unfold SpliceModel.Validator.Accepts SpliceModel.Validator.tokens
   rw [String.ofList_toList, ← htex]
@@ -508,8 +512,8 @@ theorem unprunedGrammar_eq_extend (R : Record) (q : Part) (qs : Array Validate.P
 /-- **A formula the record's validator accepts reads back as its part in
 the notation's grammar with the atoms.** -/
 theorem readsPart_unpruned (R : Record) (q : Part) (hpr : Prunable (baseProds R.ctx))
-    (h : (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q) :
-    (Validator.unpruned R).ReadsPart ((Notation.ofRules R (Validator.ofRecord R)).text q) q := by
+    (h : (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q) :
+    (Validator.unpruned R).ReadsPart ((Notation.ofRecord R (Validator.ofRecord R)).text q) q := by
   cases hro : readOf R q with
   | none =>
     exfalso
@@ -527,15 +531,15 @@ theorem readsPart_unpruned (R : Record) (q : Part) (hpr : Prunable (baseProds R.
       · cases hro
     obtain ⟨d, he⟩ := hev
     obtain ⟨htex, -, hg⟩ := printRead_inv R q he
-    have htext : (Notation.ofRules R (Validator.ofRecord R)).text q = (d.render 100000).toList := by
-      simp only [SpliceModel.Notation.text, Notation.ofRules, print_eq R q he]
-    have htoks : SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q) =
+    have htext : (Notation.ofRecord R (Validator.ofRecord R)).text q = (d.render 100000).toList := by
+      simp only [SpliceModel.Notation.text, Notation.ofRecord, print_eq R q he]
+    have htoks : SpliceModel.Validator.tokens ((Notation.ofRecord R (Validator.ofRecord R)).text q) =
         Validate.tokenize r.tex := by
       rw [htext]
       unfold SpliceModel.Validator.tokens
       rw [String.ofList_toList, ← htex]
     have hg' : (Validator.ofRecord R).grammar q = Validate.formulaGrammar (baseProds R.ctx) (Render.leaves r.atoms)
-        (SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q)) := by
+        (SpliceModel.Validator.tokens ((Notation.ofRecord R (Validator.ofRecord R)).text q)) := by
       rw [htoks]
       simp only [Validator.ofRecord, hro, Option.map_some, Option.getD_some]
       exact hg
@@ -548,9 +552,9 @@ theorem readsPart_unpruned (R : Record) (q : Part) (hpr : Prunable (baseProds R.
     · obtain ⟨s, pr, hs⟩ := (hpr p hp).2 hc
       exact present_of_hole hs
     · have hexp' : SpliceModel.Exp (Validator.ofRecord R).A (unprunedGrammar R q)
-          (SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q))
+          (SpliceModel.Validator.tokens ((Notation.ofRecord R (Validator.ofRecord R)).text q))
           ((Validator.ofRecord R).sort q) 0 none (unprunedGrammar R q).chain0 0
-          (SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q)).size rd σ := hexp
+          (SpliceModel.Validator.tokens ((Notation.ofRecord R (Validator.ofRecord R)).text q)).size rd σ := hexp
       rw [hu] at hexp'
       exact hexp'
 
@@ -612,8 +616,15 @@ notation grammar of its rules, as the replay's does. -/
 theorem readsPart_unpruned_of_ctx (R : Record) (q : Part)
     (hc : R.ctx.grammar = none ∨ R.ctx.grammar = some (Validate.notationGrammar R.ctx.rules R.ctx.variant
       R.ctx.callVars R.ctx.subscriptVars R.ctx.casesMatch R.ctx.listLiterals))
-    (h : (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q) :
-    (Validator.unpruned R).ReadsPart ((Notation.ofRules R (Validator.ofRecord R)).text q) q :=
+    (h : (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q) :
+    (Validator.unpruned R).ReadsPart ((Notation.ofRecord R (Validator.ofRecord R)).text q) q :=
   readsPart_unpruned R q (prunable_baseProds R.ctx hc) h
+
+/-- `readsPart_unpruned` at a view: the view's context validates in the
+notation grammar of its rules at the view's variant, by construction. -/
+theorem readsPart_unpruned_view (R : Record) (v : View) (q : Part)
+    (h : (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q) :
+    (Validator.unpruned (R.view v)).ReadsPart ((Notation.ofRules R (Validator.ofRules R) v).text q) q :=
+  readsPart_unpruned_of_ctx (R.view v) q (Or.inr rfl) h
 
 end Imprimatur.Model

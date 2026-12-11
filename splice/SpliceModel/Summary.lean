@@ -55,7 +55,7 @@ theorem build_settles {b : Bundle} (hb : WF b) (d : Doc) :
 
 namespace Development
 
-variable (L : Development) (N : Notation L.Part)
+variable (L : Development) (N : View → Notation L.Part)
 
 open Classical in
 /-- What the validator reports of a statement in a view: nothing when it
@@ -80,25 +80,25 @@ view (`grammar`, `clauses`, a custom view) nothing is said here, beyond
 what Theorem 1 says of every block. -/
 def ReadsAs (v : View) (r : Body) (k : Key) : Prop :=
   match (parseViewSpec v).base with
-  | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N).Prose v r S
-  | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N).Rules v r S
-  | "math" => ∀ S, L.stmt k = some S → (L.anatomy N).Math v r S
+  | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S
+  | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S
+  | "math" => ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S
   | _ => True
 
 theorem readsAs_prose {v : View} (hv : (parseViewSpec v).base = "prose") (r : Body) (k : Key) :
-    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N).Prose v r S := by
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S := by
   unfold ReadsAs
   rw [hv]
   rfl
 
 theorem readsAs_rules {v : View} (hv : (parseViewSpec v).base = "rules") (r : Body) (k : Key) :
-    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N).Rules v r S := by
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S := by
   unfold ReadsAs
   rw [hv]
   rfl
 
 theorem readsAs_math {v : View} (hv : (parseViewSpec v).base = "math") (r : Body) (k : Key) :
-    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N).Math v r S := by
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S := by
   unfold ReadsAs
   rw [hv]
   rfl

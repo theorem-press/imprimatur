@@ -46,16 +46,45 @@ def eval {α : Type} (R : Record) (x : RenderIn ReplayM α) : Except String α :
 def logs {α : Type} (R : Record) (x : RenderIn ReplayM α) : Replay.Logs :=
   (Replay.run R.env (Replay.initial R.env) (x.run R.ctx)).2.logs
 
+/-- The renderer's context for a view, as `ReplayRun.runView` builds it
+from the base context the record holds: the view's variant and name, the
+problems cell, the notation grammar at the variant, the variant's synonyms
+as the record answers them and their templates, no atoms; and, for a view
+with `names=full`, no namespace stripped (as `Views.mathViewWith` sets it
+for its run, which is then the identity on this context). -/
+def viewCtx (R : Record) (v : View) : Render.Ctx ReplayM :=
+  let spec := parseViewSpec v
+  let c := R.ctx
+  let g := Validate.notationGrammar c.rules spec.variant c.callVars c.subscriptVars c.casesMatch c.listLiterals
+  { c with variant := spec.variant, view := v, problems := some problemsCell, atoms := none, grammar := some g,
+           synonyms := ((Replay.run R.env (Replay.initial R.env) (synonyms c.rules spec.variant)).1).toOption.getD #[],
+           synonymTemplates := Synonyms.synonymTemplates c.rules spec.variant g,
+           strip := if spec.opts.any (· == ("names", "full")) then #[] else c.strip }
+
+/-- The record at a view: the same judgements, in the view's context. -/
+def Record.view (R : Record) (v : View) : Record := { R with ctx := viewCtx R v }
+
+theorem view_env (R : Record) (v : View) : (R.view v).env = R.env := rfl
+
+theorem view_problems (R : Record) (v : View) : (R.view v).ctx.problems = some problemsCell := rfl
+
+theorem view_atoms (R : Record) (v : View) : (R.view v).ctx.atoms = none := rfl
+
 /-- A part printed, as a function of the record; the empty document when
 the printing fails (the view then fails, and the model has no rendering
 to be true of). -/
 def print (R : Record) (p : Part) : Layout.Doc :=
   (eval R (printPart p)).toOption.getD default
 
-/-- The notation the record gives: the validator as the notation module
-states it, and each part printed by the renderer. -/
-def Notation.ofRules (R : Record) (V : SpliceModel.Validator Part) : SpliceModel.Notation Part :=
+/-- The notation a record gives: the validator as the notation module
+states it, and each part printed by the renderer in the record's context. -/
+def Notation.ofRecord (R : Record) (V : SpliceModel.Validator Part) : SpliceModel.Notation Part :=
   { V with print := print R }
+
+/-- The notation the record gives at each view: the validator at the view,
+and each part printed by the renderer in the view's context. -/
+def Notation.ofRules (R : Record) (V : View → SpliceModel.Validator Part) : View → SpliceModel.Notation Part :=
+  fun v => Notation.ofRecord (R.view v) (V v)
 
 /-- What the development says of its keys beyond their statements: what a
 key names and states, whether its proof is trusted, and the hashes
@@ -103,15 +132,15 @@ def rulesCtors (v : View) : ConstantInfo → Option (Array Name)
 
 /-- The development the record gives: the statements are Lean's constants,
 and what each view says of one is the extractor's gatherer run over the
-record, under the view's options. The views outside the model's anatomy
-(`grammar`, `clauses`, a custom view) are not yet modelled: `other` renders
-nothing. -/
+record in the view's context, under the view's options. The views outside
+the model's anatomy (`grammar`, `clauses`, a custom view) are not yet
+modelled: `other` renders nothing. -/
 def Development.ofEnv (M : Meta) (R : Record) (width : Nat) : SpliceModel.Development :=
   { Stmt := ConstantInfo, kind := M.kind, stmt := M.stmt, trusted := M.trusted, hash := M.hash, sig := M.sig,
     Part := Part,
-    gather := fun v c => (eval R (proseOf v c)).toOption,
-    ctors := fun v c => (rulesCtors v c).bind fun cs => (eval R (rulesParts cs)).toOption.bind rulesOf,
-    math := fun v c => (eval R (mathOf v c)).toOption,
+    gather := fun v c => (eval (R.view v) (proseOf v c)).toOption,
+    ctors := fun v c => (rulesCtors v c).bind fun cs => (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf,
+    math := fun v c => (eval (R.view v) (mathOf v c)).toOption,
     width,
     other := fun _ _ => none }
 

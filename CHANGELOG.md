@@ -21,6 +21,17 @@ All notable changes to imprimatur are recorded here. Versions follow
   `items=list` and `unfold` and selects a rules view's constructors as
   `ReplayRun.renderView` does (`rulesCtors`), so `prose_adequate`,
   `rules_adequate`, `prose_accepts` and `rules_accepts` hold for every
+  prose and rules view, where they excluded the options. The notation is
+  the view's: a view names a variant of the rules and may print with no
+  namespace stripped (`names=full`), so the development's world takes a
+  notation per view (`N : View → Notation`), the anatomy is per view
+  (`Anatomy.Sound` of a family), and in `model/` the record at a view
+  (`Record.view`, `viewCtx`) is the record in the context
+  `ReplayRun.renderView` builds for the view, in which `Notation.ofRules R
+  V v` prints, `Validator.ofRules R v` reads, and `ofEnv` gathers; the
+  adequacy and acceptance theorems hold at that context, `names=full` no
+  longer apart. Nothing rendered or reported changes
+  (docs/verified-extraction.md, phase F, step 5).
   prose and rules view, where they excluded the options. Nothing rendered
   or reported changes (docs/verified-extraction.md, phase F, step 5).
 - Reading a formula back, a coercion rule whose pattern has fixed parts is

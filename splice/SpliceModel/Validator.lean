@@ -13,8 +13,9 @@ What the extractor reads is two things, written by different hands: the
 its authors write to say how a part of a statement is printed and read. The
 world the paper is true or false of is a function of the two
 (`Development.world`): a rendering reads back as a statement in a view
-when the validator accepts everything the notation prints of it in that
-view (`AcceptsView`): each formula returns readings of which exactly one is
+when the validator accepts everything the notation at the view (a variant
+of the rules, with the view's options) prints of it in that view
+(`AcceptsView`): each formula returns readings of which exactly one is
 well typed, with no flag set, and that one denotes the part it was printed
 from (`Denote`: its term, up to what the notation leaves implicit, is the
 part's), and the sentence or figure is plain, so that the parser undoes its
@@ -166,9 +167,11 @@ def Notation.prose {Part : Type} (N : Notation Part) (u : Layout.Prose Part (Lay
 
 namespace Development
 
-variable (L : Development) (N : Notation L.Part)
+variable (L : Development) (N : View → Notation L.Part)
 
-/-- A statement rendered in a view, by the notation, the view dispatched
+/-- A statement rendered in a view, by the notation at the view (a view
+names a variant of the rules, and its options may change the printing:
+`names=full` strips no namespace), the view dispatched
 on its base as the extractor dispatches it (`parseViewSpec`): in a `prose`
 view, the parts the view says, each printed, and the sentence set out by
 the layout; in a `rules` view, the constructors as rules, each formula
@@ -178,26 +181,26 @@ math layout at the development's width; in any other view, what the
 development's `other` says. -/
 def render (v : View) (S : L.Stmt) : Option Body :=
   match (parseViewSpec v).base with
-  | "prose" => (L.gather v S).map fun u => [.gen (proseLayout (N.prose u))]
-  | "rules" => (L.ctors v S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map N.text))))]
-  | "math" => (L.math v S).map fun u => [.gen (mathLayout (u.map N.print) L.width)]
+  | "prose" => (L.gather v S).map fun u => [.gen (proseLayout ((N v).prose u))]
+  | "rules" => (L.ctors v S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map (N v).text))))]
+  | "math" => (L.math v S).map fun u => [.gen (mathLayout (u.map (N v).print) L.width)]
   | _ => L.other v S
 
 theorem render_prose {v : View} (hv : (parseViewSpec v).base = "prose") (S : L.Stmt) :
-    L.render N v S = (L.gather v S).map fun u => [.gen (proseLayout (N.prose u))] := by
+    L.render N v S = (L.gather v S).map fun u => [.gen (proseLayout ((N v).prose u))] := by
   unfold render
   rw [hv]
   rfl
 
 theorem render_rules {v : View} (hv : (parseViewSpec v).base = "rules") (S : L.Stmt) :
     L.render N v S =
-      (L.ctors v S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map N.text))))] := by
+      (L.ctors v S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map (N v).text))))] := by
   unfold render
   rw [hv]
   rfl
 
 theorem render_math {v : View} (hv : (parseViewSpec v).base = "math") (S : L.Stmt) :
-    L.render N v S = (L.math v S).map fun u => [.gen (mathLayout (u.map N.print) L.width)] := by
+    L.render N v S = (L.math v S).map fun u => [.gen (mathLayout (u.map (N v).print) L.width)] := by
   unfold render
   rw [hv]
   rfl
@@ -215,28 +218,30 @@ nothing is asked. This is what the extractor checks of a statement in a
 view before it writes the rendering. -/
 def AcceptsView (v : View) (S : L.Stmt) : Prop :=
   match (parseViewSpec v).base with
-  | "prose" => ∀ u, L.gather v S = some u → (N.prose u).Plain ∧ ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q
+  | "prose" => ∀ u, L.gather v S = some u →
+      ((N v).prose u).Plain ∧ ∀ q ∈ u.parts, (N v).toValidator.Accepts ((N v).text q) q
   | "rules" => ∀ qs, L.ctors v S = some qs →
-      ∀ q ∈ qs, (q.map N.text).Plain ∧ ∀ p ∈ q.parts, N.toValidator.Accepts (N.text p) p
-  | "math" => ∀ u, L.math v S = some u → ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q
+      ∀ q ∈ qs, (q.map (N v).text).Plain ∧ ∀ p ∈ q.parts, (N v).toValidator.Accepts ((N v).text p) p
+  | "math" => ∀ u, L.math v S = some u → ∀ q ∈ u.parts, (N v).toValidator.Accepts ((N v).text q) q
   | _ => True
 
 theorem acceptsView_prose {v : View} (hv : (parseViewSpec v).base = "prose") (S : L.Stmt) :
     L.AcceptsView N v S =
-      ∀ u, L.gather v S = some u → (N.prose u).Plain ∧ ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q := by
+      ∀ u, L.gather v S = some u →
+        ((N v).prose u).Plain ∧ ∀ q ∈ u.parts, (N v).toValidator.Accepts ((N v).text q) q := by
   unfold AcceptsView
   rw [hv]
   rfl
 
 theorem acceptsView_rules {v : View} (hv : (parseViewSpec v).base = "rules") (S : L.Stmt) :
     L.AcceptsView N v S = ∀ qs, L.ctors v S = some qs →
-      ∀ q ∈ qs, (q.map N.text).Plain ∧ ∀ p ∈ q.parts, N.toValidator.Accepts (N.text p) p := by
+      ∀ q ∈ qs, (q.map (N v).text).Plain ∧ ∀ p ∈ q.parts, (N v).toValidator.Accepts ((N v).text p) p := by
   unfold AcceptsView
   rw [hv]
   rfl
 
 theorem acceptsView_math {v : View} (hv : (parseViewSpec v).base = "math") (S : L.Stmt) :
-    L.AcceptsView N v S = ∀ u, L.math v S = some u → ∀ q ∈ u.parts, N.toValidator.Accepts (N.text q) q := by
+    L.AcceptsView N v S = ∀ u, L.math v S = some u → ∀ q ∈ u.parts, (N v).toValidator.Accepts ((N v).text q) q := by
   unfold AcceptsView
   rw [hv]
   rfl
@@ -254,17 +259,17 @@ def world : World :=
   { Stmt := L.Stmt, kind := L.kind, stmt := L.stmt, trusted := L.trusted, hash := L.hash, sig := L.sig,
     render := L.render N, Reads := fun v _ S => L.AcceptsView N v S }
 
-/-- The anatomy of the world's statements: the development's parts, printed
-by the notation, and read as a part when every reading in the grammar is
-the expected one. -/
-def anatomy : Anatomy (L.world N) :=
-  { Part := L.Part, ReadsPart := N.toValidator.ReadsPart, print := N.text, printDoc := N.print,
+/-- The anatomy of the world's statements at a view: the development's
+parts, printed by the notation at the view, and read as a part when every
+reading in the view's grammar is the expected one. -/
+def anatomy (v : View) : Anatomy (L.world N) :=
+  { Part := L.Part, ReadsPart := (N v).toValidator.ReadsPart, print := (N v).text, printDoc := (N v).print,
     gather := L.gather, ctors := L.ctors, math := L.math, width := L.width }
 
 /-- **The anatomy is sound.** The world prints as the anatomy says by
 definition, and what the validator accepts is plain and reads back formula
 by formula: nothing is assumed. -/
-theorem sound : (L.anatomy N).Sound where
+theorem sound : Anatomy.Sound (L.anatomy N) where
   plain := fun v S _ hv _ hR u hu => by
     have hR := (L.acceptsView_prose N hv S).mp hR
     exact (hR u hu).1
@@ -273,7 +278,7 @@ theorem sound : (L.anatomy N).Sound where
     exact ⟨u, hu, rfl⟩
   formulas := fun v S _ hv _ hR u hu q hq => by
     have hR := (L.acceptsView_prose N hv S).mp hR
-    exact N.toValidator.accepts_readsPart ((hR u hu).2 q hq)
+    exact (N v).toValidator.accepts_readsPart ((hR u hu).2 q hq)
   rulesPlain := fun v S _ hv _ hR qs hqs q hq => by
     have hR := (L.acceptsView_rules N hv S).mp hR
     exact (hR qs hqs q hq).1
@@ -284,13 +289,13 @@ theorem sound : (L.anatomy N).Sound where
     have hR := (L.acceptsView_rules N hv S).mp hR
     obtain ⟨ps, hps, hp⟩ := List.mem_flatten.mp hp
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hps
-    exact N.toValidator.accepts_readsPart ((hR qs hqs q hq).2 p hp)
+    exact (N v).toValidator.accepts_readsPart ((hR qs hqs q hq).2 p hp)
   math := fun v S r hv hr => by
     obtain ⟨u, hu, rfl⟩ := Option.map_eq_some_iff.mp ((L.render_math N hv S).symm.trans hr)
     exact ⟨u, hu, rfl⟩
   mathFormulas := fun v S _ hv _ hR u hu q hq => by
     have hR := (L.acceptsView_math N hv S).mp hR
-    exact N.toValidator.accepts_readsPart (hR u hu q hq)
+    exact (N v).toValidator.accepts_readsPart (hR u hu q hq)
 
 section
 variable {b : Bundle} {d : Doc}
@@ -303,7 +308,7 @@ grammar, only as the reading expected of its part. -/
 theorem document_pollack (hb : b.True (L.world N) id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
     (hv : (parseViewSpec v).base = "prose") (hp : Piece.block k v r ∈ d) :
     ∃ S, (L.world N).stmt k = some S ∧ (L.world N).trusted k = true ∧
-      (L.world N).render v S = some r ∧ (L.anatomy N).Prose v r S :=
+      (L.world N).render v S = some r ∧ (L.anatomy N v).Prose v r S :=
   prose_true (L.sound N) hb hc hv hp
 
 /-- **Pollack-consistency of a document, rules.** The same of a rules
@@ -311,7 +316,7 @@ block: each rule's formulas read only as the constructor's parts. -/
 theorem document_pollack_rules (hb : b.True (L.world N) id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
     (hv : (parseViewSpec v).base = "rules") (hp : Piece.block k v r ∈ d) :
     ∃ S, (L.world N).stmt k = some S ∧ (L.world N).trusted k = true ∧
-      (L.world N).render v S = some r ∧ (L.anatomy N).Rules v r S :=
+      (L.world N).render v S = some r ∧ (L.anatomy N v).Rules v r S :=
   rules_true (L.sound N) hb hc hv hp
 
 /-- **Pollack-consistency of a document, math.** The same of a block of a
@@ -321,7 +326,7 @@ the part it was printed from. -/
 theorem document_pollack_math (hb : b.True (L.world N) id) (hc : check b d = []) {k : Key} {v : View}
     {r : Body} (hv : (parseViewSpec v).base = "math") (hp : Piece.block k v r ∈ d) :
     ∃ S, (L.world N).stmt k = some S ∧ (L.world N).trusted k = true ∧ (L.world N).render v S = some r ∧
-      (L.anatomy N).Math v r S :=
+      (L.anatomy N v).Math v r S :=
   math_true (L.sound N) hb hc hv hp
 
 end
