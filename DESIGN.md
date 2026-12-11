@@ -1759,7 +1759,12 @@ less the proof that the extractor's bundle is the model's.
   typed and which denote the part are Lean's judgement of the denotation,
   and the model's parameters, as the sorts are; the grammar a part's
   formula is read in is the notation's productions with the part's atoms,
-  a grammar of the part. The extractor's validation is sound for this
+  a grammar of the part; the extractor keeps of the notation only the
+  productions whose tokens all occur in the formula
+  (`Validate.formulaGrammar`), and a formula accepted in that grammar reads
+  back as its part in the notation's grammar with the atoms too
+  (`SpliceModel.GrammarPruning`, `Validator.accepts_readsPart_unpruned`).
+  The extractor's validation is sound for this
   validator read off its record (`model/`, `accepts_of_decide`): what it
   read back is data (`Render.Read`), its verdict a pure function of it
   (`Render.decide`), and a part whose verdict names no problem is

@@ -6,6 +6,7 @@ import SpliceModel.Formulas
 import SpliceModel.ReadBack
 import SpliceModel.ReadBackSound
 import SpliceModel.Pruning
+import SpliceModel.GrammarPruning
 import SpliceModel.ReadBackComplete
 import SpliceModel.ReadBackChains
 import SpliceModel.Sorts

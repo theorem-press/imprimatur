@@ -3,6 +3,7 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Model.Adequacy
+import SpliceModel.GrammarPruning
 
 /-!
 # The verdict: a formula the extractor validates, the model's validator accepts
@@ -175,28 +176,46 @@ theorem satisfies_withLocal {α : Type} (env : Env) (n : Name) (bi : BinderInfo)
 
 /-! ## What a reading records of its run -/
 
+/-- The notation's productions in a context: those of the grammar it
+validates in (`Entry.validatingCtx` and `ReplayRun.runView` set it to the
+notation grammar of the rules in scope), or of that grammar. -/
+def baseProds (c : Ctx ReplayM) : Array Validate.Prod :=
+  (c.grammar.getD (Validate.notationGrammar c.rules c.variant c.callVars c.subscriptVars c.casesMatch
+    c.listLiterals)).prods.map (·.1)
+
 /-- What `readFormula` records holds of the text it read: the text is the
-document's, and the readings and flags are the shared parser's, on the
-text's tokens, in the formula's grammar, at its sort. -/
-def ReadInv (d : Layout.Doc) (r : Read) : Prop :=
+document's; the readings and flags are the shared parser's, on the text's
+tokens, in the formula's grammar, at its sort; and the formula's grammar is
+the notation's productions pruned to the text's tokens, with the atoms
+(`Validate.formulaGrammar`). -/
+def ReadInv (c : Ctx ReplayM) (d : Layout.Doc) (r : Read) : Prop :=
   r.tex = d.render 100000 ∧
-    (r.rs, r.flags) = Validate.readBackWith Validate.algebra r.g (Validate.tokenize r.tex) r.sort
+    (r.rs, r.flags) = Validate.readBackWith Validate.algebra r.g (Validate.tokenize r.tex) r.sort ∧
+    r.g = Validate.formulaGrammar (baseProds c) (Render.leaves r.atoms) (Validate.tokenize r.tex)
+
+/-- The invariant depends on the context only through the notation's
+productions. -/
+theorem ReadInv.congr {c c' : Ctx ReplayM} (h : baseProds c' = baseProds c) {d : Layout.Doc} {r : Read}
+    (hr : ReadInv c' d r) : ReadInv c d r := by
+  unfold ReadInv at hr ⊢
+  rw [h] at hr
+  exact hr
 
 theorem readFormula_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc) (atoms : Array Atom) (retry : Bool) :
-    Satisfies env ((readFormula e d atoms retry).run c) fun p => ReadInv d p.1 := by
+    Satisfies env ((readFormula e d atoms retry).run c) fun p => ReadInv c d p.1 := by
   unfold readFormula
   simp only [ReaderT.run_bind, run_read, pure_bind]
   refine satisfies_bind env (satisfies_true env _) fun t0 _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun h₀ _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun sort _ => ?_
   rcases hs : Validate.readBackSteps _ (Validate.tokenize (d.render 100000)) sort with ⟨rs, flags, steps⟩
-  have hinv : ReadInv d
+  have hinv : ReadInv c d
       { tex := d.render 100000, atoms := atoms, sort := sort,
         g := Validate.formulaGrammar ((c.grammar.getD (Validate.notationGrammar c.rules c.variant c.callVars
           c.subscriptVars c.casesMatch c.listLiterals)).prods.map fun x => x.1) (Render.leaves atoms)
           (Validate.tokenize (d.render 100000)),
         rs := rs, flags := flags, judged := #[], timedOut := false, alike := false, retry } := by
-    refine ⟨rfl, ?_⟩
+    refine ⟨rfl, ?_, rfl⟩
     simp only [Validate.readBackSteps, Validate.readBackWith] at hs ⊢
     simp only [Prod.mk.injEq] at hs
     rw [← hs.1, ← hs.2.1]
@@ -215,7 +234,7 @@ theorem readFormula_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc
 
 theorem validate_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
     (problems : Cell ReplayM (Array String)) (renderMs : Nat) (retry : Bool) :
-    Satisfies env ((validate e d atoms problems renderMs retry).run c) fun p => ReadInv d p.2 := by
+    Satisfies env ((validate e d atoms problems renderMs retry).run c) fun p => ReadInv c d p.2 := by
   unfold validate
   simp only [ReaderT.run_bind, run_renderIn_framed]
   refine satisfies_bind env (satisfies_framed env (readFormula_inv env c e d atoms retry)) fun ⟨rd, f⟩ hrd => ?_
@@ -224,9 +243,9 @@ theorem validate_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc) (
 theorem levels_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell ReplayM (Array String))
     (renderAt : Nat → RenderIn ReplayM (Layout.Doc × Array Atom)) (first : Layout.Doc × Array Atom × Nat) :
     ∀ (left level : Nat) (d : Layout.Doc) (atoms : Array Atom) (renderMs : Nat) (v : Render.Verdict)
-      (r : Read) (best : Option (Layout.Doc × Array Atom × Nat)), ReadInv d r →
+      (r : Read) (best : Option (Layout.Doc × Array Atom × Nat)), ReadInv c d r →
       Satisfies env ((checked.levels e problems renderAt first left level d atoms renderMs v r best).run c)
-        fun p => ReadInv p.1 p.2
+        fun p => ReadInv c p.1 p.2
   | 0, level, d, atoms, renderMs, v, r, best, hr => by
     unfold checked.levels
     refine satisfies_run_ite env _ _ (satisfies_pure env hr) ?_
@@ -243,11 +262,11 @@ theorem levels_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell Rep
     refine satisfies_run_ite env _ _ (levels_inv env c e problems renderAt first left _ d atoms renderMs v r _ hr) ?_
     simp only [ReaderT.run_bind, run_withReader]
     refine satisfies_bind env (validate_inv env _ e d' atoms' problems _ true) fun ⟨v', r'⟩ hr' => ?_
-    exact levels_inv env c e problems renderAt first left _ d' atoms' _ v' r' _ hr'
+    exact levels_inv env c e problems renderAt first left _ d' atoms' _ v' r' _ (ReadInv.congr rfl hr')
 
 theorem checked_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell ReplayM (Array String))
     (renderAt : Nat → RenderIn ReplayM (Layout.Doc × Array Atom)) :
-    Satisfies env ((checked e problems renderAt).run c) fun p => ReadInv p.1 p.2 := by
+    Satisfies env ((checked e problems renderAt).run c) fun p => ReadInv c p.1 p.2 := by
   unfold checked
   simp only [ReaderT.run_bind, run_read, pure_bind]
   refine satisfies_bind env (satisfies_true env _) fun t0 _ => ?_
@@ -257,7 +276,7 @@ theorem checked_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell Re
   exact levels_inv env c e problems renderAt _ _ _ d₀ atoms₀ _ v r none hr
 
 theorem renderTop_inv (env : Env) (c : Ctx ReplayM) (e : Expr) :
-    Satisfies env ((renderTop e).run c) fun p => ∀ r, p.2 = some r → ReadInv p.1 r := by
+    Satisfies env ((renderTop e).run c) fun p => ∀ r, p.2 = some r → ReadInv c p.1 r := by
   unfold renderTop
   simp only [ReaderT.run_bind, run_read, pure_bind]
   cases hp : c.problems with
@@ -274,42 +293,47 @@ theorem renderTop_inv (env : Env) (c : Ctx ReplayM) (e : Expr) :
       refine satisfies_bind env (checked_inv env c e problems _) fun ⟨d, r⟩ hr => ?_
       exact satisfies_pure env fun r' h => by cases h; exact hr
 
-theorem withBinder_inv {α : Type} (env : Env) (c : Ctx ReplayM) (n : Name) (bi : BinderInfo) (t : Expr)
-    {k : Expr → RenderIn ReplayM α} {P : α → Prop} (hk : ∀ x c', Satisfies env ((k x).run c') P) :
+/-- Opening a binder keeps the notation's productions of the context. -/
+theorem withBinder_inv {α : Type} (env : Env) (c₀ c : Ctx ReplayM) (hc : baseProds c = baseProds c₀) (n : Name)
+    (bi : BinderInfo) (t : Expr) {k : Expr → RenderIn ReplayM α} {P : α → Prop}
+    (hk : ∀ x c', baseProds c' = baseProds c₀ → Satisfies env ((k x).run c') P) :
     Satisfies env ((withBinder n bi t k).run c) P := by
   show Satisfies env (Replay.withLocal n bi t fun x => (k x).run { c with scope := c.scope.push (x.fvarId!, n, t) }) P
-  exact satisfies_withLocal env n bi t fun x => hk x _
+  exact satisfies_withLocal env n bi t fun x => hk x _ hc
 
-theorem withPart_go_inv {α : Type} (env : Env) (p : Part) {k : Expr → RenderIn ReplayM α} {P : α → Prop}
-    (hk : ∀ x c', Satisfies env ((k x).run c') P) :
-    ∀ (n : Nat) (i : Nat) (xs : Array Expr) (c : Ctx ReplayM), p.scope.size - i ≤ n →
+theorem withPart_go_inv {α : Type} (env : Env) (c₀ : Ctx ReplayM) (p : Part) {k : Expr → RenderIn ReplayM α}
+    {P : α → Prop} (hk : ∀ x c', baseProds c' = baseProds c₀ → Satisfies env ((k x).run c') P) :
+    ∀ (n : Nat) (i : Nat) (xs : Array Expr) (c : Ctx ReplayM), baseProds c = baseProds c₀ → p.scope.size - i ≤ n →
       Satisfies env ((withPart.go p k i xs).run c) P := by
   intro n
   induction n with
   | zero =>
-    intro i xs c hn
+    intro i xs c hc hn
     rw [withPart.go]
     have : ¬ i < p.scope.size := by omega
     simp only [this, ↓reduceDIte, run_withReader]
-    exact hk _ _
+    exact hk _ _ hc
   | succ n ih =>
-    intro i xs c hn
+    intro i xs c hc hn
     rw [withPart.go]
     split
-    · exact withBinder_inv env c _ _ _ fun x c' => ih (i + 1) (xs.push x) c' (by omega)
+    · exact withBinder_inv env c₀ c hc _ _ _ fun x c' hc' => ih (i + 1) (xs.push x) c' hc' (by omega)
     · simp only [run_withReader]
-      exact hk _ _
+      exact hk _ _ hc
 
+/-- Opening a part's scope keeps the notation's productions of the context. -/
 theorem withPart_inv {α : Type} (env : Env) (c : Ctx ReplayM) (p : Part) {k : Expr → RenderIn ReplayM α} {P : α → Prop}
-    (hk : ∀ x c', Satisfies env ((k x).run c') P) : Satisfies env ((withPart p k).run c) P :=
-  withPart_go_inv env p hk _ 0 #[] c (Nat.le_refl _)
+    (hk : ∀ x c', baseProds c' = baseProds c → Satisfies env ((k x).run c') P) : Satisfies env ((withPart p k).run c) P :=
+  withPart_go_inv env c p hk _ 0 #[] c rfl (Nat.le_refl _)
 
-/-- What a part's printing records of its text holds of it. -/
+/-- What a part's printing records of its text holds of it, for the
+record's context. -/
 theorem printRead_inv (R : Record) (q : Part) {d : Layout.Doc} {r : Read}
-    (h : eval R (printRead q) = .ok (d, some r)) : ReadInv d r := by
+    (h : eval R (printRead q) = .ok (d, some r)) : ReadInv R.ctx d r := by
   unfold eval printRead at h
   rw [run_renderIn_isolated] at h
-  have hs := satisfies_isolated R.env (withPart_inv R.env R.ctx q fun x c' => renderTop_inv R.env c' x)
+  have hs := satisfies_isolated R.env (withPart_inv R.env R.ctx q fun x c' hc' =>
+    (renderTop_inv R.env c' x).mono fun p hp r hr => ReadInv.congr hc' (hp r hr))
   rcases hr : Replay.run R.env (initial R.env) (Replay.isolated ((withPart q renderTop).run R.ctx)) with ⟨res, s'⟩
   rw [hr] at h
   simp only at h
@@ -431,7 +455,7 @@ theorem accepts_of_decide (R : Record) (q : Part) {d : Layout.Doc} {r : Read}
     (h : eval R (printRead q) = .ok (d, some r))
     (hd : (Render.decide r).verdict = .done) (hp : (Render.decide r).problem = none) (ha : r.alike = false) :
     (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q := by
-  obtain ⟨htex, hrb⟩ := printRead_inv R q h
+  obtain ⟨htex, hrb, -⟩ := printRead_inv R q h
   obtain ⟨rd, h1, h2, h3⟩ := decide_accepts r hd hp ha
   have hro : readOf R q = some r := by unfold readOf; rw [h]
   have htext : (Notation.ofRules R (Validator.ofRecord R)).text q = (d.render 100000).toList := by
@@ -442,5 +466,154 @@ theorem accepts_of_decide (R : Record) (q : Part) {d : Layout.Doc} {r : Read}
   simp only [Validator.ofRecord, hro, Option.map_some, Option.getD_some, Option.any_some]
   rw [← hrb]
   exact ⟨rd, h1, h2, h3⟩
+
+/-! ## The notation's grammar with the atoms
+
+The record's validator reads a part's formula in the formula's grammar
+(`Validate.formulaGrammar`): the notation's productions whose tokens all
+occur in it, and its atoms. `SpliceModel.GrammarPruning` shows a reading in
+the notation's grammar with the atoms is one in the formula's, so a formula
+the record's validator accepts reads back as its part in the unpruned
+grammar (`readsPart_unpruned`), for a notation whose productions are
+`Prunable`. -/
+
+/-- What the pruning asks of the notation's productions: none names a
+variable (the atoms do), and a coercion is one hole, as `Validate.ofRule`
+makes them (`coercion` is set exactly when the symbols are one hole). -/
+def Prunable (ps : Array Validate.Prod) : Prop :=
+  ∀ p ∈ ps, p.isVar = false ∧ (p.coercion = true → ∃ s pr, p.syms = [.hole s pr])
+
+theorem present_of_hole {ts : Array String} {p : Validate.Prod} {s : String} {pr : Nat}
+    (h : p.syms = [.hole s pr]) : Validate.present ts p = true := by
+  simp [Validate.present, h]
+
+/-- The grammar of a part's formula, unpruned: the notation's productions
+and the part's atoms. -/
+def unprunedGrammar (R : Record) (q : Part) : Validate.Grammar :=
+  Validate.Grammar.of (baseProds R.ctx ++ Render.leaves (((readOf R q).map (·.atoms)).getD #[]))
+
+/-- The record's validator, reading in the unpruned grammar. -/
+def Validator.unpruned (R : Record) : SpliceModel.Validator Part :=
+  { Validator.ofRecord R with grammar := unprunedGrammar R }
+
+/-- The unpruned grammar is the context's notation grammar extended with
+the atoms, when the context validates in a grammar of productions (as
+`notationGrammar` is). -/
+theorem unprunedGrammar_eq_extend (R : Record) (q : Part) (qs : Array Validate.Prod)
+    (h : R.ctx.grammar = some (Validate.Grammar.of qs)) :
+    unprunedGrammar R q = (Validate.Grammar.of qs).extend (Render.leaves (((readOf R q).map (·.atoms)).getD #[])) := by
+  unfold unprunedGrammar baseProds
+  rw [h, Option.getD_some, SpliceModel.of_prods_fst, SpliceModel.of_append]
+
+/-- **A formula the record's validator accepts reads back as its part in
+the notation's grammar with the atoms.** -/
+theorem readsPart_unpruned (R : Record) (q : Part) (hpr : Prunable (baseProds R.ctx))
+    (h : (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q) :
+    (Validator.unpruned R).ReadsPart ((Notation.ofRules R (Validator.ofRecord R)).text q) q := by
+  cases hro : readOf R q with
+  | none =>
+    exfalso
+    obtain ⟨rd, h1, -, -⟩ := h
+    have hf : ∀ l : List Validate.Reading, l.filter (fun _ => false) = [] := fun l => by
+      induction l <;> simp [*]
+    simp [Validator.ofRecord, hro, hf] at h1
+  | some r =>
+    have hev : ∃ d, eval R (printRead q) = .ok (d, some r) := by
+      unfold readOf at hro
+      split at hro
+      · rename_i d r' he
+        cases hro
+        exact ⟨d, he⟩
+      · cases hro
+    obtain ⟨d, he⟩ := hev
+    obtain ⟨htex, -, hg⟩ := printRead_inv R q he
+    have htext : (Notation.ofRules R (Validator.ofRecord R)).text q = (d.render 100000).toList := by
+      simp only [SpliceModel.Notation.text, Notation.ofRules, print_eq R q he]
+    have htoks : SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q) =
+        Validate.tokenize r.tex := by
+      rw [htext]
+      unfold SpliceModel.Validator.tokens
+      rw [String.ofList_toList, ← htex]
+    have hg' : (Validator.ofRecord R).grammar q = Validate.formulaGrammar (baseProds R.ctx) (Render.leaves r.atoms)
+        (SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q)) := by
+      rw [htoks]
+      simp only [Validator.ofRecord, hro, Option.map_some, Option.getD_some]
+      exact hg
+    have hu : unprunedGrammar R q = Validate.Grammar.of (baseProds R.ctx ++ Render.leaves r.atoms) := by
+      simp [unprunedGrammar, hro]
+    intro rd σ hexp hty
+    show _ = true
+    refine SpliceModel.Validator.accepts_readsPart_unpruned (Validator.ofRecord R) (baseProds R.ctx)
+      (Render.leaves r.atoms) hg' (fun p hp => (hpr p hp).1) (fun p hp hc => ?_) h rd σ ?_ hty
+    · obtain ⟨s, pr, hs⟩ := (hpr p hp).2 hc
+      exact present_of_hole hs
+    · have hexp' : SpliceModel.Exp (Validator.ofRecord R).A (unprunedGrammar R q)
+          (SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q))
+          ((Validator.ofRecord R).sort q) 0 none (unprunedGrammar R q).chain0 0
+          (SpliceModel.Validator.tokens ((Notation.ofRules R (Validator.ofRecord R)).text q)).size rd σ := hexp
+      rw [hu] at hexp'
+      exact hexp'
+
+/-- The one-hole test of `Validate.ruleProd`: when it answers, the symbols
+are one hole. -/
+theorem coercion_hole (syms : Array Validate.Sym) (h : (match syms with | #[.hole ..] => true | _ => false) = true) :
+    ∃ s pr, syms.toList = [.hole s pr] := by
+  rcases syms with ⟨_ | ⟨x, _ | ⟨y, l⟩⟩⟩
+  · cases h
+  · cases x with
+    | hole s pr => exact ⟨s, pr, rfl⟩
+    | tok _ => cases h
+    | var => cases h
+    | list _ _ _ => cases h
+  · cases h
+
+/-- A production `Validate.ofRule` makes names no variable, and is a
+coercion only when its symbols are one hole. -/
+theorem ofRule_prunable (r : NotationRule) (p : Validate.Prod) (h : Validate.ofRule r = some p) :
+    p.isVar = false ∧ (p.coercion = true → ∃ s pr, p.syms = [.hole s pr]) := by
+  unfold Validate.ofRule at h
+  rw [Option.map_eq_some_iff] at h
+  obtain ⟨⟨name, syms, chain, shownVars, vars⟩, -, rfl⟩ := h
+  exact ⟨rfl, fun hc => coercion_hole syms hc⟩
+
+/-- The built-in forms name no variable and are no coercions. -/
+theorem builtins_prunable (call subscript cases lists : Bool) :
+    Prunable (Validate.builtins call subscript cases lists) := by
+  intro p hp
+  cases call <;> cases subscript <;> cases cases <;> cases lists <;> simp [Validate.builtins] at hp <;>
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl <;> simp
+
+/-- **The notation grammar's productions are prunable.** -/
+theorem prunable_notationGrammar (rules : Array NotationRule) (variant : Option String)
+    (call subscript cases lists : Bool) :
+    Prunable ((Validate.notationGrammar rules variant call subscript cases lists).prods.map (·.1)) := by
+  unfold Validate.notationGrammar
+  rw [SpliceModel.of_prods_fst]
+  intro p hp
+  rcases Array.mem_append.mp hp with hp | hp
+  · obtain ⟨r, -, hr⟩ := Array.mem_filterMap.mp hp
+    exact ofRule_prunable r p hr
+  · exact builtins_prunable call subscript cases lists p hp
+
+/-- The context's notation productions are prunable when it validates in
+the notation grammar of its rules, or in none (`Entry.validatingCtx` and
+`ReplayRun.runView` set that grammar). -/
+theorem prunable_baseProds (c : Ctx ReplayM)
+    (h : c.grammar = none ∨ c.grammar = some (Validate.notationGrammar c.rules c.variant c.callVars c.subscriptVars
+      c.casesMatch c.listLiterals)) : Prunable (baseProds c) := by
+  unfold baseProds
+  rcases h with h | h <;> rw [h]
+  · exact prunable_notationGrammar _ _ _ _ _ _
+  · exact prunable_notationGrammar _ _ _ _ _ _
+
+/-- `readsPart_unpruned` for a record whose context validates in the
+notation grammar of its rules, as the replay's does. -/
+theorem readsPart_unpruned_of_ctx (R : Record) (q : Part)
+    (hc : R.ctx.grammar = none ∨ R.ctx.grammar = some (Validate.notationGrammar R.ctx.rules R.ctx.variant
+      R.ctx.callVars R.ctx.subscriptVars R.ctx.casesMatch R.ctx.listLiterals))
+    (h : (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q) :
+    (Validator.unpruned R).ReadsPart ((Notation.ofRules R (Validator.ofRecord R)).text q) q :=
+  readsPart_unpruned R q (prunable_baseProds R.ctx hc) h
 
 end Imprimatur.Model
