@@ -355,16 +355,17 @@ theorem paper_true_of_replays (E : Meta) (R : Record) (width : Nat) {b : SpliceM
   (Development.ofEnv E R width).check_sound _ (bundle_true E R width hb) hc
 
 /-- **What a block of a clean paper shows.** Against a bundle the record
-replays, a block of a paper that checks clean names a statement the record
-says is trusted; its body is the world's rendering of the statement in the
-block's view, with the authors' text in the slots; the rendering reads back
-as the statement in that view; and the block reads only as its key's
-statement, formula by formula, in a math, prose or rules view. -/
+replays, a block of a paper that checks clean names a statement of the
+world the record presents, one the world says is trusted; its body is the
+world's rendering of the statement in the block's view, with the authors'
+text in the slots; the rendering reads back as the statement in that view;
+and the block reads only as its key's statement, formula by formula, in a
+math, prose or rules view. -/
 theorem block_shows (E : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} {d : SpliceModel.Doc}
     (hb : Bundle.Replays E R width b) (hc : SpliceModel.check b d = []) {k : Key} {v : View} {r : SpliceModel.Body}
     (hp : SpliceModel.Piece.block k v r ∈ d) :
-    ∃ (S : (world E R width).Stmt) (r' : SpliceModel.Body), E.stmt k = some S ∧ E.trusted k = true ∧
-      (world E R width).render v S = some r' ∧
+    ∃ (S : (world E R width).Stmt) (r' : SpliceModel.Body), (world E R width).stmt k = some S ∧
+      (world E R width).trusted k = true ∧ (world E R width).render v S = some r' ∧
       r = SpliceModel.fill (SpliceModel.slots r) r' ∧ (world E R width).Reads v r' S ∧
       (Development.ofEnv E R width).ReadsAs (Notation.ofRules R (Validator.ofRules R)) v r k := by
   obtain ⟨hd, hpol⟩ := paper_true_of_replays E R width hb hc
