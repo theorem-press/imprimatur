@@ -155,6 +155,11 @@ structure Notation (Part : Type) extends Validator Part where
   /-- a part printed as a formula: a document, which the layouts break -/
   print : Part → Layout.Doc
 
+/-- The notation at each view: a view names a variant of the rules, and its
+options may change the printing (`names=full` strips no namespace), so what
+a block is printed and read in is the view's. -/
+abbrev Notations (Part : Type) := View → Notation Part
+
 /-- A part printed on one line: the text the validator reads back. -/
 def Notation.text {Part : Type} (N : Notation Part) (q : Part) : List Char :=
   ((N.print q).render 100000).toList
@@ -167,7 +172,7 @@ def Notation.prose {Part : Type} (N : Notation Part) (u : Layout.Prose Part (Lay
 
 namespace Development
 
-variable (L : Development) (N : View → Notation L.Part)
+variable (L : Development) (N : Notations L.Part)
 
 /-- A statement rendered in a view, by the notation at the view (a view
 names a variant of the rules, and its options may change the printing:

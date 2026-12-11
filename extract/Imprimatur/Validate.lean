@@ -120,16 +120,20 @@ def builtins (call subscript : Bool := false) (cases : Bool := false) (lists : B
 /-- The shape of a pattern, without its variables' names: a reading names
 the expression a rule matches by its pattern's shape, so two rules for the
 same expressions (a variant's, a pack's) give the same reading. -/
-partial def _root_.Imprimatur.Pat.shape : Pat → String
+def _root_.Imprimatur.Pat.shape (p : Pat) (fuel : Nat := Gather.maxFuel) : String :=
+  match fuel with
+  | 0 => "_"
+  | fuel + 1 =>
+  match p with
   | .var _ | .wild => "_"
   | .app h args =>
     if args.all (fun | .var _ | .wild => true | _ => false) then h.toString
-    else s!"({h} {" ".intercalate (args.map Pat.shape).toList})"
+    else s!"({h} {" ".intercalate (args.map (·.shape fuel)).toList})"
   | .lit e => s!"{e}"
-  | .constrained p cs => s!"{p.shape}\{{", ".intercalate (cs.map fun (i, c) => s!"{i}:{c.shape}").toList}}"
-  | .lam _ b => s!"(fun _ => {b.shape})"
-  | .pi _ d b => s!"(∀ _ : {d.shape}, {b.shape})"
-  | .arrow d c => s!"({d.shape} → {c.shape})"
+  | .constrained p cs => s!"{p.shape fuel}\{{", ".intercalate (cs.map fun (i, c) => s!"{i}:{c.shape fuel}").toList}}"
+  | .lam _ b => s!"(fun _ => {b.shape fuel})"
+  | .pi _ d b => s!"(∀ _ : {d.shape fuel}, {b.shape fuel})"
+  | .arrow d c => s!"({d.shape fuel} → {c.shape fuel})"
 
 /-- A rule's production from what its template gave: a coercion when the
 symbols are one hole (a rule that shows one variable and nothing else), the

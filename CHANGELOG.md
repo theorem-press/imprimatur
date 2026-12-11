@@ -5,6 +5,20 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The paper quotes the theorem (imprimatur-paper, phase G): the about paper's
+  Lean requires the `model/` package too, and its blocks for the two
+  conjectures are generated from `paper_true_of_replays` and `block_shows`.
+  For the theorems' dependency cones to be trusted, the last `partial`
+  definitions in them are total: `Pat`'s equality and printer and
+  `Reading`'s printer are written out in the derived format, to the
+  character (the record keys its judgements by that text), `Pat.shape` and
+  `TeX.markdown` take fuel, and `Record.term` interns a term by its
+  structure, with gas for the types of its holes, instantiating
+  metavariables once at the top. Nothing emitted changes. For the paper's
+  notation, the notation per view is `SpliceModel.Notations`, `ReadsAs`
+  dispatches through `ReadsAsBase` on the view's base, so that the clauses
+  view shows it, and the model's binder for what the exporter says of the
+  keys is `E`.
 - A paper that checks clean against a bundle the record replays is true of
   Lean (`model/Model/Document.lean`, `paper_true_of_replays`): what
   `imprimatur replay` checks of a bundle (`Bundle.Replays`: each view of

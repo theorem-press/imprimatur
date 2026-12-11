@@ -55,7 +55,7 @@ theorem build_settles {b : Bundle} (hb : WF b) (d : Doc) :
 
 namespace Development
 
-variable (L : Development) (N : View → Notation L.Part)
+variable (L : Development) (N : Notations L.Part)
 
 open Classical in
 /-- What the validator reports of a statement in a view: nothing when it
@@ -71,41 +71,46 @@ reports of it. -/
 noncomputable def extract (rs : List (Key × List View)) : Bundle :=
   bundleOf (L.world N) (L.problems N) rs
 
-/-- A block of view `v` reads as its key's statement, formula by formula. A
-prose sentence, or a rules figure, comes apart into formulas, each of which
-reads, in the notation's grammar, only as the part of the statement it was
-printed from; a block of a math view is the math layout of the parts the
-view says, each of which reads only as its part; of a block in any other
-view (`grammar`, `clauses`, a custom view) nothing is said here, beyond
-what Theorem 1 says of every block. -/
-def ReadsAs (v : View) (r : Body) (k : Key) : Prop :=
-  match (parseViewSpec v).base with
+/-- A block of a view with base `b` reads as its key's statement, formula by
+formula. A prose sentence, or a rules figure, comes apart into formulas,
+each of which reads, in the notation's grammar, only as the part of the
+statement it was printed from; a block of a math view is the math layout of
+the parts the view says, each of which reads only as its part; of a block
+in any other view (`grammar`, `clauses`, a custom view) nothing is said
+here, beyond what Theorem 1 says of every block. -/
+def ReadsAsBase (b : String) (v : View) (r : Body) (k : Key) : Prop :=
+  match b with
   | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S
   | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S
   | "math" => ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S
   | _ => True
 
+/-- A block of view `v` reads as its key's statement: by the view's base
+(`ReadsAsBase`). -/
+def ReadsAs (v : View) (r : Body) (k : Key) : Prop :=
+  L.ReadsAsBase N (parseViewSpec v).base v r k
+
 theorem readsAs_prose {v : View} (hv : (parseViewSpec v).base = "prose") (r : Body) (k : Key) :
     L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S := by
-  unfold ReadsAs
+  unfold ReadsAs ReadsAsBase
   rw [hv]
   rfl
 
 theorem readsAs_rules {v : View} (hv : (parseViewSpec v).base = "rules") (r : Body) (k : Key) :
     L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S := by
-  unfold ReadsAs
+  unfold ReadsAs ReadsAsBase
   rw [hv]
   rfl
 
 theorem readsAs_math {v : View} (hv : (parseViewSpec v).base = "math") (r : Body) (k : Key) :
     L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S := by
-  unfold ReadsAs
+  unfold ReadsAs ReadsAsBase
   rw [hv]
   rfl
 
 theorem readsAs_other {v : View} (hp : (parseViewSpec v).base ≠ "prose") (hr : (parseViewSpec v).base ≠ "rules")
     (hm : (parseViewSpec v).base ≠ "math") (r : Body) (k : Key) : L.ReadsAs N v r k := by
-  unfold ReadsAs
+  unfold ReadsAs ReadsAsBase
   split <;> simp_all
 
 /-- A document is Pollack-consistent: each of its blocks reads only as its

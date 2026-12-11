@@ -367,8 +367,8 @@ theorem keeps_noteShown (env : Env) (c : Ctx ReplayM) (n : Name) : Keeps env ((n
 
 /-- The `math` view, clean, in the view's context, has every part the
 record says checked. -/
-theorem passes_mathViewWith (R : Record) (M : Meta) (c : ConstantInfo) (width : Nat) (v : View)
-    {u : Layout.Math Part} (hu : (Development.ofEnv M R width).math v (.decl c) = some u) :
+theorem passes_mathViewWith (R : Record) (E : Meta) (c : ConstantInfo) (width : Nat) (v : View)
+    {u : Layout.Math Part} (hu : (Development.ofEnv E R width).math v (.decl c) = some u) :
     Passes R.env ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) fun _ =>
       ∀ q ∈ u.parts, Checked (R.view v) q := by
   have hu' : (eval (R.view v) (mathOf v c)).toOption = some u := hu
@@ -396,14 +396,14 @@ view's context, with no problem logged, every part the model's development
 says the view shows is accepted by the record's validator at the view as
 the text the model's notation at the view prints. This
 is the splicer's `AcceptsView` for a math view, for the view run. -/
-theorem math_accepts (R : Record) (M : Meta) {c : ConstantInfo} {width : Nat} {v : View}
+theorem math_accepts (R : Record) (E : Meta) {c : ConstantInfo} {width : Nat} {v : View}
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ u, (Development.ofEnv M R width).math v (.decl c) = some u →
+    ∀ u, (Development.ofEnv E R width).math v (.decl c) = some u →
       ∀ q ∈ u.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro u hu q hq
-  have h := (passes_mathViewWith R M c width v hu s _ s' ht hc).2 t rfl q hq
+  have h := (passes_mathViewWith R E c width v hu s _ s' ht hc).2 t rfl q hq
   exact accepts_of_checked (R.view v) q rfl rfl h
 
 /-! ## The prose view -/
@@ -460,11 +460,11 @@ the model's notation at the view prints of what the development says in
 that view is plain, and every part of it is accepted by the record's
 validator at the view as the text the notation prints.
 This is the splicer's `AcceptsView` for a prose view. -/
-theorem prose_accepts (R : Record) (M : Meta) {c : ConstantInfo} {width : Nat} {v : View}
+theorem prose_accepts (R : Record) (E : Meta) {c : ConstantInfo} {width : Nat} {v : View}
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s ((proseView c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ u, (Development.ofEnv M R width).gather v (.decl c) = some u →
+    ∀ u, (Development.ofEnv E R width).gather v (.decl c) = some u →
       ((Notation.ofRules R (Validator.ofRules R) v).prose u).Plain ∧
         ∀ q ∈ u.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro u hu
@@ -551,12 +551,12 @@ says the figure shows is plain as the model's notation at the view prints
 it, and every part of it is accepted by the record's validator at the view
 as the text the notation prints. This is the splicer's
 `AcceptsView` for a rules view. -/
-theorem rules_accepts (R : Record) (M : Meta) {width : Nat} {S : Stmt} {v : View} {cs : Array Name}
+theorem rules_accepts (R : Record) (E : Meta) {width : Nat} {S : Stmt} {v : View} {cs : Array Name}
     (hcs : rulesCtors v S = some cs)
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s ((rulesView cs).run (R.view v).ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ qs, (Development.ofEnv M R width).ctors v S = some qs →
+    ∀ qs, (Development.ofEnv E R width).ctors v S = some qs →
       ∀ ru ∈ qs, (ru.map (Notation.ofRules R (Validator.ofRules R) v).text).Plain ∧
         ∀ q ∈ ru.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro qs hq ru hru

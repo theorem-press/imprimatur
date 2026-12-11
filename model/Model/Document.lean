@@ -56,10 +56,10 @@ theorem ok_isolated {α : Type} (env : Env) (s : State) (x : ReplayM α) {a : α
 
 /-- A `math` view that answers has parts: the model's development says what
 it shows. -/
-theorem math_some_of_ok (R : Record) (M : Meta) (c : ConstantInfo) (width : Nat) (v : View) {s : State} {t : String}
+theorem math_some_of_ok (R : Record) (E : Meta) (c : ConstantInfo) (width : Nat) (v : View) {s : State} {t : String}
     {s' : State}
     (ht : Replay.run R.env s ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s')) :
-    ∃ u, (Development.ofEnv M R width).math v (.decl c) = some u := by
+    ∃ u, (Development.ofEnv E R width).math v (.decl c) = some u := by
   unfold mathViewWith at ht
   have body : ∀ s₁, Replay.run R.env s₁ ((do return Layout.mathLayout (← (← mathPartsWith c (parseViewSpec v).opts).mapM printPart) width :
       RenderIn ReplayM String).run (R.view v).ctx) = (.ok t, s') →
@@ -89,10 +89,10 @@ theorem math_some_of_ok (R : Record) (M : Meta) (c : ConstantInfo) (width : Nat)
 
 /-- A `prose` view that answers has parts: the model's development says
 what it shows. -/
-theorem prose_some_of_ok (R : Record) (M : Meta) (c : ConstantInfo) (width : Nat) (v : View) {s : State} {t : String}
+theorem prose_some_of_ok (R : Record) (E : Meta) (c : ConstantInfo) (width : Nat) (v : View) {s : State} {t : String}
     {s' : State}
     (ht : Replay.run R.env s ((proseView c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s')) :
-    ∃ u, (Development.ofEnv M R width).gather v (.decl c) = some u := by
+    ∃ u, (Development.ofEnv E R width).gather v (.decl c) = some u := by
   unfold proseView at ht
   simp only [ReaderT.run_bind] at ht
   obtain ⟨pr, s₁, h₂, -⟩ := ok_bind R.env s _ _ ht
@@ -193,35 +193,35 @@ bundle records none for the view (a rules view's names all constructors,
 so that the model's figure is the figure, `rulesOf`); or it is a view the
 model does not compute (`lean`, an index view, a custom view), and the body
 is the rendering the exporter wrote, which the model takes as given. -/
-def ViewReplays (M : Meta) (R : Record) (width : Nat) (S : Stmt) (clean : Prop) (v : View) (r : SpliceModel.Body) :
+def ViewReplays (E : Meta) (R : Record) (width : Nat) (S : Stmt) (clean : Prop) (v : View) (r : SpliceModel.Body) :
     Prop :=
   (∃ x t s s', viewRun width v S = some x ∧ r = [.gen t] ∧
     Replay.run R.env s (x.run (R.view v).ctx) = (.ok t, s') ∧ (clean → s'.logs.problems.isEmpty = true) ∧
-    ((parseViewSpec v).base = "rules" → ∃ qs, (Development.ofEnv M R width).ctors v S = some qs)) ∨
-  ((parseViewSpec v).base ∉ modelled ∧ M.others v S = some r)
+    ((parseViewSpec v).base = "rules" → ∃ qs, (Development.ofEnv E R width).ctors v S = some qs)) ∨
+  ((parseViewSpec v).base ∉ modelled ∧ E.others v S = some r)
 
 /-- An entry replays over the record: its kind, hashes and verdict are what
 the record says of its key, and each of its views replays as the bundle
 has it. This is what `imprimatur replay` checks of each entry (the texts
 and the verdicts), stated for the model's record. -/
-structure Entry.Replays (M : Meta) (R : Record) (width : Nat) (k : Key) (e : SpliceModel.Entry) : Prop where
+structure Entry.Replays (E : Meta) (R : Record) (width : Nat) (k : Key) (e : SpliceModel.Entry) : Prop where
   /-- the kind is the key's -/
-  kind : e.decl.kind = M.kind k
+  kind : e.decl.kind = E.kind k
   /-- the key states something, the hashes are its, and each view replays -/
-  stmt : ∃ S, M.stmt k = some S ∧ (∀ h, e.statement.stmtHash = some h → h = M.hash S) ∧
-    (∀ h, e.statement.sigHash = some h → h = M.sig S) ∧
-    ∀ v r, (v, r) ∈ e.statement.views → ViewReplays M R width S (e.statement.problems v = #[]) v r
+  stmt : ∃ S, E.stmt k = some S ∧ (∀ h, e.statement.stmtHash = some h → h = E.hash S) ∧
+    (∀ h, e.statement.sigHash = some h → h = E.sig S) ∧
+    ∀ v r, (v, r) ∈ e.statement.views → ViewReplays E R width S (e.statement.problems v = #[]) v r
   /-- the verdict is the record's -/
-  verdict : e.verdict = M.trusted k
+  verdict : e.verdict = E.trusted k
 
 /-- A bundle replays over the record when each of its entries does. -/
-def Bundle.Replays (M : Meta) (R : Record) (width : Nat) (b : SpliceModel.Bundle) : Prop :=
-  ∀ k e, b.find? k = some e → Entry.Replays M R width k e
+def Bundle.Replays (E : Meta) (R : Record) (width : Nat) (b : SpliceModel.Bundle) : Prop :=
+  ∀ k e, b.find? k = some e → Entry.Replays E R width k e
 
 /-- The world the record presents: the development read off the record, in
 the notation read off it at each view. -/
-def world (M : Meta) (R : Record) (width : Nat) : SpliceModel.World :=
-  (Development.ofEnv M R width).world (Notation.ofRules R (Validator.ofRules R))
+def world (E : Meta) (R : Record) (width : Nat) : SpliceModel.World :=
+  (Development.ofEnv E R width).world (Notation.ofRules R (Validator.ofRules R))
 
 /-! ## The bundle is true -/
 
@@ -232,54 +232,54 @@ theorem not_modelled {b : String} (h : b ∉ modelled) :
   exact h
 
 /-- A view the model computes, that answers, is the world's rendering. -/
-theorem render_of_replays (M : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn ReplayM String}
+theorem render_of_replays (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn ReplayM String}
     {t : String} {s s' : State} (hx : viewRun width v S = some x)
     (ht : Replay.run R.env s (x.run (R.view v).ctx) = (.ok t, s'))
-    (hrules : (parseViewSpec v).base = "rules" → ∃ qs, (Development.ofEnv M R width).ctors v S = some qs) :
-    (world M R width).render v S = some [.gen t] := by
+    (hrules : (parseViewSpec v).base = "rules" → ∃ qs, (Development.ofEnv E R width).ctors v S = some qs) :
+    (world E R width).render v S = some [.gen t] := by
   by_cases hm : (parseViewSpec v).base = "math"
   · rw [viewRun_math width S hm] at hx
     split at hx
     · rename_i c
       cases hx
-      obtain ⟨u, hu⟩ := math_some_of_ok R M c width v ht
-      exact math_adequate R M (Validator.ofRules R) hm hu ht
+      obtain ⟨u, hu⟩ := math_some_of_ok R E c width v ht
+      exact math_adequate R E (Validator.ofRules R) hm hu ht
     · cases hx
   by_cases hp : (parseViewSpec v).base = "prose"
   · rw [viewRun_prose width S hp] at hx
     split at hx
     · rename_i c
       cases hx
-      obtain ⟨u, hu⟩ := prose_some_of_ok R M c width v ht
-      exact prose_adequate R M (Validator.ofRules R) hp hu ht
+      obtain ⟨u, hu⟩ := prose_some_of_ok R E c width v ht
+      exact prose_adequate R E (Validator.ofRules R) hp hu ht
     · cases hx
   by_cases hr : (parseViewSpec v).base = "rules"
   · rw [viewRun_rules width S hr] at hx
     obtain ⟨cs, hcs, rfl⟩ := Option.map_eq_some_iff.mp hx
     obtain ⟨qs, hq⟩ := hrules hr
-    exact rules_adequate R M (Validator.ofRules R) hr hcs hq ht
+    exact rules_adequate R E (Validator.ofRules R) hr hcs hq ht
   rw [viewRun_other width S hm hp hr] at hx
-  rw [show (world M R width).render v S = (Development.ofEnv M R width).other v S from
-    SpliceModel.Development.render_other (Development.ofEnv M R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S]
+  rw [show (world E R width).render v S = (Development.ofEnv E R width).other v S from
+    SpliceModel.Development.render_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S]
   obtain ⟨y, rfl⟩ := otherRun_isolated hx
   show (match otherRun v S with
     | some x => (eval (R.view v) x).toOption.map fun t => [SpliceModel.Seg.gen t]
     | none => if (parseViewSpec v).base ∈ (["clauses", "grammar"] : List String) then none
-      else M.others v S) = some [.gen t]
+      else E.others v S) = some [.gen t]
   rw [hx]
   simp only [eval_of_ok_isolated (R.view v) y ht]
   rfl
 
 /-- A view the model does not compute renders as the exporter wrote it. -/
-theorem render_of_others (M : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {r : SpliceModel.Body}
-    (hb : (parseViewSpec v).base ∉ modelled) (ho : M.others v S = some r) : (world M R width).render v S = some r := by
+theorem render_of_others (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {r : SpliceModel.Body}
+    (hb : (parseViewSpec v).base ∉ modelled) (ho : E.others v S = some r) : (world E R width).render v S = some r := by
   obtain ⟨hm, hp, hr, hc, hg⟩ := not_modelled hb
-  rw [show (world M R width).render v S = (Development.ofEnv M R width).other v S from
-    SpliceModel.Development.render_other (Development.ofEnv M R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S]
+  rw [show (world E R width).render v S = (Development.ofEnv E R width).other v S from
+    SpliceModel.Development.render_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S]
   show (match otherRun v S with
     | some x => (eval (R.view v) x).toOption.map fun t => [SpliceModel.Seg.gen t]
     | none => if (parseViewSpec v).base ∈ (["clauses", "grammar"] : List String) then none
-      else M.others v S) = some r
+      else E.others v S) = some r
   rw [otherRun_none S hc hg]
   have hnot : (parseViewSpec v).base ∉ (["clauses", "grammar"] : List String) := by
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
@@ -288,71 +288,71 @@ theorem render_of_others (M : Meta) (R : Record) (width : Nat) {v : View} {S : S
   exact ho
 
 /-- A view the model computes, that replays clean, reads back as the statement. -/
-theorem reads_of_replays (M : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn ReplayM String}
+theorem reads_of_replays (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn ReplayM String}
     {t : String} {s s' : State} (hx : viewRun width v S = some x)
     (ht : Replay.run R.env s (x.run (R.view v).ctx) = (.ok t, s')) (hc : s'.logs.problems.isEmpty = true) :
-    (world M R width).Reads v [.gen t] S := by
-  show (Development.ofEnv M R width).AcceptsView (Notation.ofRules R (Validator.ofRules R)) v S
+    (world E R width).Reads v [.gen t] S := by
+  show (Development.ofEnv E R width).AcceptsView (Notation.ofRules R (Validator.ofRules R)) v S
   by_cases hm : (parseViewSpec v).base = "math"
   · rw [viewRun_math width S hm] at hx
     split at hx
     · rename_i c
       cases hx
-      exact (SpliceModel.Development.acceptsView_math (Development.ofEnv M R width)
-        (Notation.ofRules R (Validator.ofRules R)) hm (.decl c)).mpr (math_accepts R M ht hc)
+      exact (SpliceModel.Development.acceptsView_math (Development.ofEnv E R width)
+        (Notation.ofRules R (Validator.ofRules R)) hm (.decl c)).mpr (math_accepts R E ht hc)
     · cases hx
   by_cases hp : (parseViewSpec v).base = "prose"
   · rw [viewRun_prose width S hp] at hx
     split at hx
     · rename_i c
       cases hx
-      exact (SpliceModel.Development.acceptsView_prose (Development.ofEnv M R width)
-        (Notation.ofRules R (Validator.ofRules R)) hp (.decl c)).mpr (prose_accepts R M ht hc)
+      exact (SpliceModel.Development.acceptsView_prose (Development.ofEnv E R width)
+        (Notation.ofRules R (Validator.ofRules R)) hp (.decl c)).mpr (prose_accepts R E ht hc)
     · cases hx
   by_cases hr : (parseViewSpec v).base = "rules"
   · rw [viewRun_rules width S hr] at hx
     obtain ⟨cs, hcs, rfl⟩ := Option.map_eq_some_iff.mp hx
-    exact (SpliceModel.Development.acceptsView_rules (Development.ofEnv M R width)
-        (Notation.ofRules R (Validator.ofRules R)) hr S).mpr (rules_accepts R M hcs ht hc)
-  exact SpliceModel.Development.acceptsView_other (Development.ofEnv M R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S
+    exact (SpliceModel.Development.acceptsView_rules (Development.ofEnv E R width)
+        (Notation.ofRules R (Validator.ofRules R)) hr S).mpr (rules_accepts R E hcs ht hc)
+  exact SpliceModel.Development.acceptsView_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S
 
 /-- Of a view the model does not compute, nothing is claimed: it reads back
 by definition. -/
-theorem reads_of_others (M : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {r : SpliceModel.Body}
-    (hb : (parseViewSpec v).base ∉ modelled) : (world M R width).Reads v r S := by
+theorem reads_of_others (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {r : SpliceModel.Body}
+    (hb : (parseViewSpec v).base ∉ modelled) : (world E R width).Reads v r S := by
   obtain ⟨hm, hp, hr, -, -⟩ := not_modelled hb
-  exact SpliceModel.Development.acceptsView_other (Development.ofEnv M R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S
+  exact SpliceModel.Development.acceptsView_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm S
 
 /-- **An entry that replays is true of the record's world.** -/
-theorem entry_true (M : Meta) (R : Record) (width : Nat) {k : Key} {e : SpliceModel.Entry}
-    (h : Entry.Replays M R width k e) : Entry.True (world M R width) id k e := by
+theorem entry_true (E : Meta) (R : Record) (width : Nat) {k : Key} {e : SpliceModel.Entry}
+    (h : Entry.Replays E R width k e) : Entry.True (world E R width) id k e := by
   obtain ⟨S, hS, hh, hsig, hviews⟩ := h.stmt
   refine ⟨h.kind, ⟨S, hS, ⟨hh, hsig, ?_, ?_⟩⟩, h.verdict⟩
   · intro v r hvr
     rcases hviews v r hvr with ⟨x, t, s, s', hx, rfl, ht, -, hrules⟩ | ⟨hb, ho⟩
-    · exact render_of_replays M R width hx ht hrules
-    · exact render_of_others M R width hb ho
+    · exact render_of_replays E R width hx ht hrules
+    · exact render_of_others E R width hb ho
   · intro v r hvr hcl
     rcases hviews v r hvr with ⟨x, t, s, s', hx, rfl, ht, hc, -⟩ | ⟨hb, -⟩
-    · exact reads_of_replays M R width hx ht (hc hcl)
-    · exact reads_of_others M R width hb
+    · exact reads_of_replays E R width hx ht (hc hcl)
+    · exact reads_of_others E R width hb
 
 /-- **A bundle that replays is true of the record's world.** -/
-theorem bundle_true (M : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} (hb : Bundle.Replays M R width b) :
-    b.True (world M R width) id :=
-  fun k e he => entry_true M R width (hb k e he)
+theorem bundle_true (E : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} (hb : Bundle.Replays E R width b) :
+    b.True (world E R width) id :=
+  fun k e he => entry_true E R width (hb k e he)
 
 /-- **A paper that checks clean against a bundle the record replays is true
-of Lean, and reads only as Lean's.** If `check` reports nothing against a
+of its Lean.** If `check` reports nothing against a
 bundle each of whose entries replays over the record, the document is true
 of the world the record presents, and each formula of each of its blocks
 in a math, prose or rules view reads, in the notation's grammar at the
 view, only as the part of the statement it was printed from. -/
-theorem paper_true_of_replays (M : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} {d : SpliceModel.Doc}
-    (hb : Bundle.Replays M R width b) (hc : SpliceModel.check b d = []) :
-    d.True (world M R width) ∧
-      (Development.ofEnv M R width).Pollack (Notation.ofRules R (Validator.ofRules R)) d :=
-  (Development.ofEnv M R width).check_sound _ (bundle_true M R width hb) hc
+theorem paper_true_of_replays (E : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} {d : SpliceModel.Doc}
+    (hb : Bundle.Replays E R width b) (hc : SpliceModel.check b d = []) :
+    d.True (world E R width) ∧
+      (Development.ofEnv E R width).Pollack (Notation.ofRules R (Validator.ofRules R)) d :=
+  (Development.ofEnv E R width).check_sound _ (bundle_true E R width hb) hc
 
 /-- **What a block of a clean paper shows.** Against a bundle the record
 replays, a block of a paper that checks clean names a statement the record
@@ -360,13 +360,13 @@ says is trusted; its body is the world's rendering of the statement in the
 block's view, with the authors' text in the slots; the rendering reads back
 as the statement in that view; and the block reads only as its key's
 statement, formula by formula, in a math, prose or rules view. -/
-theorem block_shows (M : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} {d : SpliceModel.Doc}
-    (hb : Bundle.Replays M R width b) (hc : SpliceModel.check b d = []) {k : Key} {v : View} {r : SpliceModel.Body}
+theorem block_shows (E : Meta) (R : Record) (width : Nat) {b : SpliceModel.Bundle} {d : SpliceModel.Doc}
+    (hb : Bundle.Replays E R width b) (hc : SpliceModel.check b d = []) {k : Key} {v : View} {r : SpliceModel.Body}
     (hp : SpliceModel.Piece.block k v r ∈ d) :
-    ∃ S r', M.stmt k = some S ∧ M.trusted k = true ∧ (world M R width).render v S = some r' ∧
-      r = SpliceModel.fill (SpliceModel.slots r) r' ∧ (world M R width).Reads v r' S ∧
-      (Development.ofEnv M R width).ReadsAs (Notation.ofRules R (Validator.ofRules R)) v r k := by
-  obtain ⟨hd, hpol⟩ := paper_true_of_replays M R width hb hc
+    ∃ S r', E.stmt k = some S ∧ E.trusted k = true ∧ (world E R width).render v S = some r' ∧
+      r = SpliceModel.fill (SpliceModel.slots r) r' ∧ (world E R width).Reads v r' S ∧
+      (Development.ofEnv E R width).ReadsAs (Notation.ofRules R (Validator.ofRules R)) v r k := by
+  obtain ⟨hd, hpol⟩ := paper_true_of_replays E R width hb hc
   obtain ⟨S, r', hS, ht, hr, hf, hR⟩ := hd _ hp
   exact ⟨S, r', hS, ht, hr, hf, hR, hpol k v r hp⟩
 

@@ -187,8 +187,8 @@ view shows a group's constructors. A view outside the anatomy renders as
 the extractor's own view run over the record (`otherRun`: `clauses`,
 `grammar`), or, for the views the model does not compute, as the exporter
 wrote it (`Meta.others`). -/
-def Development.ofEnv (M : Meta) (R : Record) (width : Nat) : SpliceModel.Development :=
-  { Stmt := Stmt, kind := M.kind, stmt := M.stmt, trusted := M.trusted, hash := M.hash, sig := M.sig,
+def Development.ofEnv (E : Meta) (R : Record) (width : Nat) : SpliceModel.Development :=
+  { Stmt := Stmt, kind := E.kind, stmt := E.stmt, trusted := E.trusted, hash := E.hash, sig := E.sig,
     Part := Part,
     gather := fun v S => match S with
       | .decl c => (eval (R.view v) (proseOf v c)).toOption
@@ -200,6 +200,6 @@ def Development.ofEnv (M : Meta) (R : Record) (width : Nat) : SpliceModel.Develo
     width,
     other := fun v S => match otherRun v S with
       | some x => (eval (R.view v) x).toOption.map fun t => [.gen t]
-      | none => if (parseViewSpec v).base ∈ (["clauses", "grammar"] : List String) then none else M.others v S }
+      | none => if (parseViewSpec v).base ∈ (["clauses", "grammar"] : List String) then none else E.others v S }
 
 end Imprimatur.Model

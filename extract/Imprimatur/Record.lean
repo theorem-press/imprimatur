@@ -229,57 +229,76 @@ instance {m : Type → Type} [Monad m] [Fails m] {σ : Type} : Fails (StateT σ 
 
 variable [Fails m]
 
-/-- A term's node. Metavariables are instantiated first; one left open is a
-hole, recorded with its type. A free variable outside the scope is an
-error, and the formula is not recorded. -/
-partial def term (e : Expr) : InternM m Nat := do
-  let e ← if (← get).instantiate then Host.instantiate e else pure e
-  let closed := !e.hasFVar && !e.hasMVar
-  if closed then
-    if let some i := (← Host.getTable).closed[Key.mk e]? then return i
-  else
-    if let some i := (← get).memo[Key.mk e]? then return i
-  let i ← match e with
-    | .bvar i => add (.bvar i)
-    | .fvar f =>
-      match (← get).fvars.findIdx? (· == f) with
-      | some i => add (.fvar i)
-      | none =>
-        unless (← get).allowDead do Fails.fail s!"the variable {mkFVar f} is not in the formula's scope"
-        let k ← match (← get).deadVars.findIdx? (· == f) with
-          | some k => pure k
-          | none =>
-            let k := (← get).deadVars.size
-            modify fun l => { l with deadVars := l.deadVars.push f }
-            pure k
-        add (.hole s!"'{k}")
-    | .mvar v =>
-      if !(← get).typedHoles then return ← add (.hole (nameToString v.name))
-      let n ← match (← get).holeNames[v]? with
-        | some n => pure n
+/-- Metavariables instantiated, when the record asks. -/
+def instantiated (e : Expr) : InternM m Expr := do
+  if (← get).instantiate then Host.instantiate e else pure e
+
+/-- A term's node, by the term's structure, with gas for the types of its
+holes: a hole's type is a term of its own, interned with one unit of gas
+less, so that the recursion is well founded (a hole's type mentions the
+holes before it, never itself). Metavariables are instantiated at the top
+(`term`), so that no node below has one assigned; one left open is a hole,
+recorded with its type. A free variable outside the scope is an error, and
+the formula is not recorded. -/
+def termCore : Nat → Expr → InternM m Nat
+  | 0, _ => Fails.fail "a hole's type nests the types of holes too deeply"
+  | gas + 1, e => do
+    let closed := !e.hasFVar && !e.hasMVar
+    if closed then
+      if let some i := (← Host.getTable).closed[Key.mk e]? then return i
+    else
+      if let some i := (← get).memo[Key.mk e]? then return i
+    let i ← match e with
+      | .bvar i => add (.bvar i)
+      | .fvar f =>
+        match (← get).fvars.findIdx? (· == f) with
+        | some i => add (.fvar i)
         | none =>
-          -- The type first, so that a hole's type mentions only holes
-          -- before it; the name is taken once the type's holes have theirs.
-          let t ← term (← Host.mvarType v)
-          let n := s!"?{(← get).holes.size}"
-          modify fun l => { l with holes := l.holes.push (n, t), holeNames := l.holeNames.insert v n }
-          pure n
-      add (.hole n)
-    | .sort l => do add (.sort (← level l))
-    | .const n ls => do add (.const (nameToString n) (← ls.toArray.mapM level))
-    | .app f a => do add (.app (← term f) (← term a))
-    | .lam x t b bi => do add (.lam (binderName x) (binderInfo bi) (← term t) (← term b))
-    | .forallE x t b bi => do add (.pi (binderName x) (binderInfo bi) (← term t) (← term b))
-    | .letE x t v b nonDep => do add (.letE (binderName x) (← term t) (← term v) (← term b) nonDep)
-    | .lit (.natVal n) => add (.natLit n)
-    | .lit (.strVal s) => add (.strLit s)
-    | .mdata _ e => term e
-    | .proj s i e => do add (.proj (nameToString s) i (← term e))
-  if closed then
-    let t ← Host.getTable
-    Host.setTable { t with closed := t.closed.insert ⟨e⟩ i }
-  else modify fun l => { l with memo := l.memo.insert ⟨e⟩ i }
-  return i
+          unless (← get).allowDead do Fails.fail s!"the variable {mkFVar f} is not in the formula's scope"
+          let k ← match (← get).deadVars.findIdx? (· == f) with
+            | some k => pure k
+            | none =>
+              let k := (← get).deadVars.size
+              modify fun l => { l with deadVars := l.deadVars.push f }
+              pure k
+          add (.hole s!"'{k}")
+      | .mvar v =>
+        if !(← get).typedHoles then return ← add (.hole (nameToString v.name))
+        let n ← match (← get).holeNames[v]? with
+          | some n => pure n
+          | none =>
+            -- The type first, so that a hole's type mentions only holes
+            -- before it; the name is taken once the type's holes have theirs.
+            let t ← termCore gas (← instantiated (← Host.mvarType v))
+            let n := s!"?{(← get).holes.size}"
+            modify fun l => { l with holes := l.holes.push (n, t), holeNames := l.holeNames.insert v n }
+            pure n
+        add (.hole n)
+      | .sort l => do add (.sort (← level l))
+      | .const n ls => do add (.const (nameToString n) (← ls.toArray.mapM level))
+      | .app f a => do add (.app (← termCore (gas + 1) f) (← termCore (gas + 1) a))
+      | .lam x t b bi => do
+        add (.lam (binderName x) (binderInfo bi) (← termCore (gas + 1) t) (← termCore (gas + 1) b))
+      | .forallE x t b bi => do
+        add (.pi (binderName x) (binderInfo bi) (← termCore (gas + 1) t) (← termCore (gas + 1) b))
+      | .letE x t v b nonDep => do
+        add (.letE (binderName x) (← termCore (gas + 1) t) (← termCore (gas + 1) v) (← termCore (gas + 1) b) nonDep)
+      | .lit (.natVal n) => add (.natLit n)
+      | .lit (.strVal s) => add (.strLit s)
+      | .mdata _ e => termCore (gas + 1) e
+      | .proj s i e => do add (.proj (nameToString s) i (← termCore (gas + 1) e))
+    if closed then
+      let t ← Host.getTable
+      Host.setTable { t with closed := t.closed.insert ⟨e⟩ i }
+    else modify fun l => { l with memo := l.memo.insert ⟨e⟩ i }
+    return i
+termination_by gas e => (gas, sizeOf e)
+
+/-- A term's node: the term with its metavariables instantiated, interned by
+its structure (`termCore`), with gas for the types of sixty-four holes
+nested. -/
+def term (e : Expr) : InternM m Nat := do
+  termCore 64 (← instantiated e)
 
 /-- The local context as the formula's scope: each declaration that is not
 an implementation detail, outermost first, its type and value over the

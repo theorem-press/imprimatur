@@ -136,7 +136,25 @@ rule's pattern. -/
 inductive Reading where
   /-- A reading named `name`, with its children. -/
   | node (name : String) (kids : List Reading)
-  deriving Inhabited, Repr
+  deriving Inhabited
+
+mutual
+/-- A reading printed as `deriving Repr` prints it, written out so that it
+is total (the derived instance is `partial`); the record keys its judgements
+by this text, so the format is the derived one to the character. -/
+def Reading.fmt : Reading → Nat → Std.Format
+  | .node n ks, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Validate.Reading.node" ++ .line ++ reprArg n ++ .line ++
+        .bracket "[" (.joinSep (Reading.fmtList ks) ("," ++ .line)) "]"))) prec
+termination_by r _ => sizeOf r
+/-- Readings printed, for a list. -/
+def Reading.fmtList : List Reading → List Std.Format
+  | [] => []
+  | r :: rs => Reading.fmt r 0 :: Reading.fmtList rs
+termination_by rs => sizeOf rs
+end
+
+instance : Repr Reading := ⟨Reading.fmt⟩
 
 mutual
 /-- A reading as the bundle writes it: `name`, or `name[kid; kid]`. -/

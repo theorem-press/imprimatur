@@ -722,7 +722,7 @@ above, with what it found:
 - **`ofEnv`, `ofRules`, adequacy (step 4, third part).** In `model/`,
   `Model.Record` is the record and the renderer's context; `eval R x` runs
   a computation of the renderer over the pure host from the record's own
-  world, a function. `Development.ofEnv M R width` has Lean's constants as
+  world, a function. `Development.ofEnv E R width` has Lean's constants as
   statements, the extractor's `Part`, `gather := eval (proseParts c)`,
   `math v c := eval (mathPartsWith c opts)`, `ctors := eval (rulesParts …)`
   when every item is a rule, and the metadata (`Meta`: kind, statement,
@@ -738,7 +738,7 @@ above, with what it found:
   the model's parts, and `mathViewWith`, `proseView` and `rulesView`
   return the layouts of the model's parts printed by the model's notation;
   `math_adequate`, `prose_adequate` and `rules_adequate` conclude that
-  when the extractor's view answers `t`, `(ofEnv M R width).render
+  when the extractor's view answers `t`, `(ofEnv E R width).render
   (ofRules R V) v c = some [.gen t]`. 107 theorems on the standard axioms
   (`lint/axioms` runs on `model/` too). The hypotheses name what the model
   does not yet cover: a `math` view with `names=full` (a second notation),
@@ -1004,6 +1004,24 @@ above, with what it found:
   body is its rendering with the authors' text in the slots, the rendering
   reads back, and the block reads only as the statement. 388 theorems on
   the standard axioms in `model/`.
+- **The paper quotes the theorem (phase G, first part).** The about paper's
+  Lean project requires imprimatur's `model/` package besides `splice/`,
+  so that the extractor, as a library, is compiled into the paper's build
+  and the two conjecture blocks are generated from `paper_true_of_replays`
+  and `block_shows` (`latex_entry` titles in the paper's notation module;
+  categories `E`, `R`, `S`, `N` for `Meta`, `Record`, `Model.Stmt` and
+  `Notations`). The check asks that a quoted theorem's dependency cone hold
+  no `partial` or `unsafe` constant, and six remained in the model's: the
+  derived `BEq` and `Repr` of `Pat` and the derived `Repr` of `Reading`
+  (nested inductives, which `deriving` compiles as `partial`), `Pat.shape`,
+  `TeX.markdown` and `Record.term`. All are total now: the printers are
+  written out in the derived format to the character, since the record
+  keys its judgements by that text (checked against the derived instances
+  on samples, and by the goldens and the replay); `shape` and `markdown`
+  take fuel; `term` interns a term by its structure with gas for the types
+  of its holes, instantiating metavariables once at the top. The paper's
+  pin can move only when this branch is on GitHub; until then the paper's
+  Lean points at the local checkout by path.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that
