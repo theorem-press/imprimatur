@@ -324,7 +324,7 @@ with some sort, and `Answer.le` keeps the reading, so `rd' = rd`. With
 result are two derivations, by soundness, so the extractor's "ambiguous" is
 exact too.
 
-**The model's `reads` is the parser's.** `World.Reads r S` is an abstract
+**The model's `reads` is the parser's.** `World.Reads v r S` is an abstract
 field. Give the paper's anatomy a `expect : Part → Reading` (what the
 renderer builds, `Render.Expect`) and define, for a rendering whose
 formulas are the parts' prints,

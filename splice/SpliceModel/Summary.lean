@@ -55,13 +55,14 @@ theorem build_settles {b : Bundle} (hb : WF b) (d : Doc) :
 
 namespace Development
 
-variable (L : Development) (N : Notation L.Part)
+variable (L : Development) (N : Notations L.Part)
 
 open Classical in
-/-- What the validator reports of a statement, in any view: nothing when it
-accepts everything printed of the statement, else that it does not. -/
-noncomputable def problems (_ : View) (S : L.Stmt) : Array String :=
-  if L.AcceptsAll N S then #[] else #["not validated"]
+/-- What the validator reports of a statement in a view: nothing when it
+accepts everything printed of the statement in that view, else that it does
+not. -/
+noncomputable def problems (v : View) (S : L.Stmt) : Array String :=
+  if L.AcceptsView N v S then #[] else #["not validated"]
 
 /-- The bundle the extractor writes of the development in the notation, for
 the requests `rs`: each key a document cites, its statement hashed and
@@ -70,20 +71,46 @@ reports of it. -/
 noncomputable def extract (rs : List (Key × List View)) : Bundle :=
   bundleOf (L.world N) (L.problems N) rs
 
-/-- A block of view `v` reads as its key's statement, formula by formula. A
-prose sentence, or a rules figure, comes apart into formulas, each of which
-reads, in the notation's grammar, only as the part of the statement it was
-printed from; a block of any other view is the math layout of the parts the
-view says, each of which reads only as its part. -/
-def ReadsAs (v : View) (r : Body) (k : Key) : Prop :=
-  match v with
-  | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N).Prose r S
-  | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N).Rules r S
-  | _ => ∀ S, L.stmt k = some S → (L.anatomy N).Math v r S
+/-- A block of a view with base `base` reads as its key's statement, formula by
+formula. A prose sentence, or a rules figure, comes apart into formulas,
+each of which reads, in the notation's grammar, only as the part of the
+statement it was printed from; a block of a math view is the math layout of
+the parts the view says, each of which reads only as its part; of a block
+in any other view (`grammar`, `clauses`, a custom view) nothing is said
+here, beyond what Theorem 1 says of every block. -/
+def ReadsAsBase (base : String) (v : View) (r : Body) (k : Key) : Prop :=
+  match base with
+  | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S
+  | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S
+  | "math" => ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S
+  | _ => True
 
-theorem readsAs_other {v : View} (hv : v ≠ "prose") (hw : v ≠ "rules") (r : Body) (k : Key) :
-    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N).Math v r S := by
-  unfold ReadsAs
+/-- A block of view `v` reads as its key's statement: by the view's base
+(`ReadsAsBase`). -/
+def ReadsAs (v : View) (r : Body) (k : Key) : Prop :=
+  L.ReadsAsBase N (parseViewSpec v).base v r k
+
+theorem readsAs_prose {v : View} (hv : (parseViewSpec v).base = "prose") (r : Body) (k : Key) :
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S := by
+  unfold ReadsAs ReadsAsBase
+  rw [hv]
+  rfl
+
+theorem readsAs_rules {v : View} (hv : (parseViewSpec v).base = "rules") (r : Body) (k : Key) :
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S := by
+  unfold ReadsAs ReadsAsBase
+  rw [hv]
+  rfl
+
+theorem readsAs_math {v : View} (hv : (parseViewSpec v).base = "math") (r : Body) (k : Key) :
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S := by
+  unfold ReadsAs ReadsAsBase
+  rw [hv]
+  rfl
+
+theorem readsAs_other {v : View} (hp : (parseViewSpec v).base ≠ "prose") (hr : (parseViewSpec v).base ≠ "rules")
+    (hm : (parseViewSpec v).base ≠ "math") (r : Body) (k : Key) : L.ReadsAs N v r k := by
+  unfold ReadsAs ReadsAsBase
   split <;> simp_all
 
 /-- A document is Pollack-consistent: each of its blocks reads only as its
@@ -112,26 +139,28 @@ theorem clean_true {b : Bundle} {d : Doc} (hb : b.True (L.world N) id) (hc : che
 theorem pollack_of_check {b : Bundle} {d : Doc} (hb : b.True (L.world N) id)
     (hc : check b d = []) : L.Pollack N d := by
   intro k v r hp
-  by_cases hv : v = "prose"
-  · subst hv
+  by_cases hv : (parseViewSpec v).base = "prose"
+  · rw [L.readsAs_prose N hv]
     intro S hS
-    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack N hb hc hp
+    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack N hb hc hv hp
     rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
     cases hS'
     exact hP
-  by_cases hw : v = "rules"
-  · subst hw
+  by_cases hw : (parseViewSpec v).base = "rules"
+  · rw [L.readsAs_rules N hw]
     intro S hS
-    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack_rules N hb hc hp
+    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack_rules N hb hc hw hp
     rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
     cases hS'
     exact hP
-  · rw [L.readsAs_other N hv hw]
+  by_cases hm : (parseViewSpec v).base = "math"
+  · rw [L.readsAs_math N hm]
     intro S hS
-    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack_math N hb hc hv hw hp
+    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack_math N hb hc hm hp
     rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
     cases hS'
     exact hP
+  · exact L.readsAs_other N hv hw hm r k
 
 /-- **Checking is sound.** If `check` reports nothing against a bundle that
 is true of the world the development presents in the notation, the document

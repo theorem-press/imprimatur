@@ -2419,7 +2419,7 @@
             ],
             "skeleton": 184,
             "tex": "\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}",
-            "verdict": "skipped"
+            "verdict": "not validated"
           },
           {
             "agrees": true,
@@ -2490,7 +2490,7 @@
             ],
             "skeleton": 184,
             "tex": "\\LeanVar{Tm}{e} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e}",
-            "verdict": "skipped"
+            "verdict": "not validated"
           },
           {
             "agrees": true,

@@ -40,8 +40,8 @@ def balanced (s : String) : Bool := Id.run do
 *emphasis*, and `$…$` maths, which passes through unchanged when its braces
 balance and it has no `%`. Paragraph breaks are kept. Everything else is
 escaped. -/
-partial def markdown (s : String) : String :=
-  go s.toList ""
+def markdown (s : String) : String :=
+  go (s.length + 1) s.toList ""
 where
   /-- The text up to the next `delim`, and what follows it. -/
   upTo (delim : List Char) : List Char → List Char → Option (List Char × List Char)
@@ -50,30 +50,34 @@ where
       else if c == '\n' && rest.head? == some '\n' then none
       else upTo delim (c :: acc) rest
     | _, [] => none
-  go : List Char → String → String
-    | [], out => out
-    | '`' :: rest, out =>
+  /-- The conversion, with fuel: a step consumes a character at least, and
+  a bold or an emphasis converts a shorter text, so the characters left
+  bound the steps and the fuel is never spent. -/
+  go : Nat → List Char → String → String
+    | 0, rest, out => out ++ escape (String.ofList rest)
+    | _ + 1, [], out => out
+    | fuel + 1, '`' :: rest, out =>
       match upTo ['`'] [] rest with
-      | some (code, after) => go after (out ++ "\\LeanCodeInline{" ++ escape (String.ofList code) ++ "}")
-      | none => go rest (out ++ "`")
-    | '*' :: '*' :: rest, out =>
+      | some (code, after) => go fuel after (out ++ "\\LeanCodeInline{" ++ escape (String.ofList code) ++ "}")
+      | none => go fuel rest (out ++ "`")
+    | fuel + 1, '*' :: '*' :: rest, out =>
       match upTo ['*', '*'] [] rest with
-      | some (b, after) => go after (out ++ "\\textbf{" ++ markdown (String.ofList b) ++ "}")
-      | none => go rest (out ++ "**")
-    | '*' :: rest, out =>
+      | some (b, after) => go fuel after (out ++ "\\textbf{" ++ go fuel b "" ++ "}")
+      | none => go fuel rest (out ++ "**")
+    | fuel + 1, '*' :: rest, out =>
       match upTo ['*'] [] rest with
       | some (e, after) =>
-        if e.isEmpty then go rest (out ++ "*")
-        else go after (out ++ "\\emph{" ++ markdown (String.ofList e) ++ "}")
-      | none => go rest (out ++ "*")
-    | '$' :: rest, out =>
+        if e.isEmpty then go fuel rest (out ++ "*")
+        else go fuel after (out ++ "\\emph{" ++ go fuel e "" ++ "}")
+      | none => go fuel rest (out ++ "*")
+    | fuel + 1, '$' :: rest, out =>
       match upTo ['$'] [] rest with
       | some (m, after) =>
         let m := String.ofList m
-        if balanced m && !m.isEmpty && !m.contains '%' then go after (out ++ "$" ++ m ++ "$")
-        else go rest (out ++ "\\$")
-      | none => go rest (out ++ "\\$")
-    | c :: rest, out => go rest (out ++ escape c.toString)
+        if balanced m && !m.isEmpty && !m.contains '%' then go fuel after (out ++ "$" ++ m ++ "$")
+        else go fuel rest (out ++ "\\$")
+      | none => go fuel rest (out ++ "\\$")
+    | fuel + 1, c :: rest, out => go fuel rest (out ++ escape c.toString)
 
 /-- The depth of unescaped braces after `t`, starting from `d`. -/
 def braceDepth (t : String) (d : Nat) : Nat := Id.run do

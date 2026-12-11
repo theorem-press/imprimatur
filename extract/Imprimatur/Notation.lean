@@ -52,7 +52,84 @@ inductive Pat where
   | pi (x : Name) (dom : Pat) (body : Pat)
   /-- `p → q`: a non-dependent ∀, an implication or a function type. -/
   | arrow (dom cod : Pat)
-  deriving Inhabited, Repr, BEq
+  deriving Inhabited
+
+/-- An array's list is smaller than the array. -/
+theorem sizeOf_toList_lt {α : Type} [SizeOf α] (as : Array α) : sizeOf as.toList < sizeOf as := by
+  cases as; simp
+
+mutual
+/-- Patterns equal, structurally: what `deriving BEq` gives, written out so
+that it is total (the derived instance is `partial`, the type nesting
+through arrays). -/
+def Pat.beq : Pat → Pat → Bool
+  | .var n, .var n' => n == n'
+  | .wild, .wild => true
+  | .app h as, .app h' as' => h == h' && Pat.beqList as.toList as'.toList
+  | .lit e, .lit e' => e == e'
+  | .constrained p cs, .constrained p' cs' => Pat.beq p p' && Pat.beqPairs cs.toList cs'.toList
+  | .lam x b, .lam x' b' => x == x' && Pat.beq b b'
+  | .pi x d b, .pi x' d' b' => x == x' && Pat.beq d d' && Pat.beq b b'
+  | .arrow d c, .arrow d' c' => Pat.beq d d' && Pat.beq c c'
+  | _, _ => false
+termination_by p _ => sizeOf p
+decreasing_by all_goals (simp_wf; first | omega | (have := sizeOf_toList_lt as; omega) | (have := sizeOf_toList_lt cs; omega))
+/-- Lists of patterns equal, elementwise. -/
+def Pat.beqList : List Pat → List Pat → Bool
+  | [], [] => true
+  | p :: ps, p' :: ps' => Pat.beq p p' && Pat.beqList ps ps'
+  | _, _ => false
+termination_by ps _ => sizeOf ps
+/-- Lists of constrained arguments equal, elementwise. -/
+def Pat.beqPairs : List (Nat × Pat) → List (Nat × Pat) → Bool
+  | [], [] => true
+  | (i, p) :: ps, (i', p') :: ps' => i == i' && Pat.beq p p' && Pat.beqPairs ps ps'
+  | _, _ => false
+termination_by ps _ => sizeOf ps
+end
+
+instance : BEq Pat := ⟨Pat.beq⟩
+
+mutual
+/-- A pattern printed as `deriving Repr` prints it (the constructor's full
+name, its fields, arrays filled), written out so that it is total; the
+record keys its judgements by this text (`Replay`), so the format is the
+derived one to the character. -/
+def Pat.fmt : Pat → Nat → Std.Format
+  | .var n, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.var" ++ .line ++ reprArg n))) prec
+  | .wild, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.wild"))) prec
+  | .app h as, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.app" ++ .line ++ reprArg h ++ .line ++
+        .bracketFill "#[" (.joinSep (Pat.fmtList as.toList) ("," ++ .line)) "]"))) prec
+  | .lit e, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.lit" ++ .line ++ reprArg e))) prec
+  | .constrained p cs, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.constrained" ++ .line ++ Pat.fmt p max_prec ++ .line ++
+        .bracketFill "#[" (.joinSep (Pat.fmtPairs cs.toList) ("," ++ .line)) "]"))) prec
+  | .lam x b, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.lam" ++ .line ++ reprArg x ++ .line ++ Pat.fmt b max_prec))) prec
+  | .pi x d b, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.pi" ++ .line ++ reprArg x ++ .line ++ Pat.fmt d max_prec ++ .line ++
+        Pat.fmt b max_prec))) prec
+  | .arrow d c, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)
+      (.text "Imprimatur.Pat.arrow" ++ .line ++ Pat.fmt d max_prec ++ .line ++ Pat.fmt c max_prec))) prec
+termination_by p _ => sizeOf p
+decreasing_by all_goals (simp_wf; first | omega | (have := sizeOf_toList_lt as; omega) | (have := sizeOf_toList_lt cs; omega))
+/-- Patterns printed, for an array. -/
+def Pat.fmtList : List Pat → List Std.Format
+  | [] => []
+  | p :: ps => Pat.fmt p 0 :: Pat.fmtList ps
+termination_by ps => sizeOf ps
+/-- Constrained arguments printed, for an array. -/
+def Pat.fmtPairs : List (Nat × Pat) → List Std.Format
+  | [] => []
+  | (i, p) :: ps => .bracket "(" (repr i ++ "," ++ .line ++ Pat.fmt p 0) ")" :: Pat.fmtPairs ps
+termination_by ps => sizeOf ps
+end
+
+instance : Repr Pat := ⟨Pat.fmt⟩
 
 /-- How specific a pattern is: the number of constant and binder nodes. More
 specific patterns are tried first (DESIGN §7.5). -/

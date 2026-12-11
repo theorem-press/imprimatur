@@ -435,7 +435,7 @@ theorem checkDoc_block {W : Imprimatur.World Imprimatur.TeX} {doc : Splice.Doc} 
       normalize (f.src.slice it.regionStart it.regionEnd) =
         normalize (regionContent doc.cfg opts (f.src.locString it.start) (dominantEol f.src.chars) it new
           (f.src.slice it.regionStart it.regionEnd)).content ∧
-      (it.live = true → W.Reads t S) := by
+      (it.live = true → W.Reads (itemView doc.cfg it) t S) := by
   obtain ⟨hpd, hpc, ha⟩ := checkDoc_parts hc
   obtain ⟨hd, hch⟩ := items_clean hpd hpc hf hi
   obtain ⟨e, t, new, he, hv, hr, hn⟩ := planItem_clean hk hd hch
@@ -654,7 +654,7 @@ def ItemClaim (W : Imprimatur.World Imprimatur.TeX) (doc : Splice.Doc) (b : B) (
       normalize (f.src.slice it.regionStart it.regionEnd) =
         normalize (regionContent doc.cfg opts (f.src.locString it.start) (dominantEol f.src.chars) it new
           (f.src.slice it.regionStart it.regionEnd)).content ∧
-      (it.live = true → W.Reads t S)) ∧
+      (it.live = true → W.Reads (itemView doc.cfg it) t S)) ∧
   (it.kind = .ref → ∃ S, W.stmt it.key = some S ∧ W.trusted it.key = true) ∧
   ((it.kind = .check ∧ it.name = "leancheck") →
     (∀ key ∈ it.keys, ∃ e S, b.find? key = some e ∧ W.stmt key = some S ∧ W.trusted key = true ∧

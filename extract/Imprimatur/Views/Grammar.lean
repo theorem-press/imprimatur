@@ -124,7 +124,8 @@ def selectNames (ns : Array Name) (incl excl : Array String) : Array Name :=
   ns.filter fun c => (incl.isEmpty || incl.contains (short c)) && !excl.contains (short c)
 
 /-- The `grammar` view of an inductive type or structure. -/
-def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderIn m String := do
+def grammarView (c : ConstantInfo) (incl excl : Array String := #[]) : RenderIn m String :=
+  Host.isolated do
   let env := (← read).env
   let .inductInfo i := c | Host.fail "the grammar view needs an inductive type"
   noteShown c.name

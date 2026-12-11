@@ -722,7 +722,7 @@ above, with what it found:
 - **`ofEnv`, `ofRules`, adequacy (step 4, third part).** In `model/`,
   `Model.Record` is the record and the renderer's context; `eval R x` runs
   a computation of the renderer over the pure host from the record's own
-  world, a function. `Development.ofEnv M R width` has Lean's constants as
+  world, a function. `Development.ofEnv E R width` has Lean's constants as
   statements, the extractor's `Part`, `gather := eval (proseParts c)`,
   `math v c := eval (mathPartsWith c opts)`, `ctors := eval (rulesParts …)`
   when every item is a rule, and the metadata (`Meta`: kind, statement,
@@ -738,7 +738,7 @@ above, with what it found:
   the model's parts, and `mathViewWith`, `proseView` and `rulesView`
   return the layouts of the model's parts printed by the model's notation;
   `math_adequate`, `prose_adequate` and `rules_adequate` conclude that
-  when the extractor's view answers `t`, `(ofEnv M R width).render
+  when the extractor's view answers `t`, `(ofEnv E R width).render
   (ofRules R V) v c = some [.gen t]`. 107 theorems on the standard axioms
   (`lint/axioms` runs on `model/` too). The hypotheses name what the model
   does not yet cover: a `math` view with `names=full` (a second notation),
@@ -881,8 +881,147 @@ above, with what it found:
   grammar of any rules; `readsPart_unpruned_of_ctx` takes a context that
   validates in that grammar, as `ReplayRun.runView` builds it. 345 theorems
   on the standard axioms in `model/`, 48 more in the splicer's model.
-  Still to do: groups and displays, the per-view context, and the
-  document-level statement of step 5.
+- **A rendering reads back in its view (step 5, first part).** `World.Reads`
+  takes the view (`Reads : View → τ → Stmt → Prop`), so an image is
+  faithful view by view (`Image.Of.faithful`, `Bundle.True.view`,
+  `Piece.True`), as the extractor validates: before, the model's `problems
+  v S` ignored `v` and reported every view of a statement when any failed,
+  so the model's bundle could not be the extractor's. The development's
+  world reads a rendering back when the validator accepts what the notation
+  prints of the statement in that view (`AcceptsView`, in place of
+  `AcceptsAll`, which asked it of every view, run or not, `names=full`
+  among them). The model dispatches a view as the extractor does, on its
+  parsed base (`parseViewSpec`, moved to the bundle package):
+  `prose|items=list` is a prose view, `rules|include=…` a rules view,
+  `math|def=` a math view; `Development.gather` and `ctors` take the view,
+  for its options, and a view of any other base renders as the
+  development's `other` says (`grammar`, `clauses`, a custom view: the
+  extractor's rendering, of which the model says nothing but that the block
+  is the statement's; `ofEnv` renders none of them yet). The anatomy,
+  `Anatomy.Sound`, `prose_true`, `rules_true`, `math_true`,
+  `document_pollack*`, `ReadsAs` and `Pollack` follow the base. In
+  `model/`, `ofEnv` reads `items=list` and `unfold` off a prose view
+  (`proseOf`) and selects a rules view's constructors as
+  `ReplayRun.renderView` does (`rulesCtors`: an inductive's, or a
+  constructor's own, under `include` and `exclude`); `prose_adequate`,
+  `rules_adequate`, `prose_accepts` and `rules_accepts` hold for every
+  prose and rules view, where they excluded `items=list`, `unfold` and the
+  selection. Nothing rendered or reported changes.
+- **The notation is the view's (step 5, second part).** A view names a
+  variant of the rules, and `names=full` prints with no namespace stripped,
+  so the notation a block is printed and read in is the view's: the
+  development's world takes `N : View → Notation` and prints and validates
+  a view with `N v`; the anatomy is a family too (`Development.anatomy N
+  v`, `Anatomy.Sound (A : View → Anatomy W)`), and `document_pollack*`,
+  `ReadsAs` and `Pollack` read a block in the anatomy at its view. In
+  `model/`, the record holds the base context, and `Record.view R v` is the
+  record in the view's context as `ReplayRun.runView` builds it (`viewCtx`:
+  the variant and view, the problems cell, no atoms, the notation grammar
+  at the variant, the variant's synonyms as the record answers and their
+  templates, and nothing stripped for `names=full`); `Notation.ofRules R V
+  v` prints in `R.view v`, `Validator.ofRules R v` is the record's validator
+  there, and `ofEnv` gathers each view in its context. The adequacy and
+  acceptance theorems are stated at the view's context, so `names=full` is
+  no longer apart: the math view's change of context for it is the identity
+  on the view's (`viewCtx_full`, by `Ctx.strip_eta`), and the hypotheses
+  that the context has the problems cell and no atoms are discharged by
+  definition. 354 theorems on the standard axioms in `model/`.
+- **Groups and displays are statements (step 5, third part).** A key may
+  name a title rather than a declaration: a `latex_group` of rules, or a
+  `latex_display` of declarations (`Kind.group`; `Entry.groupEntry`), and
+  the paper's "what a block shows" would be false of such a block if a
+  statement were a constant. The model's statements are now a sum
+  (`Model.Stmt`: `decl c`, `group g`, `display ds`); `rulesCtors` selects a
+  group's constructors as the extractor does, so `rules_adequate` and
+  `rules_accepts` hold of a group's rules view as of an inductive's; the
+  prose and math views say nothing of a title, and a display has only the
+  views outside the anatomy. The splicer's model is untouched: its `Stmt`
+  was abstract.
+- **The two gaps are closed in the extractor (step 5, fourth part).** The
+  conjecture promises every formula of a clean paper a reading, and the
+  extractor passed two kinds with none: an empty text, which `report`
+  answered `done` without deciding, and a formula with two free variables
+  printing alike, which `decide` answered `done` with no problem (a pair
+  printing as `\_` not even noted). Weakening the conjecture with a side
+  condition a reader cannot see was ruled out, so the extractor changed:
+  `decide` names a problem for each (`Problem.empty`, `Problem.alike`;
+  `pushDecision` says "not validated, as it prints as nothing", and names
+  the first pair printing alike as `reportRest` did), `report` decides every
+  text, and variables printing as `\_` are not alike (nothing uses them).
+  The model's `Readable` hypothesis is gone from `accepts_of_clean`,
+  `accepts_of_checked` and the views' theorems, and `Clear` and `Answered`
+  no longer assume tokens; a decision is unfolded by `rw [Render.decide]`
+  and the emptiness test split by `by_cases`, since `split` tries to
+  evaluate the tokenizer on a variable text. Goldens and the replay are
+  unchanged: no example had either case. 364 theorems on the standard
+  axioms in `model/`.
+- **The document-level statement (step 5, fifth part).**
+  `model/Model/Document.lean` states what `imprimatur replay` checks of a
+  bundle, for the model's record (`Entry.Replays`, `Bundle.Replays`): each
+  entry's kind, hashes and verdict are what the record says of its key, and
+  each of its views, run again over the pure host in the view's context
+  from some state, answers the bundle's text and logs no problem where the
+  bundle records none; the views are the ones the model covers (`viewRun`:
+  `math` and `prose` of a declaration, `rules` of the constructors the view
+  selects), and a rules view's names are all constructors (the model's
+  figure has rules only). Then each entry is true of the world the record
+  presents (`Model.world`, `entry_true`): its views are the world's
+  renderings by the adequacy theorems (a `math` or `prose` view that
+  answers has parts, `math_some_of_ok`, `prose_some_of_ok`, since the
+  gatherers run isolated and the record's answer is the same from any
+  state), and a view recorded clean reads back by the acceptance theorems.
+  So the bundle is true (`bundle_true`), and by the splicer's
+  `check_sound`, **a paper that checks clean against a bundle the record
+  replays is true of the record's world, and each formula of each of its
+  blocks in a math, prose or rules view reads, in the notation's grammar at
+  the view, only as the part it was printed from**
+  (`paper_true_of_replays`). 376 theorems on the standard axioms in
+  `model/`. What this leaves to trust is what the plan foresaw: Lean's
+  judgements as the record has them (audited, replayed), the splicer's
+  parsing of the paper, and the shared modules' totality; and what it
+  leaves to do: a rules view with a name that is no constructor is
+  outside, the hypothesis that a bundle replays is checked by the tool and
+  not yet proved of `imprimatur-export`'s own run, a golden for the empty
+  case, and the paper's conjectures regenerated from the Lean (phase G).
+- **Every view of a real bundle (step 5, sixth part).** The statement
+  above applied only to bundles whose views are all math, prose or rules,
+  which no example's is (the replay's "not covered" counts). Now the
+  `clauses` and `grammar` views are computed over the record too: the
+  extractor's views run isolated (`Host.isolated`, the identity in Lean's
+  host, so nothing emitted changes; in the pure host their answer is a
+  function of the record), and `Development.ofEnv` renders them by
+  `otherRun` as `ReplayRun.renderView` and `Entry.groupEntry` dispatch (a
+  declaration's clauses or grammar, a display's, `grammar|display`), with
+  nothing claimed of their reading back (`AcceptsView` is `True` off the
+  anatomy). The views the model does not compute (`lean`, the index views,
+  a notation module's custom views) are carried as the exporter wrote them
+  (`Meta.others`), and a bundle replays (`ViewReplays`) when each view
+  either replays over the record or is one of those: the theorem then
+  applies to every bundle the exporter writes, and claims of such a view
+  only that the block is the exporter's rendering, which is decision 4
+  extended. `block_shows` unfolds the statement for one block, as the
+  paper's second conjecture does: the key names a trusted statement, the
+  body is its rendering with the authors' text in the slots, the rendering
+  reads back, and the block reads only as the statement. 388 theorems on
+  the standard axioms in `model/`.
+- **The paper quotes the theorem (phase G, first part).** The about paper's
+  Lean project requires imprimatur's `model/` package besides `splice/`,
+  so that the extractor, as a library, is compiled into the paper's build
+  and the two conjecture blocks are generated from `paper_true_of_replays`
+  and `block_shows` (`latex_entry` titles in the paper's notation module;
+  categories `E`, `R`, `S`, `N` for `Meta`, `Record`, `Model.Stmt` and
+  `Notations`). The check asks that a quoted theorem's dependency cone hold
+  no `partial` or `unsafe` constant, and six remained in the model's: the
+  derived `BEq` and `Repr` of `Pat` and the derived `Repr` of `Reading`
+  (nested inductives, which `deriving` compiles as `partial`), `Pat.shape`,
+  `TeX.markdown` and `Record.term`. All are total now: the printers are
+  written out in the derived format to the character, since the record
+  keys its judgements by that text (checked against the derived instances
+  on samples, and by the goldens and the replay); `shape` and `markdown`
+  take fuel; `term` interns a term by its structure with gas for the types
+  of its holes, instantiating metavariables once at the top. The paper's
+  pin can move only when this branch is on GitHub; until then the paper's
+  Lean points at the local checkout by path.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

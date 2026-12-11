@@ -30,7 +30,8 @@ structure Event where
   view : String
   /-- The formula's TeX. -/
   tex : String
-  /-- `validated`, `misread`, `ambiguous`, `not validated` or `skipped`. -/
+  /-- `validated`, `misread`, `ambiguous` or `not validated`; `skipped` in the logs of extractors
+  before 2026-12-11 (a formula with two free variables printing alike, now `not validated`). -/
   verdict : String
   /-- Why, for every verdict but `validated`. -/
   reason : String
@@ -43,7 +44,7 @@ def Event.parse (line : String) : Option Event := do
   let verdict ← (j.getObjValAs? String "verdict").toOption
   return { key := str "key", view := str "view", tex := str "tex", verdict, reason := str "reason" }
 
-/-- The verdicts, in the order the summary names them. -/
+/-- The verdicts, in the order the summary names them (`skipped` for older logs). -/
 def verdicts : List String := ["validated", "misread", "ambiguous", "not validated", "skipped"]
 
 /-- The summary of a log, as a line for the console. -/

@@ -1272,6 +1272,10 @@ inductive Problem where
   | gap (r : Validate.Reading)
   /-- The one well-typed reading denotes another term. -/
   | misread (r : Validate.Reading)
+  /-- The formula prints as nothing. -/
+  | empty
+  /-- Two free variables print alike, so no text can be read as the formula. -/
+  | alike
 
 /-- The verdict on a formula read back, the problem to report, if any, and
 whether the one well-typed reading agrees with the formula, once that is
@@ -1293,15 +1297,18 @@ def Read.typedOf (r : Read) (x : Validate.Reading) : Bool :=
 def Read.typed (r : Read) : Array Validate.Reading := r.rs.filter r.typedOf
 
 /-- The decision on a formula read back: a function of what was read
-(DESIGN §18.4). A reading is well typed when it is judged so (`Read.typed`). Two well-typed readings are an ambiguity,
-whatever else was dropped; a parser that gave up, or found no reading, is not validated;
-free variables printing alike are reported apart; no well-typed reading is
-a misread, or with `retry`, `differs`; and the one well-typed reading must
-agree with the formula, where a text that agrees only by filling holes it
-leaves open is `open` under `retry`, a gap is not validated, and a
+(DESIGN §18.4). A text that prints as nothing is not validated. A reading is
+well typed when it is judged so (`Read.typed`). Two well-typed readings are
+an ambiguity, whatever else was dropped; a parser that gave up, or found no
+reading, is not validated; two free variables printing alike are not
+validated, since no text then reads as the formula; no well-typed reading
+is a misread, or with `retry`, `differs`; and the one well-typed reading
+must agree with the formula, where a text that agrees only by filling holes
+it leaves open is `open` under `retry`, a gap is not validated, and a
 disagreement is a misread, or with `retry`, `differs`. -/
 def decide (r : Read) : Decision :=
-  if r.timedOut then ⟨.done, some .tooLong, none⟩
+  if (Validate.tokenize r.tex).isEmpty then ⟨.done, some .empty, none⟩
+  else if r.timedOut then ⟨.done, some .tooLong, none⟩
   else match r.typed[0]?, r.typed[1]? with
   | some a, some b => ⟨.done, some (.ambiguous a b), none⟩
   | first, _ =>
@@ -1310,7 +1317,7 @@ def decide (r : Read) : Decision :=
     else if r.flags.cut then ⟨.done, some .cut, none⟩
     else if r.flags.lists then ⟨.done, some .lists, none⟩
     else if r.rs.isEmpty then ⟨.done, some .noReading, none⟩
-    else if r.alike then ⟨.done, none, none⟩
+    else if r.alike then ⟨.done, some .alike, none⟩
     else match first with
     | none => if r.retry then ⟨.differs, none, none⟩ else ⟨.done, some (.illTyped (r.rs.getD 0 default)), none⟩
     | some x =>
@@ -1419,12 +1426,13 @@ def readFormula (e : Expr) (d : Doc) (atoms : Array Atom) (retry : Bool) : Rende
     return ({ read₀ with timedOut := true }, { found₀ with debug })
   | .ok (e', typed) =>
     -- Free variables that print alike: the text cannot be read, and is
-    -- reported for that, not as a misread.
+    -- reported for that, not as a misread. Variables nothing uses are all
+    -- `_`, and are not alike.
     let free ← atoms.filterMapM fun a => do
       match a.fvar with
       | some f => return if (← Host.localName? f).isSome then some (f, a.tex) else none
       | none => return none
-    let alike := free.any fun (f, t) => free.any fun (f', t') => f != f' && t == t'
+    let alike := free.any fun (f, t) => t != "\\_" && free.any fun (f', t') => f != f' && t == t'
     -- Each reading judged: a well-typed one by the holes its text leaves
     -- open (before `agrees` may fill them) and whether its denotation
     -- agrees with the formula.
@@ -1442,7 +1450,7 @@ def readFormula (e : Expr) (d : Doc) (atoms : Array Atom) (retry : Bool) : Rende
 ones denote, the term it was rendered from, and the verdict, which is read
 off the problem this formula added, if any. -/
 def logFormula (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found) (before : Nat)
-    (typed : Array (Validate.Reading × Denote.Denotation)) (e' : Option Expr) (alike : Bool) :
+    (typed : Array (Validate.Reading × Denote.Denotation)) (e' : Option Expr) :
     RenderIn m Unit := do
   let ctx ← read
   let tex := rd.tex
@@ -1458,7 +1466,7 @@ def logFormula (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
     | some p =>
       (if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
        else "not validated", p)
-    | none => if alike then ("skipped", "two free variables print alike") else ("validated", "")
+    | none => ("validated", "")
   let dens ← typed.mapM fun (_, d) => do return toJson (← Host.print #[] (← Host.instantiate d.term))
   let now ← Host.now
   let mut fields : List (String × Json) :=
@@ -1506,6 +1514,21 @@ def pushDecision (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : 
         | some (_, d) => Host.print #[] (← Host.instantiate d.term)
         | none => pure ""
       pure s!"misread: ${tex}$ reads as {r.text}, that is `{den}`, but was rendered from `{← Host.print #[] e}`"
+    | .empty => do pure s!"not validated, as it prints as nothing: `{← Host.print #[] e}`"
+    | .alike => do
+      -- The first pair that prints alike; `reportRest` names any other.
+      let pre := if (← read).categoriesStyle == "strict" then "category: " else ""
+      let mut msg := s!"not validated, as two free variables print alike, in ${tex}$"
+      let mut seen : Array (FVarId × String) := #[]
+      for (f, t) in f.free do
+        if t == "\\_" then continue
+        if let some (f', _) := seen.find? fun (f', t') => t' == t && f' != f then
+          let n₁ := ((← Host.localName? f').map (·.eraseMacroScopes.toString)).getD "?"
+          let n₂ := ((← Host.localName? f).map (·.eraseMacroScopes.toString)).getD "?"
+          msg := s!"{pre}variables {n₁} and {n₂} both print as ${t}$, in ${tex}$"
+          break
+        unless seen.any (·.1 == f) do seen := seen.push (f, t)
+      pure msg
   problems.modify (·.push msg)
 
 /-- What follows the verdict on a formula: the log's event, the record for
@@ -1520,10 +1543,9 @@ def reportRest (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
   let e' := f.e'
   let typed := f.typed
   let debug := f.debug
-  let alike := rd.alike
   let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
   let agreed := dec.agreed
-  logFormula e problems rd f before typed (some e') alike
+  logFormula e problems rd f before typed (some e')
   -- The record for the audit (`Imprimatur.Record`, docs/verified-extraction.md,
   -- phase B): the formula as rendered and as read, the one well-typed
   -- reading's denotation, and the verdicts. A formula reaches here when its
@@ -1536,7 +1558,7 @@ def reportRest (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
       | some p =>
         if p.startsWith "misread" then "misread" else if p.startsWith "ambiguous" then "ambiguous"
         else "not validated"
-      | none => if alike then "skipped" else "validated"
+      | none => "validated"
     -- The terms as Lean has them, assigned holes filled, through the host:
     -- a host that cannot assign a hole records the same.
     let den ← if typed.size == 1 then some <$> Host.instantiate typed[0]!.2.term else pure none
@@ -1693,7 +1715,6 @@ def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : 
   let before := (← problems.get).size
   let tex := rd.tex
   let ts := Validate.tokenize tex
-  if ts.isEmpty then return .done
   let rs := rd.rs
   let steps := f.steps
   let t0 := f.t0
@@ -1707,7 +1728,7 @@ def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : 
      ("tex", toJson (String.ofList (tex.toList.take 120)))]
   if rd.timedOut then
     problems.modify (·.push s!"not validated, as reading it back took too long: ${tex}$")
-    logFormula e problems rd f before #[] none false
+    logFormula e problems rd f before #[] none
     return .done
   let dec := decide rd
   reportDebug e rd f dec

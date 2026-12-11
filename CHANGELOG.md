@@ -5,6 +5,77 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- The paper quotes the theorem (imprimatur-paper, phase G): the about paper's
+  Lean requires the `model/` package too, and its blocks for the two
+  conjectures are generated from `paper_true_of_replays` and `block_shows`.
+  For the theorems' dependency cones to be trusted, the last `partial`
+  definitions in them are total: `Pat`'s equality and printer and
+  `Reading`'s printer are written out in the derived format, to the
+  character (the record keys its judgements by that text), `Pat.shape` and
+  `TeX.markdown` take fuel, and `Record.term` interns a term by its
+  structure, with gas for the types of its holes, instantiating
+  metavariables once at the top. Nothing emitted changes. For the paper's
+  notation, the notation per view is `SpliceModel.Notations`, `ReadsAs`
+  dispatches through `ReadsAsBase` on the view's base, so that the clauses
+  view shows it, and the model's binder for what the exporter says of the
+  keys is `E`.
+- A paper that checks clean against a bundle the record replays is true of
+  Lean (`model/Model/Document.lean`, `paper_true_of_replays`): what
+  `imprimatur replay` checks of a bundle (`Bundle.Replays`: each view of
+  each entry, rendered again over the pure host in the view's context,
+  answers the bundle's text and logs no problem where the bundle records
+  none) makes the bundle true of the world the record presents
+  (`bundle_true`), for the `math`, `prose` and `rules` views of a
+  declaration, the `rules` view of a group, and the `clauses` and
+  `grammar` views (computed over the record, nothing claimed of their
+  reading back), the remaining views (`lean`, the index views, custom
+  views) taken as the exporter wrote them; the splicer's `check_sound`
+  then gives the document true and Pollack-consistent, and `block_shows`
+  says it of one block. The `clauses` and
+  `grammar` views run isolated (`Host.isolated`), which changes nothing in
+  Lean's host. 388 model theorems on the standard axioms
+  (docs/verified-extraction.md, phase F, step 5).
+- A formula that prints as nothing, or in which two free variables print
+  alike, is not validated: `Render.decide` names the problem
+  (`Problem.empty`, `Problem.alike`), where before the first was answered
+  without a decision and the second skipped with no problem (a pair
+  printing as `\_` not even noted; such a pair is no longer alike, since
+  nothing uses the variables). So a view that reports no problem has every
+  formula read back, with no side condition: the model's `Readable`
+  hypothesis is gone (`accepts_of_clean`, `math_accepts`, `prose_accepts`,
+  `rules_accepts`). Goldens and the replay are unchanged.
+- A rendering reads back in its view (`bundle/`, `splice/SpliceModel`,
+  `model/`): `World.Reads` takes the view, so a bundle is faithful view by
+  view, as the extractor validates (`Image.Of.faithful`, `Piece.True`); the
+  development's world reads a rendering back when the validator accepts
+  what the notation prints of the statement in that view
+  (`Development.AcceptsView`, in place of `AcceptsAll`, which asked it of
+  every view at once). The model dispatches a view on its parsed base as
+  the extractor does (`parseViewSpec`, now in the bundle package):
+  `prose|items=list` is a prose view, `rules|include=…` a rules view,
+  `math|def=` a math view, and `Development.gather` and `ctors` take the
+  view for its options; a view of any other base (`grammar`, `clauses`, a
+  custom view) renders as the development's `other` says, and nothing is
+  claimed of its reading back. `Development.ofEnv` reads a prose view's
+  `items=list` and `unfold` and selects a rules view's constructors as
+  `ReplayRun.renderView` does (`rulesCtors`), so `prose_adequate`,
+  `rules_adequate`, `prose_accepts` and `rules_accepts` hold for every
+  prose and rules view, where they excluded the options. The notation is
+  the view's: a view names a variant of the rules and may print with no
+  namespace stripped (`names=full`), so the development's world takes a
+  notation per view (`N : View → Notation`), the anatomy is per view
+  (`Anatomy.Sound` of a family), and in `model/` the record at a view
+  (`Record.view`, `viewCtx`) is the record in the context
+  `ReplayRun.renderView` builds for the view, in which `Notation.ofRules R
+  V v` prints, `Validator.ofRules R v` reads, and `ofEnv` gathers; the
+  adequacy and acceptance theorems hold at that context, `names=full` no
+  longer apart. The model's statements are a sum (`Model.Stmt`): a
+  declaration, a group of rules or a display, as a key names one
+  (`Kind.group`), and the rules view of a group is adequate and accepted as
+  an inductive's is. Nothing rendered or reported changes
+  (docs/verified-extraction.md, phase F, step 5).
+  prose and rules view, where they excluded the options. Nothing rendered
+  or reported changes (docs/verified-extraction.md, phase F, step 5).
 - Reading a formula back, a coercion rule whose pattern has fixed parts is
   applied as its pattern: a one-element list written as its element
   (`latex_notation List.cons (α := Prog) h List.nil => "#h"`) reads back
