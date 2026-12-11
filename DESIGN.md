@@ -1794,7 +1794,11 @@ extractor's two inputs
   other view, Theorem 1 says it is the statement's rendering, and no
   more); the top-level theorems
   (`Development.check_sound`, `paper_true`) assume nothing of the
-  extractor beyond the model itself. Trusted still: the denotation
+  extractor beyond the model itself; and for the world the record
+  presents, a bundle each of whose views replays over the record is true
+  (`Model.bundle_true`), so a paper that checks clean against it is true
+  of that world and Pollack-consistent (`Model.paper_true_of_replays`,
+  docs/verified-extraction.md, phase F, step 5). Trusted still: the denotation
   (`Imprimatur.Denote`, a direct inverse of the pattern matcher), Lean's
   type checker and `isDefEq`, which the statements themselves rest on, and
   the notation's `synonym` declarations, which Lean does not check; and

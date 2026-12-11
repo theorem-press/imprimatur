@@ -954,8 +954,38 @@ above, with what it found:
   and the emptiness test split by `by_cases`, since `split` tries to
   evaluate the tokenizer on a variable text. Goldens and the replay are
   unchanged: no example had either case. 364 theorems on the standard
-  axioms in `model/`. Still to do: the document-level statement, and a
-  golden for each of the two cases.
+  axioms in `model/`.
+- **The document-level statement (step 5, fifth part).**
+  `model/Model/Document.lean` states what `imprimatur replay` checks of a
+  bundle, for the model's record (`Entry.Replays`, `Bundle.Replays`): each
+  entry's kind, hashes and verdict are what the record says of its key, and
+  each of its views, run again over the pure host in the view's context
+  from some state, answers the bundle's text and logs no problem where the
+  bundle records none; the views are the ones the model covers (`viewRun`:
+  `math` and `prose` of a declaration, `rules` of the constructors the view
+  selects), and a rules view's names are all constructors (the model's
+  figure has rules only). Then each entry is true of the world the record
+  presents (`Model.world`, `entry_true`): its views are the world's
+  renderings by the adequacy theorems (a `math` or `prose` view that
+  answers has parts, `math_some_of_ok`, `prose_some_of_ok`, since the
+  gatherers run isolated and the record's answer is the same from any
+  state), and a view recorded clean reads back by the acceptance theorems.
+  So the bundle is true (`bundle_true`), and by the splicer's
+  `check_sound`, **a paper that checks clean against a bundle the record
+  replays is true of the record's world, and each formula of each of its
+  blocks in a math, prose or rules view reads, in the notation's grammar at
+  the view, only as the part it was printed from**
+  (`paper_true_of_replays`). 376 theorems on the standard axioms in
+  `model/`. What this leaves to trust is what the plan foresaw: Lean's
+  judgements as the record has them (audited, replayed), the splicer's
+  parsing of the paper, and the shared modules' totality; and what it
+  leaves to do: the views outside the anatomy (`grammar`, `clauses`, a
+  display's views) render as the extractor does but nothing is said of
+  their reading back, a rules view with a name that is no constructor is
+  outside, the hypothesis that a bundle replays is checked by the tool and
+  not yet proved of `imprimatur-export`'s own run, goldens for the empty
+  and alike cases, and the paper's conjectures regenerated from the Lean
+  (phase G).
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

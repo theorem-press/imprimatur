@@ -9,3 +9,4 @@ import Model.Verdict
 import Model.Frame
 import Model.Clean
 import Model.Accepted
+import Model.Document

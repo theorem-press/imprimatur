@@ -5,6 +5,16 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A paper that checks clean against a bundle the record replays is true of
+  Lean (`model/Model/Document.lean`, `paper_true_of_replays`): what
+  `imprimatur replay` checks of a bundle (`Bundle.Replays`: each view of
+  each entry, rendered again over the pure host in the view's context,
+  answers the bundle's text and logs no problem where the bundle records
+  none) makes the bundle true of the world the record presents
+  (`bundle_true`), for the `math`, `prose` and `rules` views of a
+  declaration and the `rules` view of a group; the splicer's `check_sound`
+  then gives the document true and Pollack-consistent. 376 model theorems
+  on the standard axioms (docs/verified-extraction.md, phase F, step 5).
 - A formula that prints as nothing, or in which two free variables print
   alike, is not validated: `Render.decide` names the problem
   (`Problem.empty`, `Problem.alike`), where before the first was answered
