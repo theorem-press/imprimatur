@@ -43,8 +43,12 @@ the model's parameters, as the sorts are. -/
 structure Validator (Part : Type) where
   /-- the sorts -/
   A : SortAlgebra
-  /-- the notation's grammar -/
-  G : Grammar
+  /-- the grammar a part's formula is read in: the notation's productions,
+  and the part's atoms (its variables, literals and constants without
+  notation) as productions of their own; the extractor keeps of the
+  notation only the productions whose tokens all occur in the formula
+  (`Imprimatur.Validate.formulaGrammar`), which read the same -/
+  grammar : Part → Grammar
   /-- the sort a part is read at -/
   sort : Part → String
   /-- whether a reading's denotation is well typed as the part -/
@@ -62,7 +66,7 @@ def tokens (t : List Char) : Array String := tokenize (String.ofList t)
 /-- A formula reads back as a part: every reading of it in the grammar, as
 an expression of the part's sort, that is well typed denotes the part. -/
 def ReadsPart (t : List Char) (q : Part) : Prop :=
-  ∀ rd σ, Exp V.A V.G (tokens t) (V.sort q) 0 none V.G.chain0 0 (tokens t).size rd σ →
+  ∀ rd σ, Exp V.A (V.grammar q) (tokens t) (V.sort q) 0 none (V.grammar q).chain0 0 (tokens t).size rd σ →
     V.typed q rd = true → V.denotes q rd = true
 
 /-- The validator accepts a formula as a part: the parser returns its
@@ -70,8 +74,8 @@ readings with no flag set, exactly one of them is well typed, and that one
 denotes the part. This is what `Render.validate` checks of each formula it
 emits. -/
 def Accepts (t : List Char) (q : Part) : Prop :=
-  ∃ rd, ((readBackWith V.A V.G (tokens t) (V.sort q)).1.filter (V.typed q)).toList = [rd] ∧
-    (readBackWith V.A V.G (tokens t) (V.sort q)).2.any = false ∧ V.denotes q rd = true
+  ∃ rd, ((readBackWith V.A (V.grammar q) (tokens t) (V.sort q)).1.filter (V.typed q)).toList = [rd] ∧
+    (readBackWith V.A (V.grammar q) (tokens t) (V.sort q)).2.any = false ∧ V.denotes q rd = true
 
 /-- **A formula the validator accepts reads back as its part.** Every
 reading in the grammar is among those the parser returned
@@ -80,7 +84,7 @@ theorem accepts_readsPart {t : List Char} {q : Part} (h : V.Accepts t q) : V.Rea
   obtain ⟨rd, h1, h2, h3⟩ := h
   intro rd' σ hexp hty
   have hmem := readBack_complete (V.sort q) h2 hexp
-  have : rd' ∈ ((readBackWith V.A V.G (tokens t) (V.sort q)).1.filter (V.typed q)).toList := by
+  have : rd' ∈ ((readBackWith V.A (V.grammar q) (tokens t) (V.sort q)).1.filter (V.typed q)).toList := by
     rw [Array.mem_toList_iff, Array.mem_filter]
     exact ⟨hmem, hty⟩
   rw [h1] at this

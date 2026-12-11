@@ -127,16 +127,28 @@ def freshName (pre : String) : ReplayM Name := do
   modify fun s => { s with world.fresh := n + 1 }
   return Name.num (Name.mkSimple pre) n
 
-instance : Record.Host ReplayM where
+/-- The world alone, for interning terms: what the record module needs of
+the host (`Record.Host`), over the world and failure, with no logs in
+reach. A computation on it is run by `onWorld`, which leaves the logs as
+they are, by its definition. -/
+abbrev WorldM := ExceptT String (StateM World)
+
+instance : Record.Host WorldM where
   instantiate e := pure e
   mvarType v := do
-    let some t := (← get).world.holeTypes[v]? | fail s!"the hole {mkMVar v} has no recorded type"
+    let some t := (← get).holeTypes[v]? | throw s!"the hole {mkMVar v} has no recorded type"
     return t
-  locals := do return (← get).world.locals.map fun l => { fvarId := l.fvarId, name := l.name, type := l.type, bi := l.bi }
-  getTable := do return (← get).world.table
-  setTable t := modify fun s => { s with world.table := t }
+  locals := do return (← get).locals.map fun l => { fvarId := l.fvarId, name := l.name, type := l.type, bi := l.bi }
+  getTable := do return (← get).table
+  setTable t := modify fun w => { w with table := t }
 
-instance : Record.Fails ReplayM := ⟨fail⟩
+instance : Record.Fails WorldM := ⟨fun msg => throw msg⟩
+
+/-- Run a computation on the world alone: the state's world is what it
+leaves, the logs are untouched. -/
+def onWorld {α : Type} (x : WorldM α) : ReplayM α := fun _ s =>
+  let (r, w) := x.run.run s.world
+  (r, { s with world := w })
 
 /-! ## The record, decoded -/
 
@@ -217,12 +229,12 @@ def answerScope (g : Judgement) (l : Record.Local) : ReplayM Scope := do
 /-- The question, spelt as the record spells it . -/
 def question (kind : String) (args : Array Expr) (texts : Array String) :
     ReplayM (String × Record.Local) := do
-  let act : Record.InternM ReplayM String := do
+  let act : Record.InternM WorldM String := do
     let scope ← Record.scope
     let args ← args.mapM Record.term
     return s!"{kind}|{texts}|{args}|{scope.map fun b => (b.name, b.type, b.bi, b.value)}"
-  try act.run { instantiate := false, allowDead := true }
-  catch e => fail s!"the question {kind} {texts} cannot be spelt: {e}"
+  tryCatch (onWorld (act.run { instantiate := false, allowDead := true }))
+    fun e => fail s!"the question {kind} {texts} cannot be spelt: {e}"
 
 /-- The answer on record to a question, decoded by `dec` in the answer's
 scope; an error when there is none. -/
@@ -307,38 +319,45 @@ def isolated {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
   let (r, s') := x env { world := env.world₀ }
   (r, { world := s.world, logs := s.logs.append s'.logs })
 
-/-- Open a local and continue under it; the local context is restored after. -/
+/-- Run `x` as what keeps the problems: the problems after it are those
+before it, then what it added after them (`Host.framed`). A computation
+that only adds problems, as the renderer does, leaves the same; what `x`
+answers is unchanged. Written on the monad's representation, as `isolated`
+is. -/
+def framed {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
+  let (r, s') := x env s
+  (r, { s' with logs.problems := s.logs.problems ++ s'.logs.problems.extract s.logs.problems.size })
+
+/-- Open a local and continue under it; the local context is restored
+after, whether the continuation answers or fails. -/
 def withLocal {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → ReplayM α) : ReplayM α := do
   let f : FVarId := ⟨← freshName "pure.x"⟩
   let saved := (← get).world.locals
   modify fun s => { s with world.locals := s.world.locals.push { fvarId := f, name := n, type := t, bi } }
-  try
-    let a ← k (mkFVar f)
-    modify fun s => { s with world.locals := saved }
-    return a
-  catch e =>
-    modify fun s => { s with world.locals := saved }
-    throw e
+  let r : Except String α ← tryCatch (.ok <$> k (mkFVar f)) (fun e => pure (.error e))
+  modify fun s => { s with world.locals := saved }
+  match r with
+  | .ok a => pure a
+  | .error e => throw e
 
-/-- Rename locals and continue. -/
+/-- Rename locals and continue; the names are restored after. -/
 def withRenamed {α : Type} (rs : Array (FVarId × Name)) (k : ReplayM α) : ReplayM α := do
   let saved := (← get).world.locals
   modify fun s => { s with world.locals := s.world.locals.map fun l => match rs.find? (·.1 == l.fvarId) with
     | some (_, n) => { l with name := n }
     | none => l }
-  try
-    let a ← k
-    modify fun s => { s with world.locals := saved }
-    return a
-  catch e =>
-    modify fun s => { s with world.locals := saved }
-    throw e
+  let r : Except String α ← tryCatch (.ok <$> k) (fun e => pure (.error e))
+  modify fun s => { s with world.locals := saved }
+  match r with
+  | .ok a => pure a
+  | .error e => throw e
 
 /-- The replay, as the renderer's host: every judgement a lookup. -/
 instance : Host ReplayM where
   atomsCell := atomCell
   openedCell := openedCell
   isolated := isolated
+  framed := framed
   withLocal := withLocal
   withRenamed := withRenamed
   localName? f := do return ((← get).world.locals.find? (·.fvarId == f)).map (·.name)
@@ -380,7 +399,7 @@ instance : Host ReplayM where
   openHoles e := ask "holes" #[e] #[] (decArr decMVar)
   mvarType? h := ask "mvartype" #[mkMVar h] #[] (decOpt decTerm)
   record tex explicit verdict e e' den agreed skeleton := do
-    let f ← Record.formula tex explicit verdict e e' den agreed skeleton
+    let f ← onWorld (Record.formula tex explicit verdict e e' den agreed skeleton)
     modify fun s => { s with logs.formulas := s.logs.formulas.push f }
     return .ok ()
   event ev := modify fun s => { s with logs.events := s.logs.events.push ev }

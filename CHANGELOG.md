@@ -5,6 +5,52 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A view that reports no problem is one the record's validator accepts
+  (`model/`, `Model.Clean`, `Model.Accepted`): `math_accepts`,
+  `prose_accepts` and `rules_accepts` say that when the extractor's `math`,
+  `prose` or `rules` view of a declaration answers over the pure host with
+  no problem logged, every part the model's development says the view shows
+  is accepted by the validator read off the record as the text the model's
+  notation prints, and the sentence or rules are plain: the three clauses of
+  the splicer's `AcceptsAll`, for the view run (the parts' texts having
+  tokens and no two free variables printing alike; `names=full`,
+  `items=list` and `unfold` apart). For this the renderer's host gains
+  `framed`, which runs a computation as one that keeps the problems (in
+  Lean the computation itself; in the pure host, the problems after it are
+  those before, then what it added), around the rendering of a formula and
+  its reading back; `Render.checked` carries a text's atoms as data, not as
+  a cell. Nothing rendered or reported changes (docs/verified-extraction.md,
+  phase F, step 4). 332 model theorems on the standard axioms.
+- The report on a formula read back is four functions (`Render.report`,
+  `reportDebug`, `pushDecision`, `reportRest`, with the log's event
+  `logFormula`), and the replay host interns terms on the world alone
+  (`Replay.WorldM`, `onWorld`), so that the model can say what keeps the
+  problems a view reports: `Model.Frame` proves every operation of the
+  pure host keeps them (`Keeps`), the decision's push adds one (`Grows`),
+  and `report_grows`: for a text with tokens, when `Render.decide` names a
+  problem, the report logs one more problem than there were. Nothing
+  rendered or reported changes (docs/verified-extraction.md, phase F,
+  step 4).
+- Reading a formula back is data first, then a decision: `Render.readFormula`
+  gathers what was read (`Render.Read`: the text, its atoms, the grammar and
+  sort it was read in, the parser's readings and flags, each reading judged
+  well typed, agreeing, with gaps or open holes, and whether two free
+  variables print alike), `Render.decide` is a pure function of it
+  (`Decision`: the verdict, the problem if any, the agreement), and
+  `Render.report` says the problem, logs, records and checks the categories
+  as before; the retry over the levels of explicitness is a function
+  (`Render.checked`), and `renderTop` returns the text with what was read.
+  Nothing rendered or reported changes. The model reads the splicer's
+  validator off this (`model/`, `Validator.ofRecord`: a part's grammar,
+  sort and judgements are its reading's) and proves the decision sound
+  (`accepts_of_decide`): when the decision on a part's printing finds no
+  problem and no two free variables print alike, the model's validator
+  accepts the text as the part. The model's validator reads a part's
+  formula in a grammar of the part (`Validator.grammar`, the notation's
+  productions and the part's atoms) in place of one grammar for all; the
+  pure host's `withLocal` and `withRenamed` have no early return
+  (docs/verified-extraction.md, phase F, step 4). 139 model theorems on
+  the standard axioms.
 - The model of the extractor (`model/`, not shipped) reads the splicer's
   model's development and notation off the extractor's own functions run
   over the pure host (`Model.Record`: `Development.ofEnv`, with the parts a
