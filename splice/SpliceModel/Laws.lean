@@ -377,7 +377,7 @@ theorem entryOf_problems {k : Key} {S : W.Stmt} {v : View} (hv : v ∈ views) :
 finds no problem in reads back as its statement, the bundle of a world is
 true of it. -/
 theorem bundleOf_true
-    (hval : ∀ v S r, problems v S = #[] → W.render v S = some r → W.Reads r S) :
+    (hval : ∀ v S r, problems v S = #[] → W.render v S = some r → W.Reads v r S) :
     (bundleOf W problems rs).True W id := by
   intro k e he
   simp only [Imprimatur.Bundle.find?, bundleOf, List.find?_toArray, Option.map_eq_some_iff] at he

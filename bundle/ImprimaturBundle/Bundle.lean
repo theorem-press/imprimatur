@@ -49,6 +49,41 @@ abbrev Key := String
 /-- The name of a view: `math`, `prose`, `rules`, `math|def=`, … -/
 abbrev View := String
 
+/-- A view, parsed: its base (`rules`, `math`, …), notation variant and
+options. -/
+structure ViewSpec where
+  /-- The view (`rules`, `math`, …). -/
+  base : String
+  /-- The notation variant. -/
+  variant : Option String := none
+  /-- Options, such as `include=App,Lam`. -/
+  opts : Array (String × String) := #[]
+
+/-- The comma-separated values of an option. -/
+def ViewSpec.opt (v : ViewSpec) (k : String) : Array String :=
+  match v.opts.find? (·.1 == k) with
+  | some (_, x) => (x.splitOn ",").toArray.map (·.trimAscii.toString) |>.filter (!·.isEmpty)
+  | none => #[]
+
+/-- The `types` option of the `clauses` view: `types=` asks for every
+definition's signature row, `types=f,g` for those named. -/
+def ViewSpec.types (v : ViewSpec) : Option (Array String) :=
+  if v.opts.any (·.1 == "types") then some (v.opt "types") else none
+
+/-- Parse `view[:variant][|key=value]*`. -/
+def parseViewSpec (s : View) : ViewSpec :=
+  match s.splitOn "|" with
+  | [] => { base := s }
+  | head :: opts =>
+    let (base, variant) := match head.splitOn ":" with
+      | [b, v] => (b, some v)
+      | _ => (head, none)
+    { base, variant, opts := opts.toArray.filterMap fun o => match o.splitOn "=" with
+        | [k, v] => some (k, v)
+        -- A flag: `grammar|display`.
+        | [k] => if k.isEmpty then none else some (k, "")
+        | _ => none }
+
 /-- TeX source. -/
 abbrev TeX := String
 
@@ -523,8 +558,8 @@ structure World (τ : Type) where
   sig : Stmt → Hash
   /-- a statement rendered in a view, when the view applies -/
   render : View → Stmt → Option τ
-  /-- when a rendering reads back as a statement -/
-  Reads : τ → Stmt → Prop
+  /-- when a rendering, in a view, reads back as a statement -/
+  Reads : View → τ → Stmt → Prop
 
 /-- `i` is an image of `S`: each hash it has is `S`'s, each view it has is a
 rendering of `S`, and a view it validates reads back as `S`. -/
@@ -536,7 +571,7 @@ structure Image.Of {τ : Type} (W : World τ) (S : W.Stmt) (i : Image τ) : Prop
   /-- each view is `S` rendered -/
   views : ∀ v t, (v, t) ∈ i.views → W.render v S = some t
   /-- a view with no problems reads back as `S` -/
-  faithful : ∀ v t, (v, t) ∈ i.views → i.problems v = #[] → W.Reads t S
+  faithful : ∀ v t, (v, t) ∈ i.views → i.problems v = #[] → W.Reads v t S
 
 /-- An entry is true of a key when the key names what it says, its image is
 of the key's statement, and its verdict, read by `trusted`, is the world's. -/
@@ -568,7 +603,7 @@ theorem Bundle.True.view {τ π : Type} {W : World τ} {trusted : π → Bool} {
     (hb : b.True W trusted) {k : Key} {e : Entry (Image τ) π} (he : b.find? k = some e)
     {v : View} {t : τ} (hv : e.statement.view? v = some t) :
     ∃ S, W.stmt k = some S ∧ W.render v S = some t ∧
-      (e.statement.problems v = #[] → W.Reads t S) :=
+      (e.statement.problems v = #[] → W.Reads v t S) :=
   let ⟨S, hS, hi⟩ := (hb k e he).statement
   let hm := Image.view?_mem hv
   ⟨S, hS, hi.views v t hm, hi.faithful v t hm⟩

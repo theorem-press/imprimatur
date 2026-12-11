@@ -14,8 +14,8 @@ conditions `Readable`: the text has tokens, and no two of its free
 variables print alike). Each view prints its parts on their own
 (`printPart`, isolated), so a view that answers with no problem logged has
 every part it printed checked: `math_accepts`, `prose_accepts` and
-`rules_accepts` are the three clauses of the splicer's `AcceptsAll`, one per
-view run. The prose and rules views also report a sentence or rule that is
+`rules_accepts` are the splicer's `AcceptsView` for the three kinds of view
+run. The prose and rules views also report a sentence or rule that is
 not plain, so a clean one is plain.
 -/
 
@@ -404,8 +404,8 @@ theorem passes_mathViewWith (R : Record) (M : Meta) (c : ConstantInfo) (width : 
 extractor's `math` view of a declaration answers, from any state, with no
 problem logged, every part the model's development says the view shows is
 accepted by the record's validator as the text the model's notation prints
-(`names=full` apart; the parts readable). This is the `math` clause of the
-splicer's `AcceptsAll`, for the view run. -/
+(`names=full` apart; the parts readable). This is the splicer's
+`AcceptsView` for a math view, for the view run. -/
 theorem math_accepts (R : Record) (M : Meta) {c : ConstantInfo} {width : Nat} {v : View}
     (hfull : (parseViewSpec v).opts.any (· == ("names", "full")) = false)
     (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) (hr : ∀ q, Readable R q)
@@ -451,40 +451,38 @@ theorem passes_gatherProse (R : Record) (V : SpliceModel.Validator Part) (c : Co
 /-- The `prose` view, clean, has a plain sentence and every part the record
 says checked. -/
 theorem passes_proseView (R : Record) (M : Meta) (V : SpliceModel.Validator Part) (c : ConstantInfo) (width : Nat)
-    (opts : Array (String × String)) (hl : opts.any (· == ("items", "list")) = false)
-    (hn : opts.any (·.1 == "unfold") = false)
-    (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none)
-    {u : Layout.Prose Part (Layout.Math Part)} (hu : (Development.ofEnv M R width).gather c = some u) :
-    Passes R.env ((proseView c width opts).run R.ctx) fun _ =>
+    (v : View) (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none)
+    {u : Layout.Prose Part (Layout.Math Part)} (hu : (Development.ofEnv M R width).gather v c = some u) :
+    Passes R.env ((proseView c width (parseViewSpec v).opts).run R.ctx) fun _ =>
       ((Notation.ofRules R V).prose u).Plain ∧ ∀ q ∈ Layout.Prose.parts u, Checked R q := by
-  have hu' : (eval R (proseParts c)).toOption = some u := hu
-  have hu'' : eval R (proseParts c) = .ok u := Except.toOption_eq_some hu'
+  have hu' : (eval R (proseOf v c)).toOption = some u := hu
+  have hu'' : eval R (proseOf v c) = .ok u := Except.toOption_eq_some hu'
+  unfold proseOf at hu''
   unfold proseView
-  simp only [ReaderT.run_bind, run_read, pure_bind, hl, hn, hp]
-  refine passes_bind R.env (passes_gatherProse R V c false false hu'' hp ha) fun pr => ?_
+  simp only [ReaderT.run_bind, run_read, pure_bind, hp]
+  refine passes_bind R.env (passes_gatherProse R V c _ _ hu'' hp ha) fun pr => ?_
   refine passes_run_ite R.env R.ctx _ (fun hpl => ?_) fun hpl => ?_
   · exact passes_pure R.env fun ⟨hpr, hq⟩ => ⟨Layout.Prose.plain_iff.mp (by rw [hpr] at hpl; exact hpl), hq⟩
   · exact passes_of_marks (marks_bind_left R.env (marks_of_grows (grows_problemsPush _ _)) fun _ => keeps_pure _ _)
       (keeps_bind R.env (keeps_problemsPush _ _) fun _ => keeps_pure _ _)
 
 /-- **A clean `prose` view, the record's validator accepts.** When the
-extractor's `prose` view of a declaration (with neither `items=list` nor
-`unfold`) answers, from any state, with no problem logged, the sentence the
-model's notation prints of what the development says is plain, and every
-part of it is accepted by the record's validator as the text the notation
-prints (the parts readable). This is the `prose` clause of the splicer's
-`AcceptsAll`. -/
-theorem prose_accepts (R : Record) (M : Meta) {c : ConstantInfo} {width : Nat} {opts : Array (String × String)}
-    (hl : opts.any (· == ("items", "list")) = false) (hn : opts.any (·.1 == "unfold") = false)
+extractor's `prose` view of a declaration, under a view's options, answers,
+from any state, with no problem logged, the sentence the model's notation
+prints of what the development says in that view is plain, and every part
+of it is accepted by the record's validator as the text the notation prints
+(the parts readable). This is the splicer's `AcceptsView` for a prose
+view. -/
+theorem prose_accepts (R : Record) (M : Meta) {c : ConstantInfo} {width : Nat} {v : View}
     (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) (hr : ∀ q, Readable R q)
     {s : State} {t : String} {s' : State}
-    (ht : Replay.run R.env s ((proseView c width opts).run R.ctx) = (.ok t, s'))
+    (ht : Replay.run R.env s ((proseView c width (parseViewSpec v).opts).run R.ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ u, (Development.ofEnv M R width).gather c = some u →
+    ∀ u, (Development.ofEnv M R width).gather v c = some u →
       ((Notation.ofRules R (Validator.ofRecord R)).prose u).Plain ∧
         ∀ q ∈ u.parts, (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q := by
   intro u hu
-  obtain ⟨hpl, hq⟩ := (passes_proseView R M (Validator.ofRecord R) c width opts hl hn hp ha hu s _ s' ht hc).2 t rfl
+  obtain ⟨hpl, hq⟩ := (passes_proseView R M (Validator.ofRecord R) c width v hp ha hu s _ s' ht hc).2 t rfl
   exact ⟨hpl, fun q hq' => accepts_of_checked R q hp ha (hq q hq') (hr q)⟩
 
 /-! ## The rules view -/
@@ -558,22 +556,25 @@ theorem passes_rulesView (R : Record) (V : SpliceModel.Validator Part) (cs : Arr
     exact List.mem_map_of_mem (List.mem_map_of_mem hru)
 
 /-- **A clean `rules` view, the record's validator accepts.** When the
-extractor's `rules` view of an inductive's constructors answers, from any
-state, with no problem logged, every rule the model's development says the
-figure shows is plain as the model's notation prints it, and every part of
-it is accepted by the record's validator as the text the notation prints
-(the parts readable). This is the `rules` clause of the splicer's
-`AcceptsAll`. -/
-theorem rules_accepts (R : Record) (M : Meta) {width : Nat} {i : InductiveVal}
+extractor's `rules` view of the constructors a rules view of a declaration
+selects answers, from any state, with no problem logged, every rule the
+model's development says the figure shows is plain as the model's notation
+prints it, and every part of it is accepted by the record's validator as
+the text the notation prints (the parts readable). This is the splicer's
+`AcceptsView` for a rules view. -/
+theorem rules_accepts (R : Record) (M : Meta) {width : Nat} {c : ConstantInfo} {v : View} {cs : Array Name}
+    (hcs : rulesCtors v c = some cs)
     (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) (hr : ∀ q, Readable R q)
     {s : State} {t : String} {s' : State}
-    (ht : Replay.run R.env s ((rulesView i.ctors.toArray).run R.ctx) = (.ok t, s'))
+    (ht : Replay.run R.env s ((rulesView cs).run R.ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ qs, (Development.ofEnv M R width).ctors (.inductInfo i) = some qs →
+    ∀ qs, (Development.ofEnv M R width).ctors v c = some qs →
       ∀ ru ∈ qs, (ru.map (Notation.ofRules R (Validator.ofRecord R)).text).Plain ∧
         ∀ q ∈ ru.parts, (Validator.ofRecord R).Accepts ((Notation.ofRules R (Validator.ofRecord R)).text q) q := by
   intro qs hq ru hru
-  have hq' : (eval R (rulesParts i.ctors.toArray)).toOption.bind rulesOf = some qs := hq
+  have hq₀ : (rulesCtors v c).bind (fun cs => (eval R (rulesParts cs)).toOption.bind rulesOf) = some qs := hq
+  rw [hcs] at hq₀
+  have hq' : (eval R (rulesParts cs)).toOption.bind rulesOf = some qs := hq₀
   obtain ⟨items, h0, h1⟩ := Option.bind_eq_some_iff.mp hq'
   obtain ⟨hpl, hc'⟩ := (passes_rulesView R (Validator.ofRecord R) _ (Except.toOption_eq_some h0) h1 hp ha
     s _ s' ht hc).2 t rfl ru hru

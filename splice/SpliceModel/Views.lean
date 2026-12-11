@@ -10,9 +10,10 @@ import SpliceModel.Rules
 # What the prose and rules views show
 
 Theorem 1 holds of every view alike, because a world says nothing of what a
-view's rendering is: `render` and `Reads` are opaque. Here two views are
-given a reading, the way the validator reads them: a rendering comes apart
-into formulas, a statement into parts, and each formula is read back as its
+view's rendering is: `render` and `Reads` are opaque. Here the views the
+validator reads are given a reading, the way it reads them (a view by its
+base, `prose|items=list` being a prose view): a rendering comes apart into
+formulas, a statement into parts, and each formula is read back as its
 part. A `prose` sentence is *Let* its variables, *Assume* its hypotheses,
 *Then* its conclusion; a `rules` figure is a list of rules, each with
 premises and a conclusion.
@@ -25,7 +26,7 @@ extractor's own layout sets the formulas out as the sentence; the
 extractor's parser takes it apart again (`SpliceModel.Prose`). Printing is
 then
 
-  render "prose" S = proseLayout (map print (gather S)),
+  render v S = proseLayout (map print (gather v S))  for a prose view v,
 
 and what is assumed (`Anatomy.Sound`) is that the world prints prose so,
 that what the notation prints is plain, and, for each formula, that it
@@ -83,14 +84,16 @@ structure Anatomy (W : World) where
   print : Part → List Char
   /-- a part printed as a document, which a layout breaks into lines -/
   printDoc : Part → Layout.Doc
-  /-- what the prose view says of a statement: its parts, in their places;
+  /-- what the prose view says of a statement, by the view as the document
+  writes it (`prose`, `prose|items=list`, …): its parts, in their places;
   of a definition, what the math view says -/
-  gather : W.Stmt → Option (Layout.Prose Part (Layout.Math Part))
-  /-- what the rules view says of an inductive predicate: its constructors,
+  gather : View → W.Stmt → Option (Layout.Prose Part (Layout.Math Part))
+  /-- what the rules view says of an inductive predicate, by the view as
+  the document writes it (`rules`, `rules|include=…`, …): its constructors,
   as rules -/
-  ctors : W.Stmt → Option (List (Layout.Rule Part))
+  ctors : View → W.Stmt → Option (List (Layout.Rule Part))
   /-- what the math view says of a statement, by the view as the document
-  writes it -/
+  writes it (`math`, `math|def=`, …) -/
   math : View → W.Stmt → Option (Layout.Math Part)
   /-- the width the math view breaks its formulas at -/
   width : Nat
@@ -194,36 +197,36 @@ inductive Anatomy.ReadsRules : List (Layout.Rule (List Char)) → List (Layout.R
 /-- A body is a statement printed in the prose view: what the view says of
 the statement, each part printed by the notation, and the formulas set out
 as the sentence by the extractor's layout. -/
-def Anatomy.PrintsProse (S : W.Stmt) (r : Body) : Prop :=
-  ∃ u, A.gather S = some u ∧ r = [.gen (proseLayout (A.printProse u))]
+def Anatomy.PrintsProse (v : View) (S : W.Stmt) (r : Body) : Prop :=
+  ∃ u, A.gather v S = some u ∧ r = [.gen (proseLayout (A.printProse u))]
 
 /-- The notation is faithful on a statement: each part the prose view shows,
 printed, reads back as itself. -/
-def Anatomy.Faithful (S : W.Stmt) : Prop :=
-  ∀ u, A.gather S = some u → ∀ q ∈ u.parts, A.ReadsPart (A.print q) q
+def Anatomy.Faithful (v : View) (S : W.Stmt) : Prop :=
+  ∀ u, A.gather v S = some u → ∀ q ∈ u.parts, A.ReadsPart (A.print q) q
 
 /-- A prose rendering shows a statement: the parser takes the sentence
 apart, the view says what the statement's parts are, and the one reads back
 as the other. -/
-def Anatomy.Prose (r : Body) (S : W.Stmt) : Prop :=
-  ∃ t u, proseSentence (Body.text r).toList = some t ∧ A.gather S = some u ∧ A.ReadsProse t u
+def Anatomy.Prose (v : View) (r : Body) (S : W.Stmt) : Prop :=
+  ∃ t u, proseSentence (Body.text r).toList = some t ∧ A.gather v S = some u ∧ A.ReadsProse t u
 
 /-- A body is a statement printed in the rules view: the rules the view
 says its constructors are, each formula printed by the notation, and the
 rules set out as the figure by the extractor's layout. -/
-def Anatomy.PrintsRules (S : W.Stmt) (r : Body) : Prop :=
-  ∃ qs, A.ctors S = some qs ∧ r = [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map A.print))))]
+def Anatomy.PrintsRules (v : View) (S : W.Stmt) (r : Body) : Prop :=
+  ∃ qs, A.ctors v S = some qs ∧ r = [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map A.print))))]
 
 /-- The notation is faithful on a predicate: each part its rules show,
 printed, reads back as itself. -/
-def Anatomy.FaithfulRules (S : W.Stmt) : Prop :=
-  ∀ qs, A.ctors S = some qs → ∀ q ∈ (qs.map Layout.Rule.parts).flatten, A.ReadsPart (A.print q) q
+def Anatomy.FaithfulRules (v : View) (S : W.Stmt) : Prop :=
+  ∀ qs, A.ctors v S = some qs → ∀ q ∈ (qs.map Layout.Rule.parts).flatten, A.ReadsPart (A.print q) q
 
 /-- A rules rendering shows a statement: the parser takes the figure apart,
 the view says what the predicate's rules are, and each rule reads back as a
 constructor, in order. -/
-def Anatomy.Rules (r : Body) (S : W.Stmt) : Prop :=
-  ∃ fs qs, figure (Body.text r).toList = some fs ∧ A.ctors S = some qs ∧ A.ReadsRules fs qs
+def Anatomy.Rules (v : View) (r : Body) (S : W.Stmt) : Prop :=
+  ∃ fs qs, figure (Body.text r).toList = some fs ∧ A.ctors v S = some qs ∧ A.ReadsRules fs qs
 
 /-- A body is a statement printed in the math view: what the view says of
 the statement, each part printed as a document, and set out by the
@@ -245,31 +248,37 @@ def Anatomy.Math (v : View) (r : Body) (S : W.Stmt) : Prop :=
   ∃ u, A.math v S = some u ∧ r = [.gen (mathLayout (u.map A.printDoc) A.width)] ∧
     ∀ q ∈ u.parts, A.ReadsPart (A.print q) q
 
-/-- The anatomy is the world's. The world prints prose, rules and math as
-the anatomy does, with the extractor's layouts; and a rendering that reads
-back is plain (where a parser takes it apart), and reads back formula by
-formula, which is what the validator checks. -/
+/-- The anatomy is the world's. The world prints the prose, rules and math
+views (a view by its base: `prose|items=list` is a prose view) as the
+anatomy does, with the extractor's layouts; and a rendering that reads back
+is plain (where a parser takes it apart), and reads back formula by
+formula, which is what the validator checks. Of a view with any other base
+nothing is said. -/
 structure Anatomy.Sound : Prop where
   /-- what the notation prints of a statement that reads back is plain: no
   dollar in a formula, and a group's names come apart from each other and
   their type -/
-  plain : ∀ S r, W.render "prose" S = some r → W.Reads r S → ∀ u, A.gather S = some u → (A.printProse u).Plain
+  plain : ∀ v S r, (parseViewSpec v).base = "prose" → W.render v S = some r → W.Reads v r S →
+    ∀ u, A.gather v S = some u → (A.printProse u).Plain
   /-- the world prints prose as the anatomy does -/
-  prose : ∀ S r, W.render "prose" S = some r → A.PrintsProse S r
+  prose : ∀ v S r, (parseViewSpec v).base = "prose" → W.render v S = some r → A.PrintsProse v S r
   /-- a prose rendering that reads back reads back formula by formula -/
-  formulas : ∀ S r, W.render "prose" S = some r → W.Reads r S → A.Faithful S
+  formulas : ∀ v S r, (parseViewSpec v).base = "prose" → W.render v S = some r → W.Reads v r S → A.Faithful v S
   /-- what the notation prints of a predicate's rules that read back is
   plain: no newline in a formula or a label, and a mark the lexer takes
   apart -/
-  rulesPlain : ∀ S r, W.render "rules" S = some r → W.Reads r S → ∀ qs, A.ctors S = some qs → ∀ q ∈ qs, (q.map A.print).Plain
+  rulesPlain : ∀ v S r, (parseViewSpec v).base = "rules" → W.render v S = some r → W.Reads v r S →
+    ∀ qs, A.ctors v S = some qs → ∀ q ∈ qs, (q.map A.print).Plain
   /-- the world prints rules as the anatomy does -/
-  rules : ∀ S r, W.render "rules" S = some r → A.PrintsRules S r
+  rules : ∀ v S r, (parseViewSpec v).base = "rules" → W.render v S = some r → A.PrintsRules v S r
   /-- a rules rendering that reads back reads back formula by formula -/
-  ruleFormulas : ∀ S r, W.render "rules" S = some r → W.Reads r S → A.FaithfulRules S
-  /-- the world prints every other view as the math anatomy does -/
-  math : ∀ v S r, v ≠ "prose" → v ≠ "rules" → W.render v S = some r → A.PrintsMath v S r
+  ruleFormulas : ∀ v S r, (parseViewSpec v).base = "rules" → W.render v S = some r → W.Reads v r S →
+    A.FaithfulRules v S
+  /-- the world prints a math view as the math anatomy does -/
+  math : ∀ v S r, (parseViewSpec v).base = "math" → W.render v S = some r → A.PrintsMath v S r
   /-- a math rendering that reads back reads back formula by formula -/
-  mathFormulas : ∀ v S r, v ≠ "prose" → v ≠ "rules" → W.render v S = some r → W.Reads r S → A.FaithfulMath v S
+  mathFormulas : ∀ v S r, (parseViewSpec v).base = "math" → W.render v S = some r → W.Reads v r S →
+    A.FaithfulMath v S
 
 end
 
@@ -346,9 +355,9 @@ theorem Anatomy.readsRules_map {W : World} (A : Anatomy W) :
     exact .cons (A.readsRule_map fun p hp => h p (Or.inl hp)) (A.readsRules_map fun p hp => h p (Or.inr hp))
 
 /-- A prose rendering has no slots. -/
-theorem Anatomy.Sound.proseIds {W : World} {A : Anatomy W} (hA : A.Sound) {S : W.Stmt} {r : Body}
-    (hr : W.render "prose" S = some r) : ids r = [] := by
-  obtain ⟨u, _, rfl⟩ := hA.prose S r hr
+theorem Anatomy.Sound.proseIds {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
+    (hv : (parseViewSpec v).base = "prose") (hr : W.render v S = some r) : ids r = [] := by
+  obtain ⟨u, _, rfl⟩ := hA.prose v S r hv hr
   rfl
 
 theorem Body.text_gen (s : String) : Body.text [.gen s] = s := by
@@ -357,29 +366,29 @@ theorem Body.text_gen (s : String) : Body.text [.gen s] = s := by
 /-- **A prose rendering shows its statement.** When it reads back, the
 sentence comes apart into the formulas printed from the statement's parts,
 and each reads back as its part. -/
-theorem Anatomy.Sound.proseShows {W : World} {A : Anatomy W} (hA : A.Sound) {S : W.Stmt} {r : Body}
-    (hr : W.render "prose" S = some r) (hR : W.Reads r S) : A.Prose r S := by
-  have hF := hA.formulas S r hr hR
-  have hpl := hA.plain S r hr hR
-  obtain ⟨u, hu, rfl⟩ := hA.prose S r hr
+theorem Anatomy.Sound.proseShows {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
+    (hv : (parseViewSpec v).base = "prose") (hr : W.render v S = some r) (hR : W.Reads v r S) : A.Prose v r S := by
+  have hF := hA.formulas v S r hv hr hR
+  have hpl := hA.plain v S r hv hr hR
+  obtain ⟨u, hu, rfl⟩ := hA.prose v S r hv hr
   refine ⟨A.printProse u, u, ?_, hu, A.readsProse_map (hF u hu)⟩
   rw [Body.text_gen, proseLayout, String.toList_ofList]
   exact proseSentence_proseChars (hpl u hu)
 
 /-- A rules rendering has no slots. -/
-theorem Anatomy.Sound.rulesIds {W : World} {A : Anatomy W} (hA : A.Sound) {S : W.Stmt} {r : Body}
-    (hr : W.render "rules" S = some r) : ids r = [] := by
-  obtain ⟨qs, _, rfl⟩ := hA.rules S r hr
+theorem Anatomy.Sound.rulesIds {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
+    (hv : (parseViewSpec v).base = "rules") (hr : W.render v S = some r) : ids r = [] := by
+  obtain ⟨qs, _, rfl⟩ := hA.rules v S r hv hr
   rfl
 
 /-- **A rules rendering shows its predicate.** When it reads back, the
 figure comes apart into the rules printed from the constructors, and each
 reads back as its constructor. -/
-theorem Anatomy.Sound.rulesShow {W : World} {A : Anatomy W} (hA : A.Sound) {S : W.Stmt} {r : Body}
-    (hr : W.render "rules" S = some r) (hR : W.Reads r S) : A.Rules r S := by
-  have hF := hA.ruleFormulas S r hr hR
-  have hpl := hA.rulesPlain S r hr hR
-  obtain ⟨qs, hqs, rfl⟩ := hA.rules S r hr
+theorem Anatomy.Sound.rulesShow {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
+    (hv : (parseViewSpec v).base = "rules") (hr : W.render v S = some r) (hR : W.Reads v r S) : A.Rules v r S := by
+  have hF := hA.ruleFormulas v S r hv hr hR
+  have hpl := hA.rulesPlain v S r hv hr hR
+  obtain ⟨qs, hqs, rfl⟩ := hA.rules v S r hv hr
   refine ⟨qs.map (Layout.Rule.map A.print), qs, ?_, hqs, A.readsRules_map (hF qs hqs)⟩
   rw [Body.text_gen]
   exact figure_figureLayout fun q hq => by
@@ -388,16 +397,16 @@ theorem Anatomy.Sound.rulesShow {W : World} {A : Anatomy W} (hA : A.Sound) {S : 
 
 /-- A math rendering has no slots. -/
 theorem Anatomy.Sound.mathIds {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
-    (hv : v ≠ "prose") (hw : v ≠ "rules") (hr : W.render v S = some r) : ids r = [] := by
-  obtain ⟨u, _, rfl⟩ := hA.math v S r hv hw hr
+    (hv : (parseViewSpec v).base = "math") (hr : W.render v S = some r) : ids r = [] := by
+  obtain ⟨u, _, rfl⟩ := hA.math v S r hv hr
   rfl
 
 /-- **A math rendering shows its statement.** When it reads back, it is the
 math layout of the parts the view says, and each reads back as its part. -/
 theorem Anatomy.Sound.mathShows {W : World} {A : Anatomy W} (hA : A.Sound) {v : View} {S : W.Stmt} {r : Body}
-    (hv : v ≠ "prose") (hw : v ≠ "rules") (hr : W.render v S = some r) (hR : W.Reads r S) : A.Math v r S := by
-  have hF := hA.mathFormulas v S r hv hw hr hR
-  obtain ⟨u, hu, rfl⟩ := hA.math v S r hv hw hr
+    (hv : (parseViewSpec v).base = "math") (hr : W.render v S = some r) (hR : W.Reads v r S) : A.Math v r S := by
+  have hF := hA.mathFormulas v S r hv hr hR
+  obtain ⟨u, hu, rfl⟩ := hA.math v S r hv hr
   exact ⟨u, hu, rfl, hF u hu⟩
 
 section
@@ -406,7 +415,7 @@ variable {W : World} {A : Anatomy W} {b : Bundle} {d : Doc}
 /-- A block with no slots in its view is the rendering itself. -/
 theorem block_rendering (hb : b.True W id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
     (hp : Piece.block k v r ∈ d) (hids : ∀ S r', W.render v S = some r' → ids r' = []) :
-    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ W.Reads r S := by
+    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ W.Reads v r S := by
   obtain ⟨S, r', hS, ht, hr, hf, hR⟩ := block_true hb hc hp
   rw [fill_of_ids_nil (hids S r' hr)] at hf
   subst hf
@@ -416,30 +425,30 @@ theorem block_rendering (hb : b.True W id) (hc : check b d = []) {k : Key} {v : 
 bundle, a prose block names a statement Lean proved, is its rendering, and
 reads back as it part by part: Let its variables, Assume its hypotheses,
 Then its conclusion. -/
-theorem prose_true (hA : A.Sound) (hb : b.True W id) (hc : check b d = []) {k : Key} {r : Body}
-    (hp : Piece.block k "prose" r ∈ d) :
-    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render "prose" S = some r ∧ A.Prose r S := by
-  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.proseIds h
-  exact ⟨S, hS, ht, hr, hA.proseShows hr hR⟩
+theorem prose_true (hA : A.Sound) (hb : b.True W id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
+    (hv : (parseViewSpec v).base = "prose") (hp : Piece.block k v r ∈ d) :
+    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ A.Prose v r S := by
+  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.proseIds hv h
+  exact ⟨S, hS, ht, hr, hA.proseShows hv hr hR⟩
 
 /-- **Rules show the predicate.** If `check` reports nothing against a true
 bundle, a rules block names a statement Lean proved, is its rendering, and
 each of its rules reads back as a constructor, in order. -/
-theorem rules_true (hA : A.Sound) (hb : b.True W id) (hc : check b d = []) {k : Key} {r : Body}
-    (hp : Piece.block k "rules" r ∈ d) :
-    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render "rules" S = some r ∧ A.Rules r S := by
-  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.rulesIds h
-  exact ⟨S, hS, ht, hr, hA.rulesShow hr hR⟩
+theorem rules_true (hA : A.Sound) (hb : b.True W id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
+    (hv : (parseViewSpec v).base = "rules") (hp : Piece.block k v r ∈ d) :
+    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ A.Rules v r S := by
+  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.rulesIds hv h
+  exact ⟨S, hS, ht, hr, hA.rulesShow hv hr hR⟩
 
 /-- **A math block shows the statement.** If `check` reports nothing against
-a true bundle, a block of any view but prose and rules names a statement
-Lean proved, is its rendering, is the math layout of the parts the view
-says, and each part's formula reads back as the part. -/
+a true bundle, a block of a math view names a statement Lean proved, is its
+rendering, is the math layout of the parts the view says, and each part's
+formula reads back as the part. -/
 theorem math_true (hA : A.Sound) (hb : b.True W id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
-    (hv : v ≠ "prose") (hw : v ≠ "rules") (hp : Piece.block k v r ∈ d) :
+    (hv : (parseViewSpec v).base = "math") (hp : Piece.block k v r ∈ d) :
     ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ A.Math v r S := by
-  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.mathIds hv hw h
-  exact ⟨S, hS, ht, hr, hA.mathShows hv hw hr hR⟩
+  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.mathIds hv h
+  exact ⟨S, hS, ht, hr, hA.mathShows hv hr hR⟩
 
 end
 

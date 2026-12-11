@@ -5,6 +5,24 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A rendering reads back in its view (`bundle/`, `splice/SpliceModel`,
+  `model/`): `World.Reads` takes the view, so a bundle is faithful view by
+  view, as the extractor validates (`Image.Of.faithful`, `Piece.True`); the
+  development's world reads a rendering back when the validator accepts
+  what the notation prints of the statement in that view
+  (`Development.AcceptsView`, in place of `AcceptsAll`, which asked it of
+  every view at once). The model dispatches a view on its parsed base as
+  the extractor does (`parseViewSpec`, now in the bundle package):
+  `prose|items=list` is a prose view, `rules|include=…` a rules view,
+  `math|def=` a math view, and `Development.gather` and `ctors` take the
+  view for its options; a view of any other base (`grammar`, `clauses`, a
+  custom view) renders as the development's `other` says, and nothing is
+  claimed of its reading back. `Development.ofEnv` reads a prose view's
+  `items=list` and `unfold` and selects a rules view's constructors as
+  `ReplayRun.renderView` does (`rulesCtors`), so `prose_adequate`,
+  `rules_adequate`, `prose_accepts` and `rules_accepts` hold for every
+  prose and rules view, where they excluded the options. Nothing rendered
+  or reported changes (docs/verified-extraction.md, phase F, step 5).
 - Reading a formula back, a coercion rule whose pattern has fixed parts is
   applied as its pattern: a one-element list written as its element
   (`latex_notation List.cons (α := Prog) h List.nil => "#h"`) reads back

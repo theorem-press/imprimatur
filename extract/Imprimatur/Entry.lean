@@ -134,40 +134,6 @@ def guarded {α : Type} (x : MetaM α) : MetaM (Except String α) := do
 /-- Views this extractor renders. -/
 def knownViews : List String := ["lean", "meta"]
 
-/-- A requested view: its name, notation variant and options. -/
-structure ViewSpec where
-  /-- The view (`rules`, `math`, …). -/
-  base : String
-  /-- The notation variant. -/
-  variant : Option String := none
-  /-- Options, such as `include=App,Lam`. -/
-  opts : Array (String × String) := #[]
-
-/-- The comma-separated values of an option. -/
-def ViewSpec.opt (v : ViewSpec) (k : String) : Array String :=
-  match v.opts.find? (·.1 == k) with
-  | some (_, x) => (x.splitOn ",").toArray.map (·.trimAscii.toString) |>.filter (!·.isEmpty)
-  | none => #[]
-
-/-- The `types` option of the `clauses` view: `types=` asks for every
-definition's signature row, `types=f,g` for those named. -/
-def ViewSpec.types (v : ViewSpec) : Option (Array String) :=
-  if v.opts.any (·.1 == "types") then some (v.opt "types") else none
-
-/-- Parse `view[:variant][|key=value]*`. -/
-def parseViewSpec (s : String) : ViewSpec :=
-  match s.splitOn "|" with
-  | [] => { base := s }
-  | head :: opts =>
-    let (base, variant) := match head.splitOn ":" with
-      | [b, v] => (b, some v)
-      | _ => (head, none)
-    { base, variant, opts := opts.toArray.filterMap fun o => match o.splitOn "=" with
-        | [k, v] => some (k, v)
-        -- A flag: `grammar|display`.
-        | [k] => if k.isEmpty then none else some (k, "")
-        | _ => none }
-
 /-- The selected packs' rules for an environment, computed once per export:
 the packs' names, and the rules. -/
 initialize packCache : IO.Ref (Option (Array String × Array NotationRule)) ← IO.mkRef none

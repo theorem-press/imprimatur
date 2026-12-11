@@ -328,14 +328,14 @@ theorem mathViewWith_returns (R : Record) (M : Meta) (V : SpliceModel.Validator 
 declaration answers `t`, from any state, the model's development rendered
 in the model's notation has `t` as that view (`names=full` apart). -/
 theorem math_adequate (R : Record) (M : Meta) (V : SpliceModel.Validator Part) {c : ConstantInfo} {width : Nat}
-    {v : View} (hv : v ≠ "prose") (hw : v ≠ "rules")
+    {v : View} (hv : (parseViewSpec v).base = "math")
     (hfull : (parseViewSpec v).opts.any (· == ("names", "full")) = false)
     {u : Layout.Math Part} (hu : (Development.ofEnv M R width).math v c = some u)
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s ((mathViewWith c width (parseViewSpec v).opts).run R.ctx) = (.ok t, s')) :
     (Development.ofEnv M R width).render (Notation.ofRules R V) v c = some [.gen t] := by
   rw [mathViewWith_returns R M V c width v hfull s t s' ht]
-  have h := SpliceModel.Development.render_math (Development.ofEnv M R width) (Notation.ofRules R V) hv hw c
+  have h := SpliceModel.Development.render_math (Development.ofEnv M R width) (Notation.ofRules R V) hv c
   rw [hu] at h ⊢
   exact h
 
@@ -380,20 +380,19 @@ theorem proseView_returns (R : Record) (V : SpliceModel.Validator Part) (c : Con
       (returns_bind R.env (returns_unit R.env _) (returns_pure R.env _))
 
 /-- **The prose view is adequate.** When the extractor's `prose` view of a
-declaration, with neither `items=list` nor `unfold`, answers `t`, from any
-state, the model's development rendered in the model's notation has `t` as
-its `prose` view. -/
+declaration, under a prose view's options, answers `t`, from any state, the
+model's development rendered in the model's notation has `t` as that view. -/
 theorem prose_adequate (R : Record) (M : Meta) (V : SpliceModel.Validator Part) {c : ConstantInfo} {width : Nat}
-    {opts : Array (String × String)} (hl : opts.any (· == ("items", "list")) = false)
-    (hn : opts.any (·.1 == "unfold") = false)
-    {u : Layout.Prose Part (Layout.Math Part)} (hu : (Development.ofEnv M R width).gather c = some u)
+    {v : View} (hv : (parseViewSpec v).base = "prose")
+    {u : Layout.Prose Part (Layout.Math Part)} (hu : (Development.ofEnv M R width).gather v c = some u)
     {s : State} {t : String} {s' : State}
-    (ht : Replay.run R.env s ((proseView c width opts).run R.ctx) = (.ok t, s')) :
-    (Development.ofEnv M R width).render (Notation.ofRules R V) "prose" c = some [.gen t] := by
-  rw [proseView_returns R V c width opts s t s' ht, hl, hn]
-  have h := SpliceModel.Development.render_prose (Development.ofEnv M R width) (Notation.ofRules R V) c
-  have hu' : (eval R (proseParts c)).toOption = some u := hu
+    (ht : Replay.run R.env s ((proseView c width (parseViewSpec v).opts).run R.ctx) = (.ok t, s')) :
+    (Development.ofEnv M R width).render (Notation.ofRules R V) v c = some [.gen t] := by
+  rw [proseView_returns R V c width _ s t s' ht]
+  have h := SpliceModel.Development.render_prose (Development.ofEnv M R width) (Notation.ofRules R V) hv c
+  have hu' : (eval R (proseOf v c)).toOption = some u := hu
   rw [hu] at h
+  unfold proseOf at hu'
   rw [hu']
   exact h
 
@@ -449,19 +448,22 @@ theorem rulesView_returns (R : Record) (V : SpliceModel.Validator Part) (cs : Ar
   | none => exact returns_pure R.env _
   | some problems => exact returns_bind R.env (returns_unit R.env _) (returns_pure R.env _)
 
-/-- **The rules view is adequate.** When the extractor's `rules` view of an
-inductive's constructors answers `t`, from any state, and every name is a
-constructor, the model's development rendered in the model's notation has
-`t` as its `rules` view. -/
-theorem rules_adequate (R : Record) (M : Meta) (V : SpliceModel.Validator Part) {width : Nat} {i : InductiveVal}
-    {qs : List (Layout.Rule Part)} (hq : (Development.ofEnv M R width).ctors (.inductInfo i) = some qs)
+/-- **The rules view is adequate.** When the extractor's `rules` view of
+the constructors a rules view of a declaration selects answers `t`, from any
+state, and every name is a constructor, the model's development rendered in
+the model's notation has `t` as that view. -/
+theorem rules_adequate (R : Record) (M : Meta) (V : SpliceModel.Validator Part) {width : Nat} {c : ConstantInfo}
+    {v : View} (hv : (parseViewSpec v).base = "rules") {cs : Array Name} (hcs : rulesCtors v c = some cs)
+    {qs : List (Layout.Rule Part)} (hq : (Development.ofEnv M R width).ctors v c = some qs)
     {s : State} {t : String} {s' : State}
-    (ht : Replay.run R.env s ((rulesView i.ctors.toArray).run R.ctx) = (.ok t, s')) :
-    (Development.ofEnv M R width).render (Notation.ofRules R V) "rules" (.inductInfo i) = some [.gen t] := by
-  have hq' : (eval R (rulesParts i.ctors.toArray)).toOption.bind rulesOf = some qs := hq
-  obtain ⟨items, h0, h1⟩ := Option.bind_eq_some_iff.mp hq'
+    (ht : Replay.run R.env s ((rulesView cs).run R.ctx) = (.ok t, s')) :
+    (Development.ofEnv M R width).render (Notation.ofRules R V) v c = some [.gen t] := by
+  have hq' : (rulesCtors v c).bind (fun cs => (eval R (rulesParts cs)).toOption.bind rulesOf) = some qs := hq
+  rw [hcs] at hq'
+  have hq'' : (eval R (rulesParts cs)).toOption.bind rulesOf = some qs := hq'
+  obtain ⟨items, h0, h1⟩ := Option.bind_eq_some_iff.mp hq''
   rw [rulesView_returns R V _ (Except.toOption_eq_some h0) h1 s t s' ht]
-  have h := SpliceModel.Development.render_rules (Development.ofEnv M R width) (Notation.ofRules R V) (.inductInfo i)
+  have h := SpliceModel.Development.render_rules (Development.ofEnv M R width) (Notation.ofRules R V) hv c
   rw [hq] at h
   exact h
 

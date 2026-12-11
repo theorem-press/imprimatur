@@ -1776,17 +1776,20 @@ extractor's two inputs
   subterms each view shows) and the notation `N` (how a part is printed,
   and the grammar that is read as), both written by others
   (`SpliceModel.Development`, `Notation`). The world they present renders
-  by definition as the anatomy says, and a rendering reads back when the
-  validator accepts everything printed of the statement: each formula with
-  one well-typed reading, no flag set, denoting the part, and the sentence or
-  figure *plain*, so that the parser undoes the layout
-  (`Development.AcceptsAll`; the extractor decides plainness before it
-  writes, `Layout.Prose.plain` and `Rule.plain`, and reports a failure as
-  not validated). So the anatomy is sound with no hypothesis
-  (`Development.sound`), and each formula of a block that checks clean,
-  in any view, reads only as the part it was printed from
-  (`document_pollack`, `document_pollack_rules`,
-  `document_pollack_formula`); the top-level theorems
+  by definition as the anatomy says, and a rendering reads back in a view
+  when the validator accepts everything printed of the statement in that
+  view: each formula with one well-typed reading, no flag set, denoting the
+  part, and the sentence or figure *plain*, so that the parser undoes the
+  layout (`Development.AcceptsView`; the extractor decides plainness before
+  it writes, `Layout.Prose.plain` and `Rule.plain`, and reports a failure
+  as not validated). A view is dispatched on its parsed base, as the
+  extractor dispatches it (`parseViewSpec`): `prose|items=list` is a prose
+  view. So the anatomy is sound with no hypothesis (`Development.sound`),
+  and each formula of a block that checks clean, in a prose, rules or math
+  view, reads only as the part it was printed from (`document_pollack`,
+  `document_pollack_rules`, `document_pollack_math`; of a block in any
+  other view, Theorem 1 says it is the statement's rendering, and no
+  more); the top-level theorems
   (`Development.check_sound`, `paper_true`) assume nothing of the
   extractor beyond the model itself. Trusted still: the denotation
   (`Imprimatur.Denote`, a direct inverse of the pattern matcher), Lean's

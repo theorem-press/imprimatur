@@ -881,8 +881,34 @@ above, with what it found:
   grammar of any rules; `readsPart_unpruned_of_ctx` takes a context that
   validates in that grammar, as `ReplayRun.runView` builds it. 345 theorems
   on the standard axioms in `model/`, 48 more in the splicer's model.
-  Still to do: groups and displays, the per-view context, and the
-  document-level statement of step 5.
+- **A rendering reads back in its view (step 5, first part).** `World.Reads`
+  takes the view (`Reads : View → τ → Stmt → Prop`), so an image is
+  faithful view by view (`Image.Of.faithful`, `Bundle.True.view`,
+  `Piece.True`), as the extractor validates: before, the model's `problems
+  v S` ignored `v` and reported every view of a statement when any failed,
+  so the model's bundle could not be the extractor's. The development's
+  world reads a rendering back when the validator accepts what the notation
+  prints of the statement in that view (`AcceptsView`, in place of
+  `AcceptsAll`, which asked it of every view, run or not, `names=full`
+  among them). The model dispatches a view as the extractor does, on its
+  parsed base (`parseViewSpec`, moved to the bundle package):
+  `prose|items=list` is a prose view, `rules|include=…` a rules view,
+  `math|def=` a math view; `Development.gather` and `ctors` take the view,
+  for its options, and a view of any other base renders as the
+  development's `other` says (`grammar`, `clauses`, a custom view: the
+  extractor's rendering, of which the model says nothing but that the block
+  is the statement's; `ofEnv` renders none of them yet). The anatomy,
+  `Anatomy.Sound`, `prose_true`, `rules_true`, `math_true`,
+  `document_pollack*`, `ReadsAs` and `Pollack` follow the base. In
+  `model/`, `ofEnv` reads `items=list` and `unfold` off a prose view
+  (`proseOf`) and selects a rules view's constructors as
+  `ReplayRun.renderView` does (`rulesCtors`: an inductive's, or a
+  constructor's own, under `include` and `exclude`); `prose_adequate`,
+  `rules_adequate`, `prose_accepts` and `rules_accepts` hold for every
+  prose and rules view, where they excluded `items=list`, `unfold` and the
+  selection. Nothing rendered or reported changes. Still to do: the
+  per-view context (the variant, and `names=full`), groups and displays,
+  and the document-level statement.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

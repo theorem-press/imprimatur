@@ -194,7 +194,7 @@ def Piece.True (W : World) : Piece → Prop
   | .text _ => _root_.True
   | .block k v body =>
     ∃ S r', W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r' ∧
-      body = fill (slots body) r' ∧ W.Reads r' S
+      body = fill (slots body) r' ∧ W.Reads v r' S
   | .check k h => ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.hash S = h
 
 /-- A document is true of a world when each of its pieces is. -/

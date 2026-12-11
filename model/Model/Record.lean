@@ -83,17 +83,36 @@ def rulesOf : List (Layout.Item Part) → Option (List (Layout.Rule Part))
 def mathOf (v : View) (c : ConstantInfo) : RenderIn ReplayM (Layout.Math Part) :=
   mathPartsWith c (parseViewSpec v).opts
 
+/-- What the `prose` view says of a declaration under a view's options
+(`proseParts`, with `items=list` and `unfold` read off the view as
+`Views.proseView` reads them). -/
+def proseOf (v : View) (c : ConstantInfo) : RenderIn ReplayM (Layout.Prose Part (Layout.Math Part)) :=
+  proseParts c ((parseViewSpec v).opts.any (· == ("items", "list"))) ((parseViewSpec v).opts.any (·.1 == "unfold"))
+
+/-- The constructors a `rules` view of a declaration shows, selected as the
+extractor selects them (`ReplayRun.renderView`): an inductive's
+constructors, or a constructor on its own, under the view's `include` and
+`exclude`; none of an inductive without constructors, or of any other
+declaration. -/
+def rulesCtors (v : View) : ConstantInfo → Option (Array Name)
+  | .inductInfo i =>
+    if i.ctors.isEmpty then none
+    else some (selectCtors i.ctors.toArray ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
+  | .ctorInfo ci => some (selectCtors #[ci.name] ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
+  | _ => none
+
 /-- The development the record gives: the statements are Lean's constants,
 and what each view says of one is the extractor's gatherer run over the
-record. -/
+record, under the view's options. The views outside the model's anatomy
+(`grammar`, `clauses`, a custom view) are not yet modelled: `other` renders
+nothing. -/
 def Development.ofEnv (M : Meta) (R : Record) (width : Nat) : SpliceModel.Development :=
   { Stmt := ConstantInfo, kind := M.kind, stmt := M.stmt, trusted := M.trusted, hash := M.hash, sig := M.sig,
     Part := Part,
-    gather := fun c => (eval R (proseParts c)).toOption,
-    ctors := fun c => match c with
-      | .inductInfo i => (eval R (rulesParts i.ctors.toArray)).toOption.bind rulesOf
-      | _ => none,
+    gather := fun v c => (eval R (proseOf v c)).toOption,
+    ctors := fun v c => (rulesCtors v c).bind fun cs => (eval R (rulesParts cs)).toOption.bind rulesOf,
     math := fun v c => (eval R (mathOf v c)).toOption,
-    width }
+    width,
+    other := fun _ _ => none }
 
 end Imprimatur.Model
