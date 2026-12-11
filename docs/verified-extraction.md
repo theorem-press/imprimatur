@@ -936,8 +936,26 @@ above, with what it found:
   `rules_accepts` hold of a group's rules view as of an inductive's; the
   prose and math views say nothing of a title, and a display has only the
   views outside the anatomy. The splicer's model is untouched: its `Stmt`
-  was abstract. Still to do: the extractor's two gaps (`Readable`), and the
-  document-level statement.
+  was abstract.
+- **The two gaps are closed in the extractor (step 5, fourth part).** The
+  conjecture promises every formula of a clean paper a reading, and the
+  extractor passed two kinds with none: an empty text, which `report`
+  answered `done` without deciding, and a formula with two free variables
+  printing alike, which `decide` answered `done` with no problem (a pair
+  printing as `\_` not even noted). Weakening the conjecture with a side
+  condition a reader cannot see was ruled out, so the extractor changed:
+  `decide` names a problem for each (`Problem.empty`, `Problem.alike`;
+  `pushDecision` says "not validated, as it prints as nothing", and names
+  the first pair printing alike as `reportRest` did), `report` decides every
+  text, and variables printing as `\_` are not alike (nothing uses them).
+  The model's `Readable` hypothesis is gone from `accepts_of_clean`,
+  `accepts_of_checked` and the views' theorems, and `Clear` and `Answered`
+  no longer assume tokens; a decision is unfolded by `rw [Render.decide]`
+  and the emptiness test split by `by_cases`, since `split` tries to
+  evaluate the tokenizer on a variable text. Goldens and the replay are
+  unchanged: no example had either case. 364 theorems on the standard
+  axioms in `model/`. Still to do: the document-level statement, and a
+  golden for each of the two cases.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the
   recorded judgements, by running the same generic code at a host that

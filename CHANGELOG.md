@@ -5,6 +5,15 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A formula that prints as nothing, or in which two free variables print
+  alike, is not validated: `Render.decide` names the problem
+  (`Problem.empty`, `Problem.alike`), where before the first was answered
+  without a decision and the second skipped with no problem (a pair
+  printing as `\_` not even noted; such a pair is no longer alike, since
+  nothing uses the variables). So a view that reports no problem has every
+  formula read back, with no side condition: the model's `Readable`
+  hypothesis is gone (`accepts_of_clean`, `math_accepts`, `prose_accepts`,
+  `rules_accepts`). Goldens and the replay are unchanged.
 - A rendering reads back in its view (`bundle/`, `splice/SpliceModel`,
   `model/`): `World.Reads` takes the view, so a bundle is faithful view by
   view, as the extractor validates (`Image.Of.faithful`, `Piece.True`); the

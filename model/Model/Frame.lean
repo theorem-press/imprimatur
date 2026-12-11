@@ -527,7 +527,12 @@ theorem decide_problem_done (r : Read) {p : Problem} (hp : (Render.decide r).pro
     (Render.decide r).verdict = .done := by
   obtain ⟨dec, hdec⟩ : ∃ dec, Render.decide r = dec := ⟨_, rfl⟩
   rw [hdec] at hp ⊢
-  unfold Render.decide at hdec
+  rw [Render.decide] at hdec
+  by_cases hts : (Validate.tokenize r.tex).isEmpty = true
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hts)] at hdec
+    subst hdec
+    rfl
+  rw [ite_eq_right_of_eq_false _ _ (eq_false hts)] at hdec
   split at hdec
   · subst hdec; rfl
   split at hdec
@@ -543,7 +548,7 @@ theorem decide_problem_done (r : Read) {p : Problem} (hp : (Render.decide r).pro
   split at hdec
   · subst hdec; rfl
   split at hdec
-  · subst hdec; cases hp
+  · subst hdec; rfl
   split at hdec
   · split at hdec <;> subst hdec
     · cases hp
@@ -718,16 +723,16 @@ theorem grows_pushDecision (env : Env) (c : Ctx ReplayM) (e : Expr) (rd : Read) 
     split <;> grows
 
 set_option maxHeartbeats 1000000 in
-/-- **The report grows the problems when the decision names one.** For a
-text with tokens, when `decide` finds a problem with what was read, the
-report logs one more problem than there were, whatever else it does. -/
+/-- **The report grows the problems when the decision names one.** When
+`decide` finds a problem with what was read, the report logs one more
+problem than there were, whatever else it does. -/
 theorem report_grows (env : Env) (c : Ctx ReplayM) (e : Expr) (renderMs : Nat) (rd : Read) (f : Found) {p : Problem}
-    (hts : (Validate.tokenize rd.tex).isEmpty = false) (hp : (Render.decide rd).problem = some p) :
+    (hp : (Render.decide rd).problem = some p) :
     Grows env ((report e problemsCell renderMs rd f).run c) := by
   have hd := decide_problem_done rd hp
   unfold report
   simp_run
-  simp only [pure_bind, hts, Bool.false_eq_true, ↓reduceIte, hd, Verdict.beq_done]
+  simp only [pure_bind, hd, Verdict.beq_done, ↓reduceIte]
   with_reducible refine grows_bind_right _ ?_ fun _ => ?_
   · keeps
   with_reducible refine grows_bind_right _ ?_ fun _ => ?_

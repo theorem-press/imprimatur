@@ -17,7 +17,7 @@ validator off the record (`Validator.ofRecord`: the grammar, sort and
 judgements of each part's reading are what the extractor's `readFormula`
 found, kept with the text by `renderTop`) and proves the extractor's
 decision sound for it: when `Render.decide` finds no problem with what was
-read, and no two free variables print alike, the model's validator accepts
+read, the model's validator accepts
 the text as the part (`accepts_of_decide`).
 
 What the theorem rests on is what `Read` records of the run, and the
@@ -364,16 +364,20 @@ view's context. -/
 def Validator.ofRules (R : Record) : View → SpliceModel.Validator Part := fun v => Validator.ofRecord (R.view v)
 
 /-- **The decision is sound.** When `decide` finds no problem with what was
-read and answers `done`, and no two free variables print alike, exactly one
-reading is judged well typed, the parser raised no flag, and that reading
-is judged to agree with the formula. -/
-theorem decide_accepts (r : Read) (hd : (Render.decide r).verdict = .done) (hp : (Render.decide r).problem = none)
-    (ha : r.alike = false) :
+read and answers `done`, exactly one reading is judged well typed, the
+parser raised no flag, and that reading is judged to agree with the
+formula. -/
+theorem decide_accepts (r : Read) (hd : (Render.decide r).verdict = .done) (hp : (Render.decide r).problem = none) :
     ∃ rd, r.typed.toList = [rd] ∧
       r.flags.any = false ∧ (r.judged.any fun j => j.reading == rd && j.agrees) = true := by
   obtain ⟨dec, hdec⟩ : ∃ dec, Render.decide r = dec := ⟨_, rfl⟩
   rw [hdec] at hd hp
-  unfold Render.decide at hdec
+  rw [Render.decide] at hdec
+  by_cases hts : (Validate.tokenize r.tex).isEmpty = true
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hts)] at hdec
+    subst hdec
+    cases hp
+  rw [ite_eq_right_of_eq_false _ _ (eq_false hts)] at hdec
   split at hdec
   · subst hdec; cases hp
   split at hdec
@@ -390,7 +394,7 @@ theorem decide_accepts (r : Read) (hd : (Render.decide r).verdict = .done) (hp :
   split at hdec
   · subst hdec; cases hp
   split at hdec
-  · subst hdec; simp_all
+  · subst hdec; cases hp
   rename_i hover hpruned hcut hlists hempty halike
   split at hdec
   · split at hdec <;> subst hdec
@@ -450,17 +454,17 @@ theorem print_eq (R : Record) (q : Part) {d : Layout.Doc} {r : Option Read}
   rfl
 
 /-- **A formula the extractor validates, the record's validator accepts.**
-When a part's printing succeeds under validation, the decision on what was
-read back is `done` with no problem, and no two free variables print alike,
-the validator the record gives accepts the text printed as the part: in the
-text's grammar at its sort, exactly one reading is well typed, that reading
-denotes the part, and the parser raised no flag. -/
+When a part's printing succeeds under validation and the decision on what
+was read back is `done` with no problem, the validator the record gives
+accepts the text printed as the part: in the text's grammar at its sort,
+exactly one reading is well typed, that reading denotes the part, and the
+parser raised no flag. -/
 theorem accepts_of_decide (R : Record) (q : Part) {d : Layout.Doc} {r : Read}
     (h : eval R (printRead q) = .ok (d, some r))
-    (hd : (Render.decide r).verdict = .done) (hp : (Render.decide r).problem = none) (ha : r.alike = false) :
+    (hd : (Render.decide r).verdict = .done) (hp : (Render.decide r).problem = none) :
     (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q := by
   obtain ⟨htex, hrb, -⟩ := printRead_inv R q h
-  obtain ⟨rd, h1, h2, h3⟩ := decide_accepts r hd hp ha
+  obtain ⟨rd, h1, h2, h3⟩ := decide_accepts r hd hp
   have hro : readOf R q = some r := by unfold readOf; rw [h]
   have htext : (Notation.ofRecord R (Validator.ofRecord R)).text q = (d.render 100000).toList := by
     simp only [SpliceModel.Notation.text, Notation.ofRecord, print_eq R q h]

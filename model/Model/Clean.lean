@@ -9,10 +9,10 @@ import Model.Frame
 
 The extractor's verdict on a view is the problems it logs; the model's is
 `decide` on each formula read back (`Model.Verdict`). This module joins
-them: when a part's printing under validation leaves no problem logged, and
-its text has tokens, `decide` on what was read found no problem and
-answered `done` (`decided_of_clean`), so the record's validator accepts the
-text as the part (`accepts_of_clean`).
+them: when a part's printing under validation leaves no problem logged,
+`decide` on what was read found no problem and answered `done`
+(`decided_of_clean`), so the record's validator accepts the text as the
+part (`accepts_of_clean`).
 
 `Marks x` says `x` leaves a problem logged whenever it answers; `Passes x P`
 says that when `x` ends with no problem logged, none was logged before it
@@ -277,21 +277,30 @@ theorem passes_withPart {α : Type} (env : Env) (c : Ctx ReplayM) (p : Part) {k 
 
 /-! ## The decision, by its verdict -/
 
-/-- A decision that is not `done` names no problem, and its read has no two
-variables printing alike. -/
+/-- A decision that is not `done` names no problem. -/
 theorem decide_not_done (r : Read) (hv : (Render.decide r).verdict ≠ .done) :
-    (Render.decide r).problem = none ∧ r.alike = false := by
+    (Render.decide r).problem = none := by
   obtain ⟨dec, hdec⟩ : ∃ dec, Render.decide r = dec := ⟨_, rfl⟩
   rw [hdec] at hv ⊢
-  unfold Render.decide at hdec
+  rw [Render.decide] at hdec
+  by_cases hts : (Validate.tokenize r.tex).isEmpty = true
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hts)] at hdec
+    subst hdec
+    exact absurd rfl hv
+  rw [ite_eq_right_of_eq_false _ _ (eq_false hts)] at hdec
   repeat' split at hdec
-  all_goals (subst hdec; first | exact absurd rfl hv | exact ⟨rfl, by simp_all⟩)
+  all_goals (subst hdec; first | exact absurd rfl hv | rfl)
 
 /-- Without `retry`, every decision is `done`. -/
 theorem decide_done_of_not_retry (r : Read) (hr : r.retry = false) : (Render.decide r).verdict = .done := by
   obtain ⟨dec, hdec⟩ : ∃ dec, Render.decide r = dec := ⟨_, rfl⟩
   rw [hdec]
-  unfold Render.decide at hdec
+  rw [Render.decide] at hdec
+  by_cases hts : (Validate.tokenize r.tex).isEmpty = true
+  · rw [ite_eq_left_of_eq_true _ _ (eq_true hts)] at hdec
+    subst hdec
+    rfl
+  rw [ite_eq_right_of_eq_false _ _ (eq_false hts)] at hdec
   repeat' split at hdec
   all_goals (subst hdec; first | rfl | simp_all)
 
@@ -322,16 +331,15 @@ theorem keeps_report (env : Env) (c : Ctx ReplayM) (e : Expr) (renderMs : Nat) (
     | keeps_step
 
 set_option maxHeartbeats 1000000 in
-/-- **The report, clean, is a decision that found no problem.** For a text
-with tokens, when the report leaves no problem logged, `decide` found none
-with what was read, and the verdict answered is the decision's. -/
-theorem passes_report (env : Env) (c : Ctx ReplayM) (e : Expr) (renderMs : Nat) (rd : Read) (f : Found)
-    (hts : (Validate.tokenize rd.tex).isEmpty = false) :
+/-- **The report, clean, is a decision that found no problem.** When the
+report leaves no problem logged, `decide` found none with what was read,
+and the verdict answered is the decision's. -/
+theorem passes_report (env : Env) (c : Ctx ReplayM) (e : Expr) (renderMs : Nat) (rd : Read) (f : Found) :
     Passes env ((report e problemsCell renderMs rd f).run c) fun v =>
       (Render.decide rd).problem = none ∧ v = (Render.decide rd).verdict := by
   unfold report
   simp_run
-  simp only [pure_bind, hts, Bool.false_eq_true, ↓reduceIte]
+  simp only [pure_bind]
   refine passes_bind_keeps env ?_ fun _ => ?_
   · keeps
   refine passes_bind_keeps env ?_ fun _ => ?_
@@ -361,21 +369,18 @@ theorem passes_report (env : Env) (c : Ctx ReplayM) (e : Expr) (renderMs : Nat) 
         exact passes_pure env ⟨rfl, rfl⟩
     · simp only [Verdict.beq_done_eq_false hv, Bool.false_eq_true, ↓reduceIte]
       refine passes_bind_keeps env (keeps_reportDebug env c e rd f _) fun _ => ?_
-      exact passes_pure env ⟨(decide_not_done rd hv).1, rfl⟩
+      exact passes_pure env ⟨decide_not_done rd hv, rfl⟩
 
 /-! ## From the reading back to the print -/
 
-/-- A read is clear: when its text has tokens, the decision on it found no
-problem and is `done`. -/
+/-- A read is clear: the decision on it found no problem and is `done`. -/
 def Clear (r : Read) : Prop :=
-  (Validate.tokenize r.tex).isEmpty = false →
-    (Render.decide r).problem = none ∧ (Render.decide r).verdict = .done
+  (Render.decide r).problem = none ∧ (Render.decide r).verdict = .done
 
-/-- A verdict answered on a read, clean: when the text has tokens, the
-decision found no problem and the verdict is the decision's. -/
+/-- A verdict answered on a read, clean: the decision found no problem and
+the verdict is the decision's. -/
 def Answered (v : Render.Verdict) (r : Read) : Prop :=
-  (Validate.tokenize r.tex).isEmpty = false →
-    (Render.decide r).problem = none ∧ v = (Render.decide r).verdict
+  (Render.decide r).problem = none ∧ v = (Render.decide r).verdict
 
 /-- What `readFormula` reads has the `retry` it was asked with. -/
 theorem readFormula_retry (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
@@ -409,11 +414,8 @@ theorem passes_validate (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc
   refine passes_bind env (P := fun p : Read × Found => p.1.retry = retry)
     (passes_of_satisfies (satisfies_framed env (readFormula_retry env c e d atoms retry)) (keeps_framed env _))
     fun ⟨rd, f⟩ => ?_
-  by_cases hts : (Validate.tokenize rd.tex).isEmpty = false
-  · refine passes_bind env (passes_report env c e renderMs rd f hts) fun v => ?_
-    exact passes_pure env fun hv hr => ⟨hr, fun _ => hv⟩
-  · refine passes_bind_keeps env (keeps_report env c e renderMs rd f) fun v => ?_
-    exact passes_pure env fun hr => ⟨hr, fun h => absurd h hts⟩
+  refine passes_bind env (passes_report env c e renderMs rd f) fun v => ?_
+  exact passes_pure env fun hv hr => ⟨hr, hv⟩
 
 /-- The levels of explicitness, clean, end on a clear read, given the
 verdict they start from is the decision's. -/
@@ -427,16 +429,16 @@ theorem passes_levels (env : Env) (c : Ctx ReplayM) (e : Expr)
     unfold checked.levels
     refine passes_run_ite env c _ (fun hv => ?_) fun hv => ?_
     · have hv := Verdict.eq_done_of_beq hv
-      exact passes_pure env fun ha hts => ⟨(ha hts).1, (ha hts).2.symm.trans hv⟩
+      exact passes_pure env fun ha => ⟨ha.1, ha.2.symm.trans hv⟩
     · rcases hb : (if v == .open && best.isNone then some (d, atoms, renderMs) else best).getD first with ⟨db, ab, mb⟩
       simp only [hb, ReaderT.run_bind]
       refine passes_bind env (passes_validate env c e db ab mb false) fun ⟨v', r'⟩ => ?_
-      exact passes_pure env fun ⟨hr, ha'⟩ _ hts => ⟨(ha' hts).1, decide_done_of_not_retry r' hr⟩
+      exact passes_pure env fun ⟨hr, ha'⟩ _ => ⟨ha'.1, decide_done_of_not_retry r' hr⟩
   | left + 1, level, d, atoms, renderMs, v, r, best => by
     unfold checked.levels
     refine passes_run_ite env c _ (fun hv => ?_) fun hv => ?_
     · have hv := Verdict.eq_done_of_beq hv
-      exact passes_pure env fun ha hts => ⟨(ha hts).1, (ha hts).2.symm.trans hv⟩
+      exact passes_pure env fun ha => ⟨ha.1, ha.2.symm.trans hv⟩
     · simp only [ReaderT.run_bind, run_renderIn_framed, run_now]
       refine passes_bind_keeps env (keeps_now env) fun t1 => ?_
       refine passes_bind_keeps env (keeps_framed env _) fun ⟨d', atoms'⟩ => ?_
@@ -517,11 +519,10 @@ theorem passes_printRead (env : Env) (c : Ctx ReplayM) (q : Part) (hp : c.proble
 /-- **A part printed with no problem is a decision that found none.** When a
 part's printing under validation (the context's problems cell the host's,
 no atoms yet) answers a text with what was read, and logs no problem, then
-for a text with tokens the decision on what was read found no problem and
-is `done`. -/
+the decision on what was read found no problem and is `done`. -/
 theorem decided_of_clean (R : Record) (q : Part) (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none)
     {d : Layout.Doc} {r : Read} (h : eval R (printRead q) = .ok (d, some r))
-    (hc : (logs R (printRead q)).problems.isEmpty = true) (hts : (Validate.tokenize r.tex).isEmpty = false) :
+    (hc : (logs R (printRead q)).problems.isEmpty = true) :
     (Render.decide r).problem = none ∧ (Render.decide r).verdict = .done := by
   unfold eval at h
   unfold logs at hc
@@ -529,19 +530,17 @@ theorem decided_of_clean (R : Record) (q : Part) (hp : R.ctx.problems = some pro
   rw [hr] at h hc
   simp only at h hc
   subst h
-  exact ((passes_printRead R.env R.ctx q hp ha) _ _ _ hr hc).2 _ rfl r rfl hts
+  exact ((passes_printRead R.env R.ctx q hp ha) _ _ _ hr hc).2 _ rfl r rfl
 
 /-- **A part printed with no problem, the record's validator accepts.** When
 a part's printing under validation answers a text with what was read and
-logs no problem, the text has tokens, and no two of its free variables
-print alike, the validator the record gives accepts the text printed as
+logs no problem, the validator the record gives accepts the text printed as
 the part. -/
 theorem accepts_of_clean (R : Record) (q : Part) (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none)
     {d : Layout.Doc} {r : Read} (h : eval R (printRead q) = .ok (d, some r))
-    (hc : (logs R (printRead q)).problems.isEmpty = true) (hts : (Validate.tokenize r.tex).isEmpty = false)
-    (hal : r.alike = false) :
+    (hc : (logs R (printRead q)).problems.isEmpty = true) :
     (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q :=
-  let ⟨hn, hd⟩ := decided_of_clean R q hp ha h hc hts
-  accepts_of_decide R q h hd hn hal
+  let ⟨hn, hd⟩ := decided_of_clean R q hp ha h hc
+  accepts_of_decide R q h hd hn
 
 end Imprimatur.Model
