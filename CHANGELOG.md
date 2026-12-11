@@ -30,7 +30,10 @@ All notable changes to imprimatur are recorded here. Versions follow
   `ReplayRun.renderView` builds for the view, in which `Notation.ofRules R
   V v` prints, `Validator.ofRules R v` reads, and `ofEnv` gathers; the
   adequacy and acceptance theorems hold at that context, `names=full` no
-  longer apart. Nothing rendered or reported changes
+  longer apart. The model's statements are a sum (`Model.Stmt`): a
+  declaration, a group of rules or a display, as a key names one
+  (`Kind.group`), and the rules view of a group is adequate and accepted as
+  an inductive's is. Nothing rendered or reported changes
   (docs/verified-extraction.md, phase F, step 5).
   prose and rules view, where they excluded the options. Nothing rendered
   or reported changes (docs/verified-extraction.md, phase F, step 5).

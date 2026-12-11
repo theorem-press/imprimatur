@@ -86,20 +86,33 @@ and each part printed by the renderer in the view's context. -/
 def Notation.ofRules (R : Record) (V : View → SpliceModel.Validator Part) : View → SpliceModel.Notation Part :=
   fun v => Notation.ofRecord (R.view v) (V v)
 
+/-- What a key states: a declaration, by its constant; a group of rules
+(`latex_group`), by the constructors it collects under its title; or a
+display (`latex_display`), by the declarations it shows as clauses or as a
+grammar. A group or a display states what its members state, and the
+extractor hashes them together (`Entry.groupEntry`). -/
+inductive Stmt where
+  /-- a declaration -/
+  | decl (c : ConstantInfo)
+  /-- a group of rules, under a title -/
+  | group (g : RuleGroup)
+  /-- a display of declarations, under a title -/
+  | display (ds : Array Name)
+
 /-- What the development says of its keys beyond their statements: what a
 key names and states, whether its proof is trusted, and the hashes
 (`Imprimatur.Entry` computes them; the model takes them as given). -/
 structure Meta where
   /-- what a key names -/
   kind : Key → Kind
-  /-- what a key states, if it is declared -/
-  stmt : Key → Option ConstantInfo
+  /-- what a key states, if it is declared or is a title -/
+  stmt : Key → Option Stmt
   /-- whether a key's proof is trusted -/
   trusted : Key → Bool
   /-- the hash of a statement's meaning -/
-  hash : ConstantInfo → Hash
+  hash : Stmt → Hash
   /-- the hash of a statement as written -/
-  sig : ConstantInfo → Hash
+  sig : Stmt → Hash
 
 /-- The rules of a figure whose items are all rules. -/
 def rulesOf : List (Layout.Item Part) → Option (List (Layout.Rule Part))
@@ -118,29 +131,39 @@ def mathOf (v : View) (c : ConstantInfo) : RenderIn ReplayM (Layout.Math Part) :
 def proseOf (v : View) (c : ConstantInfo) : RenderIn ReplayM (Layout.Prose Part (Layout.Math Part)) :=
   proseParts c ((parseViewSpec v).opts.any (· == ("items", "list"))) ((parseViewSpec v).opts.any (·.1 == "unfold"))
 
-/-- The constructors a `rules` view of a declaration shows, selected as the
-extractor selects them (`ReplayRun.renderView`): an inductive's
-constructors, or a constructor on its own, under the view's `include` and
-`exclude`; none of an inductive without constructors, or of any other
-declaration. -/
-def rulesCtors (v : View) : ConstantInfo → Option (Array Name)
-  | .inductInfo i =>
-    if i.ctors.isEmpty then none
-    else some (selectCtors i.ctors.toArray ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
-  | .ctorInfo ci => some (selectCtors #[ci.name] ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
-  | _ => none
+/-- Constructors selected by a view's `include` and `exclude`. -/
+def selectedCtors (v : View) (cs : Array Name) : Array Name :=
+  selectCtors cs ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude")
+
+/-- The constructors a `rules` view of a statement shows, selected as the
+extractor selects them (`ReplayRun.renderView`, `Entry.groupEntry`): an
+inductive's constructors, a constructor on its own, or a group's, under the
+view's `include` and `exclude`; none of an inductive without constructors,
+of any other declaration, or of a display. -/
+def rulesCtors (v : View) : Stmt → Option (Array Name)
+  | .decl (.inductInfo i) => if i.ctors.isEmpty then none else some (selectedCtors v i.ctors.toArray)
+  | .decl (.ctorInfo ci) => some (selectedCtors v #[ci.name])
+  | .decl _ => none
+  | .group g => some (selectedCtors v g.ctors)
+  | .display _ => none
 
 /-- The development the record gives: the statements are Lean's constants,
-and what each view says of one is the extractor's gatherer run over the
-record in the view's context, under the view's options. The views outside
-the model's anatomy (`grammar`, `clauses`, a custom view) are not yet
-modelled: `other` renders nothing. -/
+and the titles' groups and displays, and what each view says of one is the
+extractor's gatherer run over the record in the view's context, under the
+view's options: the prose and math views say nothing of a title, the rules
+view shows a group's constructors. The views outside the model's anatomy
+(`grammar`, `clauses`, a custom view; a display has only these) are not
+yet modelled: `other` renders nothing. -/
 def Development.ofEnv (M : Meta) (R : Record) (width : Nat) : SpliceModel.Development :=
-  { Stmt := ConstantInfo, kind := M.kind, stmt := M.stmt, trusted := M.trusted, hash := M.hash, sig := M.sig,
+  { Stmt := Stmt, kind := M.kind, stmt := M.stmt, trusted := M.trusted, hash := M.hash, sig := M.sig,
     Part := Part,
-    gather := fun v c => (eval (R.view v) (proseOf v c)).toOption,
-    ctors := fun v c => (rulesCtors v c).bind fun cs => (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf,
-    math := fun v c => (eval (R.view v) (mathOf v c)).toOption,
+    gather := fun v S => match S with
+      | .decl c => (eval (R.view v) (proseOf v c)).toOption
+      | _ => none,
+    ctors := fun v S => (rulesCtors v S).bind fun cs => (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf,
+    math := fun v S => match S with
+      | .decl c => (eval (R.view v) (mathOf v c)).toOption
+      | _ => none,
     width,
     other := fun _ _ => none }
 

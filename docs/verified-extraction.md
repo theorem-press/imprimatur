@@ -925,8 +925,18 @@ above, with what it found:
   no longer apart: the math view's change of context for it is the identity
   on the view's (`viewCtx_full`, by `Ctx.strip_eta`), and the hypotheses
   that the context has the problems cell and no atoms are discharged by
-  definition. 354 theorems on the standard axioms in `model/`. Still to do:
-  groups and displays, the extractor's two gaps (`Readable`), and the
+  definition. 354 theorems on the standard axioms in `model/`.
+- **Groups and displays are statements (step 5, third part).** A key may
+  name a title rather than a declaration: a `latex_group` of rules, or a
+  `latex_display` of declarations (`Kind.group`; `Entry.groupEntry`), and
+  the paper's "what a block shows" would be false of such a block if a
+  statement were a constant. The model's statements are now a sum
+  (`Model.Stmt`: `decl c`, `group g`, `display ds`); `rulesCtors` selects a
+  group's constructors as the extractor does, so `rules_adequate` and
+  `rules_accepts` hold of a group's rules view as of an inductive's; the
+  prose and math views say nothing of a title, and a display has only the
+  views outside the anatomy. The splicer's model is untouched: its `Stmt`
+  was abstract. Still to do: the extractor's two gaps (`Readable`), and the
   document-level statement.
 - **What the replay shows, and does not.** That the bundle's covered
   views are a function of the development's constants, the rules and the

@@ -378,7 +378,7 @@ theorem keeps_noteShown (env : Env) (c : Ctx ReplayM) (n : Name) : Keeps env ((n
 /-- The `math` view, clean, in the view's context, has every part the
 record says checked. -/
 theorem passes_mathViewWith (R : Record) (M : Meta) (c : ConstantInfo) (width : Nat) (v : View)
-    {u : Layout.Math Part} (hu : (Development.ofEnv M R width).math v c = some u) :
+    {u : Layout.Math Part} (hu : (Development.ofEnv M R width).math v (.decl c) = some u) :
     Passes R.env ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) fun _ =>
       ∀ q ∈ u.parts, Checked (R.view v) q := by
   have hu' : (eval (R.view v) (mathOf v c)).toOption = some u := hu
@@ -411,7 +411,7 @@ theorem math_accepts (R : Record) (M : Meta) {c : ConstantInfo} {width : Nat} {v
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ u, (Development.ofEnv M R width).math v c = some u →
+    ∀ u, (Development.ofEnv M R width).math v (.decl c) = some u →
       ∀ q ∈ u.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro u hu q hq
   have h := (passes_mathViewWith R M c width v hu s _ s' ht hc).2 t rfl q hq
@@ -476,7 +476,7 @@ theorem prose_accepts (R : Record) (M : Meta) {c : ConstantInfo} {width : Nat} {
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s ((proseView c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ u, (Development.ofEnv M R width).gather v c = some u →
+    ∀ u, (Development.ofEnv M R width).gather v (.decl c) = some u →
       ((Notation.ofRules R (Validator.ofRules R) v).prose u).Plain ∧
         ∀ q ∈ u.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro u hu
@@ -556,23 +556,23 @@ theorem passes_rulesView (R : Record) (V : SpliceModel.Validator Part) (cs : Arr
     exact List.mem_map_of_mem (List.mem_map_of_mem hru)
 
 /-- **A clean `rules` view, the record's validator accepts.** When the
-extractor's `rules` view of the constructors a rules view of a declaration
-selects answers, from any state, in the view's context, with no problem
-logged, every rule the model's development says the figure shows is plain
-as the model's notation at the view prints it, and every part of it is
-accepted by the record's validator at the view as the text the notation
-prints (the parts readable). This is the splicer's `AcceptsView` for a
-rules view. -/
-theorem rules_accepts (R : Record) (M : Meta) {width : Nat} {c : ConstantInfo} {v : View} {cs : Array Name}
-    (hcs : rulesCtors v c = some cs) (hr : ∀ q, Readable (R.view v) q)
+extractor's `rules` view of the constructors a rules view of a statement (a
+declaration, or a group of rules) selects answers, from any state, in the
+view's context, with no problem logged, every rule the model's development
+says the figure shows is plain as the model's notation at the view prints
+it, and every part of it is accepted by the record's validator at the view
+as the text the notation prints (the parts readable). This is the splicer's
+`AcceptsView` for a rules view. -/
+theorem rules_accepts (R : Record) (M : Meta) {width : Nat} {S : Stmt} {v : View} {cs : Array Name}
+    (hcs : rulesCtors v S = some cs) (hr : ∀ q, Readable (R.view v) q)
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s ((rulesView cs).run (R.view v).ctx) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ qs, (Development.ofEnv M R width).ctors v c = some qs →
+    ∀ qs, (Development.ofEnv M R width).ctors v S = some qs →
       ∀ ru ∈ qs, (ru.map (Notation.ofRules R (Validator.ofRules R) v).text).Plain ∧
         ∀ q ∈ ru.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro qs hq ru hru
-  have hq₀ : (rulesCtors v c).bind (fun cs => (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf) = some qs := hq
+  have hq₀ : (rulesCtors v S).bind (fun cs => (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf) = some qs := hq
   rw [hcs] at hq₀
   have hq' : (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf = some qs := hq₀
   obtain ⟨items, h0, h1⟩ := Option.bind_eq_some_iff.mp hq'
