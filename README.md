@@ -253,7 +253,11 @@ generated, and a paper about imprimatur itself (in preparation), whose
 theorems about the splicer, and about the extractor's layouts, are proved
 in Lean (`splice/SpliceModel`).
 
-There is no tagged release yet, so pin a commit if you depend on it. The
+There is no tagged release yet, so pin a commit if you depend on it.
+Releases will be tags `vX.Y.Z` on `main`, which Lake and Reservoir both
+read, under the policy of DESIGN §13: before 1.0 a minor release may break
+compatibility and a patch release may not, and the changelog section of
+each release says what to do ([docs/releasing.md](docs/releasing.md)). The
 first release, v0.5.0, adds an index of every result a paper cites,
 `check --anonymous` for double-blind submission and `init`, and lists
 imprimatur on [Reservoir](https://reservoir.lean-lang.org): see the

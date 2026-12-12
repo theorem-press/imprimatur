@@ -1,7 +1,15 @@
 # Changelog
 
-All notable changes to imprimatur are recorded here. Versions follow
-[semantic versioning](https://semver.org/).
+All notable changes to imprimatur are recorded here, newest first, in the
+form of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions
+follow [semantic versioning](https://semver.org/) as DESIGN §13 reads it:
+before 1.0, a minor release may break compatibility and a patch release may
+not. A release is a section `## [X.Y.Z] - date`, opening with an *Upgrading*
+paragraph when a change is breaking and with the toolchain range it
+supports; the GitHub release of the tag `vX.Y.Z` carries the section as its
+notes ([docs/releasing.md](docs/releasing.md)). Versions 0.1 to 0.4 (DESIGN
+§17) were milestones merged without tags; their changes are part of the
+first release.
 
 ## Unreleased
 
@@ -9,6 +17,21 @@ All notable changes to imprimatur are recorded here. Versions follow
   likely not useful; issues are welcome, and the more detailed and precise
   they are, the more likely an agent is let work on them. CONTRIBUTING.md,
   AUTHORS and the issue and pull request templates say so too.
+- A versioning policy (DESIGN §13): releases are annotated tags `vX.Y.Z` on
+  `main`, each a GitHub release whose notes are the version's section of
+  this file; before 1.0 a minor release may break compatibility and a patch
+  release may not; the compatibility surface is named (the commands and
+  configuration, the TeX surface, the notation DSL, the statement hash and
+  checksum normalisation, the package names, the bundle schema's major
+  version), and renderings are not on it; the first tag is v0.5.0, versions
+  0.1 to 0.4 are not tagged after the fact; a toolchain joins the range in
+  a patch release and leaves it in a minor one, with no per-toolchain tags.
+  `lint/version` (`scripts/check-version.py`) keeps the version fields of
+  the five shipped packages, both `Version.lean` and `tex/imprimatur.sty`
+  equal, sets them for a release (`--set`), and prints a version's section
+  of this file (`--notes`); `.github/workflows/release.yml` turns a pushed
+  tag into the GitHub release after checking the tag is on `main` and
+  matches the code. The procedure is docs/releasing.md.
 - The paper quotes the theorem (imprimatur-paper, phase G): the about paper's
   Lean requires the `model/` package too, and its blocks for the two
   conjectures are generated from `paper_true_of_replays` and `block_shows`.
