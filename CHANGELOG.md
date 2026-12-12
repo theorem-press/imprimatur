@@ -13,6 +13,10 @@ first release.
 
 ## Unreleased
 
+- A contributions policy (README, *Contributions*): code contributions are
+  likely not useful; issues are welcome, and the more detailed and precise
+  they are, the more likely an agent is let work on them. CONTRIBUTING.md,
+  AUTHORS and the issue and pull request templates say so too.
 - A versioning policy (DESIGN §13): releases are annotated tags `vX.Y.Z` on
   `main`, each a GitHub release whose notes are the version's section of
   this file; before 1.0 a minor release may break compatibility and a patch

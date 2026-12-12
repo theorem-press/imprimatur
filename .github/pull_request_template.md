@@ -1,3 +1,5 @@
+<!-- Code contributions are likely not useful (README, Contributions): a pull request is normally opened by the maintainer or by an agent working from an issue. -->
+
 ## What and why
 
 <!-- What does this change, and which part of DESIGN.md does it implement, and which issue does it close? -->

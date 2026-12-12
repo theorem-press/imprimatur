@@ -276,7 +276,11 @@ Other planned work is in the
   language, the trust checks, prior art, and what correctness means (§18).
 - [CHANGELOG.md](CHANGELOG.md): what has changed.
 - [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/TESTING.md](docs/TESTING.md):
-  working on the code.
+  how the code is developed and tested (see Contributions, below).
+
+## Contributions
+
+Code contributions are likely not useful. Issues are welcome, and the more detailed and precise they are, the more likely is that I will let an agent work on them.
 
 ## License
 

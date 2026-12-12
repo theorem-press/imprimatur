@@ -1,7 +1,13 @@
 # Contributing to imprimatur
 
-*For people changing imprimatur's code. [DESIGN.md](DESIGN.md) says what to
-build, [docs/TESTING.md](docs/TESTING.md) how each part is tested, and the
+*How imprimatur's code is developed. Code contributions are likely not
+useful: the code is written by the maintainer and by agents working from
+issues, under the rules below. Issues are welcome, and the more detailed and
+precise they are, the more likely is that an agent will be let work on them;
+the issue templates ask for what that takes (the smallest reproduction, the
+versions, the part of [DESIGN.md](DESIGN.md) touched, how one would know it
+works). DESIGN.md says what to build, [docs/TESTING.md](docs/TESTING.md) how
+each part is tested, and the
 [issues](https://github.com/theorem-press/imprimatur/issues) what is still to
 do: labelled `functionality`, `paper` or `outreach`, with release scope in
 milestones.*
@@ -50,10 +56,12 @@ milestones.*
 | `scripts/` | `test-all.sh`, `lint.sh`, `e2e.sh` and the lint checks |
 | `docs/` | documentation; `docs/spikes/` holds spike write-ups |
 
-## Before you open a pull request
+## Before a pull request is opened
 
-`scripts/test-all.sh` must pass; it runs every layer CI runs. Every commit
-is signed off (Licensing and sign-off, below). The definition of done:
+A pull request is normally opened by the maintainer or by an agent working
+from an issue (see above). `scripts/test-all.sh` must pass; it runs every
+layer CI runs. Every commit is signed off (Licensing and sign-off, below).
+The definition of done:
 
 - **Tests** come first, or with the code, with the reason stated in the pull
   request. Every new error or warning has a test that triggers it.
@@ -105,8 +113,8 @@ commits already made, `git rebase --signoff main`, then push with
 commit of a pull request.
 
 The source files' headers say "Copyright (c) 2026 The imprimatur authors":
-the people listed in [AUTHORS](AUTHORS). Add yourself there in your first
-pull request.
+the people listed in [AUTHORS](AUTHORS). A contributor whose pull request is
+accepted adds themselves there in it.
 
 ## Branches and releases
 
