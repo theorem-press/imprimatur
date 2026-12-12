@@ -111,5 +111,7 @@ pull request.
 ## Branches and releases
 
 `main` is protected. Every change arrives as a pull request with green CI.
-Releases are tags following semantic versioning, each with a `CHANGELOG.md`
-entry.
+Releases are annotated tags `vX.Y.Z` on `main` following semantic
+versioning, each a GitHub release whose notes are the version's section of
+`CHANGELOG.md`. DESIGN §13 says what counts as a breaking change and how
+the number moves; [docs/releasing.md](docs/releasing.md) is the procedure.

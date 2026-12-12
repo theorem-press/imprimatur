@@ -1142,9 +1142,11 @@ imprimatur:
 ## 13. Toolchain compatibility and versioning
 
 - **Supported range.** Each extractor release states the range of toolchains
-  it supports (at the time of writing, v4.28.0-rc1 to v4.35.0). CI builds
-  and runs the golden tests on v4.28.0-rc1, v4.31.0, v4.34.1 and v4.35.0.
-  Enforcing the range is M6 (#33).
+  it supports (at the time of writing, v4.28.0-rc1 to v4.35.0), in its
+  section of `CHANGELOG.md`. CI builds and runs the golden tests on
+  v4.28.0-rc1, v4.31.0, v4.34.1 and v4.35.0. Enforcing the range is M6
+  (#33). The range is a property of a release: a toolchain joins it in a
+  patch release and leaves it in a minor one.
 - **Where version differences live.** Differences between Lean versions are
   confined to `Imprimatur/Compat.lean`. They include:
   - the delaborator;
@@ -1154,8 +1156,10 @@ imprimatur:
     `runFrontend` turns initializer execution off again, so a later
     `importModules (loadExts := true)` must turn it back on).
 
-  If a version break can't be bridged there, that version gets its own
-  release tag (`v0.3.0-lean4.28`).
+  If a version break can't be bridged there, the toolchain leaves the
+  supported range, in a minor release. It does not get a tag of its own: a
+  suffix such as `v0.3.0-lean4.28` is a pre-release to semantic versioning,
+  which Lake and Reservoir rank below `v0.3.0`.
 - **Statement hashes** are independent of the toolchain by construction
   (§7.7). A golden test checks that the same declaration gets the same hash
   on every supported toolchain.
@@ -1165,7 +1169,59 @@ imprimatur:
   `build` and `check` need the host built, so every user has a toolchain.
 - **The bundle schema** is versioned on its own and only gains fields within
   a major version. The splicer accepts the current and the previous major
-  version.
+  version. A new major version of the schema is at least a minor release of
+  the tool.
+
+**Versions.** Releases follow [semantic versioning](https://semver.org/):
+an annotated tag `vX.Y.Z` on a commit of `main`, a GitHub release whose
+notes are the version's section of `CHANGELOG.md`, and the same number in
+every place the code states its version: the `version` of the five shipped
+Lake packages, `Imprimatur.version` (a bundle's `producer.version`),
+`Splice.version` (`imprimatur --version`) and the `\ProvidesPackage` of
+`tex/imprimatur.sty`. `lint/version` keeps them equal, and the release
+workflow (`.github/workflows/release.yml`) refuses a tag they do not match.
+Lake records the tag a dependency sits on, and Reservoir lists tags as
+versions, so `rev = "v0.5.0"` is how a host pins a release. The procedure
+is [docs/releasing.md](docs/releasing.md).
+
+- **Before 1.0**, as Cargo and most of GitHub read a 0.x version: a minor
+  release may break compatibility and a patch release may not. 1.0 follows
+  when the compatibility surface below has gone a few releases unchanged and
+  projects beyond our own depend on it (#56).
+- **The compatibility surface** is what a breaking change changes:
+  1. the commands, their options and exit codes (§12), and `imprimatur.toml`
+     (§6);
+  2. the TeX surface (§9): the names and options of the generated
+     environments, the slot syntax, `\leancheck`, and the macros of
+     `imprimatur.sty`, since a change here makes users edit their papers;
+  3. the notation DSL (§7) of notation modules;
+  4. `stmtHash` and the checksum normalisation (§7.7, §10.2): a change makes
+     every `\leancheck` of every paper drift, so it is breaking though no
+     command changes;
+  5. the Lake package names and `subDir`s a `require` names (§5);
+  6. the bundle schema's major version (§8).
+
+  Not on it: renderings, which change by design in minor releases and by
+  bug fixes in patch releases (after an upgrade, `check` reports the stale
+  blocks and `build` regenerates them); the model's theorems (§18) and what
+  the paper quotes of them; the test packages.
+- **Patch, minor, major.** A patch release: bug fixes, including renderings
+  that were wrong, and a toolchain joining the range. A minor release:
+  features, rendering changes by design, a toolchain leaving the range, and,
+  before 1.0, a change to the surface, each such change listed under
+  *Upgrading* at the head of the changelog section with what a user does. A
+  major release, after 1.0: a change to the surface; from then on an option
+  gets one minor release of warnings before it is removed.
+- **The first tag is v0.5.0** (§17). Versions 0.1 to 0.4 were milestones
+  merged without tags and are not tagged after the fact: no one could have
+  depended on them, and Reservoir would list versions whose toolchain range
+  was never tested. Their changes are the v0.5.0 section.
+- **Cadence.** A release when a milestone closes or a user needs a point to
+  pin: a paper is pinned to a tag at submission, so that its reviewers build
+  from a version. There are no release branches: `main` is always
+  releasable, CI gating it, and a fix to a released version is a patch tag
+  on `main`. A pre-release (`v0.6.0-rc.1`) only when a user asks to trial a
+  change.
 
 ## 14. Testing
 
