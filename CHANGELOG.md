@@ -5,6 +5,10 @@ All notable changes to imprimatur are recorded here. Versions follow
 
 ## Unreleased
 
+- A contributions policy (README, *Contributions*): code contributions are
+  likely not useful; issues are welcome, and the more detailed and precise
+  they are, the more likely an agent is let work on them. CONTRIBUTING.md,
+  AUTHORS and the issue and pull request templates say so too.
 - The paper quotes the theorem (imprimatur-paper, phase G): the about paper's
   Lean requires the `model/` package too, and its blocks for the two
   conjectures are generated from `paper_true_of_replays` and `block_shows`.
