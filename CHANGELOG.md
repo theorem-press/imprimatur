@@ -13,6 +13,13 @@ first release.
 
 ## Unreleased
 
+- The supported toolchains are enforced (#33, DESIGN §13): the range,
+  v4.28.0-rc1 to v4.35.0, is declared once in `ImprimaturBundle.Toolchain`;
+  `imprimatur toolchain install` refuses to build an extractor for a
+  toolchain outside it, before it copies or builds anything, and
+  `imprimatur-export` refuses to run when built with one, each naming the
+  range; `IMPRIMATUR_ANY_TOOLCHAIN=1` in the environment lets either try.
+  `imprimatur --version` and `imprimatur-export --version` name the range.
 - A contributions policy (README, *Contributions*): code contributions are
   likely not useful; issues are welcome, and the more detailed and precise
   they are, the more likely an agent is let work on them. CONTRIBUTING.md,
