@@ -10,6 +10,7 @@ status=0
 python3 scripts/check-links.py || status=1
 python3 scripts/check-no-deps.py || status=1
 python3 scripts/check-root-package.py || status=1
+python3 scripts/check-version.py || status=1
 python3 scripts/check-verified.py || status=1
 python3 scripts/check-traceability.py || status=1
 python3 scripts/check-std-macros.py || status=1

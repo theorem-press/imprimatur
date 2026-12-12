@@ -119,7 +119,7 @@ with it, in their own repositories.
 | end-to-end examples (needs TeX Live) | `scripts/e2e.sh` | repository root |
 | splicer tests | `lake test` | `splice/test/` |
 | the extractor on another toolchain | `scripts/test-all.sh --toolchain v4.31.0` | repository root |
-| lint (links, schema, the root package, this matrix) | `scripts/lint.sh` | repository root |
+| lint (links, schema, the root package, the version, this matrix) | `scripts/lint.sh` | repository root |
 
 The extractor's fixture tests each import a Lean environment, and in one
 process those add up to more memory than a laptop has. So `lake test` in
@@ -312,6 +312,7 @@ does not list; `scripts/gen-std-macros.py` regenerates the list.
 | D§12 | `audit` judges the last bundle's records again and exits 0 when all agree, writing nothing but the requests | e2e (every example's audit step) | M6 |
 | D§12 | every command in the table exists and prints usage | — | M6 |
 | D§13 | the supported toolchain range is documented and enforced | — | M6 |
+| D§13 | every place the code states its version names one version, and a release tag must match it | `lint/version` | M6 (lint) |
 | D§13 | the same fixture gives the same bundle on every toolchain, apart from `producer` | `extract/golden/Basic`, `extract/golden/ModuleSys`, `extract/golden/Trust` | M2 |
 | D§13 | the same declaration has the same `stmtHash` on every toolchain | `extract/golden/Trust`, `extract/golden/Basic`, `extract/golden/Manifests` | M3 |
 | D§13 | the splicer accepts the current and previous bundle schema | `splice/version/schema`, `splice/bundle/schema-version` | M1 |
