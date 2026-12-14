@@ -7,6 +7,7 @@ import Splice.Checker
 import Splice.Sha256
 import Splice.Timing
 import Splice.ValidationLog
+import ImprimaturBundle.Toolchain
 
 /-!
 # The `imprimatur` command
@@ -152,12 +153,16 @@ def clearSources (dst : System.FilePath) : IO Unit := do
     if ← e.path.isDir then IO.FS.removeDirAll e.path else IO.FS.removeFile e.path
 
 /-- `imprimatur toolchain install VERSION`: build the extractor for a
-toolchain into the cache (DESIGN §6.3 A). The sources of the extractor's
+toolchain into the cache (DESIGN §6.3 A), if the toolchain is one imprimatur
+supports (`Imprimatur.Toolchain`, DESIGN §13). The sources of the extractor's
 package and of the bundle package are copied afresh, side by side as the
 repository has them; the build directories stay, so a rebuild is
 incremental. The stamp is written last, so a failed build leaves none. -/
 def installToolchain (version : String) : ExceptT String IO String := do
   let version := toolchainVersion version
+  -- Outside the supported range (DESIGN §13): refuse, naming the range,
+  -- unless the environment says to try it. The check's error is this one's.
+  ExceptT.mk (Toolchain.checkUnlessAllowed version)
   let src ← (sourceDir : IO _)
   let bundleSrc ← (bundleSourceDir : IO _)
   unless ← (sourcesPresent src : IO _) do
@@ -489,7 +494,7 @@ def «show» (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × 
 def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) := do
   match args with
   | ["--help"] | ["-h"] | [] => return (0, usage ++ "\n")
-  | ["--version"] => return (0, s!"imprimatur {version}\n")
+  | ["--version"] => return (0, s!"imprimatur {version} (supports Lean {Toolchain.supportedText})\n")
   | ["toolchain", "install", v] =>
     match ← (installToolchain v).run with
     | .ok out => return (0, out)

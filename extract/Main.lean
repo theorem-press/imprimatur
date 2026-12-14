@@ -41,8 +41,13 @@ def flag (args : List String) (name : String) : Option String :=
 /-- Entry point. -/
 unsafe def main (args : List String) : IO UInt32 := do
   if args == ["--version"] then
-    IO.println s!"imprimatur-export {version} (Lean {leanVersion})"
+    IO.println s!"imprimatur-export {version} (Lean {leanVersion}; supports Lean {supportedToolchains})"
     return 0
+  -- Built with a toolchain outside the supported range (DESIGN §13): refuse,
+  -- unless the environment says to try it.
+  match ← Toolchain.checkUnlessAllowed leanVersion with
+  | .error e => IO.eprintln s!"imprimatur-export: {e}"; return 2
+  | .ok () => pure ()
   let audit := flag args "--audit"
   let replay := flag args "--replay"
   let (some reqPath, some outPath) := (flag args "--requests", ((flag args "--out").orElse fun _ => audit).orElse fun _ => replay)

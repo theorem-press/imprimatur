@@ -8,8 +8,10 @@ import Lean
 # Differences between toolchains
 
 Everything that depends on the Lean version lives here (DESIGN §13). The
-supported range is v4.28.0-rc1 to v4.35.0. Spikes S1 and S2 found these
-differences, all handled below:
+supported range, v4.28.0-rc1 to v4.35.0, is declared once, in
+`ImprimaturBundle.Toolchain`, which `imprimatur toolchain install` and
+`imprimatur-export` enforce. Spikes S1 and S2 found these differences, all
+handled below:
 
 - `importModules` takes `level` and `loadExts` on every supported toolchain.
   `loadExts := true` is needed for equation lemmas and matcher information

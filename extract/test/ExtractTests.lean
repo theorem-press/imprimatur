@@ -27,6 +27,10 @@ open Testkit
 def testVersion : TestM Unit := group "version" do
   checkEq "extract/version/schema" Imprimatur.bundleSchema "imprimatur-bundle/1"
   check "extract/version/lean" (Imprimatur.leanVersion.startsWith "v4.")
+  -- The toolchain this extractor was built with is in the range it states,
+  -- so it runs (DESIGN §13): CI builds the tests on every toolchain of the matrix.
+  checkEq "extract/version/supported" Imprimatur.toolchainProblem? none
+  check "extract/version/supported-text" (Imprimatur.supportedToolchains == Imprimatur.Toolchain.supportedText)
 
 /-- The tests that need no fixture, run in this process. -/
 unsafe def inProcess : TestM Unit := do
