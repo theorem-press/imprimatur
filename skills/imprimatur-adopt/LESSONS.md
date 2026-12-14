@@ -147,7 +147,78 @@ instruction: what to do, when, and why. Lessons that changed SKILL.md say so.
     text, so fixing the docstring afterwards does not refresh the gloss
     without `--force` on the block, which also discards every hand edit.
 
+23. **After every build, grep the blocks for `\LeanMathConst`.** A type
+    constructor with no rule (`Prod`, `Option`) prints as a bare constant in
+    a `grammar|display` of a structure, and `validate = "error"` does not
+    say so: grammar and clauses displays are computed over the record and
+    never read back. Give each constructor a rule (`Prod α β => "#α \times
+    #β" prec := 35`, `Option α => "#α^{?}"`), as `List α => "#α^{*}"`
+    already has one. *Why:* run 3's `State` display shipped `Prod` and
+    `Option` in its field types with `check` clean.
+24. **Every type the prose names needs a block that defines it.** An
+    `abbrev` (`Trail := List Event`) has no grammar; a `clauses` display of
+    it gives the row `t ∈ Trail ≜ Event*`, once the type has a
+    `latex_category` (without one the row has no metavariable). Check by
+    listing the `latex_notation T => \mathit{T}` rules and finding each
+    `T`'s block. *Why:* run 3's section "Trails" described the trail in
+    prose and defined every other type but it.
+25. **Renaming a Lean declaration renames its slot: use `--rename-slot
+    OLD=NEW` on the next build.** `build` warns and names the option; a
+    build without it drops the author's slot text and takes the docstring
+    default. *Why:* run 3 renamed a field `done` to `ended`, saw the
+    warning after the fact, and kept the text only because the docstring
+    happened to match.
+26. **A slot's text may appear twice: in the display and in the index of
+    notation's gloss** (`\leanslot{KEY}{…}` and `\leanslot{KEY/0}{…}`).
+    Replace by the exact `\leanslot{KEY}{…}` and assert one match; a
+    replace-all changes the gloss too. (Lesson 13 says how to find the
+    closing brace.)
+27. **A display description wider than half the line wraps flush right,**
+    often leaving one word on its own line. Shorten the slot in the `.tex`
+    (it survives rebuilds), not the docstring, and keep the fuller sentence
+    in the index gloss. Render the page (`pdftoppm -r 70 -png -f N -l N`)
+    and look: the log says nothing about it.
+28. **A state flag has three faces, and they come from three places:** the
+    field's name in Lean, the template of its update rule (`S[done]`) and
+    the template of its premise rule ("S has not ended"). Grep the notation
+    module for every rule on the state (`State.`) and read the templates
+    side by side; use one word for all three (field `ended`, `S[ended]`,
+    "has ended"), and name the predicate once (`quiescent` in the Lean's
+    hypotheses as in its definition, not `settled`). *Why:* run 3's rules
+    wrote `S[done]` beside "has not ended" until the user asked.
+29. **A generated block can be moved as a unit.** Cut from `\begin{…}[sum=…]`
+    to `\end{…}` with the prose that introduces it and paste it elsewhere;
+    `check` stays clean, since blocks are keyed, not positioned. A new block
+    is written empty and `build` fills it.
+30. **No `cd` in a batch of parallel shell calls** (lesson 16, stronger). It
+    was known and still cost an edit: the `cd` of one call moved the
+    others, and a Python edit failed with "no such file", noticed only
+    because the awk after it printed nothing. Absolute paths in every
+    command, and no `cd` at all.
+
 ## Runs
+
+### Run 3, 2026-12-14: *The ABDA audit trail, checked in Lean* (editing a note that already uses imprimatur)
+
+- **Paper:** a 16-page note in `bayesian-workflow-agent/trail`, 52 blocks
+  (grammar and clauses displays, six `rules` figures, 10 theorems, 9 facts
+  by `decide`, an index of notation and of provenance), external mode on a
+  dependency-free host, Lean v4.35.0. Written by an earlier session; this
+  one built and edited it.
+- **Work:** build from a fresh checkout (host 9 s; the extractor rebuilt
+  in 2.5 min because the imprimatur checkout had changed; `check` clean);
+  a new `grammar|display` of the `State` structure and a `clauses` display
+  of the `Trail` abbreviation; a block moved above the phases; a Lean
+  field renamed (`done` to `ended`) and hypotheses renamed (`settled` to
+  `quiescent`) so the rules use one word per notion; eleven slot
+  descriptions shortened so no display wraps a lone word.
+- **Outcome:** `check` clean throughout, 16 pages, no overfull line.
+- **What was hard:** lessons 23–30. Nothing in Lean; everything was at the
+  seam between the Lean's names, the notation's templates and the paper's
+  slots.
+- **Skill changes:** the closing paragraph of SKILL.md, which said that a
+  paper already using imprimatur needs no skill, now points to the
+  editing checklist below the phases; lessons 23–30 added here.
 
 ### Run 2, 2026-11-28: *What the UK income tax model proves* (a new note, not an adoption)
 
