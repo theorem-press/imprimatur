@@ -6,129 +6,100 @@ import Model.Adequacy
 import Model.Accepted
 
 /-!
-# A bundle the record replays is true, and a clean paper against it is true of Lean
+# A bundle the record replays is true, over programs
 
-The splicer's theorems take a bundle true of a world (`Bundle.True`) and a
-document that checks clean against it, and conclude the document true of
-the world and Pollack-consistent (`SpliceModel.Development.check_sound`).
-This module supplies the bundle's truth for the world the record presents
-(`Development.ofEnv` in `Notation.ofRules`, `Model.world`), from what
-`imprimatur replay` checks of a bundle: that each view of each entry,
-rendered again over the pure host that answers from the record, in the
-view's context, answers the bundle's text, and logs no problem where the
-bundle records none (`Entry.Replays`). The views are the ones the model
-covers (`viewRun`: `math` and `prose` of a declaration, `rules` of the
-constructors the view selects), and a rules view's names are all
-constructors, since the model's figure has rules only. Then each entry is
-true of the world (`entry_true`): its views are the world's renderings, by
-the adequacy theorems (`Model.Adequacy`; a `math` or `prose` view that
-answers has parts, `math_some_of_ok`, `prose_some_of_ok`), and a view
-recorded clean reads back, by the acceptance theorems (`Model.Accepted`).
-The document-level statement follows (`paper_true_of_replays`,
-docs/verified-extraction.md, phase F, step 5): a paper that checks clean
-against a bundle the record replays is true of the record's world, and each
-of its formulas reads only as the part it was printed from.
+Over the views' computations as syntax (docs/verified-extraction.md,
+phase H): a view replays when its program,
+run by the interpreter over the pure host from the record, in the context
+the export ran it in, answers the bundle's text. This is what the driver
+certifies of the run the export makes (`Drive.Drove.replays`), so that
+`Bundle.Replays` is of the export's own run.
 -/
 
 namespace Imprimatur.Model
 
-open Lean Render Views Replay
-
-/-! ## Answers -/
-
-/-- A bind that answers has its first part answer, and its second answer
-from the state the first left. -/
-theorem ok_bind {α β : Type} (env : Env) (s : State) (x : ReplayM α) (k : α → ReplayM β) {b : β} {s' : State}
-    (h : Replay.run env s (x >>= k) = (.ok b, s')) :
-    ∃ a s₁, Replay.run env s x = (.ok a, s₁) ∧ Replay.run env s₁ (k a) = (.ok b, s') := by
-  rw [run_bind] at h
-  rcases hx : Replay.run env s x with ⟨r, s₁⟩
-  rw [hx] at h
-  cases r with
-  | ok a => exact ⟨a, s₁, rfl, h⟩
-  | error e => simp at h
-
-/-- An isolated computation that answers answers as the record's own. -/
-theorem ok_isolated {α : Type} (env : Env) (s : State) (x : ReplayM α) {a : α} {s' : State}
-    (h : Replay.run env s (Replay.isolated x) = (.ok a, s')) : (Replay.run env (initial env) x).1 = .ok a := by
-  rw [run_isolated] at h
-  exact (Prod.mk.inj h).1
+open Lean Render Views Replay Prog
 
 /-- A `math` view that answers has parts: the model's development says what
 it shows. -/
-theorem math_some_of_ok (R : Record) (E : Meta) (c : ConstantInfo) (width : Nat) (v : View) {s : State} {t : String}
+theorem math_some_of_ok (R : Record) (E : Meta) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat) (v : View)
+    (hv : (parseViewSpec v).base = "math") {s : State} {t : String}
     {s' : State}
-    (ht : Replay.run R.env s ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s')) :
-    ∃ u, (Development.ofEnv E R width).math v (.decl c) = some u := by
+    (ht : Replay.run R.env s (Prog.run ((mathViewWith c width (specOf v extra).opts).run (R.view v).ctx)) = (.ok t, s')) :
+    ∃ u, (Development.ofEnv E R width).math v (.decl c extra) = some u := by
   unfold mathViewWith at ht
-  have body : ∀ s₁, Replay.run R.env s₁ ((do return Layout.mathLayout (← (← mathPartsWith c (parseViewSpec v).opts).mapM printPart) width :
-      RenderIn ReplayM String).run (R.view v).ctx) = (.ok t, s') →
-      ∃ u s₂, Replay.run R.env s₁ ((mathPartsWith c (parseViewSpec v).opts).run (R.view v).ctx) = (.ok u, s₂) := by
+  simp only [specOf_names] at ht
+  have body : ∀ s₁, Replay.run R.env s₁ (Prog.run ((do return Layout.mathLayout (← (← mathPartsWith c (specOf v extra).opts).mapM printPart) width :
+      RenderIn Prog String).run (R.view v).ctx)) = (.ok t, s') →
+      ∃ u s₂, Replay.run R.env s₁ (Prog.run ((mathPartsWith c (specOf v extra).opts).run (R.view v).ctx)) = (.ok u, s₂) := by
     intro s₁ h₂
-    have h₂' : Replay.run R.env s₁ ((mathPartsWith c (parseViewSpec v).opts).run (R.view v).ctx >>= fun u =>
-        (u.mapM printPart).run (R.view v).ctx >>= fun d => pure (Layout.mathLayout d width)) = (.ok t, s') := h₂
+    have h₂' : Replay.run R.env s₁ (Prog.run ((mathPartsWith c (specOf v extra).opts).run (R.view v).ctx) >>= fun u =>
+        Prog.run ((u.mapM printPart).run (R.view v).ctx >>= fun d => pure (Layout.mathLayout d width))) =
+          (.ok t, s') := by
+      rw [← Prog.run_bind]; exact h₂
     obtain ⟨u, s₂, h₃, -⟩ := ok_bind R.env s₁ _ _ h₂'
     exact ⟨u, s₂, h₃⟩
   have ⟨s₁, u, s₂, h₃⟩ : ∃ s₁ u s₂,
-      Replay.run R.env s₁ ((mathPartsWith c (parseViewSpec v).opts).run (R.view v).ctx) = (.ok u, s₂) := by
+      Replay.run R.env s₁ (Prog.run ((mathPartsWith c (specOf v extra).opts).run (R.view v).ctx)) = (.ok u, s₂) := by
     split at ht
-    · simp only [ReaderT.run_bind, run_withReader, viewCtx_full] at ht
+    · simp only [ReaderT.run_bind, run_withReader, viewCtx_full R hv] at ht
+      rw [Prog.run_bind] at ht
       obtain ⟨_, s₁, -, h₂⟩ := ok_bind R.env s _ _ ht
       obtain ⟨u, s₂, h₃⟩ := body s₁ h₂
       exact ⟨s₁, u, s₂, h₃⟩
-    · simp only [run_withReader, viewCtx_full] at ht
+    · simp only [run_withReader, viewCtx_full R hv] at ht
       obtain ⟨u, s₂, h₃⟩ := body s ht
       exact ⟨s, u, s₂, h₃⟩
   refine ⟨u, ?_⟩
-  show (Replay.run R.env (initial R.env) ((mathPartsWith c (parseViewSpec v).opts).run (R.view v).ctx)).1.toOption =
+  show (Replay.run R.env (initial R.env) (Prog.run ((mathPartsWith c (specOf v extra).opts).run (R.view v).ctx))).1.toOption =
     some u
   unfold mathPartsWith at h₃ ⊢
   rw [run_renderIn_isolated] at h₃ ⊢
-  rw [run_isolated, ok_isolated R.env s₁ _ h₃]
+  rw [Replay.run_isolated, ok_isolated R.env s₁ _ h₃]
   rfl
 
 /-- A `prose` view that answers has parts: the model's development says
 what it shows. -/
-theorem prose_some_of_ok (R : Record) (E : Meta) (c : ConstantInfo) (width : Nat) (v : View) {s : State} {t : String}
+theorem prose_some_of_ok (R : Record) (E : Meta) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat) (v : View) {s : State} {t : String}
     {s' : State}
-    (ht : Replay.run R.env s ((proseView c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s')) :
-    ∃ u, (Development.ofEnv E R width).gather v (.decl c) = some u := by
+    (ht : Replay.run R.env s (Prog.run ((proseView c width (specOf v extra).opts).run (R.view v).ctx)) = (.ok t, s')) :
+    ∃ u, (Development.ofEnv E R width).gather v (.decl c extra) = some u := by
   unfold proseView at ht
-  simp only [ReaderT.run_bind] at ht
+  simp only [ReaderT.run_bind, Prog.run_bind] at ht
   obtain ⟨pr, s₁, h₂, -⟩ := ok_bind R.env s _ _ ht
   unfold gatherProse at h₂
-  simp only [ReaderT.run_bind] at h₂
+  simp only [ReaderT.run_bind, Prog.run_bind] at h₂
   obtain ⟨u, s₂, h₃, -⟩ := ok_bind R.env s _ _ h₂
   refine ⟨u, ?_⟩
-  show (Replay.run R.env (initial R.env) ((proseOf v c).run (R.view v).ctx)).1.toOption = some u
+  show (Replay.run R.env (initial R.env) (Prog.run ((proseOf v c extra).run (R.view v).ctx))).1.toOption = some u
   unfold proseOf
   unfold proseParts at h₃ ⊢
   rw [run_renderIn_isolated] at h₃ ⊢
-  rw [run_isolated, ok_isolated R.env s _ h₃]
+  rw [Replay.run_isolated, ok_isolated R.env s _ h₃]
   rfl
 
 /-! ## What the replay checks -/
 
 /-- The computation the extractor runs for a view of a statement, among the
-views the model computes (`ReplayRun.renderView`, `Entry.groupEntry`): the
+views the model computes (`Driven.viewAct`, `Entry.groupEntry`): the
 `math` or `prose` view of a declaration, the `rules` view of the
 constructors the view selects, and the `clauses` and `grammar` views
 (`otherRun`); none of a view the model does not compute, or of a view that
 does not apply to the statement. -/
-def viewRun (width : Nat) (v : View) (S : Stmt) : Option (RenderIn ReplayM String) :=
+def viewRun (width : Nat) (v : View) (S : Stmt) : Option (RenderIn Prog String) :=
   match (parseViewSpec v).base with
   | "math" => match S with
-    | .decl c => some (mathViewWith c width (parseViewSpec v).opts)
+    | .decl c extra => some (mathViewWith c width (specOf v extra).opts)
     | _ => none
   | "prose" => match S with
-    | .decl c => some (proseView c width (parseViewSpec v).opts)
+    | .decl c extra => some (proseView c width (specOf v extra).opts)
     | _ => none
   | "rules" => (rulesCtors v S).map rulesView
   | _ => otherRun v S
 
 theorem viewRun_math (width : Nat) {v : View} (S : Stmt) (h : (parseViewSpec v).base = "math") :
     viewRun width v S = match S with
-      | .decl c => some (mathViewWith c width (parseViewSpec v).opts)
+      | .decl c extra => some (mathViewWith c width (specOf v extra).opts)
       | _ => none := by
   unfold viewRun
   rw [h]
@@ -136,7 +107,7 @@ theorem viewRun_math (width : Nat) {v : View} (S : Stmt) (h : (parseViewSpec v).
 
 theorem viewRun_prose (width : Nat) {v : View} (S : Stmt) (h : (parseViewSpec v).base = "prose") :
     viewRun width v S = match S with
-      | .decl c => some (proseView c width (parseViewSpec v).opts)
+      | .decl c extra => some (proseView c width (specOf v extra).opts)
       | _ => none := by
   unfold viewRun
   rw [h]
@@ -155,7 +126,7 @@ theorem viewRun_other (width : Nat) {v : View} (S : Stmt) (hm : (parseViewSpec v
   split <;> simp_all
 
 /-- What `otherRun` runs is isolated. -/
-theorem otherRun_isolated {v : View} {S : Stmt} {x : RenderIn ReplayM String} (hx : otherRun v S = some x) :
+theorem otherRun_isolated {v : View} {S : Stmt} {x : RenderIn Prog String} (hx : otherRun v S = some x) :
     ∃ y, x = Host.isolated y := by
   unfold otherRun at hx
   split at hx
@@ -179,11 +150,11 @@ theorem otherRun_none {v : View} (S : Stmt) (hc : (parseViewSpec v).base ≠ "cl
   · rfl
 
 /-- An isolated computation that answers evaluates to its answer. -/
-theorem eval_of_ok_isolated {α : Type} (R : Record) (y : RenderIn ReplayM α) {s : State} {a : α} {s' : State}
-    (ht : Replay.run R.env s ((Host.isolated y).run R.ctx) = (.ok a, s')) : eval R (Host.isolated y) = .ok a := by
+theorem eval_of_ok_isolated {α : Type} (R : Record) (y : RenderIn Prog α) {s : State} {a : α} {s' : State}
+    (ht : Replay.run R.env s (Prog.run ((Host.isolated y).run R.ctx)) = (.ok a, s')) : eval R (Host.isolated y) = .ok a := by
   rw [run_renderIn_isolated] at ht
   unfold eval
-  rw [run_renderIn_isolated, run_isolated]
+  rw [run_renderIn_isolated, Replay.run_isolated]
   exact ok_isolated R.env s _ ht
 
 /-- A view of a statement replays as a body: either it is a view the model
@@ -196,7 +167,7 @@ is the rendering the exporter wrote, which the model takes as given. -/
 def ViewReplays (E : Meta) (R : Record) (width : Nat) (S : Stmt) (clean : Prop) (v : View) (r : SpliceModel.Body) :
     Prop :=
   (∃ x t s s', viewRun width v S = some x ∧ r = [.gen t] ∧
-    Replay.run R.env s (x.run (R.view v).ctx) = (.ok t, s') ∧ (clean → s'.logs.problems.isEmpty = true) ∧
+    Replay.run R.env s (Prog.run (x.run (R.view v).ctx)) = (.ok t, s') ∧ (clean → s'.logs.problems.isEmpty = true) ∧
     ((parseViewSpec v).base = "rules" → ∃ qs, (Development.ofEnv E R width).ctors v S = some qs)) ∨
   ((parseViewSpec v).base ∉ modelled ∧ E.others v S = some r)
 
@@ -232,25 +203,25 @@ theorem not_modelled {b : String} (h : b ∉ modelled) :
   exact h
 
 /-- A view the model computes, that answers, is the world's rendering. -/
-theorem render_of_replays (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn ReplayM String}
+theorem render_of_replays (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn Prog String}
     {t : String} {s s' : State} (hx : viewRun width v S = some x)
-    (ht : Replay.run R.env s (x.run (R.view v).ctx) = (.ok t, s'))
+    (ht : Replay.run R.env s (Prog.run (x.run (R.view v).ctx)) = (.ok t, s'))
     (hrules : (parseViewSpec v).base = "rules" → ∃ qs, (Development.ofEnv E R width).ctors v S = some qs) :
     (world E R width).render v S = some [.gen t] := by
   by_cases hm : (parseViewSpec v).base = "math"
   · rw [viewRun_math width S hm] at hx
     split at hx
-    · rename_i c
+    · rename_i c extra
       cases hx
-      obtain ⟨u, hu⟩ := math_some_of_ok R E c width v ht
+      obtain ⟨u, hu⟩ := math_some_of_ok R E c extra width v hm ht
       exact math_adequate R E (Validator.ofRules R) hm hu ht
     · cases hx
   by_cases hp : (parseViewSpec v).base = "prose"
   · rw [viewRun_prose width S hp] at hx
     split at hx
-    · rename_i c
+    · rename_i c extra
       cases hx
-      obtain ⟨u, hu⟩ := prose_some_of_ok R E c width v ht
+      obtain ⟨u, hu⟩ := prose_some_of_ok R E c extra width v ht
       exact prose_adequate R E (Validator.ofRules R) hp hu ht
     · cases hx
   by_cases hr : (parseViewSpec v).base = "rules"
@@ -288,26 +259,26 @@ theorem render_of_others (E : Meta) (R : Record) (width : Nat) {v : View} {S : S
   exact ho
 
 /-- A view the model computes, that replays clean, reads back as the statement. -/
-theorem reads_of_replays (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn ReplayM String}
+theorem reads_of_replays (E : Meta) (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn Prog String}
     {t : String} {s s' : State} (hx : viewRun width v S = some x)
-    (ht : Replay.run R.env s (x.run (R.view v).ctx) = (.ok t, s')) (hc : s'.logs.problems.isEmpty = true) :
+    (ht : Replay.run R.env s (Prog.run (x.run (R.view v).ctx)) = (.ok t, s')) (hc : s'.logs.problems.isEmpty = true) :
     (world E R width).Reads v [.gen t] S := by
   show (Development.ofEnv E R width).AcceptsView (Notation.ofRules R (Validator.ofRules R)) v S
   by_cases hm : (parseViewSpec v).base = "math"
   · rw [viewRun_math width S hm] at hx
     split at hx
-    · rename_i c
+    · rename_i c extra
       cases hx
       exact (SpliceModel.Development.acceptsView_math (Development.ofEnv E R width)
-        (Notation.ofRules R (Validator.ofRules R)) hm (.decl c)).mpr (math_accepts R E ht hc)
+        (Notation.ofRules R (Validator.ofRules R)) hm (.decl c extra)).mpr (math_accepts R E hm ht hc)
     · cases hx
   by_cases hp : (parseViewSpec v).base = "prose"
   · rw [viewRun_prose width S hp] at hx
     split at hx
-    · rename_i c
+    · rename_i c extra
       cases hx
       exact (SpliceModel.Development.acceptsView_prose (Development.ofEnv E R width)
-        (Notation.ofRules R (Validator.ofRules R)) hp (.decl c)).mpr (prose_accepts R E ht hc)
+        (Notation.ofRules R (Validator.ofRules R)) hp (.decl c extra)).mpr (prose_accepts R E ht hc)
     · cases hx
   by_cases hr : (parseViewSpec v).base = "rules"
   · rw [viewRun_rules width S hr] at hx

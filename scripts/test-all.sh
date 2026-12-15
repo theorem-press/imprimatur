@@ -70,6 +70,10 @@ if want model; then
   # lint/axioms for the model: its adequacy theorems rest on the standard axioms only.
   step "model theorems' axioms"
   (cd model && lake env lean --run ../scripts/check-axioms.lean Model Model)
+  # The driver's certificate (docs/verified-extraction.md, phase H) is in the
+  # extractor: its soundness and stability rest on the standard axioms only.
+  (cd model && lake env lean --run ../scripts/check-axioms.lean Imprimatur \
+    Imprimatur.Prog Imprimatur.ReplayLaws Imprimatur.Runs Imprimatur.Drive)
 fi
 if want lint; then
   step lint

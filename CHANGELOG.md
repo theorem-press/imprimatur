@@ -13,6 +13,27 @@ first release.
 
 ## Unreleased
 
+- The export's run is the replay's (docs/verified-extraction.md, phase H).
+  The views the theorem covers are now run by a driver (`Imprimatur.Drive`)
+  that interprets each view's computation as syntax (`Imprimatur.Prog`),
+  asks Lean only the questions the record lacks (`Imprimatur.Oracle`), and
+  returns with the run a certificate, checked by Lean's type checker, that
+  it is the pure host's run over the record it grew (`Imprimatur.Runs`:
+  sound and stable). The model (`model/`) is restated over these programs,
+  and each view the export writes is proved to replay over the export's
+  own record (`Model.viewReplays_of_export`), so that `paper_true_of_replays`
+  and `block_shows` hold of the export's run without a replay hypothesis.
+  Every example's bundle is unchanged; `IMPRIMATUR_DRIVE=0` runs the views
+  in Lean's host as before, and `imprimatur-export --drive` compares the two.
+  Changes in behaviour: a timing event's spans are measured by the host
+  between marks the renderer sets (`Host.mark`); an entry's options
+  (`latex_entry … with …`) no longer set `names` in the views the theorem
+  covers; the replay passes a `clauses` view its `include` and `exclude`;
+  and a problem said once per view (a notation convention, Lean's own text
+  for a subterm) is deduplicated where a view's problems are collected, as
+  Lean's host did, which the pure host did not inside an isolated
+  computation.
+
 - A contributions policy (README, *Contributions*): code contributions are
   likely not useful; issues are welcome, and the more detailed and precise
   they are, the more likely an agent is let work on them. CONTRIBUTING.md,

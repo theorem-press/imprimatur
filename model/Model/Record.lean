@@ -2,11 +2,18 @@
 Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Imprimatur
+import Model.ProgReplay
+import Model.Host
 import SpliceModel.Summary
 
 /-!
-# The development and the notation, as the record gives them
+# The development and the notation, as the record gives them, over programs
+
+Over the views' computations as syntax (`Imprimatur.Prog`,
+docs/verified-extraction.md, phase H): a computation is a program run by
+the interpreter over the pure host (`Prog.run`), and the context each view
+runs in is the export's own, which the record holds as data (`ctxAt`), so
+that the model is of the run the driver makes.
 
 The splicer's model states what a bundle must be for a clean paper to be
 true, of a `Development` (what each statement shows, as parts) in a
@@ -26,7 +33,7 @@ over the same host from any state, print what they say
 
 namespace Imprimatur.Model
 
-open Lean Render Views Replay
+open Lean Render Views Replay Prog
 
 /-- What the model's functions are functions of: the record, and the
 renderer's context (the notation rules, the notation module's data, the
@@ -35,40 +42,48 @@ structure Record where
   /-- The record: the judgements and the bundle's table of terms. -/
   env : Replay.Env
   /-- The renderer's context. -/
-  ctx : Render.Ctx ReplayM
+  ctx : Render.Ctx Prog
+  /-- The context the export ran each view in: data of the run (the
+  notation, its grammar and synonyms, the settings), with the syntax's own
+  cells. -/
+  ctxAt : View → Render.Ctx Prog
+  /-- A view's problems are the syntax's cell. -/
+  ctxAt_problems : ∀ v, (ctxAt v).problems = some Prog.problemsCell
+  /-- A view starts with no atoms. -/
+  ctxAt_atoms : ∀ v, (ctxAt v).atoms = none
+  /-- A view validates in the notation grammar of its rules at its variant
+  (`Entry.validatingCtx`), or not at all. -/
+  ctxAt_grammar : ∀ v, (ctxAt v).grammar = none ∨
+    (ctxAt v).grammar = some (Validate.notationGrammar (ctxAt v).rules (ctxAt v).variant (ctxAt v).callVars
+      (ctxAt v).subscriptVars (ctxAt v).casesMatch (ctxAt v).listLiterals)
 
-/-- A computation of the renderer, as a function of the record: run from
-the record's own world with nothing logged, its answer. -/
-def eval {α : Type} (R : Record) (x : RenderIn ReplayM α) : Except String α :=
-  (Replay.run R.env (Replay.initial R.env) (x.run R.ctx)).1
+/-- A computation of the renderer, as a function of the record: its
+program run over the pure host from the record's own world with nothing
+logged, its answer. -/
+def eval {α : Type} (R : Record) (x : RenderIn Prog α) : Except String α :=
+  (Replay.run R.env (Replay.initial R.env) (Prog.run (x.run R.ctx))).1
 
 /-- What a computation logs, run the same way. -/
-def logs {α : Type} (R : Record) (x : RenderIn ReplayM α) : Replay.Logs :=
-  (Replay.run R.env (Replay.initial R.env) (x.run R.ctx)).2.logs
+def logs {α : Type} (R : Record) (x : RenderIn Prog α) : Replay.Logs :=
+  (Replay.run R.env (Replay.initial R.env) (Prog.run (x.run R.ctx))).2.logs
 
-/-- The renderer's context for a view, as `ReplayRun.runView` builds it
-from the base context the record holds: the view's variant and name, the
-problems cell, the notation grammar at the variant, the variant's synonyms
-as the record answers them and their templates, no atoms; and, for a view
+/-- The renderer's context for a view: the export's, and, for a math view
 with `names=full`, no namespace stripped (as `Views.mathViewWith` sets it
 for its run, which is then the identity on this context). -/
-def viewCtx (R : Record) (v : View) : Render.Ctx ReplayM :=
-  let spec := parseViewSpec v
-  let c := R.ctx
-  let g := Validate.notationGrammar c.rules spec.variant c.callVars c.subscriptVars c.casesMatch c.listLiterals
-  { c with variant := spec.variant, view := v, problems := some problemsCell, atoms := none, grammar := some g,
-           synonyms := ((Replay.run R.env (Replay.initial R.env) (synonyms c.rules spec.variant)).1).toOption.getD #[],
-           synonymTemplates := Synonyms.synonymTemplates c.rules spec.variant g,
-           strip := if spec.opts.any (· == ("names", "full")) then #[] else c.strip }
+def viewCtx (R : Record) (v : View) : Render.Ctx Prog :=
+  let c := R.ctxAt v
+  { c with strip := if (parseViewSpec v).base == "math" && (parseViewSpec v).opts.any (· == ("names", "full")) then #[]
+      else c.strip }
 
 /-- The record at a view: the same judgements, in the view's context. -/
 def Record.view (R : Record) (v : View) : Record := { R with ctx := viewCtx R v }
 
 theorem view_env (R : Record) (v : View) : (R.view v).env = R.env := rfl
 
-theorem view_problems (R : Record) (v : View) : (R.view v).ctx.problems = some problemsCell := rfl
+theorem view_problems (R : Record) (v : View) : (R.view v).ctx.problems = some Prog.problemsCell :=
+  R.ctxAt_problems v
 
-theorem view_atoms (R : Record) (v : View) : (R.view v).ctx.atoms = none := rfl
+theorem view_atoms (R : Record) (v : View) : (R.view v).ctx.atoms = none := R.ctxAt_atoms v
 
 /-- A part printed, as a function of the record; the empty document when
 the printing fails (the view then fails, and the model has no rendering
@@ -92,8 +107,9 @@ display (`latex_display`), by the declarations it shows as clauses or as a
 grammar. A group or a display states what its members state, and the
 extractor hashes them together (`Entry.groupEntry`). -/
 inductive Stmt where
-  /-- a declaration -/
-  | decl (c : ConstantInfo)
+  /-- a declaration, with the options its entry adds to every view of it
+  (`latex_entry … with …`, `projectEntries`) -/
+  | decl (c : ConstantInfo) (extra : Array (String × String))
   /-- a group of rules, under a title -/
   | group (g : RuleGroup)
   /-- a display of declarations, under a title -/
@@ -125,53 +141,85 @@ def rulesOf : List (Layout.Item Part) → Option (List (Layout.Rule Part))
   | .rule ru :: items => (rulesOf items).map (ru :: ·)
   | .missing _ :: _ => none
 
+/-- A view's spec as the export reads it for a statement: the view's own
+options, then those its entry adds but `names`, which is the view's alone
+(`Driven.viewAct`), so that the context a view prints in is the view's
+(`viewCtx`). -/
+def specOf (v : View) (extra : Array (String × String)) : ViewSpec :=
+  let sp := parseViewSpec v
+  { sp with opts := sp.opts ++ extra.filter (·.1 != "names") }
+
+/-- An entry's options leave `names` as the view sets it. -/
+theorem specOf_names (v : View) (extra : Array (String × String)) :
+    (specOf v extra).opts.any (· == ("names", "full")) = (parseViewSpec v).opts.any (· == ("names", "full")) := by
+  simp only [specOf, Array.any_append]
+  have : (extra.filter (·.1 != "names")).any (· == ("names", "full")) = false := by
+    rw [Array.any_eq_false]
+    intro i hi
+    have hm := Array.getElem_mem hi
+    rw [Array.mem_filter] at hm
+    simp only [bne_iff_ne, ne_eq] at hm
+    simp only [beq_iff_eq]
+    intro h
+    exact hm.2 (by rw [h])
+  rw [this, Bool.or_false]
+
+/-- The options an entry adds to its views. -/
+def Stmt.extra : Stmt → Array (String × String)
+  | .decl _ extra => extra
+  | _ => #[]
+
+/-- A view's spec for a statement. -/
+def Stmt.spec (S : Stmt) (v : View) : ViewSpec := specOf v S.extra
+
 /-- What the `math` view says of a declaration under a view's options
 (`mathPartsWith`, with the view's options parsed). -/
-def mathOf (v : View) (c : ConstantInfo) : RenderIn ReplayM (Layout.Math Part) :=
-  mathPartsWith c (parseViewSpec v).opts
+def mathOf (v : View) (c : ConstantInfo) (extra : Array (String × String)) : RenderIn Prog (Layout.Math Part) :=
+  mathPartsWith c (specOf v extra).opts
 
 /-- What the `prose` view says of a declaration under a view's options
-(`proseParts`, with `items=list` and `unfold` read off the view as
+(`proseParts`, with `items=list` and `unfold` read off the options as
 `Views.proseView` reads them). -/
-def proseOf (v : View) (c : ConstantInfo) : RenderIn ReplayM (Layout.Prose Part (Layout.Math Part)) :=
-  proseParts c ((parseViewSpec v).opts.any (· == ("items", "list"))) ((parseViewSpec v).opts.any (·.1 == "unfold"))
+def proseOf (v : View) (c : ConstantInfo) (extra : Array (String × String)) :
+    RenderIn Prog (Layout.Prose Part (Layout.Math Part)) :=
+  proseParts c ((specOf v extra).opts.any (· == ("items", "list"))) ((specOf v extra).opts.any (·.1 == "unfold"))
 
-/-- Constructors selected by a view's `include` and `exclude`. -/
-def selectedCtors (v : View) (cs : Array Name) : Array Name :=
-  selectCtors cs ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude")
+/-- Constructors selected by a spec's `include` and `exclude`. -/
+def selectedCtors (sp : ViewSpec) (cs : Array Name) : Array Name :=
+  selectCtors cs (sp.opt "include") (sp.opt "exclude")
 
 /-- The constructors a `rules` view of a statement shows, selected as the
-extractor selects them (`ReplayRun.renderView`, `Entry.groupEntry`): an
-inductive's constructors, a constructor on its own, or a group's, under the
-view's `include` and `exclude`; none of an inductive without constructors,
-of any other declaration, or of a display. -/
+extractor selects them (`Driven.viewAct`): an inductive's constructors, a
+constructor on its own, or a group's, under the view's `include` and
+`exclude`; none of an inductive without constructors, of any other
+declaration, or of a display. -/
 def rulesCtors (v : View) : Stmt → Option (Array Name)
-  | .decl (.inductInfo i) => if i.ctors.isEmpty then none else some (selectedCtors v i.ctors.toArray)
-  | .decl (.ctorInfo ci) => some (selectedCtors v #[ci.name])
-  | .decl _ => none
-  | .group g => some (selectedCtors v g.ctors)
+  | .decl (.inductInfo i) extra => if i.ctors.isEmpty then none else some (selectedCtors (specOf v extra) i.ctors.toArray)
+  | .decl (.ctorInfo ci) extra => some (selectedCtors (specOf v extra) #[ci.name])
+  | .decl _ _ => none
+  | .group g => some (selectedCtors (specOf v #[]) g.ctors)
   | .display _ => none
 
 /-- The computation the extractor runs for a view outside the model's
-anatomy that the record answers (`ReplayRun.renderView`,
-`Entry.groupEntry`): the `clauses` view of a declaration or of a display,
-and the `grammar` view of a declaration (of its type, or with `display` of
-the declaration as a display's member) or of a display. Each runs isolated
-(`Host.isolated`), so its answer is a function of the record. None for any
-other view, or for a group. -/
-def otherRun (v : View) : Stmt → Option (RenderIn ReplayM String)
-  | .decl c =>
+anatomy that the record answers (`Driven.viewAct`): the `clauses` view of
+a declaration or of a display, and the `grammar` view of a declaration (of
+its type, or with `display` of the declaration as a display's member) or
+of a display. Each runs isolated (`Host.isolated`), so its answer is a
+function of the record. None for any other view, or for a group. -/
+def otherRun (v : View) : Stmt → Option (RenderIn Prog String)
+  | .decl c extra =>
     match (parseViewSpec v).base with
-    | "clauses" => some (clausesView #[c.name] (parseViewSpec v).types)
+    | "clauses" =>
+      some (clausesView #[c.name] (specOf v extra).types ((specOf v extra).opt "include") ((specOf v extra).opt "exclude"))
     | "grammar" =>
-      if (parseViewSpec v).opts.any (·.1 == "display") then
-        some (displayGrammarView #[c.name] ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
-      else some (grammarView c ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
+      if (specOf v extra).opts.any (·.1 == "display") then
+        some (displayGrammarView #[c.name] ((specOf v extra).opt "include") ((specOf v extra).opt "exclude"))
+      else some (grammarView c ((specOf v extra).opt "include") ((specOf v extra).opt "exclude"))
     | _ => none
   | .display ds =>
     match (parseViewSpec v).base with
-    | "clauses" => some (clausesView ds (parseViewSpec v).types)
-    | "grammar" => some (displayGrammarView ds ((parseViewSpec v).opt "include") ((parseViewSpec v).opt "exclude"))
+    | "clauses" => some (clausesView ds (specOf v #[]).types ((specOf v #[]).opt "include") ((specOf v #[]).opt "exclude"))
+    | "grammar" => some (displayGrammarView ds ((specOf v #[]).opt "include") ((specOf v #[]).opt "exclude"))
     | _ => none
   | .group _ => none
 
@@ -191,11 +239,11 @@ def Development.ofEnv (E : Meta) (R : Record) (width : Nat) : SpliceModel.Develo
   { Stmt := Stmt, kind := E.kind, stmt := E.stmt, trusted := E.trusted, hash := E.hash, sig := E.sig,
     Part := Part,
     gather := fun v S => match S with
-      | .decl c => (eval (R.view v) (proseOf v c)).toOption
+      | .decl c extra => (eval (R.view v) (proseOf v c extra)).toOption
       | _ => none,
     ctors := fun v S => (rulesCtors v S).bind fun cs => (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf,
     math := fun v S => match S with
-      | .decl c => (eval (R.view v) (mathOf v c)).toOption
+      | .decl c extra => (eval (R.view v) (mathOf v c extra)).toOption
       | _ => none,
     width,
     other := fun v S => match otherRun v S with
