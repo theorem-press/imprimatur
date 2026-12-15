@@ -16,7 +16,12 @@ have merged, and the release itself is one more pull request plus a tag.
    - an *Upgrading* paragraph if any change is breaking, saying what a user
      does (for a change to the hash or the checksum normalisation: re-read
      the drifted prose, then `imprimatur accept`);
-   - the toolchain range, `Toolchains: v4.28.0-rc1 to v4.35.0`.
+   - the toolchain range, `Toolchains: v4.28.0-rc1 to v4.35.0`, as
+     `ImprimaturBundle.Toolchain.supported` declares it (move it, with the
+     CI matrix in `.github/workflows/ci.yml`, the README's sentence and
+     `extract/Imprimatur/Compat.lean`'s docstring, when a toolchain joins
+     or leaves; the tests `splice/toolchain/supported-text` and
+     `e2e/unsupported-toolchain` quote the range).
 
    The section is the GitHub release's notes, read by
    `scripts/check-version.py --notes X.Y.Z`.

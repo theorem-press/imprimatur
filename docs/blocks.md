@@ -39,7 +39,9 @@ The Lean project is reached in one of three ways:
   `IMPRIMATUR_CACHE` or `~/.cache/imprimatur` (`imprimatur toolchain install
   VERSION` does it ahead of time; `--no-install` fails instead). One built
   from other sources than the running imprimatur is rebuilt the same way
-  (`--no-install` warns instead).
+  (`--no-install` warns instead). A toolchain outside the supported range
+  (v4.28.0-rc1 to v4.35.0) is refused, with the range named;
+  `IMPRIMATUR_ANY_TOOLCHAIN=1` tries it anyway.
 
 `examples/minimal`, `examples/sidecar` and `examples/external` show all
 three. `examples/semantics` is a short paper on a typed λ-calculus with
@@ -328,7 +330,7 @@ position into `\leanslot` form. It matches each old slot to the new
 | `imprimatur replay` | exports the document's bundle again with every judgement Lean answered recorded (`.imprimatur/replay.json`), then renders every entry's views again over a host that answers only from that record, with the development's constants and the notation rules as the export had them, and requires each view's text, verdicts and formula records to come out the same; prints what differs and one line of counts; exits 1 when anything differs or a judgement is missing (docs/verified-extraction.md, phase F) |
 | `imprimatur audit` | runs the extractor in audit mode on the last bundle, `.imprimatur/bundle.json`: in the development, it judges again what the bundle records of Lean's verdicts on each formula read back (that the one well-typed reading's denotation has the formula's type, and is definitionally equal to the formula as read exactly when the bundle says so) and that each entry's recorded statement is the type of the constant its key names; prints what disagrees and one line of counts; exits 1 when anything disagrees; writes nothing but the requests (DESIGN §18.4, [verified-extraction.md](verified-extraction.md)) |
 | `imprimatur show KEY [--view VIEW]…` | runs the extractor for one key and prints its renderings, with the problems translation validation found in each, its axioms and whether it uses `sorry`; writes nothing. The views are those given, else those the document uses for the key, else `math`. For working on notation |
-| `imprimatur toolchain install VERSION` | builds the extractor for a toolchain ahead of time, for external mode; `build`, `check` and `show` build it themselves when none is cached |
+| `imprimatur toolchain install VERSION` | builds the extractor for a toolchain ahead of time, for external mode; `build`, `check` and `show` build it themselves when none is cached. A toolchain outside the supported range is refused (`IMPRIMATUR_ANY_TOOLCHAIN=1` tries it) |
 | `--no-install` | with `build`, `check` or `show` in external mode: fail when no extractor is cached, instead of building one; for CI that must not compile what it did not ask for |
 
 The configuration is `imprimatur.toml` in the current directory, or

@@ -92,7 +92,8 @@ keep_timing() {  # keep_timing WORK COMMAND: a build's or a check's timing file,
 # One test per example, named so docs/TESTING.md can refer to it. An example
 # without a name here is an error, so none is skipped by accident.
 TESTS=(e2e/external e2e/minimal e2e/riemann e2e/semantics e2e/sidecar e2e/uktax)
-# And two tests that are not examples: e2e/show and e2e/fixture-views, below.
+# And three tests that are not examples: e2e/unsupported-toolchain, e2e/show
+# and e2e/fixture-views, below.
 
 # External mode needs an extractor built for the examples' toolchain. It goes in
 # a cache inside e2e-out, so the run touches nothing outside the repository.
@@ -110,6 +111,22 @@ elif ! grep -q 'no extractor for Lean .*; run: imprimatur toolchain install' <<<
   echo "  FAIL: check --no-install: unexpected message:"; sed 's/^/    /' <<< "$out"; status=1
 fi
 [ -e "$work/cache" ] && { echo "  FAIL: check --no-install built an extractor"; status=1; }
+# e2e/unsupported-toolchain: `toolchain install` refuses a toolchain outside
+# the supported range (DESIGN §13), naming the range and the way round, and
+# touches the cache not at all; with IMPRIMATUR_ANY_TOOLCHAIN=1 it goes on
+# (and fails later, here, for want of that toolchain's sources being built:
+# only the refusal is tested).
+echo "== e2e/unsupported-toolchain"
+if out=$(IMPRIMATUR_CACHE="$ROOT/e2e-out/unsupported-cache" "$IMPRIMATUR" toolchain install v4.99.0 2>&1); then
+  echo "  FAIL: toolchain install v4.99.0 succeeded"; status=1
+elif ! grep -q 'outside the toolchains imprimatur supports, v4.28.0-rc1 to v4.35.0' <<< "$out" \
+    || ! grep -q 'IMPRIMATUR_ANY_TOOLCHAIN=1' <<< "$out"; then
+  echo "  FAIL: toolchain install v4.99.0: unexpected message:"; sed 's/^/    /' <<< "$out"; status=1
+fi
+[ -e "$ROOT/e2e-out/unsupported-cache" ] && { echo "  FAIL: the refused install touched the cache"; status=1; }
+if out=$("$IMPRIMATUR" --version 2>&1) && grep -q 'supports Lean v4.28.0-rc1 to v4.35.0' <<< "$out"; then :; else
+  echo "  FAIL: --version does not name the supported toolchains:"; sed 's/^/    /' <<< "$out"; status=1
+fi
 echo "== installing the extractor for external mode"
 "$IMPRIMATUR" toolchain install "$(sed 's/.*://' examples/external/host/lean-toolchain)" | sed 's/^/  /' 
 shopt -s nullglob

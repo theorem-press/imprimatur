@@ -11,8 +11,8 @@ bundle package has none at all.
 lint/splice-imports: the splicer uses nothing from Lean but its JSON library and
   Std.HashMap (both part of the toolchain)
 (DESIGN §4, constraint 2), so it stays independent of Lean's internals. It
-imports only its own libraries: Splice, the bundle package's modules (ImprimaturBundle.Bundle)
-and its model (SpliceModel).
+imports only its own libraries: Splice, the bundle package's modules (ImprimaturBundle.Bundle,
+Layout, ReadBack and Toolchain) and its model (SpliceModel).
 """
 import re
 import pathlib
@@ -45,12 +45,13 @@ def main():
             m = re.match(r"^(?:public )?import (?:all )?(\S+)", line)
             own = ("Splice", "SpliceModel")
             if m and not (m.group(1) in own or m.group(1).startswith(tuple(o + "." for o in own))
-                          or m.group(1) in ("ImprimaturBundle.Bundle", "ImprimaturBundle.Layout", "ImprimaturBundle.ReadBack")
+                          or m.group(1) in ("ImprimaturBundle.Bundle", "ImprimaturBundle.Layout", "ImprimaturBundle.ReadBack",
+                                            "ImprimaturBundle.Toolchain")
                           or m.group(1).startswith("Lean.Data.Json")
                           or m.group(1) == "Std.Data.HashMap"):
                 errors.append(f"lint/splice-imports: {path.relative_to(ROOT)}:{lineno}: "
                               f"the splicer may import only its own libraries (Splice, SpliceModel, "
-                              f"ImprimaturBundle.Bundle), Lean.Data.Json and Std.Data.HashMap, not {m.group(1)}")
+                              f"the bundle package's modules), Lean.Data.Json and Std.Data.HashMap, not {m.group(1)}")
     for e in errors:
         print(e if e.startswith("lint/") else f"lint/no-deps: {e}", file=sys.stderr)
     return 1 if errors else 0

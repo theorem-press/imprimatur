@@ -292,7 +292,9 @@ environment that contains the host's modules and the notation module.
   rebuilds the extractor the same
   way, saying so; `--no-install` warns and runs the cached one. So a cache
   shared by several checkouts follows whichever imprimatur runs, instead of
-  silently serving another's renderings (#86).
+  silently serving another's renderings (#86). A toolchain outside the
+  supported range (§13) is refused before anything is copied or built,
+  with the range named; `IMPRIMATUR_ANY_TOOLCHAIN=1` tries it anyway.
 - At run time, imprimatur takes the host's search path from `lake env` in the
   host project, adds its own cached `Imprimatur` `.olean` files, and elaborates
   the notation module in-process with Lean's frontend. The resulting
@@ -1144,9 +1146,16 @@ imprimatur:
 - **Supported range.** Each extractor release states the range of toolchains
   it supports (at the time of writing, v4.28.0-rc1 to v4.35.0), in its
   section of `CHANGELOG.md`. CI builds and runs the golden tests on
-  v4.28.0-rc1, v4.31.0, v4.34.1 and v4.35.0. Enforcing the range is M6
-  (#33). The range is a property of a release: a toolchain joins it in a
-  patch release and leaves it in a minor one.
+  v4.28.0-rc1, v4.31.0, v4.34.1 and v4.35.0. The range is declared once,
+  in `ImprimaturBundle.Toolchain` (`supported`), and enforced (#33):
+  `imprimatur toolchain install` refuses to build an extractor for a
+  toolchain outside it, and `imprimatur-export` refuses to run on one
+  (sidecar and in-project modes build it with the host's toolchain), each
+  naming the range; `IMPRIMATUR_ANY_TOOLCHAIN=1` in the environment lets
+  either try, for someone testing the next toolchain. `--version` of both
+  programs names the range. The range is a property of a release: a
+  toolchain joins it in a patch release and leaves it in a minor one, and
+  the release moves `supported` with the CI matrix.
 - **Where version differences live.** Differences between Lean versions are
   confined to `Imprimatur/Compat.lean`. They include:
   - the delaborator;
