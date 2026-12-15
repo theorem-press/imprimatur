@@ -6,6 +6,7 @@ import Imprimatur.Replay
 import Imprimatur.Entry
 import Imprimatur.Export
 import Imprimatur.Views.Display
+import Imprimatur.Driven
 
 /-!
 # Replaying a bundle
@@ -62,44 +63,15 @@ def runView (s : Settings) (base : Ctx MetaM) (variant : Option String) (view : 
     ctx := { ctx with problems := some problems, grammar := some g, synonyms := eqs,
                       synonymTemplates := Synonyms.synonymTemplates ctx.rules variant g }
   let result ← try .ok <$> act ctx catch e => pure (.error e)
-  return { result, problems := ← problems.get, formulas := ← takeFormulas }
+  return { result, problems := Render.dedupOnce (← problems.get), formulas := ← takeFormulas }
 
 /-- A view of an entry, rendered over the replay, for the views the theorem
-covers; `none` for the others. `c` is the declaration the key names, `g` the
-group of rules, `ds` the display's declarations. -/
+covers; `none` for the others. -/
 def renderView (s : Settings) (base : Ctx MetaM) (c : Option ConstantInfo) (g : Option RuleGroup)
     (ds : Option (Array Name)) (extra : Array (String × String)) (v : String) : ReplayM (Option Rendered) := do
-  let spec := parseViewSpec v
-  let spec := { spec with opts := spec.opts ++ extra }
-  let run (act : Ctx ReplayM → ReplayM String) : ReplayM (Option Rendered) :=
-    some <$> runView s base spec.variant v act
-  match c with
-  | some c =>
-    if spec.base == "math" || spec.base == "prose" then
-      run fun ctx => do
-        if spec.base == "math" then (Views.mathViewWith c s.width spec.opts).run ctx
-        else (Views.proseView c s.width spec.opts).run ctx
-    else if spec.base == "rules" then
-      let ctors := match c with
-        | .inductInfo i => i.ctors.toArray
-        | .ctorInfo _ => #[c.name]
-        | _ => #[]
-      if ctors.isEmpty then return none
-      run (Views.rulesView (Views.selectCtors ctors (spec.opt "include") (spec.opt "exclude"))).run
-    else if spec.base == "clauses" then
-      run (Views.clausesView #[c.name] spec.types).run
-    else if spec.base == "grammar" && spec.opts.any (·.1 == "display") then
-      run (Views.displayGrammarView #[c.name] (spec.opt "include") (spec.opt "exclude")).run
-    else if spec.base == "grammar" then
-      run (Views.grammarView c (spec.opt "include") (spec.opt "exclude")).run
-    else return none
-  | none =>
-    match ds, g, spec.base with
-    | some ds, _, "clauses" => run (Views.clausesView ds spec.types).run
-    | some ds, _, "grammar" => run (Views.displayGrammarView ds (spec.opt "include") (spec.opt "exclude")).run
-    | _, some g, "rules" =>
-      run (Views.rulesView (Views.selectCtors g.ctors (spec.opt "include") (spec.opt "exclude"))).run
-    | _, _, _ => return none
+  match Driven.viewAct s.width c g ds extra v with
+  | some act => some <$> runView s base (parseViewSpec v).variant v act
+  | none => return none
 
 /-- The report of a replay. -/
 structure Report where

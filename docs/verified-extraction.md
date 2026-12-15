@@ -1,6 +1,13 @@
 # Proposal: extraction, proved — a paper that checks clean is true of its Lean
 
-Status: proposal (2026-12-09). Companion to `docs/verified-splicer.md`,
+Status: phases 0 to G built, 2026-12-10 to 2026-12-11 (the migration plan
+below); phase H, the run proved to be the replay's, begun 2026-12-14: the
+views' computations as syntax, the raw record, Lean as the oracle, and the
+driver with its checked certificate are built, the export runs its covered
+views by the driver, every example unchanged, and the model is restated
+over the driver's programs, and each view of the export's own run is
+proved to replay (`Model.viewReplays_of_export`), so that Theorems 13 and
+14 hold of the export's run ("Phase H" at the end). Companion to `docs/verified-splicer.md`,
 `docs/verified-extractor.md` and `docs/verified-validator.md`, which this
 plan completes: those three proved the splicer, the layouts and the parser;
 what is left of the trusted base is the extractor's adequacy, and this plan
@@ -1217,6 +1224,7 @@ the paper. One PR per phase; none stacked on an unmerged one.
 | E | **Denotation, pure up to the judgements.** Holes as data; `fit` reduced to `coerce?`; `normalise` total and shared. | **Built, 2026-12-10** in two parts (branches `pure-denote`, `pure-normalise`): the skeleton and the refinement, then `normalise` over the term's bound variables with the synonym equations as data and the audit normalising every part again; "Phase E, as built" below. Goldens gain the skeleton; nothing rendered changes. |
 | F | **The model and adequacy.** `ofEnv`, `ofRules`, `extract`; `extract_eq`; `clean_paper_true_of_lean`, `block_shows`. | Proved; `lint/axioms` finds the standard axioms only. |
 | G | **Paper and docs.** As above. | `check` clean; the conjectures are generated theorems. |
+| H | **The run is the replay's.** The views' computations as syntax over the host (`Prog`); the recording done by a pure interpreter; `Bundle.Replays` proved of the bundle `imprimatur-export` writes. | Begun 2026-12-14: `Prog` and its interpreter; the raw record; the oracle; the driver and its certificate (`Runs`, sound and stable); the export runs the covered views by the driver, every example unchanged; the model restated over programs (`model/Model`); each view of the export's run proved to replay (`Model.viewReplays_of_export`). The earlier model retired. Left: the paper, and `--timing` on it. "Phase H" below. Exit: Theorem 13 with no replay hypothesis; the paper's figure "What is proved, of what" shows the extractor's views green. |
 
 Sizes, from the three earlier proposals as the yardstick (the validator's
 proofs were about 2,500 lines over six weeks): 0 a few days; A one to two
@@ -1292,3 +1300,399 @@ concrete, and are worth doing first whatever follows.
    imports both `SpliceModel` and Lean: the extractor's test package, or a
    new `model/` package. Recommended: a new package, `model/`, built in CI
    as `SpliceModel` is, not shipped.
+
+## Phase H: the run is the replay's
+
+Planned 2026-12-14, from the paper's figure *What is proved, of what*
+(imprimatur-paper, Section 7, after Theorem 14; `analytics/verified-diagram.py`)
+and the trusted base's paragraph *The hypothesis*.
+
+### Where things stand
+
+Phases 0 to G are built. Of the extractor, the layouts and the parser
+(`bundle/`) are theorems about the code that runs; gathering, rendering
+and the views are pure code over a host since phases C to E, and
+`model/` proves of them, run over the pure host from the record
+(`Model.Adequacy`, `Model.Accepted`), that they print what the model's
+development says and report what the validator refuses; Theorems 13
+and 14 of the paper (`Model.paper_true_of_replays`, `Model.block_shows`)
+follow. What is trusted of the extractor: Lean's judgements as the record
+holds them (`imprimatur audit` recomputes them), the exporter's word about
+the keys (`Meta`: which constant a key names, the hashes, the verdict),
+and the hypothesis of this phase.
+
+### The gap
+
+Theorems 13 and 14 assume `Bundle.Replays E R width b`
+(`model/Model/Document.lean`): each view of each entry, rendered again over
+the pure host `ReplayM` from the record `R`, answers the bundle's text and
+logs no problem where the bundle records none. `imprimatur-export --replay`
+checks it on every run, and CI runs it. It is not a theorem that the bundle
+`imprimatur-export` writes is one that replays: that Lean's host
+(`instHostMetaM`, `extract/Imprimatur/Render.lean`) returned, during the
+export, the answers it recorded in `R`, and that the generic code's answer
+depends on the host through those answers alone. The paper says so:
+"that the exporter's own run, inside Lean's metaprogramming, is the
+replay's, the replay checks and nothing proves."
+
+### The theorem to reach
+
+> **The exporter's bundle replays over its own record.** For every request
+> set `rs`, if `imprimatur-export` writes the bundle `b` with the record `R`
+> and the keys' data `E`, then `Bundle.Replays E R width b`.
+
+With Theorem 13 this gives *a paper that checks clean against the bundle
+the exporter wrote is true of its Lean*, with no replay hypothesis. In the
+paper's figure the three orange cells of the extractor turn green, the
+note under the bundle keeps `audit` and drops `replay`, and the legend's
+middle colour applies to nothing. `--replay` stays as a tool, no longer the
+trusted link.
+
+### Approach: take the recording out of `MetaM`
+
+Every judgement method of `instHostMetaM` has one shape:
+`Judgements.recording name args strs (ask Lean) enc`, which asks Lean,
+writes the answer into the record, and returns it. Two facts are wanted:
+
+1. *Trace faithfulness*: the answer returned is the answer recorded.
+2. *Host independence*: a view's answer is a function of the part and the
+   host's answers, and of nothing else about the host.
+
+Neither can be proved of `instHostMetaM` as written: `MetaM` is `IO`
+underneath (refs, `EIO`), and has no equational theory to reason in. The
+route is to make the views' computations data, so that fact 2 holds by
+construction and fact 1 is a theorem about pure code:
+
+- **`Prog`, the views' computations as syntax.** A tree with a node for
+  each method of `Render.Host` and the continuation on its answer, one
+  more host for the views, which are polymorphic in theirs since phase D
+  and do not change. Step 1, below.
+- **The pure host runs syntax.** `Prog.run` interprets a program in any
+  host; in the pure host (`ReplayM`) it is a homomorphism, so a view over
+  syntax run there is the view over the pure host, method by method. Step
+  1, below.
+- **The oracle, with a certificate.** The export runs a view's program in
+  `MetaM` with a driver that asks Lean at each node and builds the record
+  as it goes; the driver is generic in its monad and returns, with the
+  answer and the record, a *proof* that the program run against that
+  record gives that answer (`Runs p R a`, a `PSigma` whose proof is built
+  node by node). Nothing is then asked of `MetaM`'s equations: the only
+  `MetaM` code is the oracle, one line per operation, and the certificate
+  is checked by the type checker.
+- **H1, pure.** From `Runs p R a` and the record's consistency (below),
+  the pure host run from the record answers `a`: by induction on the
+  certificate. The scoped nodes are the work: the pure host's world must
+  be Lean's, see "What the design found".
+- **H2, by definition.** The export (`ReplayRun.renderView`,
+  `Entry.groupEntry`, `Export`) calls the driver on the view's program,
+  with nothing between the two, as docs/verified-splicer.md's standard
+  asks. The theorem is then H1 per view, and `Bundle.Replays` follows for
+  the bundle written.
+
+### Step 1, as built (2026-12-14)
+
+`model/Model/Prog.lean` and `model/Model/ProgReplay.lean`, 960 lines, in
+the model package; the extractor, the goldens, the replay and the paper
+untouched. `lint/axioms` finds the standard axioms only.
+
+- **`Prog.Tree α n`, `Prog α := Tree α 0`.** A free monad with the scoped
+  operations (`isolated`, `framed`, `withLocal`, `withRenamed`, `attempt`,
+  `guard`) as nodes holding a sub-computation of another type would
+  quantify over that type and live in `Type 1`, where `Host` cannot take
+  it (its monad is `Type → Type`). Instead the tree is indexed by its depth,
+  the scopes open around it: a scope's node holds its body at depth
+  `n + 1`, whose leaves are `exit` nodes holding the program to continue
+  with at depth `n`; a program at depth 0 ends in an answer. `Monad Prog`
+  binds into the leaves and through the exits; `Host Prog` builds the
+  nodes, lifting a scope's body one depth; every program it makes is well
+  scoped by its type, so no scoping invariant is carried. The views
+  elaborate at `Prog` with no change.
+- **The questions as data** (`Prog.Op`, 51 constructors, with the answer's
+  type `Op.ans`): every method of `Host` that returns data, and the cells
+  by slot. A cell (`Host.atomsCell`, `Host.openedCell`, the context's
+  `used` and `problems`) cannot be held by a program, since it is the
+  host's own; over syntax it is a slot, and a host for syntax keeps the
+  slots (`Prog.Cells`; the pure host's are its logs' slots, as `atomCell`
+  keeps them). `Prog.ctxOf` is the renderer's context over syntax.
+- **`Prog.run`**, in any host with cells: a question is the host's method;
+  a scope's body runs under the host's scoped method, which answers the
+  computation to continue with, run after. What a program at depth `n + 1`
+  leaves is that computation (`Prog.Rest`), so the interpreter is
+  structural.
+- **The homomorphism.** For a host whose scoped operations commute with
+  `map` and whose failure absorbs a continuation (`Prog.LawfulHost`, seven
+  laws): `run_bind`, `run_map`, and `run_isolated`, `run_framed`,
+  `run_withLocal`, `run_withRenamed`, `run_attempt`, `run_guard`, the
+  cells' and the questions' lemmas, each `Host Prog`'s method run as the
+  host's own (`run_lift` and `run_andThen` by induction on the tree). The
+  pure host satisfies the laws (`Model.ProgReplay`): each scoped
+  operation is written on the monad's representation or restores its
+  state around the computation whatever the answer.
+- **The debug trace is not written over syntax.** `Host.trace` takes the
+  message's computation, of type `String`, which a node cannot hold; the
+  syntax host's `trace` is `pure ()`. At the rewiring either the output
+  under `IMPRIMATUR_DENOTE_TRACE` is given up, or the method takes the
+  message's text (the one use that prints a type, `Render.lean` line
+  1398, prints it first), a change to the host's class.
+
+### What the design found
+
+The plan said H1 was "replaying a program against its own trace gives its
+result, by induction on the program, the answers as opaque data". Working
+it through against the pure host as written:
+
+- **Positional replay is near-vacuous; the keyed replay is the content.**
+  A record consumed in order makes H1 immediate from the free monad. The
+  pure host does not consume it so: `ask` spells the question by interning
+  the arguments and the local context in its own world, looks it up by that
+  key, and decodes the answer in the answer's scope (`Replay.ask`,
+  `question`, `answerScope`). The theorem to prove is that this keyed run
+  gives Lean's answer, which needs the pure host's world to be Lean's at
+  every question.
+- **Intermediate values must be literally equal.** Lean's answers mention
+  the variables Lean opened (`_uniq.N`), holes it made, binder names with
+  macro scopes, `mdata`; the pure host opens `pure.x.n`, decodes holes as
+  `pure.n`, and the bundle's encoding erases macro scopes and `mdata`. A
+  theorem up to a renaming would need every continuation invariant under
+  it, which is a statement about the renderer's code, 2,500 lines that
+  compare names and terms: not provable generically, and not to be proved
+  case by case. So the two runs must agree on the nose:
+  - *Variables*: Lean judges in the pure host's scope. As built (step 2),
+    the driver keeps no local context of Lean's at all: each question is
+    asked under `Oracle.withScope`, a local context built from the pure
+    host's locals with their ids (`pure.x.n`), the reverse of the replay
+    following Lean.
+  - *Holes, binder names, `mdata`*: not recoverable from the bundle. The
+    pure host answers from a *raw record*, Lean's answers as the `Expr`s
+    they are, keyed by the question as `(kind, texts, args, locals)` under
+    `Expr` equality, with the types of the holes each answer mentions; the
+    bundle's judgements are its encoding. `Replay.Env` gains the raw table,
+    `ask` consults it before the encoded one (so `Model.Frame`'s `Keeps`
+    lemmas extend), and `--replay` from a bundle has it empty, which keeps
+    it the check of the decoding path. The theorem is of the raw record
+    the run produced: `Bundle.Replays E R width b` with `R` raw, the
+    bundle `encode R`, and `imprimatur audit` checking `encode R` against
+    Lean as it does now. The encoding's faithfulness becomes the
+    checked link, in place of the run's.
+  - *The table of terms*: the pure host's world starts from the bundle's
+    whole table, Lean's grows; a node's index is stable under growth, a
+    lemma about `Record.Table.add`, so the formula records agree.
+- **A hypothesis: the record is consistent.** Lean may answer the same
+  question differently in one run (`instantiate e` before and after an
+  assignment); the record keeps the first answer (`Judgements.seenRef`).
+  H1 takes the hypothesis that every answer in the record is the answer
+  given, decidable and checked at export; a run that breaks it is reported.
+- **The gap between `view @Prog` and `view @ReplayM`.** That
+  `Prog.run (view @Prog) = view @ReplayM` is a free theorem, not a Lean
+  one: the view is a polymorphic function. `Model.Adequacy` is about the
+  right-hand side. Resolution: state `Bundle.Replays` and the adequacy
+  theorems of `Prog.run (view @Prog)`, and re-prove `Model.Adequacy` with
+  the homomorphism lemmas in its simp set; its proofs unfold the views
+  already. Done at the rewiring, where `Bundle.Replays` changes anyway.
+
+### Step 2, as built (2026-12-15)
+
+In `extract/` (shipped code, unused by the export yet) and `model/`; the
+goldens, the replay and the paper unchanged, the replay of every example
+still clean. The syntax and its interpreter moved from the model to the
+extractor (`Imprimatur.Prog`), since the driver runs them; the
+homomorphism lemmas stay in `Model.Prog`.
+
+- **The raw record** (`Replay.Env.raw`, `RawTable`): Lean's answers as the
+  `Expr`s they are (`Replay.Answer`, which mirrors the encoding's JSON so
+  that one decoder reads both), or what Lean threw, with the types of the
+  holes an answer mentions, keyed by the question *literally*
+  (`RawKey`: the kind, the strings, the terms and the local context under
+  `Expr.equal`), in buckets by its hash. `ask` consults it before the
+  encoded record and reads a raw judgement with `readRaw`; `--replay` from a
+  bundle has it empty, so behaves as before. The encoded key could not
+  serve: it names holes by their order in the question, so questions about
+  different holes share it.
+- **Out of the raw table's reach, by definition.** `readRaw` decodes under
+  `Env.withoutRaw`, and the certificate runs every operation that asks
+  nothing of the record there too; so what they answer is the same for
+  every raw table definitionally, and the record can grow during a run
+  without a frame lemma (`run_op_withoutRaw`, by cases and `rfl`).
+- **The questions as data** (`Replay.Op.asked`): for each operation that is
+  a question of the record, its kind, its key's parts and its decoder.
+  The pure host's methods spell the same questions, and `op_run_asked`
+  checks the two agree by `rfl`, so they cannot drift.
+- **The oracle** (`Imprimatur.Oracle`): `ask`, Lean's judgement of each
+  question, the code `instHostMetaM` runs; `raw` and `holes`, the answer as
+  the raw record keeps it; `enc`, as the bundle encodes it, so the audit is
+  unchanged; `judge`, under `withScope`, Lean's local context built from
+  the pure host's locals, so that Lean judges in the scope the record
+  spells, with a runtime exception (the budget exhausted) recorded as
+  thrown with `leanGuard`'s message; `effect`, the debug output and logs
+  that the pure host leaves out.
+- **The certificate** (`Imprimatur.Runs`): `Runs E s p out s'`, a program's
+  run over the record node by node, the pure host's semantics with a
+  question answered by its raw judgement. *Soundness*, `Runs.run`: a run is
+  `Replay.run E s (Prog.run p)`. *Stability*, `Runs.mono`: a run over a
+  record is one over any record with more raw judgements (`RawExt`;
+  `RawExt.insert`: a judgement added goes after its bucket's, so what was
+  found stays found).
+- **The driver** (`Imprimatur.Drive.drive`): runs a program as the pure host
+  would, putting to Lean each question the raw record lacks and adding the
+  judgement before the pure host reads it; returns the end, the record
+  grown, and the certificate (`Drove`). It is `partial` (a scope's
+  continuation is not a subterm), which costs nothing: the certificate is
+  a proof term the type checker has checked of the code, and
+  `Drove.replays` is the pure host's answer over the record grown.
+- **`imprimatur-export --drive`** (`Imprimatur.DriveRun`) renders a bundle's
+  covered views by the driver and compares text, verdicts and formula
+  records with the bundle's. Every example agrees: 115 views over minimal,
+  checker, external, semantics and uktax, no difference, no question
+  missing. The view dispatch is shared with the replay (`viewAct`).
+
+What the driver does differently from `instHostMetaM`, all outside what
+the examples exercise:
+
+- *The clocks*, settled 2026-12-15. The pure host's `now` answered 0, so a
+  driven run's timing events read 0, and a clock is no question with a
+  stable answer. Now no reading of the clock reaches the program: the
+  renderer sets named marks (`Host.mark`: `render`, `rendered`, `read`,
+  `parsed`) and a timing or validation-log event names the spans it wants
+  between them (`Host.timing kind since spans fields`, `Host.log spans
+  fields`); the host measures (`Render.leanTiming`, `leanLog`, and the
+  driver's `Oracle.effect`, which share `marksRef`), the pure host does
+  nothing. The `renderMs` plumbing through `validate` and
+  `checked.levels` is gone; the model's proofs lost two steps each. Only
+  `Host.heartbeats` still reads 0 in a drive, for the debug statistics
+  under `IMPRIMATUR_VALIDATE_STATS`.
+- *The debug trace* (`Host.trace`) is not written over syntax.
+- *The budget.* A question that exhausts the heartbeats is recorded as
+  thrown and fails in the pure host, where an enclosing `attempt` catches
+  it; in Lean a runtime exception passes `try … catch` and reaches the
+  formula's guard. The verdict of a formula whose budget runs out inside
+  an attempt can differ.
+
+### Steps left
+
+1. **The rewiring.** Begun 2026-12-15, behind `IMPRIMATUR_DRIVE=1`:
+   `Entry.runRendered` runs a covered view by the driver (`Driven.runView`)
+   when its caller passes the view's program (`Driven.viewAct`, the one
+   dispatch the export, the replay and `--drive` share), under the view's
+   budget (`guarded`), with the raw record grown across the export
+   (`Driven.rawRef`). The pure host logs each formula raw as well
+   (`Replay.RawFormula`), and the export interns it into its own table with
+   Lean's recorder, in the scope it was read in: the pure host's table is
+   reset by `isolated`, so its indices are not the export's, and the
+   formula records are outside the theorem, which is of texts and
+   verdicts. The bundle's judgements are the encoding `Oracle.judge`
+   records. With the flag on, `scripts/e2e.sh` passes on every example
+   (spliced papers, `check`, the PDFs' text, audit and replay), 2026-12-15.
+   The driver is the default since 2026-12-15 (`IMPRIMATUR_DRIVE=0` runs
+   Lean's host, for comparison); on uktax the bundle is byte-identical and
+   the export as fast (21.6 s against 21.2 s). Left: the synonyms (the replay's context takes them from the record, the
+   driver's from Lean, `validatingCtx`; one source for both); the debug
+   trace and the budget inside an attempt, as above. The shared dispatch fixed a defect of the replay's: it called
+   the `clauses` view without its `include` and `exclude` (added by #193),
+   so such a view would have replayed otherwise; the model's `otherRun`
+   likewise.
+2. **The model at `Prog.run`.** Built 2026-12-15, and since then the model:
+   the earlier model is retired, its lemmas about the pure host kept in
+   `Model.Host`, every other module restated over programs (`Record`, `Adequacy`, `Verdict`, `Frame`,
+   `Clean`, `Accepted`, `Document`), ending in `Model.paper_true_of_replays`
+   and `Model.block_shows` for a `Bundle.Replays` whose views are programs
+   run by the interpreter in the context the export ran them in
+   (`Record.ctxAt`, data, with what the proofs need of it: the syntax's
+   problems cell, no atoms, the notation grammar or none). The shallow
+   modules (adequacy, verdict, acceptance, the document) push the
+   interpreter inward with its homomorphism laws (`Model.Prog`, and
+   `LawfulMonad Prog`); the deep ones lift the predicates instead
+   (`PKeeps`, `PGrows`, `PPasses`, `PMarks`), since pushing made the
+   frame module's proof terms too large for the kernel (killed for memory).
+   - *Every program keeps the problems* (`Model.keeps_run`, `Model.Keep`):
+     by induction on the program, once, where `Model.Frame` unfolds each
+     function of the renderer (three minutes of its build). It needed the
+     pure host's problems cell made append-only by definition
+     (`Replay.appendOnly`: an update keeps the problems before it and
+     appends what it added), which changes nothing the renderer does, since
+     its every update is a push. The frame module over programs builds in
+     30 s, the clean one's proofs are shorter than the originals.
+   - *A defect found on the way.* Four checks of the form "push unless
+     already reported" (the notation's conventions in `reportRest`, Lean's
+     text in `delabF`) read the problems so far, which inside an isolated
+     computation are, in the pure host, its own empty logs, so the driver
+     reported the semantics golden's convention twice where Lean's host
+     reported it once. The replay never ran on that fixture, and the
+     examples do not hit it. Fixed by pushing always and saying each such
+     problem once where a view's problems are collected
+     (`Render.dedupOnce`), the same list Lean's host made.
+3. **The theorem, per view.** Proved 2026-12-15, `Model.Export`:
+   `Model.viewReplays_of_export`. The export ran a view's computation
+   (`exportAct`: `Driven.viewAct`, with the entry's options for a
+   declaration and none for a group or a display) in the context it built
+   for the view (`Record.ctxAt`) by the driver, against the raw record as it
+   had grown it; the drive answered `t`; the record the export ends with
+   holds every raw judgement the drive's did (`RawExt`, by `Drove.ext`
+   along the export) and is otherwise the drive's; and the bundle records
+   the view's problems as the drive logged them, each once-said problem
+   once. Then the view replays (`Model.ViewReplays`) over that record, as
+   the bundle has it. With `Model.bundle_true`, `paper_true_of_replays`
+   and `block_shows`, Theorems 13 and 14 hold of the export's run, the
+   hypotheses being these facts of the export's code. The alignments it
+   needed, each now a definition shared or a lemma:
+   - *The dispatch.* `exportAct_eq`: the export's computation for a view is
+     the model's `viewRun` (`viewAct_decl`, `viewAct_group`,
+     `viewAct_display`). The model's declarations now carry their entry's
+     options (`Stmt.decl c extra`, `specOf`), which it ignored before.
+   - *`names`.* An entry's options no longer set `names`, in the export
+     (`Driven.viewAct`) and in the model (`specOf`, `specOf_names`): the
+     context a view prints in is the view's (`viewCtx`), and per-entry
+     `names` would make it the entry's. No example sets it.
+   - *The context.* `viewCtx` strips nothing only for a math view with
+     `names=full`, as `mathViewWith` does for its run, where it was every
+     view with that option; and `viewRun_run_viewCtx`: the model's context
+     and the export's run the view's program the same (`mathView_run_strip`).
+   - *The problems.* `dedupOnce_eq_empty`: a view the bundle records clean
+     logged no problem.
+
+   What is still read off the code and not proved: that the export writes
+   into the bundle the text and the problems of the drive
+   (`Entry.runRendered`, `Driven.runView`); that a rules view names only
+   constructors (`hrules`, the smaller item below); that the kinds, hashes
+   and verdicts are the export's (`Meta`, as before); and the encoding of
+   the raw record into the bundle's judgements, which `imprimatur audit`
+   checks.
+4. `--timing` on the paper, against the validation share.
+
+### Risks
+
+- **Cost.** A `Prog` tree per formula, allocated then folded. Measure with
+  `--timing` on the paper (docs/ci-timing.md): the budget is the validation
+  share, 16 s of 98 s on 2026-12-14. A Church encoding of `Prog` keeps the
+  theorem and removes the tree if it costs too much.
+- **The scoped operations.** `withLocalDecl` with a chosen id,
+  `withLCtx`, `try … catch`, heartbeats (`leanGuard`): the oracle must do
+  with them what `instHostMetaM` does today, and that it does is the
+  residue, read by eye. Keep each as one line that calls the same Lean
+  function.
+- **The views outside the anatomy.** `lean`, the index views and custom
+  views are the exporter's (decision 4) and stay so; H changes nothing of
+  them.
+
+Size, revised: steps 1 and 2 two days, as built; the rewiring one to two
+weeks, the model at `Prog.run` a week, the theorem a few days, with the
+goldens, the replay and the paper byte-identical throughout.
+
+### Smaller items, still open
+
+- A `rules` view that names what is no constructor is outside the theorem.
+- Of the reading back of a `clauses` or `grammar` block nothing is claimed
+  (`AcceptsView` is `True` off the anatomy); a theorem would need those
+  views read back, which no phase plans.
+- A golden for the empty case (phase F).
+- Phase 0's count of binders the syntactic `isProp` decides, and its
+  fixtures.
+- The splicer's phase 8 (docs/verified-splicer.md): a JSON round trip for
+  the bundle; `accept`, `strip`, `requests` and `migrate-slots` on chunks.
+
+### Not now
+
+Issue #98, Pollack-consistency proved of the printer once, after
+Danielsson, instead of validated formula by formula: agreed 2026-12-14 not
+to pursue at the moment. It runs against the paper's thesis, that the
+notation is the authors' and is checked run by run, and the paper's figure
+keeps validation as the mechanism.

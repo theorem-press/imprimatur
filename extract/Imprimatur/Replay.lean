@@ -3,6 +3,7 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Imprimatur.Render
+import Imprimatur.Prog
 
 /-!
 # A host that answers from the record
@@ -65,6 +66,31 @@ structure World where
   table : Record.Table := {}
   deriving Inhabited
 
+/-- A formula recorded for the audit (`Host.record`), raw: its terms as
+they are, with the local context they were read in, for the export to
+intern into its own table after a drive (`Imprimatur.Driven`); the pure
+host's own table is reset by `isolated`, and is not the export's. -/
+structure RawFormula where
+  /-- The TeX. -/
+  tex : String
+  /-- How much is shown. -/
+  explicit : Nat
+  /-- The verdict. -/
+  verdict : String
+  /-- The part. -/
+  part : Expr
+  /-- The part as read. -/
+  normalised : Expr
+  /-- The denotation. -/
+  denotation : Option Expr
+  /-- Whether it agrees. -/
+  agrees : Bool
+  /-- The skeleton. -/
+  skeleton : Option Expr
+  /-- The local context. -/
+  locals : Array Local
+  deriving Inhabited
+
 /-- What the renderer logs, append-only; `isolated` appends what an inner
 run logged to what was logged before. -/
 structure Logs where
@@ -78,6 +104,8 @@ structure Logs where
   opened : Array (Array (FVarId × Name × Expr)) := #[]
   /-- The formulas recorded since the last take. -/
   formulas : Array Formula := #[]
+  /-- The same formulas, raw. -/
+  rawFormulas : Array RawFormula := #[]
   /-- The events for the views that index the document. -/
   events : Array IndexEvent := #[]
   /-- The questions asked and not on record, each once. -/
@@ -94,8 +122,90 @@ def appendOnce (a b : Array String) : Array String :=
 /-- The logs of an inner run, after the outer's. -/
 def Logs.append (l l' : Logs) : Logs :=
   { used := l.used ++ l'.used, problems := l.problems ++ l'.problems, atoms := l.atoms ++ l'.atoms,
-    opened := l.opened ++ l'.opened, formulas := l.formulas ++ l'.formulas, events := l.events ++ l'.events,
+    opened := l.opened ++ l'.opened, formulas := l.formulas ++ l'.formulas,
+    rawFormulas := l.rawFormulas ++ l'.rawFormulas, events := l.events ++ l'.events,
     missing := appendOnce l.missing l'.missing, failures := appendOnce l.failures l'.failures }
+
+/-- An answer as the host decodes it: as the bundle encodes it (`enc`, a
+term as its index in the table, a hole by its name), or raw, as Lean gave
+it, a term the `Expr` it is (docs/verified-extraction.md, phase H). The
+raw forms mirror the encoding's JSON, so that one decoder reads both. -/
+inductive Answer where
+  /-- As the bundle has it. -/
+  | enc (j : Json)
+  /-- A term, raw. -/
+  | expr (e : Expr)
+  /-- A truth value. -/
+  | bool (b : Bool)
+  /-- A string. -/
+  | str (s : String)
+  /-- A number. -/
+  | num (n : Nat)
+  /-- `none`. -/
+  | null
+  /-- An array. -/
+  | arr (xs : Array Answer)
+  /-- An object. -/
+  | obj (fields : Array (String × Answer))
+  deriving Inhabited
+
+/-- A judgement as the run recorded it, raw: Lean's answer, or the message
+of the exception it threw (the budget exhausted, say), and the holes the
+answer mentions, each with its type, for interning later questions. -/
+structure RawJudgement where
+  /-- The answer, or what Lean threw. -/
+  answer : Except String Answer
+  /-- The holes the answer mentions, with their types. -/
+  holes : Array (MVarId × Expr) := #[]
+  deriving Inhabited
+
+/-- A question as the run asked it, raw: its kind, its string and term
+arguments, and the local context, the terms as they are, so that two
+questions are the same only when they are literally the same (`beq`): a
+question that mentions other holes than another, with the same spelling in
+the record, is another question. -/
+structure RawKey where
+  /-- The kind. -/
+  kind : String
+  /-- The string arguments. -/
+  texts : Array String
+  /-- The term arguments. -/
+  args : Array Expr
+  /-- The local context. -/
+  locals : Array Local
+
+/-- Two locals are literally the same. -/
+def Local.beq (a b : Local) : Bool :=
+  a.fvarId == b.fvarId && a.name == b.name && a.type.equal b.type && a.bi == b.bi
+
+/-- Two arrays are the same, element by element. -/
+def arrayBeq {α : Type} (eq : α → α → Bool) (xs ys : Array α) : Bool :=
+  xs.size == ys.size && (xs.zip ys).all fun (x, y) => eq x y
+
+/-- Two questions are literally the same: `Expr.equal` on the terms, binder
+names and annotations included. -/
+def RawKey.beq (a b : RawKey) : Bool :=
+  a.kind == b.kind && a.texts == b.texts && arrayBeq Expr.equal a.args b.args && arrayBeq Local.beq a.locals b.locals
+
+/-- A question's hash, for the table's buckets: the terms' hashes are
+cached in them. -/
+def RawKey.hash (k : RawKey) : UInt64 :=
+  let h := mixHash (Hashable.hash k.kind) (Hashable.hash k.texts)
+  let h := k.args.foldl (fun h e => mixHash h e.hash) h
+  k.locals.foldl (fun h l => mixHash (mixHash h (Hashable.hash l.fvarId)) l.type.hash) h
+
+/-- The raw judgements, by question: buckets by the question's hash, each
+searched in the order its questions were added. -/
+abbrev RawTable := Std.HashMap UInt64 (Array (RawKey × RawJudgement))
+
+/-- The judgement on record for a question: the first in its bucket that
+is the same question. -/
+def RawTable.find? (t : RawTable) (k : RawKey) : Option RawJudgement :=
+  ((t[k.hash]?.getD #[]).find? (·.1.beq k)).map (·.2)
+
+/-- Record a judgement, after those of its bucket. -/
+def RawTable.insert (t : RawTable) (k : RawKey) (j : RawJudgement) : RawTable :=
+  Std.HashMap.insert t k.hash ((t[k.hash]?.getD #[]).push (k, j))
 
 /-- What the replay reads: the record, and the world a computation is
 isolated in. -/
@@ -106,6 +216,23 @@ structure Env where
   terms : Array Node
   /-- The record's own world: no locals, the bundle's table. -/
   world₀ : World
+  /-- The judgements raw, by the same key, as the run that wrote the record
+  had them (phase H): consulted before the encoded ones; empty when the
+  replay reads a bundle. -/
+  raw : RawTable := {}
+  /-- The debug variables set (`Host.flag`): a constant of the run, which
+  the record keeps so that a replay answers as the run did. -/
+  flags : String → Bool := fun _ => false
+  /-- Whether the readings are compared with the judgements (`Host.checking`). -/
+  checking : Bool := false
+  /-- Whether the validation log is on (`Host.logging`). -/
+  logging : Bool := false
+
+/-- The record without its raw judgements: what the decoders and the
+operations that ask nothing of the record read, so that what they answer
+is, by definition, the same for every raw table
+(docs/verified-extraction.md, phase H). -/
+def Env.withoutRaw (env : Env) : Env := { env with raw := {} }
 
 /-- The replay's state. -/
 structure State where
@@ -236,54 +363,134 @@ def question (kind : String) (args : Array Expr) (texts : Array String) :
   tryCatch (onWorld (act.run { instantiate := false, allowDead := true }))
     fun e => fail s!"the question {kind} {texts} cannot be spelt: {e}"
 
-/-- The answer on record to a question, decoded by `dec` in the answer's
-scope; an error when there is none. -/
+/-- A question, raw, as asked from a state: the local context is the
+state's. -/
+def rawKey (s : State) (kind : String) (args : Array Expr) (texts : Array String) : RawKey :=
+  { kind, texts, args, locals := s.world.locals }
+
+/-- The state after a raw judgement is read: the types of the holes its
+answer mentions are known. -/
+def withHoles (j : RawJudgement) (s : State) : State :=
+  { s with world.holeTypes := j.holes.foldl (fun m (v, t) => m.insert v t) s.world.holeTypes }
+
+/-- A raw judgement, read: what Lean threw, thrown again; else the answer,
+decoded by `dec` without the raw judgements in reach. -/
+def readRaw {α : Type} (j : RawJudgement) (dec : Scope → Answer → ReplayM α) : ReplayM α := do
+  modify (withHoles j)
+  match j.answer with
+  | .error msg => fail msg
+  | .ok a => withReader Env.withoutRaw (dec {} a)
+
+/-- The answer on record to a question: the raw judgement when the record
+has the question, raw (`readRaw`); else the encoded one, decoded by `dec`
+in the answer's scope; an error when there is none. -/
 def ask {α : Type} (kind : String) (args : Array Expr) (texts : Array String)
-    (dec : Scope → Json → ReplayM α) : ReplayM α := do
+    (dec : Scope → Answer → ReplayM α) : ReplayM α := do
+  match (← read).raw.find? (rawKey (← get) kind args texts) with
+  | some j => readRaw j dec
+  | none =>
   let (key, l) ← question kind args texts
   match (← read).judgements[key]? with
-  | some g => dec (← answerScope g l) g.answer
+  | some g => dec (← answerScope g l) (.enc g.answer)
   | none =>
     modify fun s => { s with logs.missing := appendOnce s.logs.missing #[key] }
     fail s!"no judgement on record for {kind} {texts}"
 
-/-- A term, from its index. -/
-def decTerm (sc : Scope) (j : Json) : ReplayM Expr := do
-  let .ok i := j.getNat? | fail "the answer is not a term"
-  term sc i
+/-- A term, from its index, or raw. -/
+def decTerm (sc : Scope) : Answer → ReplayM Expr
+  | .enc j => do
+    let .ok i := j.getNat? | fail "the answer is not a term"
+    term sc i
+  | .expr e => pure e
+  | _ => fail "the answer is not a term"
 
 /-- A truth value. -/
-def decBool (_ : Scope) (j : Json) : ReplayM Bool := do
-  let .ok b := j.getBool? | fail "the answer is not a truth value"
-  return b
+def decBool (_ : Scope) : Answer → ReplayM Bool
+  | .enc j => do
+    let .ok b := j.getBool? | fail "the answer is not a truth value"
+    return b
+  | .bool b => pure b
+  | _ => fail "the answer is not a truth value"
 
 /-- A string. -/
-def decStr (_ : Scope) (j : Json) : ReplayM String := do
-  let .ok s := j.getStr? | fail "the answer is not a string"
-  return s
+def decStr (_ : Scope) : Answer → ReplayM String
+  | .enc j => do
+    let .ok s := j.getStr? | fail "the answer is not a string"
+    return s
+  | .str s => pure s
+  | _ => fail "the answer is not a string"
+
+/-- A number. -/
+def decNat (_ : Scope) : Answer → ReplayM Nat
+  | .enc j => do
+    let .ok n := j.getNat? | fail "the answer is not a number"
+    return n
+  | .num n => pure n
+  | _ => fail "the answer is not a number"
 
 /-- `null` as `none`. -/
-def decOpt {α : Type} (dec : Scope → Json → ReplayM α) (sc : Scope) (j : Json) :
-    ReplayM (Option α) :=
-  match j with
+def decOpt {α : Type} (dec : Scope → Answer → ReplayM α) (sc : Scope) : Answer → ReplayM (Option α)
+  | .enc .null => pure none
   | .null => pure none
-  | j => some <$> dec sc j
+  | a => some <$> dec sc a
 
 /-- An array. -/
-def decArr {α : Type} (dec : Scope → Json → ReplayM α) (sc : Scope) (j : Json) :
-    ReplayM (Array α) := do
-  let .ok xs := j.getArr? | fail "the answer is not an array"
-  xs.mapM (dec sc)
+def decArr {α : Type} (dec : Scope → Answer → ReplayM α) (sc : Scope) : Answer → ReplayM (Array α)
+  | .enc j => do
+    let .ok xs := j.getArr? | fail "the answer is not an array"
+    xs.mapM fun j => dec sc (.enc j)
+  | .arr xs => xs.mapM (dec sc)
+  | _ => fail "the answer is not an array"
+
+/-- A field of an object, when it has it. -/
+def decField? (a : Answer) (k : String) : ReplayM (Option Answer) :=
+  match a with
+  | .enc j =>
+    match j.getObjVal? k with
+    | .ok v => pure (some (.enc v))
+    | .error _ => pure none
+  | .obj fields => pure ((fields.find? (·.1 == k)).map (·.2))
+  | _ => fail "the answer is not an object"
 
 /-- A field of an object. -/
-def decField (j : Json) (k : String) : ReplayM Json := do
-  let .ok v := j.getObjVal? k | fail s!"the answer has no {k}"
+def decField (a : Answer) (k : String) : ReplayM Answer := do
+  let some v ← decField? a k | fail s!"the answer has no {k}"
   return v
 
 /-- A hole, from the term that is it. -/
-def decMVar (sc : Scope) (j : Json) : ReplayM MVarId := do
-  let .mvar v ← decTerm sc j | fail "the answer is not a hole"
+def decMVar (sc : Scope) (a : Answer) : ReplayM MVarId := do
+  let .mvar v ← decTerm sc a | fail "the answer is not a hole"
   return v
+
+/-- A matcher's application and its equations' types. -/
+def decMatcher : Scope → Answer → ReplayM (Option (Matcher × Array Expr)) := decOpt fun sc j => do
+  return ({ params := ← decArr decTerm sc (← decField j "params"), discrs := ← decArr decTerm sc (← decField j "discrs"),
+            alts := ← decArr decTerm sc (← decField j "alts"), remaining := ← decArr decTerm sc (← decField j "remaining") },
+          ← decArr decTerm sc (← decField j "eqns"))
+
+/-- A module's name, or `none`. -/
+def decModule : Scope → Answer → ReplayM (Option Name) := decOpt fun sc j => do return nameOfString (← decStr sc j)
+
+/-- A reading's denotation, or the error. -/
+def decDenotation (r : Validate.Reading) (sc : Scope) (j : Answer) : ReplayM (Except String Denote.Denotation) := do
+  if let some msg ← decField? j "error" then return .error (← decStr sc msg)
+  let gaps ← decNat sc (← decField j "gaps")
+  return .ok { term := ← decTerm sc (← decField j "term"), insts := ← decArr decMVar sc (← decField j "insts"),
+               gaps, reading := r }
+
+/-- A rule's signature: its term and universe parameters. -/
+def decSignature : Scope → Answer → ReplayM (Option (Expr × Array Name)) := decOpt fun sc j => do
+  let names ← decArr decStr sc (← decField j "names")
+  return (← decTerm sc (← decField j "term"), names.map nameOfString)
+
+/-- A type's code: two strings. -/
+def decTypeCode (sc : Scope) (j : Answer) : ReplayM (String × String) := do
+  match (← decArr decStr sc j).toList with
+  | [a, b] => return (a, b)
+  | _ => fail "the type's code is not two strings"
+
+/-- Names. -/
+def decNames : Scope → Answer → ReplayM (Array Name) := decArr fun sc j => do return nameOfString (← decStr sc j)
 
 /-! ## The host -/
 
@@ -291,10 +498,19 @@ def decMVar (sc : Scope) (j : Json) : ReplayM MVarId := do
 def usedCell : Cell ReplayM (Array String) :=
   { get := do return (← get).logs.used, modify := fun f => modify fun s => { s with logs.used := f s.logs.used } }
 
-/-- The cell of the problems found: the logs' `problems`. -/
+/-- What an update of the problems leaves: those before it, then what it
+added after them. The problems only grow, by definition, whatever the
+update; for a push, as the renderer makes, it is the push
+(`Model.appendOnly_push`), so that every computation keeps the problems
+(docs/verified-extraction.md, phase H), as `framed` makes a block keep
+them. -/
+def appendOnly (ps qs : Array String) : Array String := ps ++ qs.extract ps.size qs.size
+
+/-- The cell of the problems found: the logs' `problems`, append-only
+(`appendOnly`). -/
 def problemsCell : Cell ReplayM (Array String) :=
   { get := do return (← get).logs.problems,
-    modify := fun f => modify fun s => { s with logs.problems := f s.logs.problems } }
+    modify := fun f => modify fun s => { s with logs.problems := appendOnly s.logs.problems (f s.logs.problems) } }
 
 /-- A fresh cell of atoms: a slot of the logs. -/
 def atomCell : ReplayM (Cell ReplayM (Array Atom)) := do
@@ -340,19 +556,102 @@ def withLocal {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → 
   | .ok a => pure a
   | .error e => throw e
 
+/-- The locals, renamed. -/
+def renameLocals (rs : Array (FVarId × Name)) (locals : Array Local) : Array Local :=
+  locals.map fun l => match rs.find? (·.1 == l.fvarId) with
+    | some (_, n) => { l with name := n }
+    | none => l
+
 /-- Rename locals and continue; the names are restored after. -/
 def withRenamed {α : Type} (rs : Array (FVarId × Name)) (k : ReplayM α) : ReplayM α := do
   let saved := (← get).world.locals
-  modify fun s => { s with world.locals := s.world.locals.map fun l => match rs.find? (·.1 == l.fvarId) with
-    | some (_, n) => { l with name := n }
-    | none => l }
+  modify fun s => { s with world.locals := renameLocals rs s.world.locals }
   let r : Except String α ← tryCatch (.ok <$> k) (fun e => pure (.error e))
   modify fun s => { s with world.locals := saved }
   match r with
   | .ok a => pure a
   | .error e => throw e
 
-/-- The replay, as the renderer's host: every judgement a lookup. -/
+/-- The pure host's cells for syntax (`Prog.Cells`): the logs' slots of
+atoms and binders opened, as `atomCell` and `openedCell` keep them, and
+the logs' rules used and problems found. -/
+instance : Prog.Cells ReplayM where
+  newAtoms := do
+    let i := (← get).logs.atoms.size
+    modify fun s => { s with logs.atoms := s.logs.atoms.push #[] }
+    return i
+  getAtoms i := do return ((← get).logs.atoms[i]?).getD #[]
+  modifyAtoms i f := modify fun s => { s with logs.atoms := s.logs.atoms.modify i f }
+  newOpened := do
+    let i := (← get).logs.opened.size
+    modify fun s => { s with logs.opened := s.logs.opened.push #[] }
+    return i
+  getOpened i := do return ((← get).logs.opened[i]?).getD #[]
+  modifyOpened i f := modify fun s => { s with logs.opened := s.logs.opened.modify i f }
+  getUsed := usedCell.get
+  modifyUsed := usedCell.modify
+  getProblems := problemsCell.get
+  modifyProblems := problemsCell.modify
+
+/-- A question the record holds, as `ask` asks it: its kind, its term and
+string arguments, and its answer's decoder. -/
+structure Asked (α : Type) where
+  /-- The kind. -/
+  kind : String
+  /-- The term arguments. -/
+  args : Array Expr
+  /-- The string arguments. -/
+  texts : Array String
+  /-- The answer's decoder. -/
+  dec : Scope → Answer → ReplayM α
+
+/-- The questions the record holds, by operation (`Prog.Op`, phase H): the
+judgements and the development's metadata, each with its key's parts and
+its decoder; `none` for the cells, the logs and the clocks, which are the
+host's own. The host's methods are these, so that an operation runs as
+`ask` of its question (`askOp`), in the run and in the replay alike. -/
+def Op.asked : (q : Prog.Op) → Option (Asked q.ans)
+  | .instantiate e => some ⟨"instantiate", #[e], #[], decTerm⟩
+  | .isProp t => some ⟨"prop", #[t], #[], decBool⟩
+  | .inferType e => some ⟨"type", #[e], #[], decTerm⟩
+  | .defEqR a b => some ⟨"defeq", #[a, b], #[], decBool⟩
+  | .isProof e => some ⟨"proof", #[e], #[], decBool⟩
+  | .typeKey t => some ⟨"sortkey", #[t], #[], decStr⟩
+  | .print strip e explicit width =>
+    some ⟨"print", #[e], strip.map (·.toString) ++ #[toString explicit, toString width], decStr⟩
+  | .matcher e => some ⟨"matcher", #[e], #[], decMatcher⟩
+  | .isMatcherApp e => some ⟨"ismatcher", #[e], #[], decBool⟩
+  | .moduleOf? n => some ⟨"module", #[], #[n.toString], decModule⟩
+  | .signatureMismatch p bs e => some ⟨"signature-mismatch", #[e] ++ bs.map (·.2),
+    #[toString (repr p)] ++ bs.map (·.1.toString), decOpt decStr⟩
+  | .applyEquation ab args => some ⟨"equation", #[ab.expr] ++ args,
+    #[toString ab.numMVars] ++ ab.paramNames.map (·.toString), decTerm⟩
+  | .denote _ atoms r τ => some ⟨"denote", atoms.filterMap (·.expr) ++ τ.toArray,
+    #[toString (repr r), if τ.isSome then "τ" else "-"] ++ atoms.map Judgements.atomKey, decDenotation r⟩
+  | .wellTyped e insts τ => some ⟨"typed", #[e] ++ insts.map mkMVar ++ τ.toArray, #[if τ.isSome then "τ" else "-"], decBool⟩
+  | .agrees e d => some ⟨"agrees", #[e, d.term] ++ d.insts.map mkMVar, #[toString d.gaps], decBool⟩
+  | .openHoles e => some ⟨"holes", #[e], #[], decArr decMVar⟩
+  | .mvarType? h => some ⟨"mvartype", #[mkMVar h], #[], decOpt decTerm⟩
+  | .docString? n => some ⟨"doc", #[], #[n.toString], decOpt decStr⟩
+  | .eqnTypes? n => some ⟨"eqns", #[], #[n.toString], decOpt (decArr decTerm)⟩
+  | .auxiliary n => some ⟨"auxiliary", #[], #[n.toString], decBool⟩
+  | .delta? e => some ⟨"delta", #[e], #[], decOpt decTerm⟩
+  | .endsInProp t => some ⟨"endsinprop", #[t], #[], decBool⟩
+  | .signature p => some ⟨"signature", #[], #[toString (repr p)], decSignature⟩
+  | .typeCode strip ty levelParams => some ⟨"typecode", #[ty], strip.map (·.toString) ++ #["|"] ++ levelParams, decTypeCode⟩
+  | .notationConsts => some ⟨"notation-consts", #[], #[], decNames⟩
+  | _ => none
+
+/-- An operation, as the question it is: the answer on record; an error for
+an operation that is no question. -/
+def askOp (q : Prog.Op) : ReplayM q.ans :=
+  match Op.asked q with
+  | some a => ask a.kind a.args a.texts a.dec
+  | none => fail "the operation is no question of the record"
+
+/-- The replay, as the renderer's host: every judgement a lookup, the
+question as `Op.asked` spells it (`Replay.op_run_asked` checks the two
+agree, by definition). -/
 instance : Host ReplayM where
   atomsCell := atomCell
   openedCell := openedCell
@@ -375,56 +674,47 @@ instance : Host ReplayM where
   typeKey t := ask "sortkey" #[t] #[] decStr
   print strip e explicit width :=
     ask "print" #[e] (strip.map (·.toString) ++ #[toString explicit, toString width]) decStr
-  matcher e := ask "matcher" #[e] #[] (decOpt fun sc j => do
-    return ({ params := ← decArr decTerm sc (← decField j "params"), discrs := ← decArr decTerm sc (← decField j "discrs"),
-              alts := ← decArr decTerm sc (← decField j "alts"), remaining := ← decArr decTerm sc (← decField j "remaining") },
-            ← decArr decTerm sc (← decField j "eqns")))
+  matcher e := ask "matcher" #[e] #[] decMatcher
   isMatcherApp e := ask "ismatcher" #[e] #[] decBool
-  moduleOf? n := ask "module" #[] #[n.toString] (decOpt fun sc j => do return nameOfString (← decStr sc j))
+  moduleOf? n := ask "module" #[] #[n.toString] decModule
   litEq e v := pure (e.consumeMData == v.consumeMData)
   signatureMismatch p bs e := ask "signature-mismatch" (#[e] ++ bs.map (·.2))
     (#[toString (repr p)] ++ bs.map (·.1.toString)) (decOpt decStr)
   applyEquation ab args := ask "equation" (#[ab.expr] ++ args)
     (#[toString ab.numMVars] ++ ab.paramNames.map (·.toString)) decTerm
   denote _ atoms r τ := ask "denote" (atoms.filterMap (·.expr) ++ τ.toArray)
-    (#[toString (repr r), if τ.isSome then "τ" else "-"] ++ atoms.map Judgements.atomKey) fun sc j => do
-      if let .ok msg := j.getObjVal? "error" then return .error (← decStr sc msg)
-      let gaps ← match (← decField j "gaps").getNat? with
-        | .ok n => pure n
-        | .error _ => fail "the denotation's gaps are not a number"
-      return .ok { term := ← decTerm sc (← decField j "term"), insts := ← decArr decMVar sc (← decField j "insts"),
-                   gaps, reading := r }
+    (#[toString (repr r), if τ.isSome then "τ" else "-"] ++ atoms.map Judgements.atomKey) (decDenotation r)
   wellTyped e insts τ := ask "typed" (#[e] ++ insts.map mkMVar ++ τ.toArray) #[if τ.isSome then "τ" else "-"] decBool
   agrees e d := ask "agrees" (#[e, d.term] ++ d.insts.map mkMVar) #[toString d.gaps] decBool
   openHoles e := ask "holes" #[e] #[] (decArr decMVar)
   mvarType? h := ask "mvartype" #[mkMVar h] #[] (decOpt decTerm)
   record tex explicit verdict e e' den agreed skeleton := do
     let f ← onWorld (Record.formula tex explicit verdict e e' den agreed skeleton)
-    modify fun s => { s with logs.formulas := s.logs.formulas.push f }
+    modify fun s => { s with logs.formulas := s.logs.formulas.push f,
+                             logs.rawFormulas := s.logs.rawFormulas.push
+                               { tex, explicit, verdict, part := e, normalised := e', denotation := den, agrees := agreed,
+                                 skeleton, locals := s.world.locals } }
     return .ok ()
   event ev := modify fun s => { s with logs.events := s.logs.events.push ev }
   now := pure 0
   heartbeats := pure 0
-  flag _ := pure false
+  flag name := do return (← read).flags name
   eprintln _ := pure ()
   trace _ := pure ()
-  checking := pure false
+  checking := do return (← read).checking
   note _ _ _ _ := pure ()
-  timing _ _ _ := pure ()
-  logging := pure false
-  log _ := pure ()
+  mark _ := pure ()
+  timing _ _ _ _ := pure ()
+  logging := do return (← read).logging
+  log _ _ := pure ()
   docString? n := ask "doc" #[] #[n.toString] (decOpt decStr)
   eqnTypes? n := ask "eqns" #[] #[n.toString] (decOpt (decArr decTerm))
   auxiliary n := ask "auxiliary" #[] #[n.toString] decBool
   delta? e := ask "delta" #[e] #[] (decOpt decTerm)
   endsInProp t := ask "endsinprop" #[t] #[] decBool
-  signature p := ask "signature" #[] #[toString (repr p)] (decOpt fun sc j => do
-    let names ← decArr decStr sc (← decField j "names")
-    return (← decTerm sc (← decField j "term"), names.map nameOfString))
-  typeCode strip ty levelParams := ask "typecode" #[ty] (strip.map (·.toString) ++ #["|"] ++ levelParams) fun sc j => do
-    let #[a, b] ← decArr decStr sc j | fail "the type's code is not two strings"
-    return (a, b)
-  notationConsts := ask "notation-consts" #[] #[] (decArr fun sc j => do return nameOfString (← decStr sc j))
+  signature p := ask "signature" #[] #[toString (repr p)] decSignature
+  typeCode strip ty levelParams := ask "typecode" #[ty] (strip.map (·.toString) ++ #["|"] ++ levelParams) decTypeCode
+  notationConsts := ask "notation-consts" #[] #[] decNames
   events := do return (← get).logs.events
   fail := fail
 
@@ -437,19 +727,17 @@ def synonyms (rules : Array NotationRule) (variant : Option String) :
       let key ← decStr sc (← decField x "rule")
       let some r := rules.find? fun r => r.synonym && Synonyms.ruleKey r == key | return none
       let expr ← decTerm sc (← decField x "term")
-      let numMVars ← match (← decField x "mvars").getNat? with
-        | .ok n => pure n
-        | .error _ => fail "the equation's hole count is not a number"
+      let numMVars ← decNat sc (← decField x "mvars")
       let params ← decArr decStr sc (← decField x "params")
       return some (r, { paramNames := params.map nameOfString, mvars := Array.replicate numMVars (mkMVar ⟨.anonymous⟩), expr })
 
 /-- The formulas recorded since the last take. -/
 def takeFormulas : ReplayM (Array Formula) :=
-  modifyGet fun s => (s.logs.formulas, { s with logs.formulas := #[] })
+  modifyGet fun s => (s.logs.formulas, { s with logs.formulas := #[], logs.rawFormulas := #[] })
 
 /-- Start a view's logs: no rules used, no problems, no formulas. -/
 def startView : ReplayM Unit :=
-  modify fun s => { s with logs.used := #[], logs.problems := #[], logs.formulas := #[] }
+  modify fun s => { s with logs.used := #[], logs.problems := #[], logs.formulas := #[], logs.rawFormulas := #[] }
 
 /-- The record's own world: no locals, the bundle's table of terms. -/
 def worldOf (terms : Array Node) : World := Id.run do

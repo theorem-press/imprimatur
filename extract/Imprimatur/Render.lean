@@ -229,12 +229,20 @@ class Host (m : Type → Type) [Monad m] where
   /-- Count a reading: its kind, whether it was decided from the term,
   whether against the judgement, and what (`ReadCheck.note`). -/
   note : String → Bool → Bool → String → m Unit
-  /-- A timing event, when timing is on (`Timing.event`). -/
-  timing : String → Nat → List (String × Json) → m Unit
+  /-- Mark the time under a name, for the timing and validation logs: the
+  host keeps the clock, so that no reading of it reaches the computation,
+  whose answer is then a function of the record alone (docs/verified-extraction.md,
+  phase H). -/
+  mark : String → m Unit
+  /-- A timing event, when timing is on (`Timing.event`): its time since the
+  mark `since`, and each span `(field, from, to)` the time between two
+  marks (`now` the time of the event), added to the fields by the host. -/
+  timing : String → String → List (String × String × String) → List (String × Json) → m Unit
   /-- Whether the validation log is on (`ValidationLog.on`). -/
   logging : m Bool
-  /-- A validation log event (`ValidationLog.event`). -/
-  log : List (String × Json) → m Unit
+  /-- A validation log event (`ValidationLog.event`), with the spans as
+  `timing` adds them. -/
+  log : List (String × String × String) → List (String × Json) → m Unit
   -- The development's metadata, which the views ask for: data in a model.
   /-- A constant's docstring. -/
   docString? : Name → m (Option String)
@@ -434,9 +442,10 @@ instance {m : Type → Type} [Monad m] [Host m] : Host (RenderIn m) where
   trace msg := fun c => Host.trace (msg c)
   checking := fun _ => Host.checking
   note kind decided against what := fun _ => Host.note kind decided against what
-  timing kind ms fields := fun _ => Host.timing kind ms fields
+  mark name := fun _ => Host.mark name
+  timing kind since spans fields := fun _ => Host.timing kind since spans fields
   logging := fun _ => Host.logging
-  log fields := fun _ => Host.log fields
+  log spans fields := fun _ => Host.log spans fields
   docString? n := fun _ => Host.docString? n
   eqnTypes? n := fun _ => Host.eqnTypes? n
   auxiliary n := fun _ => Host.auxiliary n
@@ -1346,10 +1355,6 @@ structure Found where
   steps : Nat := 0
   /-- The heartbeats before reading. -/
   h₀ : Nat := 0
-  /-- When reading began. -/
-  t0 : Nat := 0
-  /-- When the parser was done. -/
-  tParsed : Nat := 0
   /-- IMPRIMATUR_VALIDATE_DEBUG. -/
   debug : Bool := false
 
@@ -1363,7 +1368,7 @@ heartbeat budget afresh, and when that runs out the readings are not judged
 (`timedOut`). -/
 def readFormula (e : Expr) (d : Doc) (atoms : Array Atom) (retry : Bool) : RenderIn m (Read × Found) := do
   let ctx ← read
-  let t0 ← Host.now
+  Host.mark "read"
   let tex := d.render 100000
   let ts := Validate.tokenize tex
   let leaves := Render.leaves atoms
@@ -1378,9 +1383,9 @@ def readFormula (e : Expr) (d : Doc) (atoms : Array Atom) (retry : Bool) : Rende
   let h₀ ← Host.heartbeats
   let sort ← sortOf e
   let (rs, flags, steps) := Validate.readBackSteps g ts sort
-  let tParsed ← Host.now
+  Host.mark "parsed"
   let read₀ : Read := { tex, atoms, sort, g, rs, flags, judged := #[], timedOut := false, alike := false, retry }
-  let found₀ : Found := { leaves, steps, h₀, t0, tParsed }
+  let found₀ : Found := { leaves, steps, h₀ }
   if ts.isEmpty then return (read₀, found₀)
   let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
   let debug := (← Host.flag "IMPRIMATUR_VALIDATE_DEBUG")
@@ -1457,8 +1462,6 @@ def logFormula (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
   let ts := Validate.tokenize tex
   let rs := rd.rs
   let steps := f.steps
-  let t0 := f.t0
-  let tParsed := f.tParsed
   unless ← Host.logging do return
   let ps ← problems.get
   let news := ps.extract before ps.size
@@ -1468,7 +1471,6 @@ def logFormula (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
        else "not validated", p)
     | none => ("validated", "")
   let dens ← typed.mapM fun (_, d) => do return toJson (← Host.print #[] (← Host.instantiate d.term))
-  let now ← Host.now
   let mut fields : List (String × Json) :=
     [("key", toJson ctx.key), ("view", toJson ctx.view), ("tex", toJson tex), ("verdict", toJson verdict)]
   unless reason.isEmpty do fields := fields ++ [("reason", toJson reason)]
@@ -1476,10 +1478,9 @@ def logFormula (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
     ("denotes", Json.arr dens), ("rendered", toJson (← Host.print #[] e))]
   if let some e' := e' then
     if e' != e then fields := fields ++ [("normalised", toJson (← Host.print #[] e'))]
-  fields := fields ++ [("tokens", toJson ts.size), ("steps", toJson steps), ("ms", toJson (now - t0)),
-    ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson (now - tParsed))]
+  fields := fields ++ [("tokens", toJson ts.size), ("steps", toJson steps)]
   if ctx.explicit > 0 then fields := fields ++ [("explicit", toJson ctx.explicit)]
-  Host.log fields
+  Host.log [("ms", "read", "now"), ("parse_ms", "read", "parsed"), ("denote_ms", "parsed", "now")] fields
 
 /-- The problem `decide` found, reported: its message, with what the text
 reads as and denotes, pushed to `problems`. -/
@@ -1530,6 +1531,28 @@ def pushDecision (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : 
         unless seen.any (·.1 == f) do seen := seen.push (f, t)
       pure msg
   problems.modify (·.push msg)
+
+/-- Whether a problem is said once in a view, however many formulas show
+it: one of the notation's conventions (`reportRest`: a variable that prints
+as another category's metavariable, a metavariable that stands for several
+types, variables that print alike), or Lean's own text for a subterm
+nothing renders (`delabF`). -/
+def onceProblem (p : String) : Bool :=
+  let p := if p.startsWith "category: " then (p.drop 10).toString else p
+  (p.startsWith "the variable " && (p.splitOn " prints as ").length > 1 &&
+      (p.splitOn ", which stands for ").length > 1) ||
+    (p.startsWith "the metavariable " && (p.splitOn " stands for ").length > 1 &&
+      (p.splitOn "so a reader cannot tell which type").length > 1) ||
+    (p.startsWith "variables " && (p.splitOn " both print as ").length > 1) ||
+    (p.startsWith "not validated: `" && (p.splitOn "` is Lean's own text for a subterm nothing renders").length > 1)
+
+/-- A view's problems with each said once (`onceProblem`) where it was
+first said; the others as they are. Applied where a view's problems are
+collected (`Entry.runRendered`, the driver, the replay), and not where they
+are pushed: a check against the problems so far would see, inside an
+isolated computation, the pure host's empty logs, not Lean's. -/
+def dedupOnce (ps : Array String) : Array String :=
+  ps.foldl (fun a p => if onceProblem p && a.contains p then a else a.push p) #[]
 
 /-- What follows the verdict on a formula: the log's event, the record for
 the audit (`Imprimatur.Record`, docs/verified-extraction.md, phase B), and
@@ -1615,7 +1638,7 @@ def reportRest (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
         let p := s!"{pre}the metavariable ${metavarBase a.tex}$ stands for {", ".intercalate (tys.toList.map toString)}, \
           so a reader cannot tell which type a variable written with it has: give each type its own \
           metavariable (latex_category)"
-        unless (← problems.get).contains p do problems.modify (·.push p)
+        problems.modify (·.push p)
       -- The categories that appear, for the table of conventions.
       for (t, k) in tys.zip keys do
         if t.toString == head a.sort || k == head a.sort then
@@ -1623,7 +1646,7 @@ def reportRest (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
       unless tys.any (·.toString == head a.sort) || keys.contains (head a.sort) do
         let p := s!"{pre}the variable {a.name} prints as ${a.tex}$, which stands for {ty} \
           (latex_category), but has type {a.sort}: name it differently, or change the metavariable ${metavarBase a.tex}$"
-        unless (← problems.get).contains p do problems.modify (·.push p)
+        problems.modify (·.push p)
   -- Free variables that print alike.
   let mut seen : Array (FVarId × String) := #[]
   for (f, t) in f.free do
@@ -1634,7 +1657,7 @@ def reportRest (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Fo
       let n₂ := ((← Host.localName? f).map (·.eraseMacroScopes.toString)).getD "?"
       let pre := if (← categoriesStyle) == "strict" then "category: " else ""
       let p := s!"{pre}variables {n₁} and {n₂} both print as ${t}$, in ${tex}$"
-      unless (← problems.get).contains p do problems.modify (·.push p)
+      problems.modify (·.push p)
     unless seen.any (·.1 == f) do seen := seen.push (f, t)
 
 /-- The debug output on a formula read back (IMPRIMATUR_VALIDATE_READINGS,
@@ -1709,7 +1732,7 @@ finds goes to `problems` (`pushDecision`), a text to be rendered again is
 answered (`open`, `differs`); then the formula's record for the audit and
 the problems beside the reading (`reportRest`). The logs and the debug
 output are here too. -/
-def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : Read) (f : Found) :
+def report (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found) :
     RenderIn m Verdict := do
   let ctx ← read
   let before := (← problems.get).size
@@ -1717,13 +1740,12 @@ def report (e : Expr) (problems : Cell m (Array String)) (renderMs : Nat) (rd : 
   let ts := Validate.tokenize tex
   let rs := rd.rs
   let steps := f.steps
-  let t0 := f.t0
-  let tParsed := f.tParsed
   -- IMPRIMATUR_TIMING: the formula, its sizes, and the time rendering,
-  -- reading it back and denoting it took (`Imprimatur.Timing`).
-  Host.timing "formula" ((← Host.now) - t0)
-    [("key", toJson ctx.key), ("view", toJson ctx.view), ("render_ms", toJson renderMs),
-     ("parse_ms", toJson (tParsed - t0)), ("denote_ms", toJson ((← Host.now) - tParsed)),
+  -- reading it back and denoting it took (`Imprimatur.Timing`), between the
+  -- marks `checked` and `readFormula` set.
+  Host.timing "formula" "read"
+    [("render_ms", "render", "rendered"), ("parse_ms", "read", "parsed"), ("denote_ms", "parsed", "now")]
+    [("key", toJson ctx.key), ("view", toJson ctx.view),
      ("tokens", toJson ts.size), ("steps", toJson steps), ("readings", toJson rs.size),
      ("tex", toJson (String.ofList (tex.toList.take 120)))]
   if rd.timedOut then
@@ -1750,10 +1772,10 @@ renders it again with more shown and reads that back
 (docs/verified-extraction.md, phase A). What was read (`readFormula`)
 comes back with the verdict, which is `decide` of it (`report`). -/
 def validate (e : Expr) (d : Doc) (atoms : Array Atom)
-    (problems : Cell m (Array String)) (renderMs : Nat := 0) (retry : Bool := false) :
+    (problems : Cell m (Array String)) (retry : Bool := false) :
     RenderIn m (Verdict × Read) := do
   let (rd, f) ← Host.framed (readFormula e d atoms retry)
-  let v ← report e problems renderMs rd f
+  let v ← report e problems rd f
   return (v, rd)
 
 /-- Render a formula and read it back, under `problems`: the text, with
@@ -1772,35 +1794,35 @@ the formula at an explicitness level, with its atoms; it is run framed
 def checked (e : Expr) (problems : Cell m (Array String))
     (renderAt : Nat → RenderIn m (Doc × Array Atom)) : RenderIn m (Doc × Read) := do
   let level := (← read).explicit
-  let t0 ← Host.now
+  Host.mark "render"
   let (d₀, atoms₀) ← Host.framed (renderAt level)
-  let renderMs₀ := (← Host.now) - t0
-  let (v, r) ← validate e d₀ atoms₀ problems renderMs₀ (retry := level < 2)
-  levels (d₀, atoms₀, renderMs₀) (2 - level) level d₀ atoms₀ renderMs₀ v r none
+  Host.mark "rendered"
+  let (v, r) ← validate e d₀ atoms₀ problems (retry := level < 2)
+  levels (d₀, atoms₀) (2 - level) level d₀ atoms₀ v r none
 where
   /-- The texts at the levels left, from the one at hand with its verdict;
   `first` is the first text, `best` the least explicit one that agrees up
   to the holes it leaves open. With no level left, the best text, else the
   first, is read back again and reported on. -/
-  levels (first : Doc × Array Atom × Nat) (left level : Nat) (d : Doc) (atoms : Array Atom)
-      (renderMs : Nat) (v : Verdict) (r : Read) (best : Option (Doc × Array Atom × Nat)) :
+  levels (first : Doc × Array Atom) (left level : Nat) (d : Doc) (atoms : Array Atom)
+      (v : Verdict) (r : Read) (best : Option (Doc × Array Atom)) :
       RenderIn m (Doc × Read) := do
     if v == .done then return (d, r)
-    let best := if v == .open && best.isNone then some (d, atoms, renderMs) else best
+    let best := if v == .open && best.isNone then some (d, atoms) else best
     match left with
     | 0 =>
-      let (db, ab, mb) := best.getD first
-      return (db, (← validate e db ab problems mb).2)
+      let (db, ab) := best.getD first
+      return (db, (← validate e db ab problems).2)
     | left + 1 =>
       let level := level + 1
-      let t1 ← Host.now
+      Host.mark "render"
       let (d', atoms') ← Host.framed (renderAt level)
-      let renderMs' := (← Host.now) - t1
-      if d'.render 100000 == d.render 100000 then levels first left level d atoms renderMs v r best
+      Host.mark "rendered"
+      if d'.render 100000 == d.render 100000 then levels first left level d atoms v r best
       else
         let (v', r') ← withReader (fun c => { c with explicit := level })
-          (validate e d' atoms' problems renderMs' (retry := true))
-        levels first left level d' atoms' renderMs' v' r' best
+          (validate e d' atoms' problems (retry := true))
+        levels first left level d' atoms' v' r' best
 
 /-- The constant the index of notation lists a rule under, and so the target
 of its links: its head, or, for a project's rule headed by the library's
@@ -2405,7 +2427,7 @@ mutual
     if let some problems := (← read).problems then
       let msg := s!"not validated: `{line}` is Lean's own text for a subterm nothing renders, \
         in which the paper's notation does not apply"
-      problems.modify fun ps => if ps.contains msg then ps else ps.push msg
+      problems.modify (·.push msg)
     logAtom t (← sortOf e) (expr := some e)
     return .text t line.length
 
@@ -2506,6 +2528,34 @@ def encMatcher : Judgements.Enc (Option (Matcher × Array Expr)) := Judgements.e
     ("remaining", ← Judgements.encArr Judgements.encTerm app.remaining),
     ("eqns", ← Judgements.encArr Judgements.encTerm eqns)]
 
+/-- The marks of the timing and validation logs (`Host.mark`), in Lean's
+host and the driver's: the clock, by name. -/
+initialize marksRef : IO.Ref (Std.HashMap String Nat) ← IO.mkRef {}
+
+/-- Mark the time under a name. -/
+def leanMark (name : String) : IO Unit := do
+  let now ← IO.monoMsNow
+  marksRef.modify (·.insert name now)
+
+/-- The time between two marks, for each span; `now` is now, and a mark not
+set reads as now. -/
+def spanFields (spans : List (String × String × String)) : IO (List (String × Json)) := do
+  let now ← IO.monoMsNow
+  let marks ← marksRef.get
+  let at_ (n : String) : Nat := if n == "now" then now else marks.getD n now
+  return spans.map fun (f, a, b) => (f, toJson (at_ b - at_ a))
+
+/-- A timing event, its time since a mark and its spans measured here. -/
+def leanTiming (kind since : String) (spans : List (String × String × String)) (fields : List (String × Json)) :
+    IO Unit := do
+  if ← Timing.on then
+    let ms := ((← spanFields [("ms", since, "now")]).head?.bind fun (_, j) => j.getNat?.toOption).getD 0
+    Timing.event kind ms (fields ++ (← spanFields spans))
+
+/-- A validation log event, its spans measured here. -/
+def leanLog (spans : List (String × String × String)) (fields : List (String × Json)) : IO Unit := do
+  ValidationLog.event (fields ++ (← spanFields spans))
+
 /-- Lean as the renderer's host. -/
 instance instHostMetaM : Host MetaM where
   atomsCell := do return Cell.ofRef (← IO.mkRef #[])
@@ -2564,9 +2614,10 @@ instance instHostMetaM : Host MetaM where
   trace := Denote.trace
   checking := ReadCheck.on
   note kind decided against what := ReadCheck.note kind decided against what
-  timing kind ms fields := do if ← Timing.on then Timing.event kind ms fields
+  mark name := leanMark name
+  timing kind since spans fields := leanTiming kind since spans fields
   logging := ValidationLog.on
-  log fields := ValidationLog.event fields
+  log spans fields := leanLog spans fields
   docString? n := Judgements.recording "doc" #[] #[n.toString] (do findDocString? (← getEnv) n)
     (Judgements.encOpt Judgements.encStr)
   eqnTypes? n := Judgements.recording "eqns" #[] #[n.toString]

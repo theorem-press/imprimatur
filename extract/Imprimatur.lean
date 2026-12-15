@@ -27,6 +27,13 @@ import Imprimatur.Synonyms
 import Imprimatur.Judgements
 import Imprimatur.Replay
 import Imprimatur.ReplayRun
+import Imprimatur.Prog
+import Imprimatur.ReplayLaws
+import Imprimatur.Oracle
+import Imprimatur.Runs
+import Imprimatur.Drive
+import Imprimatur.Driven
+import Imprimatur.DriveRun
 import Imprimatur.Render
 import Imprimatur.Views.Part
 import Imprimatur.Views.Math

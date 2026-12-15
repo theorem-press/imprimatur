@@ -6,180 +6,35 @@ import Model.Adequacy
 import SpliceModel.GrammarPruning
 
 /-!
-# The verdict: a formula the extractor validates, the model's validator accepts
+# The verdict, over programs
 
-The splicer's model makes the extractor honest by one clause: a view's
-validation is empty exactly when every formula it prints is accepted by the
-model's validator (`SpliceModel.Validator.Accepts`: read back in the
-grammar at the part's sort, exactly one reading well typed, that reading
-denoting the part, the parser raising no flag). This module reads the
-validator off the record (`Validator.ofRecord`: the grammar, sort and
-judgements of each part's reading are what the extractor's `readFormula`
-found, kept with the text by `renderTop`) and proves the extractor's
-decision sound for it: when `Render.decide` finds no problem with what was
-read, the model's validator accepts
-the text as the part (`accepts_of_decide`).
-
-What the theorem rests on is what `Read` records of the run, and the
-data-flow facts of `readFormula` (`ReadInv`: the text is the document's,
-the readings and flags are the shared parser's on the text's tokens in the
-formula's grammar at its sort), carried through `checked`, `renderTop` and
-`printRead` by `Satisfies`, the counterpart of `Returns` for a property of
-the answer.
+Over the views' computations as syntax (docs/verified-extraction.md,
+phase H): the data-flow facts of
+`readFormula` (`ReadInv`) carried through `checked`, `renderTop` and
+`printRead`, and the extractor's decision sound for the model's validator
+(`accepts_of_decide`), of the programs run by the interpreter. The laws over the pure host are in `Model.Host`.
 -/
 
 namespace Imprimatur.Model
 
-open Lean Render Views Replay
+open Lean Render Views Replay Prog
 
-/-! ## What a computation's answer satisfies -/
+theorem satisfies_run_ite {α : Type} (env : Env) (c : Ctx Prog) (p : Prop) [Decidable p]
+    {x y : RenderIn Prog α} {P : α → Prop} (hx : Satisfies env (Prog.run (x.run c)) P)
+    (hy : Satisfies env (Prog.run (y.run c)) P) : Satisfies env (Prog.run ((if p then x else y).run c)) P := by
+  by_cases h : p <;> simp [h, hx, hy]
 
-/-- `x` satisfies `P`: whenever it answers, from any state, the answer has `P`. -/
-def Satisfies {α : Type} (env : Env) (x : ReplayM α) (P : α → Prop) : Prop :=
-  ∀ s b s', Replay.run env s x = (.ok b, s') → P b
-
-theorem satisfies_pure {α : Type} (env : Env) {a : α} {P : α → Prop} (h : P a) : Satisfies env (pure a) P := by
-  intro s b s' hr
-  rw [run_pure] at hr
-  cases hr
-  exact h
-
-theorem satisfies_of_returns {α : Type} (env : Env) {x : ReplayM α} {b : α} (h : Returns env x b) :
-    Satisfies env x (· = b) := h
-
-theorem satisfies_bind {α β : Type} (env : Env) {x : ReplayM α} {k : α → ReplayM β} {P : α → Prop} {Q : β → Prop}
-    (hx : Satisfies env x P) (hk : ∀ a, P a → Satisfies env (k a) Q) : Satisfies env (x >>= k) Q := by
-  intro s c s' h
-  rw [run_bind] at h
-  rcases hr : Replay.run env s x with ⟨r, s₁⟩
-  rw [hr] at h
-  cases r with
-  | ok a => exact hk a (hx s a s₁ hr) s₁ c s' h
-  | error e => cases h
-
-theorem satisfies_map {α β : Type} (env : Env) {x : ReplayM α} {P : α → Prop} {Q : β → Prop} (f : α → β)
-    (hx : Satisfies env x P) (hf : ∀ a, P a → Q (f a)) : Satisfies env (f <$> x) Q := by
-  intro s c s' h
-  rw [run_map] at h
-  rcases hr : Replay.run env s x with ⟨r, s₁⟩
-  rw [hr] at h
-  cases r with
-  | ok a =>
-    cases h
-    exact hf a (hx _ _ _ hr)
-  | error e => cases h
-
-theorem satisfies_ite {α : Type} (env : Env) (p : Prop) [Decidable p] {x y : ReplayM α} {P : α → Prop}
-    (hx : Satisfies env x P) (hy : Satisfies env y P) : Satisfies env (if p then x else y) P := by
-  split <;> assumption
-
-/-- A conditional of the renderer, run in a context. -/
-theorem satisfies_run_ite {α : Type} (env : Env) (c : Ctx ReplayM) (p : Prop) [Decidable p]
-    {x y : RenderIn ReplayM α} {P : α → Prop} (hx : Satisfies env (x.run c) P) (hy : Satisfies env (y.run c) P) :
-    Satisfies env ((if p then x else y).run c) P := by
-  split <;> assumption
-
-theorem satisfies_isolated {α : Type} (env : Env) {x : ReplayM α} {P : α → Prop} (hx : Satisfies env x P) :
-    Satisfies env (Replay.isolated x) P := by
-  intro s b s' h
-  rw [run_isolated] at h
-  have h1 := congrArg Prod.fst h
-  simp only at h1
-  rcases hr : Replay.run env (initial env) x with ⟨r, s₁⟩
-  rw [hr] at h1
-  cases r with
-  | ok a =>
-    cases h1
-    exact hx _ _ _ hr
-  | error e => cases h1
-
-/-- Running a framed computation: the computation itself, its answer, and
-the problems before it, then what it added. This is `framed`'s definition. -/
-theorem run_framed {α : Type} (env : Env) (s : State) (x : ReplayM α) :
-    Replay.run env s (Replay.framed x) =
-      ((Replay.run env s x).1,
-       { (Replay.run env s x).2 with logs.problems :=
-           s.logs.problems ++ (Replay.run env s x).2.logs.problems.extract s.logs.problems.size }) := rfl
-
-theorem run_renderIn_framed {α : Type} (c : Ctx ReplayM) (x : RenderIn ReplayM α) :
-    (Host.framed x).run c = Replay.framed (x.run c) := rfl
-
-theorem satisfies_framed {α : Type} (env : Env) {x : ReplayM α} {P : α → Prop} (hx : Satisfies env x P) :
-    Satisfies env (Replay.framed x) P := by
-  intro s b s' h
-  rw [run_framed] at h
-  have h1 := congrArg Prod.fst h
-  simp only at h1
-  rcases hr : Replay.run env s x with ⟨r, s₁⟩
-  rw [hr] at h1
-  cases r with
-  | ok a =>
-    cases h1
-    exact hx _ _ _ hr
-  | error e => cases h1
-
-/-- Any answer of a computation of `Unit` is `()`. -/
-theorem satisfies_true {α : Type} (env : Env) (x : ReplayM α) : Satisfies env x fun _ => True :=
-  fun _ _ _ _ => trivial
-
-/-- Weakening. -/
-theorem Satisfies.mono {α : Type} {env : Env} {x : ReplayM α} {P Q : α → Prop} (hx : Satisfies env x P)
-    (h : ∀ a, P a → Q a) : Satisfies env x Q :=
-  fun s b s' hr => h b (hx s b s' hr)
-
-/-- Running a `try … catch`: the computation, or on failure the handler
-from the state it left. -/
-theorem run_tryCatch {α : Type} (env : Env) (s : State) (x : ReplayM α) (h : String → ReplayM α) :
-    Replay.run env s (tryCatch x h) =
-      match Replay.run env s x with
-      | (.ok a, s') => (.ok a, s')
-      | (.error e, s') => Replay.run env s' (h e) := by
-  rcases hr : Replay.run env s x with ⟨r, s'⟩
-  simp only [Replay.run, ReaderT.run, ExceptT.run] at hr ⊢
-  change StateT.run (ExceptT.tryCatch (x env) fun e => h e env) s = _
-  cases r <;> simp [ExceptT.tryCatch, ExceptT.mk, StateT.run_bind, hr] <;> rfl
-
-theorem satisfies_tryCatch {α : Type} (env : Env) {x : ReplayM α} {h : String → ReplayM α} {P : α → Prop}
-    (hx : Satisfies env x P) (hh : ∀ e, Satisfies env (h e) P) : Satisfies env (tryCatch x h) P := by
-  intro s b s' hr
-  rw [run_tryCatch] at hr
-  rcases hx' : Replay.run env s x with ⟨r, s₁⟩
-  rw [hx'] at hr
-  cases r with
-  | ok a =>
-    cases hr
-    exact hx _ _ _ hx'
-  | error e => exact hh e _ _ _ hr
-
-/-- A failure answers nothing. -/
-theorem satisfies_throw {α : Type} (env : Env) (e : String) (P : α → Prop) :
-    Satisfies env (throw e : ReplayM α) P := by
-  intro s b s' h
-  cases h
-
-/-- Opening a local in the pure host: the continuation's answer. -/
-theorem satisfies_withLocal {α : Type} (env : Env) (n : Name) (bi : BinderInfo) (t : Expr)
-    {k : Expr → ReplayM α} {P : α → Prop} (hk : ∀ x, Satisfies env (k x) P) :
-    Satisfies env (Replay.withLocal n bi t k) P := by
-  unfold Replay.withLocal
-  refine satisfies_bind env (satisfies_true env _) fun f _ => ?_
-  refine satisfies_bind env (satisfies_true env _) fun saved _ => ?_
-  refine satisfies_bind env (satisfies_true env _) fun _ _ => ?_
-  refine satisfies_bind env (P := fun r : Except String α => ∀ a, r = .ok a → P a)
-    (satisfies_tryCatch env (satisfies_map env _ (hk _) fun a ha b hb => by cases hb; exact ha)
-      fun e => satisfies_pure env fun a h => by cases h) fun r hr => ?_
-  refine satisfies_bind env (satisfies_true env _) fun _ _ => ?_
-  cases r with
-  | ok a => exact satisfies_pure env (hr a rfl)
-  | error e => exact satisfies_throw env e P
-
+/-- The renderer's `framed`, run, is the host's. -/
+theorem run_renderIn_framed {α : Type} (c : Ctx Prog) (x : RenderIn Prog α) :
+    Prog.run ((Host.framed x).run c) = Replay.framed (Prog.run (x.run c)) :=
+  Prog.run_framed (x.run c)
 
 /-! ## What a reading records of its run -/
 
 /-- The notation's productions in a context: those of the grammar it
 validates in (`Entry.validatingCtx` and `ReplayRun.runView` set it to the
 notation grammar of the rules in scope), or of that grammar. -/
-def baseProds (c : Ctx ReplayM) : Array Validate.Prod :=
+def baseProds (c : Ctx Prog) : Array Validate.Prod :=
   (c.grammar.getD (Validate.notationGrammar c.rules c.variant c.callVars c.subscriptVars c.casesMatch
     c.listLiterals)).prods.map (·.1)
 
@@ -188,23 +43,23 @@ document's; the readings and flags are the shared parser's, on the text's
 tokens, in the formula's grammar, at its sort; and the formula's grammar is
 the notation's productions pruned to the text's tokens, with the atoms
 (`Validate.formulaGrammar`). -/
-def ReadInv (c : Ctx ReplayM) (d : Layout.Doc) (r : Read) : Prop :=
+def ReadInv (c : Ctx Prog) (d : Layout.Doc) (r : Read) : Prop :=
   r.tex = d.render 100000 ∧
     (r.rs, r.flags) = Validate.readBackWith Validate.algebra r.g (Validate.tokenize r.tex) r.sort ∧
     r.g = Validate.formulaGrammar (baseProds c) (Render.leaves r.atoms) (Validate.tokenize r.tex)
 
 /-- The invariant depends on the context only through the notation's
 productions. -/
-theorem ReadInv.congr {c c' : Ctx ReplayM} (h : baseProds c' = baseProds c) {d : Layout.Doc} {r : Read}
+theorem ReadInv.congr {c c' : Ctx Prog} (h : baseProds c' = baseProds c) {d : Layout.Doc} {r : Read}
     (hr : ReadInv c' d r) : ReadInv c d r := by
   unfold ReadInv at hr ⊢
   rw [h] at hr
   exact hr
 
-theorem readFormula_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc) (atoms : Array Atom) (retry : Bool) :
-    Satisfies env ((readFormula e d atoms retry).run c) fun p => ReadInv c d p.1 := by
+theorem readFormula_inv (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom) (retry : Bool) :
+    Satisfies env (Prog.run ((readFormula e d atoms retry).run c)) fun p => ReadInv c d p.1 := by
   unfold readFormula
-  simp only [ReaderT.run_bind, run_read, pure_bind]
+  simp only [ReaderT.run_bind, Prog.run_bind, run_read, pure_bind]
   refine satisfies_bind env (satisfies_true env _) fun t0 _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun h₀ _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun sort _ => ?_
@@ -221,90 +76,95 @@ theorem readFormula_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc
     rw [← hs.1, ← hs.2.1]
   refine satisfies_bind env (satisfies_true env _) fun tParsed _ => ?_
   refine satisfies_run_ite env _ _ (satisfies_pure env hinv) ?_
+  refine satisfies_bind env (satisfies_true env _) fun debug _ => ?_
+  simp only [Prog.andThen_done_left, Prog.readerT_bind_apply, Prog.run_bind]
   refine satisfies_bind env (satisfies_true env _) fun res _ => ?_
   cases res with
   | error msg =>
     refine satisfies_run_ite env _ _ ?_ (satisfies_pure env hinv)
-    simp only [ReaderT.run_bind]
+    simp only [ReaderT.run_bind, Prog.run_bind]
     exact satisfies_bind env (satisfies_true env _) fun _ _ => satisfies_pure env hinv
   | ok et =>
     rcases et with ⟨e', typed⟩
+    simp only [Prog.readerT_bind_apply, Prog.run_bind]
     refine satisfies_bind env (satisfies_true env _) fun free _ => ?_
     exact satisfies_bind env (satisfies_true env _) fun judged _ => satisfies_pure env hinv
 
-theorem validate_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
-    (problems : Cell ReplayM (Array String)) (renderMs : Nat) (retry : Bool) :
-    Satisfies env ((validate e d atoms problems renderMs retry).run c) fun p => ReadInv c d p.2 := by
+theorem validate_inv (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
+    (problems : Cell Prog (Array String)) (retry : Bool) :
+    Satisfies env (Prog.run ((validate e d atoms problems retry).run c)) fun p => ReadInv c d p.2 := by
   unfold validate
-  simp only [ReaderT.run_bind, run_renderIn_framed]
+  simp only [ReaderT.run_bind, Prog.run_bind, run_renderIn_framed]
   refine satisfies_bind env (satisfies_framed env (readFormula_inv env c e d atoms retry)) fun ⟨rd, f⟩ hrd => ?_
   exact satisfies_bind env (satisfies_true env _) fun v _ => satisfies_pure env hrd
 
-theorem levels_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell ReplayM (Array String))
-    (renderAt : Nat → RenderIn ReplayM (Layout.Doc × Array Atom)) (first : Layout.Doc × Array Atom × Nat) :
-    ∀ (left level : Nat) (d : Layout.Doc) (atoms : Array Atom) (renderMs : Nat) (v : Render.Verdict)
-      (r : Read) (best : Option (Layout.Doc × Array Atom × Nat)), ReadInv c d r →
-      Satisfies env ((checked.levels e problems renderAt first left level d atoms renderMs v r best).run c)
+theorem levels_inv (env : Env) (c : Ctx Prog) (e : Expr) (problems : Cell Prog (Array String))
+    (renderAt : Nat → RenderIn Prog (Layout.Doc × Array Atom)) (first : Layout.Doc × Array Atom) :
+    ∀ (left level : Nat) (d : Layout.Doc) (atoms : Array Atom) (v : Render.Verdict)
+      (r : Read) (best : Option (Layout.Doc × Array Atom)), ReadInv c d r →
+      Satisfies env (Prog.run ((checked.levels e problems renderAt first left level d atoms v r best).run c))
         fun p => ReadInv c p.1 p.2
-  | 0, level, d, atoms, renderMs, v, r, best, hr => by
+  | 0, level, d, atoms, v, r, best, hr => by
     unfold checked.levels
     refine satisfies_run_ite env _ _ (satisfies_pure env hr) ?_
-    rcases hb : (if v == .open && best.isNone then some (d, atoms, renderMs) else best).getD first with ⟨db, ab, mb⟩
-    simp only [hb, ReaderT.run_bind]
-    exact satisfies_bind env (validate_inv env c e db ab problems mb false) fun p hp => satisfies_pure env hp
-  | left + 1, level, d, atoms, renderMs, v, r, best, hr => by
+    rcases hb : (if v == .open && best.isNone then some (d, atoms) else best).getD first with ⟨db, ab⟩
+    simp only [hb, ReaderT.run_bind, Prog.run_bind]
+    exact satisfies_bind env (validate_inv env c e db ab problems false) fun p hp => satisfies_pure env hp
+  | left + 1, level, d, atoms, v, r, best, hr => by
     unfold checked.levels
     refine satisfies_run_ite env _ _ (satisfies_pure env hr) ?_
-    simp only [ReaderT.run_bind]
+    simp only [ReaderT.run_bind, Prog.run_bind]
     refine satisfies_bind env (satisfies_true env _) fun t1 _ => ?_
     refine satisfies_bind env (satisfies_true env _) fun ⟨d', atoms'⟩ _ => ?_
     refine satisfies_bind env (satisfies_true env _) fun now _ => ?_
-    refine satisfies_run_ite env _ _ (levels_inv env c e problems renderAt first left _ d atoms renderMs v r _ hr) ?_
-    simp only [ReaderT.run_bind, run_withReader]
-    refine satisfies_bind env (validate_inv env _ e d' atoms' problems _ true) fun ⟨v', r'⟩ hr' => ?_
-    exact levels_inv env c e problems renderAt first left _ d' atoms' _ v' r' _ (ReadInv.congr rfl hr')
+    refine satisfies_run_ite env _ _ (levels_inv env c e problems renderAt first left _ d atoms v r _ hr) ?_
+    simp only [ReaderT.run_bind, Prog.run_bind, run_withReader]
+    refine satisfies_bind env (validate_inv env _ e d' atoms' problems true) fun ⟨v', r'⟩ hr' => ?_
+    exact levels_inv env c e problems renderAt first left _ d' atoms' v' r' _ (ReadInv.congr rfl hr')
 
-theorem checked_inv (env : Env) (c : Ctx ReplayM) (e : Expr) (problems : Cell ReplayM (Array String))
-    (renderAt : Nat → RenderIn ReplayM (Layout.Doc × Array Atom)) :
-    Satisfies env ((checked e problems renderAt).run c) fun p => ReadInv c p.1 p.2 := by
+theorem checked_inv (env : Env) (c : Ctx Prog) (e : Expr) (problems : Cell Prog (Array String))
+    (renderAt : Nat → RenderIn Prog (Layout.Doc × Array Atom)) :
+    Satisfies env (Prog.run ((checked e problems renderAt).run c)) fun p => ReadInv c p.1 p.2 := by
   unfold checked
-  simp only [ReaderT.run_bind, run_read, pure_bind]
+  simp only [ReaderT.run_bind, Prog.run_bind, run_read, pure_bind]
   refine satisfies_bind env (satisfies_true env _) fun t0 _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun ⟨d₀, atoms₀⟩ _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun now _ => ?_
-  refine satisfies_bind env (validate_inv env c e d₀ atoms₀ problems _ _) fun ⟨v, r⟩ hr => ?_
-  exact levels_inv env c e problems renderAt _ _ _ d₀ atoms₀ _ v r none hr
+  refine satisfies_bind env (validate_inv env c e d₀ atoms₀ problems _) fun ⟨v, r⟩ hr => ?_
+  exact levels_inv env c e problems renderAt _ _ _ d₀ atoms₀ v r none hr
 
-theorem renderTop_inv (env : Env) (c : Ctx ReplayM) (e : Expr) :
-    Satisfies env ((renderTop e).run c) fun p => ∀ r, p.2 = some r → ReadInv c p.1 r := by
+theorem renderTop_inv (env : Env) (c : Ctx Prog) (e : Expr) :
+    Satisfies env (Prog.run ((renderTop e).run c)) fun p => ∀ r, p.2 = some r → ReadInv c p.1 r := by
   unfold renderTop
   simp only [ReaderT.run_bind, run_read, pure_bind]
   cases hp : c.problems with
   | none =>
-    simp only [ReaderT.run_bind]
+    simp only [ReaderT.run_bind, Prog.run_bind]
     exact satisfies_bind env (satisfies_true env _) fun d _ => satisfies_pure env fun r h => by cases h
   | some problems =>
     cases ha : c.atoms with
     | some atoms =>
-      simp only [ReaderT.run_bind]
+      simp only [ReaderT.run_bind, Prog.run_bind]
       exact satisfies_bind env (satisfies_true env _) fun d _ => satisfies_pure env fun r h => by cases h
     | none =>
-      simp only [ReaderT.run_bind]
+      simp only [ReaderT.run_bind, Prog.run_bind]
       refine satisfies_bind env (checked_inv env c e problems _) fun ⟨d, r⟩ hr => ?_
       exact satisfies_pure env fun r' h => by cases h; exact hr
 
 /-- Opening a binder keeps the notation's productions of the context. -/
-theorem withBinder_inv {α : Type} (env : Env) (c₀ c : Ctx ReplayM) (hc : baseProds c = baseProds c₀) (n : Name)
-    (bi : BinderInfo) (t : Expr) {k : Expr → RenderIn ReplayM α} {P : α → Prop}
-    (hk : ∀ x c', baseProds c' = baseProds c₀ → Satisfies env ((k x).run c') P) :
-    Satisfies env ((withBinder n bi t k).run c) P := by
-  show Satisfies env (Replay.withLocal n bi t fun x => (k x).run { c with scope := c.scope.push (x.fvarId!, n, t) }) P
+theorem withBinder_inv {α : Type} (env : Env) (c₀ c : Ctx Prog) (hc : baseProds c = baseProds c₀) (n : Name)
+    (bi : BinderInfo) (t : Expr) {k : Expr → RenderIn Prog α} {P : α → Prop}
+    (hk : ∀ x c', baseProds c' = baseProds c₀ → Satisfies env (Prog.run ((k x).run c')) P) :
+    Satisfies env (Prog.run ((withBinder n bi t k).run c)) P := by
+  show Satisfies env (Prog.run (Host.withLocal n bi t fun x =>
+    (k x).run { c with scope := c.scope.push (x.fvarId!, n, t) })) P
+  rw [Prog.run_withLocal]
   exact satisfies_withLocal env n bi t fun x => hk x _ hc
 
-theorem withPart_go_inv {α : Type} (env : Env) (c₀ : Ctx ReplayM) (p : Part) {k : Expr → RenderIn ReplayM α}
-    {P : α → Prop} (hk : ∀ x c', baseProds c' = baseProds c₀ → Satisfies env ((k x).run c') P) :
-    ∀ (n : Nat) (i : Nat) (xs : Array Expr) (c : Ctx ReplayM), baseProds c = baseProds c₀ → p.scope.size - i ≤ n →
-      Satisfies env ((withPart.go p k i xs).run c) P := by
+theorem withPart_go_inv {α : Type} (env : Env) (c₀ : Ctx Prog) (p : Part) {k : Expr → RenderIn Prog α}
+    {P : α → Prop} (hk : ∀ x c', baseProds c' = baseProds c₀ → Satisfies env (Prog.run ((k x).run c')) P) :
+    ∀ (n : Nat) (i : Nat) (xs : Array Expr) (c : Ctx Prog), baseProds c = baseProds c₀ → p.scope.size - i ≤ n →
+      Satisfies env (Prog.run ((withPart.go p k i xs).run c)) P := by
   intro n
   induction n with
   | zero =>
@@ -322,8 +182,8 @@ theorem withPart_go_inv {α : Type} (env : Env) (c₀ : Ctx ReplayM) (p : Part) 
       exact hk _ _ hc
 
 /-- Opening a part's scope keeps the notation's productions of the context. -/
-theorem withPart_inv {α : Type} (env : Env) (c : Ctx ReplayM) (p : Part) {k : Expr → RenderIn ReplayM α} {P : α → Prop}
-    (hk : ∀ x c', baseProds c' = baseProds c → Satisfies env ((k x).run c') P) : Satisfies env ((withPart p k).run c) P :=
+theorem withPart_inv {α : Type} (env : Env) (c : Ctx Prog) (p : Part) {k : Expr → RenderIn Prog α} {P : α → Prop}
+    (hk : ∀ x c', baseProds c' = baseProds c → Satisfies env (Prog.run ((k x).run c')) P) : Satisfies env (Prog.run ((withPart p k).run c)) P :=
   withPart_go_inv env c p hk _ 0 #[] c rfl (Nat.le_refl _)
 
 /-- What a part's printing records of its text holds of it, for the
@@ -334,7 +194,7 @@ theorem printRead_inv (R : Record) (q : Part) {d : Layout.Doc} {r : Read}
   rw [run_renderIn_isolated] at h
   have hs := satisfies_isolated R.env (withPart_inv R.env R.ctx q fun x c' hc' =>
     (renderTop_inv R.env c' x).mono fun p hp r hr => ReadInv.congr hc' (hp r hr))
-  rcases hr : Replay.run R.env (initial R.env) (Replay.isolated ((withPart q renderTop).run R.ctx)) with ⟨res, s'⟩
+  rcases hr : Replay.run R.env (initial R.env) (Replay.isolated (Prog.run ((withPart q renderTop).run R.ctx))) with ⟨res, s'⟩
   rw [hr] at h
   simp only at h
   subst h
@@ -439,11 +299,11 @@ theorem decide_accepts (r : Read) (hd : (Render.decide r).verdict = .done) (hp :
 
 
 /-- Evaluating a map. -/
-theorem eval_map {α β : Type} (R : Record) (f : α → β) (x : RenderIn ReplayM α) :
+theorem eval_map {α β : Type} (R : Record) (f : α → β) (x : RenderIn Prog α) :
     eval R (f <$> x) = (eval R x).map f := by
   unfold eval
-  simp only [ReaderT.run_map, run_map]
-  rcases h : Replay.run R.env (initial R.env) (x.run R.ctx) with ⟨res, s'⟩
+  simp only [ReaderT.run_map, Prog.run_map, Replay.run_map]
+  rcases h : Replay.run R.env (initial R.env) (Prog.run (x.run R.ctx)) with ⟨res, s'⟩
   cases res <;> rfl
 
 /-- The notation prints a part as the document its printing returned. -/
@@ -607,7 +467,7 @@ theorem prunable_notationGrammar (rules : Array NotationRule) (variant : Option 
 /-- The context's notation productions are prunable when it validates in
 the notation grammar of its rules, or in none (`Entry.validatingCtx` and
 `ReplayRun.runView` set that grammar). -/
-theorem prunable_baseProds (c : Ctx ReplayM)
+theorem prunable_baseProds (c : Ctx Prog)
     (h : c.grammar = none ∨ c.grammar = some (Validate.notationGrammar c.rules c.variant c.callVars c.subscriptVars
       c.casesMatch c.listLiterals)) : Prunable (baseProds c) := by
   unfold baseProds
@@ -625,10 +485,11 @@ theorem readsPart_unpruned_of_ctx (R : Record) (q : Part)
   readsPart_unpruned R q (prunable_baseProds R.ctx hc) h
 
 /-- `readsPart_unpruned` at a view: the view's context validates in the
-notation grammar of its rules at the view's variant, by construction. -/
+notation grammar of its rules at the view's variant, or not at all
+(`Record.ctxAt_grammar`). -/
 theorem readsPart_unpruned_view (R : Record) (v : View) (q : Part)
     (h : (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q) :
     (Validator.unpruned (R.view v)).ReadsPart ((Notation.ofRules R (Validator.ofRules R) v).text q) q :=
-  readsPart_unpruned_of_ctx (R.view v) q (Or.inr rfl) h
+  readsPart_unpruned_of_ctx (R.view v) q (R.ctxAt_grammar v) h
 
 end Imprimatur.Model

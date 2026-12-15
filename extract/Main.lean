@@ -30,6 +30,7 @@ def usage : String :=
   "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose] [--judgements]\n\
    \x20      imprimatur-export --requests requests.json --audit bundle.json [--base DIR]\n\
    \x20      imprimatur-export --requests requests.json --replay bundle.json [--base DIR]\n\
+   \x20      imprimatur-export --requests requests.json --drive bundle.json [--base DIR]\n\
    \x20      imprimatur-export --version"
 
 /-- Parse `--flag value` pairs. -/
@@ -50,7 +51,9 @@ unsafe def main (args : List String) : IO UInt32 := do
   | .ok () => pure ()
   let audit := flag args "--audit"
   let replay := flag args "--replay"
-  let (some reqPath, some outPath) := (flag args "--requests", ((flag args "--out").orElse fun _ => audit).orElse fun _ => replay)
+  let driveB := flag args "--drive"
+  let (some reqPath, some outPath) := (flag args "--requests",
+      (((flag args "--out").orElse fun _ => audit).orElse fun _ => replay).orElse fun _ => driveB)
     | IO.eprintln usage; return 2
   let text ← match ← (IO.FS.readFile reqPath).toBaseIO with
     | .ok t => pure t
@@ -127,6 +130,25 @@ unsafe def main (args : List String) : IO UInt32 := do
     let r ← Replay.replayBundle env b settings
     IO.print r.render
     return if r.problems.isEmpty && r.missing.isEmpty then 0 else 1
+  -- `--drive`: render the bundle's entries again by the driver, with Lean as
+  -- the oracle, and compare (`Imprimatur.DriveRun`, docs/verified-extraction.md,
+  -- phase H).
+  if let some bundlePath := driveB then
+    let env ← match ← load.toBaseIO with
+      | .ok env => pure env
+      | .error e =>
+        IO.eprintln s!"imprimatur-export: cannot import {settings.imports}: {e}\n\
+          (is the Lean project built? run `lake build` in it)"
+        return (1 : UInt32)
+    let text ← match ← (IO.FS.readFile bundlePath).toBaseIO with
+      | .ok t => pure t
+      | .error e => IO.eprintln s!"imprimatur-export: cannot read {bundlePath}: {e}"; return (2 : UInt32)
+    let b ← match Bundle.parse text with
+      | .ok b => pure b
+      | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
+    let r ← DriveRun.driveBundle env b settings
+    IO.print (r.render.replace "replay:" "drive:")
+    return if r.problems.isEmpty then 0 else 1
   -- `--audit`: judge again what the bundle recorded, in this environment.
   if let some bundlePath := audit then
     let env ← match ← load.toBaseIO with

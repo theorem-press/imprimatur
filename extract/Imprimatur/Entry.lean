@@ -16,6 +16,7 @@ import Imprimatur.Views.Rules
 import Imprimatur.Views.Grammar
 import Imprimatur.CustomViews
 import Imprimatur.Views.Index
+import Imprimatur.Driven
 import Imprimatur.Views.Display
 
 /-!
@@ -238,7 +239,7 @@ back unless the configuration says not to (DESIGN §18.4); the problems
 found come back with the view's text. -/
 def runRendered (s : Settings) (variant : Option String) (used : IO.Ref (Array String))
     (key : String) (act : Render.Ctx MetaM → MetaM String) (root : System.FilePath := ".")
-    (view : String := "") :
+    (view : String := "") (prog : Option (Render.Ctx Prog → Prog String) := none) :
     MetaM (Except String String × Array String) := do
   let t0 ← IO.monoMsNow
   let ctx ← renderCtx s variant used key root
@@ -250,8 +251,17 @@ def runRendered (s : Settings) (variant : Option String) (used : IO.Ref (Array S
   -- The context and the grammar are the view's setup; the rest is rendering.
   let tSetup ← IO.monoMsNow
   discard <| Record.takeFormulas
-  let r ← guarded (act ctx)
-  let ps ← problems.get
+  -- A view the theorem covers is run by the driver (`Imprimatur.Driven`,
+  -- docs/verified-extraction.md, phase H), unless `IMPRIMATUR_DRIVE=0`.
+  let (r, ps) ← match prog, ← Driven.on with
+    | some p, true =>
+      match ← guarded (Driven.runView ctx used p) with
+      | .ok rp => pure rp
+      | .error msg => pure (.error msg, #[])
+    | _, _ => do
+      let r ← guarded (act ctx)
+      pure (r, ← problems.get)
+  let ps := Render.dedupOnce ps
   -- What was recorded of the view's formulas, for the audit (`Imprimatur.Record`).
   if s.validate then Record.recordView view (← Record.takeFormulas)
   Timing.event "view" ((← IO.monoMsNow) - t0)
@@ -284,7 +294,9 @@ def groupEntry (s : Settings) (r : Request) (g : Option RuleGroup) (used : IO.Re
   for v in r.views do
     let spec := parseViewSpec v
     let spec := { spec with opts := spec.opts ++ extra }
+    let custom := (projectViews (← getEnv)).any (·.1 == spec.base)
     let run := fun act => runRendered s spec.variant used r.key act root (view := v)
+      (prog := if custom then none else Driven.viewAct (m := Prog) s.width none g disp extra v)
     if Views.indexViews.contains spec.base then
       -- A view that indexes the document (`Views/Index.lean`). Its rows are
       -- what the formulas link to, so the formulas in them do not link.
@@ -390,9 +402,11 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
       let spec := { spec with opts := spec.opts ++ extra }
       let base := spec.base
       let variant := spec.variant
-      let run (act : Render.Ctx MetaM → MetaM String) := runRendered s variant used r.key act (view := other)
+      let prog := Driven.viewAct (m := Prog) s.width (some c) none none extra other
+      let run (act : Render.Ctx MetaM → MetaM String) :=
+        runRendered s variant used r.key act (view := other) (prog := prog)
       if let some (_, fn) := (projectViews (← getEnv)).find? (·.1 == base) then
-        let (res, ps) ← run (runCustomView fn r.key (some c) spec.opts).run
+        let (res, ps) ← runRendered s variant used r.key (runCustomView fn r.key (some c) spec.opts).run (view := other)
         validation := validation.push (other, ps)
         match res with
         | .ok v => views := views.push (other, v)

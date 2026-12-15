@@ -5,43 +5,44 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Model.Clean
 
 /-!
-# A view with no problem, the record's validator accepts
+# A clean view, the record's validator accepts, over programs
 
-A part is *checked* when its printing under validation succeeds, with what
-was read, and logs no problem (`Checked`): then the record's validator
-accepts its text (`accepts_of_checked`, from `Model.Clean`). Each view
-prints its parts on their own
-(`printPart`, isolated), so a view that answers with no problem logged has
-every part it printed checked: `math_accepts`, `prose_accepts` and
-`rules_accepts` are the splicer's `AcceptsView` for the three kinds of view
-run. The prose and rules views also report a sentence or rule that is
-not plain, so a clean one is plain.
+Over the views' computations as syntax (docs/verified-extraction.md,
+phase H): each view, clean, has every part
+the model says checked, of the programs run by the interpreter. The
+laws over the pure host are in `Model.Host`.
 -/
 
 namespace Imprimatur.Model
 
-open Lean Render Views Replay
+open Lean Render Views Replay Prog
 
-/-! ## Constant properties, through the layouts' maps -/
+theorem passes_run_ite {α : Type} (env : Env) (c : Ctx Prog) (p : Prop) {_ : Decidable p}
+    {x y : RenderIn Prog α} {P : α → Prop} (hx : p → Passes env (Prog.run (x.run c)) P)
+    (hy : ¬ p → Passes env (Prog.run (y.run c)) P) : Passes env (Prog.run ((if p then x else y).run c)) P := by
+  split
+  · exact hx ‹_›
+  · exact hy ‹_›
 
-theorem satisfies_and {α : Type} {env : Env} {x : ReplayM α} {P Q : α → Prop} (hp : Satisfies env x P)
-    (hq : Satisfies env x Q) : Satisfies env x fun b => P b ∧ Q b :=
-  fun s b s' h => ⟨hp s b s' h, hq s b s' h⟩
+/-- A `for` over a list, run. -/
+theorem prun_forIn_list {α β : Type} (f : α → β → Prog (ForInStep β)) :
+    ∀ (l : List α) (init : β), Prog.run (forIn l init f) = forIn l init fun a b => (Prog.run (f a b) : ReplayM _)
+  | [], init => rfl
+  | a :: l, init => by
+    simp only [List.forIn_cons, Prog.run_bind]
+    congr
+    funext step
+    cases step with
+    | done b => rfl
+    | yield b => exact prun_forIn_list f l b
 
-theorem passes_and_satisfies {α : Type} {env : Env} {x : ReplayM α} {P Q : α → Prop} (hp : Passes env x P)
-    (hs : Satisfies env x Q) : Passes env x fun b => P b ∧ Q b :=
-  fun s r s' h he => ⟨(hp s r s' h he).1, fun b hb => ⟨(hp s r s' h he).2 b hb, hs s b s' (hb ▸ h)⟩⟩
 
-theorem passes_map_const {α β : Type} (env : Env) {x : ReplayM α} {A : Prop} (f : α → β)
-    (hx : Passes env x fun _ => A) : Passes env (f <$> x) fun _ => A :=
-  passes_map env f hx fun _ h => h
-
-theorem passes_mapM' {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop) :
-    ∀ (l : List α), (∀ a ∈ l, Passes env ((f a).run c) fun _ => P a) →
-      Passes env ((l.mapM' f).run c) fun _ => ∀ a ∈ l, P a
+theorem passes_mapM' {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop) :
+    ∀ (l : List α), (∀ a ∈ l, Passes env (Prog.run ((f a).run c)) fun _ => P a) →
+      Passes env (Prog.run ((l.mapM' f).run c)) fun _ => ∀ a ∈ l, P a
   | [], _ => passes_pure env fun _ h => nomatch h
   | a :: l, h => by
-    simp only [List.mapM', ReaderT.run_bind, ReaderT.run_pure]
+    simp only [List.mapM', ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
     refine passes_bind env (h a (List.mem_cons_self ..)) fun b => ?_
     refine passes_bind env (passes_mapM' env c f P l fun a ha => h a (List.mem_cons_of_mem _ ha)) fun bs => ?_
     exact passes_pure env fun hl ha x hx => by
@@ -49,30 +50,32 @@ theorem passes_mapM' {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → Re
       · exact ha
       · exact hl x hx
 
-theorem passes_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (l : List α) (h : ∀ a ∈ l, Passes env ((f a).run c) fun _ => P a) :
-    Passes env ((l.mapM f).run c) fun _ => ∀ a ∈ l, P a := by
+theorem passes_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (l : List α) (h : ∀ a ∈ l, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    Passes env (Prog.run ((l.mapM f).run c)) fun _ => ∀ a ∈ l, P a := by
   rw [← List.mapM'_eq_mapM]
   exact passes_mapM' env c f P l h
 
-theorem passes_optionMapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (o : Option α) (h : ∀ a ∈ o, Passes env ((f a).run c) fun _ => P a) :
-    Passes env ((o.mapM f).run c) fun _ => ∀ a ∈ o, P a := by
+theorem passes_optionMapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (o : Option α) (h : ∀ a ∈ o, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    Passes env (Prog.run ((o.mapM f).run c)) fun _ => ∀ a ∈ o, P a := by
   cases o with
   | none => exact passes_pure env fun a h => by simp at h
   | some a =>
+    show Passes env (Prog.run ((f a).run c >>= fun b => pure (some b))) _
+    rw [Prog.run_bind]
     refine passes_bind env (h a rfl) fun b => ?_
     exact passes_pure env fun ha x hx => by
       have hx' : some a = some x := hx
       cases hx'
       exact ha
 
-theorem passes_Math_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (u : Layout.Math α) (h : ∀ a ∈ u.parts, Passes env ((f a).run c) fun _ => P a) :
-    Passes env ((u.mapM f).run c) fun _ => ∀ a ∈ u.parts, P a := by
+theorem passes_Math_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (u : Layout.Math α) (h : ∀ a ∈ u.parts, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    Passes env (Prog.run ((u.mapM f).run c)) fun _ => ∀ a ∈ u.parts, P a := by
   cases u with
   | implication hs x =>
-    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, ReaderT.run_pure] at h ⊢
+    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure] at h ⊢
     refine passes_bind env (passes_mapM env c f P hs fun a ha => h a (by simp [ha])) fun _ => ?_
     refine passes_bind env (h x (by simp)) fun _ => ?_
     exact passes_pure env fun hx hhs a ha => by
@@ -80,7 +83,7 @@ theorem passes_Math_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
       · exact hhs a ha
       · rw [List.mem_singleton] at ha; subst ha; exact hx
   | definition n as b =>
-    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, ReaderT.run_pure] at h ⊢
+    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure] at h ⊢
     refine passes_bind env (passes_mapM env c f P as fun a ha => h a (by simp [ha])) fun _ => ?_
     refine passes_bind env (h b (by simp)) fun _ => ?_
     exact passes_pure env fun hb has a ha => by
@@ -88,13 +91,13 @@ theorem passes_Math_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
       · exact has a ha
       · rw [List.mem_singleton] at ha; subst ha; exact hb
   | typed n t =>
-    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_map] at h ⊢
+    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_map, Prog.run_map] at h ⊢
     exact passes_map env _ (h t (by simp)) fun _ ht a ha => by rw [List.mem_singleton] at ha; subst ha; exact ht
   | formula x =>
-    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_map] at h ⊢
+    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_map, Prog.run_map] at h ⊢
     exact passes_map env _ (h x (by simp)) fun _ hx a ha => by rw [List.mem_singleton] at ha; subst ha; exact hx
   | rule ps x =>
-    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, ReaderT.run_pure] at h ⊢
+    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure] at h ⊢
     refine passes_bind env (passes_mapM env c f P ps fun a ha => h a (by simp [ha])) fun _ => ?_
     refine passes_bind env (h x (by simp)) fun _ => ?_
     exact passes_pure env fun hx hps a ha => by
@@ -102,10 +105,10 @@ theorem passes_Math_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
       · exact hps a ha
       · rw [List.mem_singleton] at ha; subst ha; exact hx
   | equations rows =>
-    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, ReaderT.run_pure] at h ⊢
+    simp only [Layout.Math.mapM, Layout.Math.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure] at h ⊢
     refine passes_bind env (passes_mapM env c _ (fun p : α × Option α => P p.1 ∧ ∀ a ∈ p.2, P a) rows
       fun (l, r) hlr => ?_) fun _ => ?_
-    · simp only [ReaderT.run_bind, ReaderT.run_pure]
+    · simp only [ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
       refine passes_bind env (h l (by simp only [List.mem_flatMap]; exact ⟨(l, r), hlr, by simp⟩)) fun _ => ?_
       refine passes_bind env (passes_optionMapM env c f P r fun a ha => h a (by
         simp only [List.mem_flatMap]; exact ⟨(l, r), hlr, by cases r <;> simp_all⟩)) fun _ => ?_
@@ -118,20 +121,20 @@ theorem passes_Math_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
         · exact this.1
         · exact this.2 a (by cases r <;> simp_all)
 
-theorem passes_VarKind_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (hf : ∀ a, Passes env ((f a).run c) fun _ => P a) (u : Layout.VarKind α) :
-    Passes env ((u.mapM f).run c) fun _ => ∀ a ∈ Layout.kindParts u, P a := by
+theorem passes_VarKind_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a) (u : Layout.VarKind α) :
+    Passes env (Prog.run ((u.mapM f).run c)) fun _ => ∀ a ∈ Layout.kindParts u, P a := by
   cases u with
   | ofType ty =>
-    simp only [Layout.VarKind.mapM, Layout.kindParts, ReaderT.run_map]
+    simp only [Layout.VarKind.mapM, Layout.kindParts, ReaderT.run_map, Prog.run_map]
     exact passes_map env _ (hf ty) fun _ h a ha => by rw [List.mem_singleton] at ha; subst ha; exact h
   | type => exact passes_pure env fun _ h => nomatch h
   | prop => exact passes_pure env fun _ h => nomatch h
 
-theorem passes_VarGroup_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (hf : ∀ a, Passes env ((f a).run c) fun _ => P a) (u : Layout.VarGroup α) :
-    Passes env ((u.mapM f).run c) fun _ => ∀ a ∈ Layout.groupParts u, P a := by
-  simp only [Layout.VarGroup.mapM, Layout.groupParts, ReaderT.run_bind, ReaderT.run_pure]
+theorem passes_VarGroup_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a) (u : Layout.VarGroup α) :
+    Passes env (Prog.run ((u.mapM f).run c)) fun _ => ∀ a ∈ Layout.groupParts u, P a := by
+  simp only [Layout.VarGroup.mapM, Layout.groupParts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
   refine passes_bind env (passes_mapM env c f P u.names fun a _ => hf a) fun _ => ?_
   refine passes_bind env (passes_VarKind_mapM env c f P hf u.kind) fun _ => ?_
   exact passes_pure env fun hk hn a ha => by
@@ -139,23 +142,23 @@ theorem passes_VarGroup_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : �
     · exact hn a ha
     · exact hk a ha
 
-theorem passes_Hyp_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (hf : ∀ a, Passes env ((f a).run c) fun _ => P a) (u : Layout.Hyp α) :
-    Passes env ((u.mapM f).run c) fun _ => P u.formula := by
-  simp only [Layout.Hyp.mapM, ReaderT.run_bind, ReaderT.run_pure]
+theorem passes_Hyp_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a) (u : Layout.Hyp α) :
+    Passes env (Prog.run ((u.mapM f).run c)) fun _ => P u.formula := by
+  simp only [Layout.Hyp.mapM, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
   exact passes_bind env (hf u.formula) fun _ => passes_pure env fun h => h
 
-theorem passes_Concl_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (hf : ∀ a, Passes env ((f a).run c) fun _ => P a) :
-    ∀ (u : Layout.Concl α), Passes env ((u.mapM f).run c) fun _ => ∀ a ∈ Layout.Concl.parts u, P a
+theorem passes_Concl_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    ∀ (u : Layout.Concl α), Passes env (Prog.run ((u.mapM f).run c)) fun _ => ∀ a ∈ Layout.Concl.parts u, P a
   | .formula x => by
-    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_map]
+    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_map, Prog.run_map]
     exact passes_map env _ (hf x) fun _ h a ha => by rw [List.mem_singleton] at ha; subst ha; exact h
   | .conjuncts xs l => by
-    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_bind, ReaderT.run_pure]
+    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
     exact passes_bind env (passes_mapM env c f P xs fun a _ => hf a) fun _ => passes_pure env fun h => h
   | .iff lhs rhs => by
-    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_bind, ReaderT.run_pure]
+    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
     refine passes_bind env (hf lhs) fun _ => ?_
     refine passes_bind env (hf rhs) fun _ => ?_
     exact passes_pure env fun hr hl a ha => by
@@ -164,7 +167,7 @@ theorem passes_Concl_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
       · exact hl
       · exact hr
   | .exists_ w body => by
-    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_bind, ReaderT.run_pure]
+    simp only [Layout.Concl.mapM, Layout.Concl.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
     refine passes_bind env (hf w) fun _ => ?_
     refine passes_bind env (passes_Concl_mapM env c f P hf body) fun _ => ?_
     exact passes_pure env fun hb hw a ha => by
@@ -172,10 +175,10 @@ theorem passes_Concl_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
       · exact hw
       · exact hb a ha
 
-theorem passes_Statement_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (hf : ∀ a, Passes env ((f a).run c) fun _ => P a) (u : Layout.Statement α) :
-    Passes env ((u.mapM f).run c) fun _ => ∀ a ∈ Layout.Prose.parts (.statement u : Layout.Prose α (Layout.Math α)), P a := by
-  simp only [Layout.Statement.mapM, Layout.Prose.parts, ReaderT.run_bind, ReaderT.run_pure]
+theorem passes_Statement_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a) (u : Layout.Statement α) :
+    Passes env (Prog.run ((u.mapM f).run c)) fun _ => ∀ a ∈ Layout.Prose.parts (.statement u : Layout.Prose α (Layout.Math α)), P a := by
+  simp only [Layout.Statement.mapM, Layout.Prose.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
   refine passes_bind env (passes_mapM env c _ (fun g => ∀ a ∈ Layout.groupParts g, P a) u.vars
     fun g _ => passes_VarGroup_mapM env c f P hf g) fun _ => ?_
   refine passes_bind env (passes_mapM env c _ (fun hy : Layout.Hyp α => P hy.formula) u.hyps
@@ -191,21 +194,21 @@ theorem passes_Statement_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : 
         exact hh hy hhy
     · exact hc a ha
 
-theorem passes_Prose_mapM {α β δ : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β)
-    (g : Layout.Math α → RenderIn ReplayM δ) (P : α → Prop) (hf : ∀ a, Passes env ((f a).run c) fun _ => P a)
-    (hg : ∀ d, Passes env ((g d).run c) fun _ => ∀ a ∈ d.parts, P a) :
-    ∀ (u : Layout.Prose α (Layout.Math α)), Passes env ((u.mapM f g).run c) fun _ => ∀ a ∈ Layout.Prose.parts u, P a
+theorem passes_Prose_mapM {α β δ : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β)
+    (g : Layout.Math α → RenderIn Prog δ) (P : α → Prop) (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a)
+    (hg : ∀ d, Passes env (Prog.run ((g d).run c)) fun _ => ∀ a ∈ d.parts, P a) :
+    ∀ (u : Layout.Prose α (Layout.Math α)), Passes env (Prog.run ((u.mapM f g).run c)) fun _ => ∀ a ∈ Layout.Prose.parts u, P a
   | .define d => by
-    simp only [Layout.Prose.mapM, Layout.Prose.parts, ReaderT.run_map]
+    simp only [Layout.Prose.mapM, Layout.Prose.parts, ReaderT.run_map, Prog.run_map]
     exact passes_map_const env _ (hg d)
   | .statement st => by
-    simp only [Layout.Prose.mapM, ReaderT.run_map]
+    simp only [Layout.Prose.mapM, ReaderT.run_map, Prog.run_map]
     exact passes_map_const env _ (passes_Statement_mapM env c f P hf st)
 
-theorem passes_Rule_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (hf : ∀ a, Passes env ((f a).run c) fun _ => P a) (ru : Layout.Rule α) :
-    Passes env ((ru.mapM f).run c) fun _ => ∀ a ∈ Layout.Rule.parts ru, P a := by
-  simp only [Layout.Rule.mapM, Layout.Rule.parts, ReaderT.run_bind, ReaderT.run_pure]
+theorem passes_Rule_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a) (ru : Layout.Rule α) :
+    Passes env (Prog.run ((ru.mapM f).run c)) fun _ => ∀ a ∈ Layout.Rule.parts ru, P a := by
+  simp only [Layout.Rule.mapM, Layout.Rule.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
   refine passes_bind env (passes_mapM env c f P ru.premises fun a _ => hf a) fun _ => ?_
   refine passes_bind env (hf ru.concl) fun _ => ?_
   exact passes_pure env fun hc hp a ha => by
@@ -213,32 +216,13 @@ theorem passes_Rule_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α �
     · exact hc
     · exact hp a ha
 
-theorem passes_Item_mapM {α β : Type} (env : Env) (c : Ctx ReplayM) (f : α → RenderIn ReplayM β) (P : α → Prop)
-    (hf : ∀ a, Passes env ((f a).run c) fun _ => P a) :
-    ∀ (it : Layout.Item α), Passes env ((it.mapM f).run c) fun _ => ∀ ru, it = .rule ru → ∀ a ∈ Layout.Rule.parts ru, P a
+theorem passes_Item_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (hf : ∀ a, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    ∀ (it : Layout.Item α), Passes env (Prog.run ((it.mapM f).run c)) fun _ => ∀ ru, it = .rule ru → ∀ a ∈ Layout.Rule.parts ru, P a
   | .rule ru => by
-    simp only [Layout.Item.mapM, ReaderT.run_map]
+    simp only [Layout.Item.mapM, ReaderT.run_map, Prog.run_map]
     exact passes_map env _ (passes_Rule_mapM env c f P hf ru) fun _ h ru' hru => by cases hru; exact h
   | .missing n => passes_pure env fun ru h => nomatch h
-
-/-- A `for` over a list whose body yields, each step saying `P` of its element. -/
-theorem passes_forIn {α : Type} (env : Env) (f : α → Unit → ReplayM (ForInStep Unit)) (P : α → Prop)
-    (hf : ∀ a, Passes env (f a ()) fun step => step = .yield () ∧ P a) :
-    ∀ (l : List α), Passes env (forIn l () f) fun _ => ∀ a ∈ l, P a
-  | [] => by
-    rw [List.forIn_nil]
-    exact passes_pure env fun _ h => nomatch h
-  | a :: l => by
-    rw [List.forIn_cons]
-    refine passes_bind env (hf a) fun step => ?_
-    cases step with
-    | done b => exact passes_pure env fun ⟨h, _⟩ => nomatch h
-    | yield b =>
-      cases b
-      exact (passes_forIn env f P hf l).mono fun _ hl ⟨_, ha⟩ x hx => by
-        rcases List.mem_cons.mp hx with rfl | hx
-        · exact ha
-        · exact hl x hx
 
 /-! ## A part checked -/
 
@@ -248,7 +232,7 @@ def Checked (R : Record) (q : Part) : Prop :=
   (∃ d r, eval R (printRead q) = .ok (d, some r)) ∧ (logs R (printRead q)).problems.isEmpty = true
 
 /-- A part checked, the record's validator accepts. -/
-theorem accepts_of_checked (R : Record) (q : Part) (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none)
+theorem accepts_of_checked (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none)
     (hc : Checked R q) :
     (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q := by
   obtain ⟨⟨d, r, h⟩, hl⟩ := hc
@@ -256,23 +240,25 @@ theorem accepts_of_checked (R : Record) (q : Part) (hp : R.ctx.problems = some p
 
 /-- `renderTop`, under the host's problems cell with no atoms yet, answers
 with what was read. -/
-theorem satisfies_renderTop_some (env : Env) (c : Ctx ReplayM) (e : Expr) (hp : c.problems = some problemsCell)
-    (ha : c.atoms = none) : Satisfies env ((renderTop e).run c) fun p => p.2.isSome = true := by
+theorem satisfies_renderTop_some (env : Env) (c : Ctx Prog) (e : Expr) (hp : c.problems = some Prog.problemsCell)
+    (ha : c.atoms = none) : Satisfies env (Prog.run ((renderTop e).run c)) fun p => p.2.isSome = true := by
   unfold renderTop
-  simp only [ReaderT.run_bind, run_read, pure_bind, hp, ha]
+  simp only [ReaderT.run_bind, Prog.run_bind, run_read, pure_bind, hp, ha]
   exact satisfies_bind env (satisfies_true env _) fun ⟨d, r⟩ _ => satisfies_pure env rfl
 
-theorem withBinder_inv' {α : Type} (env : Env) (c₀ c : Ctx ReplayM) (hp : c.problems = c₀.problems)
-    (ha : c.atoms = c₀.atoms) (n : Name) (bi : BinderInfo) (t : Expr) {k : Expr → RenderIn ReplayM α} {P : α → Prop}
-    (hk : ∀ x c', c'.problems = c₀.problems → c'.atoms = c₀.atoms → Satisfies env ((k x).run c') P) :
-    Satisfies env ((withBinder n bi t k).run c) P := by
-  show Satisfies env (Replay.withLocal n bi t fun x => (k x).run { c with scope := c.scope.push (x.fvarId!, n, t) }) P
+theorem withBinder_inv' {α : Type} (env : Env) (c₀ c : Ctx Prog) (hp : c.problems = c₀.problems)
+    (ha : c.atoms = c₀.atoms) (n : Name) (bi : BinderInfo) (t : Expr) {k : Expr → RenderIn Prog α} {P : α → Prop}
+    (hk : ∀ x c', c'.problems = c₀.problems → c'.atoms = c₀.atoms → Satisfies env (Prog.run ((k x).run c')) P) :
+    Satisfies env (Prog.run ((withBinder n bi t k).run c)) P := by
+  show Satisfies env (Prog.run (Host.withLocal n bi t fun x =>
+    (k x).run { c with scope := c.scope.push (x.fvarId!, n, t) })) P
+  rw [Prog.run_withLocal]
   exact satisfies_withLocal env n bi t fun x => hk x _ hp ha
 
-theorem withPart_go_inv' {α : Type} (env : Env) (c₀ : Ctx ReplayM) (p : Part) {k : Expr → RenderIn ReplayM α}
-    {P : α → Prop} (hk : ∀ x c', c'.problems = c₀.problems → c'.atoms = c₀.atoms → Satisfies env ((k x).run c') P) :
-    ∀ (n : Nat) (i : Nat) (xs : Array Expr) (c : Ctx ReplayM), c.problems = c₀.problems → c.atoms = c₀.atoms →
-      p.scope.size - i ≤ n → Satisfies env ((withPart.go p k i xs).run c) P := by
+theorem withPart_go_inv' {α : Type} (env : Env) (c₀ : Ctx Prog) (p : Part) {k : Expr → RenderIn Prog α}
+    {P : α → Prop} (hk : ∀ x c', c'.problems = c₀.problems → c'.atoms = c₀.atoms → Satisfies env (Prog.run ((k x).run c')) P) :
+    ∀ (n : Nat) (i : Nat) (xs : Array Expr) (c : Ctx Prog), c.problems = c₀.problems → c.atoms = c₀.atoms →
+      p.scope.size - i ≤ n → Satisfies env (Prog.run ((withPart.go p k i xs).run c)) P := by
   intro n
   induction n with
   | zero =>
@@ -289,50 +275,25 @@ theorem withPart_go_inv' {α : Type} (env : Env) (c₀ : Ctx ReplayM) (p : Part)
     · simp only [run_withReader]
       exact hk _ _ hp ha
 
-theorem withPart_inv' {α : Type} (env : Env) (c : Ctx ReplayM) (p : Part) {k : Expr → RenderIn ReplayM α}
-    {P : α → Prop} (hk : ∀ x c', c'.problems = c.problems → c'.atoms = c.atoms → Satisfies env ((k x).run c') P) :
-    Satisfies env ((withPart p k).run c) P :=
+theorem withPart_inv' {α : Type} (env : Env) (c : Ctx Prog) (p : Part) {k : Expr → RenderIn Prog α}
+    {P : α → Prop} (hk : ∀ x c', c'.problems = c.problems → c'.atoms = c.atoms → Satisfies env (Prog.run ((k x).run c')) P) :
+    Satisfies env (Prog.run ((withPart p k).run c)) P :=
   withPart_go_inv' env c p hk _ 0 #[] c rfl rfl (Nat.le_refl _)
-
-/-- An isolated computation, clean, logged no problem from the record's own world. -/
-theorem passes_isolated_clean {α : Type} (env : Env) (x : ReplayM α) :
-    Passes env (Replay.isolated x) fun _ =>
-      (Replay.run env (initial env) (Replay.isolated x)).2.logs.problems.isEmpty = true := by
-  intro s r s' h he
-  rw [run_isolated] at h
-  cases h
-  simp only [Logs.append] at he
-  rw [Array.isEmpty_iff_size_eq_zero, Array.size_append] at he
-  have h0 : (initial env).logs.problems.size = 0 := rfl
-  refine ⟨by rw [Array.isEmpty_iff_size_eq_zero]; omega, fun _ _ => ?_⟩
-  rw [run_isolated]
-  simp only [Logs.append]
-  rw [Array.isEmpty_iff_size_eq_zero, Array.size_append]
-  omega
-
-/-- An isolated computation answers what it answers from the record's own world. -/
-theorem satisfies_isolated_eval {α : Type} (env : Env) (x : ReplayM α) :
-    Satisfies env (Replay.isolated x) fun b => (Replay.run env (initial env) (Replay.isolated x)).1 = .ok b := by
-  intro s b s' h
-  rw [run_isolated] at h ⊢
-  have h1 := congrArg Prod.fst h
-  simp only at h1
-  exact h1
 
 /-- A part printed, under the host's problems cell with no atoms yet,
 passes as checked. -/
-theorem passes_printPart (R : Record) (q : Part) (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) :
-    Passes R.env ((printPart q).run R.ctx) fun _ => Checked R q := by
+theorem passes_printPart (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+    Passes R.env (Prog.run ((printPart q).run R.ctx)) fun _ => Checked R q := by
   unfold printPart
-  simp only [ReaderT.run_map]
+  simp only [ReaderT.run_map, Prog.run_map]
   refine passes_map_const R.env _ ?_
-  have h3 : Satisfies R.env ((printRead q).run R.ctx) fun p => p.2.isSome = true := by
+  have h3 : Satisfies R.env (Prog.run ((printRead q).run R.ctx)) fun p => p.2.isSome = true := by
     unfold printRead
     rw [run_renderIn_isolated]
     exact satisfies_isolated R.env (withPart_inv' R.env R.ctx q fun x c' hp' ha' =>
       satisfies_renderTop_some R.env c' x (hp'.trans hp) (ha'.trans ha))
-  have h1 := passes_isolated_clean R.env ((withPart q renderTop).run R.ctx)
-  have h2 := satisfies_isolated_eval R.env ((withPart q renderTop).run R.ctx)
+  have h1 := passes_isolated_clean R.env (Prog.run ((withPart q renderTop).run R.ctx))
+  have h2 := satisfies_isolated_eval R.env (Prog.run ((withPart q renderTop).run R.ctx))
   rw [← run_renderIn_isolated] at h1 h2
   refine (passes_and_satisfies h1 (satisfies_and h2 h3)).mono fun ⟨d, r?⟩ ⟨hc, he, hs⟩ => ⟨?_, hc⟩
   cases r? with
@@ -340,10 +301,10 @@ theorem passes_printPart (R : Record) (q : Part) (hp : R.ctx.problems = some pro
   | some r => exact ⟨d, r, he⟩
 
 /-- A part printed on one line passes as checked. -/
-theorem passes_printText (R : Record) (q : Part) (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) :
-    Passes R.env ((printText q).run R.ctx) fun _ => Checked R q := by
+theorem passes_printText (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+    Passes R.env (Prog.run ((printText q).run R.ctx)) fun _ => Checked R q := by
   unfold printText
-  simp only [ReaderT.run_bind]
+  simp only [ReaderT.run_bind, Prog.run_bind]
   exact passes_bind R.env (passes_printPart R q hp ha) fun _ => passes_pure R.env fun h => h
 
 /-! ## The math view -/
@@ -351,8 +312,8 @@ theorem passes_printText (R : Record) (q : Part) (hp : R.ctx.problems = some pro
 /-- What the `math` view says passes as what the record says. -/
 theorem passes_mathPartsWith (R : Record) (c : ConstantInfo) (opts : Array (String × String)) {u : Layout.Math Part}
     (hu : eval R (mathPartsWith c opts) = .ok u) :
-    Passes R.env ((mathPartsWith c opts).run R.ctx) fun u' => u' = u := by
-  have hk : Keeps R.env ((mathPartsWith c opts).run R.ctx) := by
+    Passes R.env (Prog.run ((mathPartsWith c opts).run R.ctx)) fun u' => u' = u := by
+  have hk : Keeps R.env (Prog.run ((mathPartsWith c opts).run R.ctx)) := by
     unfold mathPartsWith
     rw [run_renderIn_isolated]
     exact keeps_isolated _ _
@@ -361,33 +322,35 @@ theorem passes_mathPartsWith (R : Record) (c : ConstantInfo) (opts : Array (Stri
   rw [h, hu]
   rfl
 
-theorem keeps_noteShown (env : Env) (c : Ctx ReplayM) (n : Name) : Keeps env ((noteShown n).run c) := by
-  unfold noteShown
-  keeps
+theorem keeps_noteShown (env : Env) (c : Ctx Prog) (n : Name) : Keeps env (Prog.run ((noteShown n).run c)) :=
+  keeps_run env _
 
 /-- The `math` view, clean, in the view's context, has every part the
 record says checked. -/
-theorem passes_mathViewWith (R : Record) (E : Meta) (c : ConstantInfo) (width : Nat) (v : View)
-    {u : Layout.Math Part} (hu : (Development.ofEnv E R width).math v (.decl c) = some u) :
-    Passes R.env ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) fun _ =>
+theorem passes_mathViewWith (R : Record) (E : Meta) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat) (v : View)
+    (hv : (parseViewSpec v).base = "math") {u : Layout.Math Part} (hu : (Development.ofEnv E R width).math v (.decl c extra) = some u) :
+    Passes R.env (Prog.run ((mathViewWith c width (specOf v extra).opts).run (R.view v).ctx)) fun _ =>
       ∀ q ∈ u.parts, Checked (R.view v) q := by
-  have hu' : (eval (R.view v) (mathOf v c)).toOption = some u := hu
-  have hu'' : eval (R.view v) (mathPartsWith c (parseViewSpec v).opts) = .ok u := Except.toOption_eq_some hu'
+  have hu' : (eval (R.view v) (mathOf v c extra)).toOption = some u := hu
+  have hu'' : eval (R.view v) (mathPartsWith c (specOf v extra).opts) = .ok u := Except.toOption_eq_some hu'
   unfold mathViewWith
+  simp only [specOf_names]
   have body : Passes R.env
-      ((do return Layout.mathLayout (← (← mathPartsWith c (parseViewSpec v).opts).mapM printPart) width :
-          RenderIn ReplayM String).run (R.view v).ctx)
+      (Prog.run ((do return Layout.mathLayout (← (← mathPartsWith c (specOf v extra).opts).mapM printPart) width :
+          RenderIn Prog String).run (R.view v).ctx))
       fun _ => ∀ q ∈ u.parts, Checked (R.view v) q := by
-    show Passes R.env ((mathPartsWith c (parseViewSpec v).opts).run (R.view v).ctx >>= fun u' =>
-      (u'.mapM printPart).run (R.view v).ctx >>= fun d => pure (Layout.mathLayout d width)) _
+    show Passes R.env (Prog.run ((mathPartsWith c (specOf v extra).opts).run (R.view v).ctx >>= fun u' =>
+      (u'.mapM printPart).run (R.view v).ctx >>= fun d => pure (Layout.mathLayout d width))) _
+    simp only [Prog.run_bind, Prog.run_pure]
     refine passes_bind R.env (passes_mathPartsWith (R.view v) c _ hu'') fun u' => ?_
     refine passes_bind R.env (passes_Math_mapM R.env (R.view v).ctx _ (Checked (R.view v)) u'
-      fun q _ => passes_printPart (R.view v) q rfl rfl) fun d => ?_
+      fun q _ => passes_printPart (R.view v) q (view_problems R v) (view_atoms R v)) fun d => ?_
     exact passes_pure R.env fun hq hu' => hu' ▸ hq
   split
-  · simp only [ReaderT.run_bind, run_withReader, viewCtx_full]
+  · simp only [ReaderT.run_bind, run_withReader, viewCtx_full R hv]
+    rw [Prog.run_bind]
     exact passes_bind_keeps R.env (keeps_noteShown R.env (R.view v).ctx c.name) fun _ => body
-  · simp only [run_withReader, viewCtx_full]
+  · simp only [run_withReader, viewCtx_full R hv]
     exact body
 
 /-- **A clean `math` view, the record's validator accepts.** When the
@@ -396,15 +359,15 @@ view's context, with no problem logged, every part the model's development
 says the view shows is accepted by the record's validator at the view as
 the text the model's notation at the view prints. This
 is the splicer's `AcceptsView` for a math view, for the view run. -/
-theorem math_accepts (R : Record) (E : Meta) {c : ConstantInfo} {width : Nat} {v : View}
-    {s : State} {t : String} {s' : State}
-    (ht : Replay.run R.env s ((mathViewWith c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s'))
+theorem math_accepts (R : Record) (E : Meta) {c : ConstantInfo} {extra : Array (String × String)} {width : Nat} {v : View}
+    (hv : (parseViewSpec v).base = "math") {s : State} {t : String} {s' : State}
+    (ht : Replay.run R.env s (Prog.run ((mathViewWith c width (specOf v extra).opts).run (R.view v).ctx)) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ u, (Development.ofEnv E R width).math v (.decl c) = some u →
+    ∀ u, (Development.ofEnv E R width).math v (.decl c extra) = some u →
       ∀ q ∈ u.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro u hu q hq
-  have h := (passes_mathViewWith R E c width v hu s _ s' ht hc).2 t rfl q hq
-  exact accepts_of_checked (R.view v) q rfl rfl h
+  have h := (passes_mathViewWith R E c extra width v hv hu s _ s' ht hc).2 t rfl q hq
+  exact accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) h
 
 /-! ## The prose view -/
 
@@ -412,17 +375,17 @@ theorem math_accepts (R : Record) (E : Meta) {c : ConstantInfo} {width : Nat} {v
 what the record says, with every part checked. -/
 theorem passes_gatherProse (R : Record) (V : SpliceModel.Validator Part) (c : ConstantInfo) (listed unfold : Bool)
     {u : Layout.Prose Part (Layout.Math Part)} (hu : eval R (proseParts c listed unfold) = .ok u)
-    (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) :
-    Passes R.env ((gatherProse c listed unfold).run R.ctx) fun pr =>
+    (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+    Passes R.env (Prog.run ((gatherProse c listed unfold).run R.ctx)) fun pr =>
       pr = (Notation.ofRecord R V).prose u ∧ ∀ q ∈ Layout.Prose.parts u, Checked R q := by
-  have hs : Satisfies R.env ((gatherProse c listed unfold).run R.ctx) fun pr => pr = (Notation.ofRecord R V).prose u := by
+  have hs : Satisfies R.env (Prog.run ((gatherProse c listed unfold).run R.ctx)) fun pr => pr = (Notation.ofRecord R V).prose u := by
     refine (satisfies_of_returns R.env (gatherProse_returns R V c listed unfold)).mono fun pr h => ?_
     rw [h, hu]
     rfl
   refine (passes_and_satisfies ?_ hs).mono fun pr ⟨h1, h2⟩ => ⟨h2, h1⟩
   unfold gatherProse
-  simp only [ReaderT.run_bind]
-  have hk : Keeps R.env ((proseParts c listed unfold).run R.ctx) := by
+  simp only [ReaderT.run_bind, Prog.run_bind]
+  have hk : Keeps R.env (Prog.run ((proseParts c listed unfold).run R.ctx)) := by
     unfold proseParts
     rw [run_renderIn_isolated]
     exact keeps_isolated _ _
@@ -430,7 +393,7 @@ theorem passes_gatherProse (R : Record) (V : SpliceModel.Validator Part) (c : Co
     fun u' => ?_
   refine (passes_Prose_mapM R.env R.ctx _ _ (Checked R) (fun q => passes_printText R q hp ha) (fun d => ?_) u').mono
     fun _ hq hu' => ?_
-  · simp only [ReaderT.run_bind]
+  · simp only [ReaderT.run_bind, Prog.run_bind]
     exact passes_bind R.env (passes_Math_mapM R.env R.ctx _ (Checked R) d fun q _ => passes_printPart R q hp ha)
       fun _ => passes_pure R.env fun h => h
   · rw [hu', hu] at hq
@@ -438,20 +401,20 @@ theorem passes_gatherProse (R : Record) (V : SpliceModel.Validator Part) (c : Co
 
 /-- The `prose` view, clean, has a plain sentence and every part the record
 says checked. -/
-theorem passes_proseView (R : Record) (V : SpliceModel.Validator Part) (c : ConstantInfo) (width : Nat)
-    (v : View) (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none)
-    {u : Layout.Prose Part (Layout.Math Part)} (hu : (eval R (proseOf v c)).toOption = some u) :
-    Passes R.env ((proseView c width (parseViewSpec v).opts).run R.ctx) fun _ =>
+theorem passes_proseView (R : Record) (V : SpliceModel.Validator Part) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat)
+    (v : View) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none)
+    {u : Layout.Prose Part (Layout.Math Part)} (hu : (eval R (proseOf v c extra)).toOption = some u) :
+    Passes R.env (Prog.run ((proseView c width (specOf v extra).opts).run R.ctx)) fun _ =>
       ((Notation.ofRecord R V).prose u).Plain ∧ ∀ q ∈ Layout.Prose.parts u, Checked R q := by
-  have hu'' : eval R (proseOf v c) = .ok u := Except.toOption_eq_some hu
+  have hu'' : eval R (proseOf v c extra) = .ok u := Except.toOption_eq_some hu
   unfold proseOf at hu''
   unfold proseView
-  simp only [ReaderT.run_bind, run_read, pure_bind, hp]
+  simp only [ReaderT.run_bind, Prog.run_bind, run_read, pure_bind, hp]
   refine passes_bind R.env (passes_gatherProse R V c _ _ hu'' hp ha) fun pr => ?_
   refine passes_run_ite R.env R.ctx _ (fun hpl => ?_) fun hpl => ?_
   · exact passes_pure R.env fun ⟨hpr, hq⟩ => ⟨Layout.Prose.plain_iff.mp (by rw [hpr] at hpl; exact hpl), hq⟩
-  · exact passes_of_marks (marks_bind_left R.env (marks_of_grows (grows_problemsPush _ _)) fun _ => keeps_pure _ _)
-      (keeps_bind R.env (keeps_problemsPush _ _) fun _ => keeps_pure _ _)
+  · simp only [ReaderT.run_bind, run_liftM]
+    exact ppasses_of_pmarks R.env (pmarks_bind_left R.env (pmarks_of_pgrows R.env (pgrows_problemsPush R.env _)))
 
 /-- **A clean `prose` view, the record's validator accepts.** When the
 extractor's `prose` view of a declaration, under a view's options, answers,
@@ -460,18 +423,18 @@ the model's notation at the view prints of what the development says in
 that view is plain, and every part of it is accepted by the record's
 validator at the view as the text the notation prints.
 This is the splicer's `AcceptsView` for a prose view. -/
-theorem prose_accepts (R : Record) (E : Meta) {c : ConstantInfo} {width : Nat} {v : View}
+theorem prose_accepts (R : Record) (E : Meta) {c : ConstantInfo} {extra : Array (String × String)} {width : Nat} {v : View}
     {s : State} {t : String} {s' : State}
-    (ht : Replay.run R.env s ((proseView c width (parseViewSpec v).opts).run (R.view v).ctx) = (.ok t, s'))
+    (ht : Replay.run R.env s (Prog.run ((proseView c width (specOf v extra).opts).run (R.view v).ctx)) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
-    ∀ u, (Development.ofEnv E R width).gather v (.decl c) = some u →
+    ∀ u, (Development.ofEnv E R width).gather v (.decl c extra) = some u →
       ((Notation.ofRules R (Validator.ofRules R) v).prose u).Plain ∧
         ∀ q ∈ u.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
   intro u hu
-  have hu' : (eval (R.view v) (proseOf v c)).toOption = some u := hu
+  have hu' : (eval (R.view v) (proseOf v c extra)).toOption = some u := hu
   obtain ⟨hpl, hq⟩ :=
-    (passes_proseView (R.view v) (Validator.ofRecord (R.view v)) c width v rfl rfl hu' s _ s' ht hc).2 t rfl
-  exact ⟨hpl, fun q hq' => accepts_of_checked (R.view v) q rfl rfl (hq q hq')⟩
+    (passes_proseView (R.view v) (Validator.ofRecord (R.view v)) c extra width v (view_problems R v) (view_atoms R v) hu' s _ s' ht hc).2 t rfl
+  exact ⟨hpl, fun q hq' => accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) (hq q hq')⟩
 
 /-! ## The rules view -/
 
@@ -492,19 +455,19 @@ formula the notation's text, and every part of every rule checked. -/
 theorem passes_gatherRules (R : Record) (V : SpliceModel.Validator Part) (cs : Array Name)
     {items : List (Layout.Item Part)} (h0 : eval R (rulesParts cs) = .ok items)
     {qs : List (Layout.Rule Part)} (h1 : rulesOf items = some qs)
-    (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) :
-    Passes R.env ((gatherRules cs).run R.ctx) fun its =>
+    (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+    Passes R.env (Prog.run ((gatherRules cs).run R.ctx)) fun its =>
       its = Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofRecord R V).text)) ∧
         ∀ ru ∈ qs, ∀ q ∈ Layout.Rule.parts ru, Checked R q := by
-  have hs : Satisfies R.env ((gatherRules cs).run R.ctx) fun its =>
+  have hs : Satisfies R.env (Prog.run ((gatherRules cs).run R.ctx)) fun its =>
       its = Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofRecord R V).text)) := by
     refine (satisfies_of_returns R.env (gatherRules_returns R V cs)).mono fun its h => ?_
     rw [h, h0, ← rulesOf_map _ items qs h1]
     rfl
   refine (passes_and_satisfies ?_ hs).mono fun its ⟨h1, h2⟩ => ⟨h2, h1⟩
   unfold gatherRules
-  simp only [ReaderT.run_bind]
-  have hk : Keeps R.env ((rulesParts cs).run R.ctx) := by
+  simp only [ReaderT.run_bind, Prog.run_bind]
+  have hk : Keeps R.env (Prog.run ((rulesParts cs).run R.ctx)) := by
     unfold rulesParts
     rw [run_renderIn_isolated]
     exact keeps_isolated _ _
@@ -521,13 +484,13 @@ part of it checked. -/
 theorem passes_rulesView (R : Record) (V : SpliceModel.Validator Part) (cs : Array Name)
     {items : List (Layout.Item Part)} (h0 : eval R (rulesParts cs) = .ok items)
     {qs : List (Layout.Rule Part)} (h1 : rulesOf items = some qs)
-    (hp : R.ctx.problems = some problemsCell) (ha : R.ctx.atoms = none) :
-    Passes R.env ((rulesView cs).run R.ctx) fun _ =>
+    (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+    Passes R.env (Prog.run ((rulesView cs).run R.ctx)) fun _ =>
       ∀ ru ∈ qs, (ru.map (Notation.ofRecord R V).text).Plain ∧ ∀ q ∈ Layout.Rule.parts ru, Checked R q := by
   unfold rulesView
-  simp only [ReaderT.run_bind, run_read, pure_bind, hp]
+  simp only [ReaderT.run_bind, Prog.run_bind, run_read, pure_bind, hp]
   refine passes_bind R.env (passes_gatherRules R V cs h0 h1 hp ha) fun its => ?_
-  simp only [run_forIn_list]
+  simp only [run_forIn_list, prun_forIn_list]
   refine passes_bind R.env (passes_forIn R.env _ (fun it : Layout.Item (List Char) => ∀ ru, it = .rule ru → ru.plain = true)
     (fun it => ?_) its) fun _ => ?_
   · cases it with
@@ -535,8 +498,8 @@ theorem passes_rulesView (R : Record) (V : SpliceModel.Validator Part) (cs : Arr
       simp only
       refine passes_run_ite R.env R.ctx _ (fun hpl => ?_) fun hpl => ?_
       · exact passes_pure R.env ⟨rfl, fun ru' h => by cases h; exact hpl⟩
-      · exact passes_of_marks (marks_bind_left R.env (marks_of_grows (grows_problemsPush _ _)) fun _ => keeps_pure _ _)
-          (keeps_bind R.env (keeps_problemsPush _ _) fun _ => keeps_pure _ _)
+      · simp only [ReaderT.run_bind, run_liftM]
+        exact ppasses_of_pmarks R.env (pmarks_bind_left R.env (pmarks_of_pgrows R.env (pgrows_problemsPush R.env _)))
     | missing n => exact passes_pure R.env ⟨rfl, fun ru h => nomatch h⟩
   · refine passes_pure R.env fun hplain ⟨hits, hq⟩ ru hru => ⟨?_, hq ru hru⟩
     refine Layout.Rule.plain_iff.mp (hplain _ ?_ _ rfl)
@@ -554,7 +517,7 @@ as the text the notation prints. This is the splicer's
 theorem rules_accepts (R : Record) (E : Meta) {width : Nat} {S : Stmt} {v : View} {cs : Array Name}
     (hcs : rulesCtors v S = some cs)
     {s : State} {t : String} {s' : State}
-    (ht : Replay.run R.env s ((rulesView cs).run (R.view v).ctx) = (.ok t, s'))
+    (ht : Replay.run R.env s (Prog.run ((rulesView cs).run (R.view v).ctx)) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
     ∀ qs, (Development.ofEnv E R width).ctors v S = some qs →
       ∀ ru ∈ qs, (ru.map (Notation.ofRules R (Validator.ofRules R) v).text).Plain ∧
@@ -565,7 +528,7 @@ theorem rules_accepts (R : Record) (E : Meta) {width : Nat} {S : Stmt} {v : View
   have hq' : (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf = some qs := hq₀
   obtain ⟨items, h0, h1⟩ := Option.bind_eq_some_iff.mp hq'
   obtain ⟨hpl, hc'⟩ := (passes_rulesView (R.view v) (Validator.ofRecord (R.view v)) _ (Except.toOption_eq_some h0) h1
-    rfl rfl s _ s' ht hc).2 t rfl ru hru
-  exact ⟨hpl, fun q hq'' => accepts_of_checked (R.view v) q rfl rfl (hc' q hq'')⟩
+    (view_problems R v) (view_atoms R v) s _ s' ht hc).2 t rfl ru hru
+  exact ⟨hpl, fun q hq'' => accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) (hc' q hq'')⟩
 
 end Imprimatur.Model

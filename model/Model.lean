@@ -3,10 +3,15 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Model.Basic
+import Model.Host
+import Model.Prog
+import Model.ProgReplay
 import Model.Record
 import Model.Adequacy
 import Model.Verdict
+import Model.Keep
 import Model.Frame
 import Model.Clean
 import Model.Accepted
 import Model.Document
+import Model.Export
