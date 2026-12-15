@@ -556,12 +556,16 @@ def withLocal {α : Type} (n : Name) (bi : BinderInfo) (t : Expr) (k : Expr → 
   | .ok a => pure a
   | .error e => throw e
 
+/-- The locals, renamed. -/
+def renameLocals (rs : Array (FVarId × Name)) (locals : Array Local) : Array Local :=
+  locals.map fun l => match rs.find? (·.1 == l.fvarId) with
+    | some (_, n) => { l with name := n }
+    | none => l
+
 /-- Rename locals and continue; the names are restored after. -/
 def withRenamed {α : Type} (rs : Array (FVarId × Name)) (k : ReplayM α) : ReplayM α := do
   let saved := (← get).world.locals
-  modify fun s => { s with world.locals := s.world.locals.map fun l => match rs.find? (·.1 == l.fvarId) with
-    | some (_, n) => { l with name := n }
-    | none => l }
+  modify fun s => { s with world.locals := renameLocals rs s.world.locals }
   let r : Except String α ← tryCatch (.ok <$> k) (fun e => pure (.error e))
   modify fun s => { s with world.locals := saved }
   match r with

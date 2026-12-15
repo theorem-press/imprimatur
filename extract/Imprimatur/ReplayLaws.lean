@@ -58,6 +58,10 @@ theorem run_pure {α : Type} (env : Env) (s : State) (a : α) :
 theorem run_fail {α : Type} (env : Env) (s : State) (e : String) :
     Replay.run env s (Replay.fail e : ReplayM α) = (.error e, s) := rfl
 
+/-- Running a `throw`. -/
+theorem run_throw {α : Type} (env : Env) (s : State) (e : String) :
+    Replay.run env s (throw e : ReplayM α) = (.error e, s) := rfl
+
 /-- Running `read`. -/
 theorem run_read (env : Env) (s : State) : Replay.run env s (read : ReplayM Env) = (.ok env, s) := rfl
 
@@ -119,13 +123,11 @@ theorem run_withLocal {α : Type} (env : Env) (s : State) (n : Name) (bi : Binde
        { (Replay.run env (pushed s n bi t) (k (mkFVar (freshVar s)))).2 with world.locals := s.world.locals }) := by
   simp only [Replay.withLocal, run_bind, run_freshName, run_get, run_modify, run_tryCatch, run_map]
   rcases Replay.run env (pushed s n bi t) (k (mkFVar (freshVar s))) with ⟨r, s₂⟩
-  cases r <;> rfl
+  cases r <;> simp only [run_pure, run_throw]
 
 /-- The locals renamed. -/
 abbrev renamed (rs : Array (FVarId × Name)) (s : State) : State :=
-  { s with world.locals := s.world.locals.map fun l => match rs.find? (·.1 == l.fvarId) with
-    | some (_, n) => { l with name := n }
-    | none => l }
+  { s with world.locals := renameLocals rs s.world.locals }
 
 /-- Running a renaming: the continuation from the state with the locals
 renamed, then the locals restored, whatever it answers. -/
@@ -134,6 +136,6 @@ theorem run_withRenamed {α : Type} (env : Env) (s : State) (rs : Array (FVarId 
       ((Replay.run env (renamed rs s) k).1, { (Replay.run env (renamed rs s) k).2 with world.locals := s.world.locals }) := by
   simp only [Replay.withRenamed, run_bind, run_get, run_modify, run_tryCatch, run_map]
   rcases Replay.run env (renamed rs s) k with ⟨r, s₂⟩
-  cases r <;> rfl
+  cases r <;> simp only [run_pure, run_throw]
 
 end Imprimatur.Replay
