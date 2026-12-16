@@ -147,7 +147,178 @@ instruction: what to do, when, and why. Lessons that changed SKILL.md say so.
     text, so fixing the docstring afterwards does not refresh the gloss
     without `--force` on the block, which also discards every hand edit.
 
+23. **After every build, grep the blocks for `\LeanMathConst`.** A type
+    constructor with no rule (`Prod`, `Option`) prints as a bare constant in
+    a `grammar|display` of a structure, and `validate = "error"` does not
+    say so: grammar and clauses displays are computed over the record and
+    never read back. Give each constructor a rule (`Prod α β => "#α \times
+    #β" prec := 35`, `Option α => "#α^{?}"`), as `List α => "#α^{*}"`
+    already has one. *Why:* run 3's `State` display shipped `Prod` and
+    `Option` in its field types with `check` clean.
+24. **Every type the prose names needs a block that defines it.** An
+    `abbrev` (`Trail := List Event`) has no grammar; a `clauses` display of
+    it gives the row `t ∈ Trail ≜ Event*`, once the type has a
+    `latex_category` (without one the row has no metavariable). Check by
+    listing the `latex_notation T => \mathit{T}` rules and finding each
+    `T`'s block. *Why:* run 3's section "Trails" described the trail in
+    prose and defined every other type but it.
+25. **Renaming a Lean declaration renames its slot: use `--rename-slot
+    OLD=NEW` on the next build.** `build` warns and names the option; a
+    build without it drops the author's slot text and takes the docstring
+    default. *Why:* run 3 renamed a field `done` to `ended`, saw the
+    warning after the fact, and kept the text only because the docstring
+    happened to match.
+26. **A slot's text may appear twice: in the display and in the index of
+    notation's gloss** (`\leanslot{KEY}{…}` and `\leanslot{KEY/0}{…}`).
+    Replace by the exact `\leanslot{KEY}{…}` and assert one match; a
+    replace-all changes the gloss too. (Lesson 13 says how to find the
+    closing brace.)
+27. **A display description wider than half the line wraps flush right,**
+    often leaving one word on its own line. Shorten the slot in the `.tex`
+    (it survives rebuilds), not the docstring, and keep the fuller sentence
+    in the index gloss. Render the page (`pdftoppm -r 70 -png -f N -l N`)
+    and look: the log says nothing about it.
+28. **A state flag has three faces, and they come from three places:** the
+    field's name in Lean, the template of its update rule (`S[done]`) and
+    the template of its premise rule ("S has not ended"). Grep the notation
+    module for every rule on the state (`State.`) and read the templates
+    side by side; use one word for all three (field `ended`, `S[ended]`,
+    "has ended"), and name the predicate once (`quiescent` in the Lean's
+    hypotheses as in its definition, not `settled`). *Why:* run 3's rules
+    wrote `S[done]` beside "has not ended" until the user asked.
+29. **A generated block can be moved as a unit.** Cut from `\begin{…}[sum=…]`
+    to `\end{…}` with the prose that introduces it and paste it elsewhere;
+    `check` stays clean, since blocks are keyed, not positioned. A new block
+    is written empty and `build` fills it.
+30. **No `cd` in a batch of parallel shell calls** (lesson 16, stronger). It
+    was known and still cost an edit: the `cd` of one call moved the
+    others, and a Python edit failed with "no such file", noticed only
+    because the awk after it printed nothing. Absolute paths in every
+    command, and no `cd` at all.
+31. **A declaration map kept by the authors is a candidate list, not a
+    verdict.** (SKILL.md Phase 1b since run 4.) Start from it: it saves most
+    of Phase 2's search. Then read every listed declaration: in run 4 the map
+    listed a weaker declaration for one lemma (some bound, not the bound n),
+    listed proof steps and definitions beside the statement, and called two
+    results "ordinary" that had Lean counterparts in modules outside the build.
+32. **Check that every candidate's module is built.** A counterpart in a
+    module no target imports has no `.olean`, so imprimatur cannot use it
+    until the authors add it to the build. Report it; do not build it
+    silently into their project.
+33. **`\leanblockalias` always takes two arguments:** `{name}{}` when the
+    alias has no wrap. With one, the next line is taken as the wrap and
+    LaTeX stops at "Missing \begin{document}". (SKILL.md Phase 4 says so
+    since run 4.)
+34. **Try to generate every exact or stronger result before settling for
+    `\leancheck`.** Run 4 first generated only the two headline theorems,
+    judging the rest "internal machinery". Asked to try harder, it generated
+    13 more in about an hour with some 35 rules, most of them the paper's own
+    words ("w is a witness of I", "I is absorbing") or symbols (I_term,
+    P_I(B) ⊨ Pre_I φ). A result stays with `\leancheck` only for a reason
+    that can be named: its objects have no notation in the paper, its label
+    is cited for part of it, it holds only by composing theorems, or a rule
+    cannot match its terms (lesson 41). `\leancheck` takes several keys when
+    one lemma is proved by several declarations.
+35. **"There is a procedure D such that …"**: keep the head by hand
+    ("… such that the following holds.") and generate the rest, with the Lean
+    definition rendered as `D`. The Lean names the procedure, so the
+    statement is stronger than the paper's existential, never weaker.
+36. **Show a partial result's Lean evidence in the paper's words, not as
+    Lean code.** Run 4 first used the `lean` view for these blocks, reasoning
+    that their objects had no notation. That held for one lemma only; the
+    other two used objects the paper already names (Growth(C), ⊨_fin,
+    "witness", "absorbing"), and ten rules made them read as the paper does,
+    validated, a page shorter. Write the rules in words where the paper uses
+    words. Never give a Lean notion the paper's name for a stronger notion:
+    `PrefixGood` is not the paper's "good prefix", and that difference was
+    the gap being reported. Where the objects really have no notation, write
+    sentences and tie each to its theorem with `\leancheck`.
+37. **Read the authors' build script before promising the paper builds.**
+    Run 4's builder copied only the `.tex` into a scratch directory, hashed a
+    fixed list of inputs and failed on any overfull box or missing glyph.
+    Typeset with their engine (Tectonic, which is XeTeX: `imprimatur.sty`
+    works) and grep the log for exactly the markers it rejects.
+38. **Wait for `imprimatur toolchain install` to finish before `show` or
+    `build`.** Started in parallel, `show` found no extractor and built its
+    own: three minutes, twice the work.
+39. **Phrases in inline math do not break.** A prose-view formula like
+    `\text{some witness of } #I \text{ has a safe cyclic continuation}` is
+    one unbreakable box. Split it into words joined by `\allowbreak\ `
+    (the space after the break, so TeX drops it at a line start; inside
+    `\text{ …}` it indents the next line), and set `\emergencystretch` in
+    the block's wrapping environment only: set globally, it re-broke one of
+    the authors' paragraphs. Read-back accepts both.
+40. **A block's own `label` option does not reach its alias's template.**
+    `[label=eq:x]` on a block is ignored by `apply` (the template's
+    `{label}` is filled from the alias's `label` pattern only), so a
+    generated display that must keep the paper's equation label needs an
+    alias per label, with `\label{eq:x}` written in its template. A display
+    after the paper's own lead-in sentence also needs
+    `\vspace{-\baselineskip}` at the head of the template (half that for a
+    display of two lines): the block ends the paragraph, and the equation
+    then opens an empty line.
+41. **A variable applied to arguments cannot be a pattern** ("a pattern must
+    have a constant at its head"). A family of languages `P : V → Word →
+    Prop` applied as `P x w` cannot be written w ∈ P_x, so a result whose
+    conclusion is such an application keeps its text with `\leancheck`.
+    Rules that drop a variable from their template are warned about; keep
+    every variable, as a subscript if the paper leaves it implicit.
+42. **Generated prose inside a theorem environment needs a loose wrapper.**
+    A long name such as TerminalWitnessCheck(I) leaves no break that fits;
+    wrap the inline alias in an environment that sets `\sloppy` and ends
+    with `\par`, so the setting is in force when the paragraph is broken.
+43. **A rule that writes a definition by its meaning is a claim to review.**
+    Read-back validates the notation's syntax, not that `∃ a, b, z, r. u = a
+    z, …` is what `Normal` means. List such rules in the report for the
+    authors to check against the definitions.
+
 ## Runs
+
+### Run 4, 2026-12-15: *Deciding subtype entailment for bottom, top and binary product*
+
+- **Paper:** 34 pages, 30 results (25 mapped to Lean by the authors, 5
+  "ordinary"), 2,601 lines of hand-written TeX built with Tectonic.
+- **Lean:** `lean/Subtail`, core Lean v4.33.1, 133 files, 3,174
+  declarations indexed; builds in 2.5 minutes. External mode.
+- **Outcome:** 2 generated (Theorems 1.1 and 1.2, stronger: the Lean names
+  the procedure); 18 tied by `\leancheck` (13 exact, 5 stronger); 3 partial
+  with the Lean statement shown (6.1, 10.2, 13.3); 2 different (14.1, 14.4:
+  Lean's totalized labelled trees, not the paper's partial trees); of the 5
+  ordinary results, 3 absent and 2 with counterparts outside the build.
+  `check` clean; 214 labels unchanged; 34 to 36 pages; the authors' own
+  LaTeX checks pass.
+- **Cost:** about an hour. Phase 2: three parallel subagents, about 370k
+  tokens, three minutes; their verdicts held except three I downgraded to
+  partial or different. Each `imprimatur build` took 2 s once the extractor
+  was cached.
+- **What was hard:** lessons 31–39; nothing in the Lean itself. Revised
+  on the user's question: the partial results' evidence moved from the
+  `lean` view to prose (lesson 36), 36 pages to 35. Revised again on
+  "try harder": 15 of 30 results generated, not 2 (lessons 34, 40–43); 36
+  pages.
+- **Skill changes:** Phase 1b starts from an authors' map; Phase 4 gives
+  `\leanblockalias` its two arguments.
+### Run 3, 2026-12-14: *The ABDA audit trail, checked in Lean* (editing a note that already uses imprimatur)
+
+- **Paper:** a 16-page note in `bayesian-workflow-agent/trail`, 52 blocks
+  (grammar and clauses displays, six `rules` figures, 10 theorems, 9 facts
+  by `decide`, an index of notation and of provenance), external mode on a
+  dependency-free host, Lean v4.35.0. Written by an earlier session; this
+  one built and edited it.
+- **Work:** build from a fresh checkout (host 9 s; the extractor rebuilt
+  in 2.5 min because the imprimatur checkout had changed; `check` clean);
+  a new `grammar|display` of the `State` structure and a `clauses` display
+  of the `Trail` abbreviation; a block moved above the phases; a Lean
+  field renamed (`done` to `ended`) and hypotheses renamed (`settled` to
+  `quiescent`) so the rules use one word per notion; eleven slot
+  descriptions shortened so no display wraps a lone word.
+- **Outcome:** `check` clean throughout, 16 pages, no overfull line.
+- **What was hard:** lessons 23–30. Nothing in Lean; everything was at the
+  seam between the Lean's names, the notation's templates and the paper's
+  slots.
+- **Skill changes:** the closing paragraph of SKILL.md, which said that a
+  paper already using imprimatur needs no skill, now points to the
+  editing checklist below the phases; lessons 23–30 added here.
 
 ### Run 2, 2026-11-28: *What the UK income tax model proves* (a new note, not an adoption)
 

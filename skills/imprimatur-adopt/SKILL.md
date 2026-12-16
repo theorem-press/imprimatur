@@ -71,6 +71,10 @@ Before matching every statement, check three signals:
    the paper's proof is built from: the terms of its section titles and of its
    definitions.
 
+If the authors keep their own paper-to-Lean map (a JSON or Markdown table
+of results and declarations), start from it, but read every declaration it
+lists: maps list proof steps beside statements, and miss counterparts.
+
 If the Lean cites the paper and its key objects occur, it formalises the
 paper's proof: go on to Phase 2 for every statement, against that
 development. If the main theorem differs and the key terms are absent
@@ -185,7 +189,8 @@ For each statement, by its class:
 
 The paper must still typeset: the `\usepackage{imprimatur}` line (copy
 `tex/imprimatur.sty` into the working directory), and the aliases with
-`\leanblockalias`.
+`\leanblockalias`, which always takes two arguments: `{leanstatement}{}`
+when there is no wrap.
 
 ## Phase 5: build and check
 
@@ -230,5 +235,31 @@ This skill improves itself. After every run, before you finish:
    propose them to imprimatur (a pull request, signed off).
 
 This version is tuned for a first adoption, a paper that uses no imprimatur
-yet. Routine maintenance of a paper that already uses it is
-`imprimatur build` and `check`, and needs no skill.
+yet. A paper that already uses it is edited with the checklist below.
+
+## Editing a paper that already uses imprimatur
+
+Routine maintenance is `imprimatur build`, `imprimatur check` and the
+typesetter. Beyond that, each kind of edit has a step that is easy to miss
+(LESSONS.md 23–30 for the reasons):
+
+- **A new block:** write it empty, with its key and title, and let `build`
+  fill it. A type with no inductive or structure behind it (an `abbrev`)
+  gets a `clauses` display, and a `latex_category` so its row shows the
+  metavariable. Then grep the file for `\LeanMathConst`: a bare constant
+  in a grammar or clauses display is a missing rule that `check` will not
+  report.
+- **A renamed Lean declaration:** `imprimatur build --rename-slot OLD=NEW`,
+  or the author's slot text is lost.
+- **A changed description:** edit the `\leanslot{KEY}{…}` in the `.tex`,
+  matching the exact key (the index of notation holds a second slot,
+  `KEY/0`, with the same text), and scan to the matching brace.
+- **A changed notation rule for a state or judgement:** read every rule on
+  that type together, so that a field, its update and its premise use one
+  word.
+- **Moving a block:** cut and paste it whole, with its `[sum=…]` line;
+  blocks are keyed, not positioned.
+- **Before finishing:** render the changed pages and look at them; the log
+  does not report a description that wraps one word onto a line.
+- **Shell:** absolute paths in every command, and no `cd` in a batch of
+  parallel calls.
