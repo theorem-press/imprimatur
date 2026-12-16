@@ -252,7 +252,8 @@ def entry (terms : Array Node) (coe : Name → Option (Nat × Nat))
 export's, with its heartbeat limit per entry. -/
 def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Nat := 1000000)
     (rules : Array NotationRule := #[]) (settings : Settings := {}) : IO Report := do
-  let coe := Skeleton.coercions env rules
+  let coeTable := Skeleton.coercionTable env rules
+  let coe := Skeleton.coercions coeTable
   -- The renderer's context and grammar, once per notation variant.
   let views : IO.Ref (Array (Option String × Render.Ctx MetaM × Validate.Grammar)) ← IO.mkRef #[]
   let viewOf (view : String) : MetaM (Render.Ctx MetaM × Validate.Grammar) := do

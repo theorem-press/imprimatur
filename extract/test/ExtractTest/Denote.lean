@@ -257,7 +257,8 @@ unsafe def skeletonCases (env : Environment) : IO (Array (String × Bool)) := ru
       { tex := "b", sort := "Nat", fvar := some b.fvarId!, name := "b", expr := some b },
       { tex := "1", sort := "Nat", name := "1", expr := some (mkNatLit 1) }]
     let inputs : Skeleton.Inputs := { env := ← Render.gatherEnv, rules, atoms }
-    let coe := Skeleton.coercions (← getEnv) rules
+    let coeTable := Skeleton.coercionTable (← getEnv) rules
+    let coe := Skeleton.coercions coeTable
     let mut out := #[]
     let add := n "HAdd.hAdd" [l "a", l "b"]
     let mul := n "HMul.hMul" [l "a", l "b"]
