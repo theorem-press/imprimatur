@@ -71,6 +71,10 @@ Before matching every statement, check three signals:
    the paper's proof is built from: the terms of its section titles and of its
    definitions.
 
+If the authors keep their own paper-to-Lean map (a JSON or Markdown table
+of results and declarations), start from it, but read every declaration it
+lists: maps list proof steps beside statements, and miss counterparts.
+
 If the Lean cites the paper and its key objects occur, it formalises the
 paper's proof: go on to Phase 2 for every statement, against that
 development. If the main theorem differs and the key terms are absent
@@ -185,7 +189,8 @@ For each statement, by its class:
 
 The paper must still typeset: the `\usepackage{imprimatur}` line (copy
 `tex/imprimatur.sty` into the working directory), and the aliases with
-`\leanblockalias`.
+`\leanblockalias`, which always takes two arguments: `{leanstatement}{}`
+when there is no wrap.
 
 ## Phase 5: build and check
 
