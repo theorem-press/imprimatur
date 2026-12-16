@@ -482,11 +482,14 @@ def refines (coe : Name → Option (Nat × Nat)) (s d : Expr) : Bool := refinesF
 /-- Where `d` fails to refine `s` (`mismatchF`, with the fuel). -/
 def mismatch (coe : Name → Option (Nat × Nat)) (s d : Expr) : Option (Expr × Expr) := mismatchF maxFuel coe s d
 
-/-- The coercion functions: Lean's registered ones (`coeExt`), and the heads
-of the notation's coercion rules, each with the number of arguments up to
-the one coerced, the pattern's variable at the head's first explicit
-binder. -/
-def coercions (env : Environment) (rules : Array NotationRule) : Name → Option (Nat × Nat) :=
+/-- The coercion functions, as a table: Lean's registered ones (`coeExt`),
+and the heads of the notation's coercion rules, each with the number of
+arguments up to the one coerced, the pattern's variable at the head's first
+explicit binder. Built once per view (`Render.Ctx.coe`): a lookup is a
+`NameMap.find?`, and not a scan of the rules, which it was when the table
+was a `let` under a lambda, so that every lookup built it again
+(the paper's nightly timing of 2026-12-15). -/
+def coercionTable (env : Environment) (rules : Array NotationRule) : NameMap (Nat × Nat) :=
   let lean := Meta.coeExt.getState env
   let own : Array (Name × Nat × Nat) := rules.filterMap fun r =>
     if !isCoercion r then none else
@@ -498,9 +501,13 @@ def coercions (env : Environment) (rules : Array NotationRule) : Name → Option
         | _, _ => none
       (firstExplicit ci.type 0).map fun k => (h, k + 1, k)
     | none => none
-  fun c =>
-    match lean.find? c with
-    | some info => some (info.numArgs, info.coercee)
-    | none => (own.find? (·.1 == c)).map (·.2)
+  -- Lean's coercions first, so that a notation rule's head that Lean also
+  -- registers is answered as Lean has it, as `coercions` answered before.
+  let t : NameMap (Nat × Nat) := own.foldl (fun t (h, k) => t.insert h k) {}
+  lean.foldl (fun t n info => t.insert n (info.numArgs, info.coercee)) t
+
+/-- The coercion functions (`coercionTable`), as the lookup the renderer's
+context carries. The table is `t`, built by the caller once. -/
+def coercions (t : NameMap (Nat × Nat)) (c : Name) : Option (Nat × Nat) := t.find? c
 
 end Imprimatur.Skeleton

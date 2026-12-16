@@ -13,6 +13,14 @@ first release.
 
 ## Unreleased
 
+- The coercion functions the skeleton's refinement consults are a table
+  built once per view (`Skeleton.coercionTable`, `Render.Ctx.coe`). They were
+  a `let` under a lambda, which Lean compiles as a function of three
+  arguments, so every lookup, at every node of every formula's denotation,
+  scanned the notation's rules again with an environment lookup each. On the
+  paper's own displays of `Layout` and `SpliceModel` (45 equations each)
+  the refinement check took 36 s of a 95 s export; it takes 5 ms now, and
+  the export 54 s (the paper's nightly timing of 2026-12-15 raised the alarm).
 - The export's run is the replay's (docs/verified-extraction.md, phase H).
   The views the theorem covers are now run by a driver (`Imprimatur.Drive`)
   that interprets each view's computation as syntax (`Imprimatur.Prog`),

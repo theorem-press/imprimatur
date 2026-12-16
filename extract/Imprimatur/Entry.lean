@@ -208,7 +208,8 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let checkSignatures := (← IO.getEnv "IMPRIMATUR_CHECK_SIGNATURES").isSome
   -- The environment's view and the coercion functions, taken once (phase D).
   let genv ← Render.gatherEnv
-  let coe := Skeleton.coercions env (projectRules env ++ packs)
+  let coeTable := Skeleton.coercionTable env (projectRules env ++ packs)
+  let coe := Skeleton.coercions coeTable
   return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes, env := genv, coe,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used := Render.Cell.ofRef used,
            rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links,
