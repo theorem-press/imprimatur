@@ -429,9 +429,12 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     let unused := Packs.mathlib.filter fun r => !usedRules.contains s!"{r.origin}: {r.template}"
     checkEq "extract/notation/every-mathlib-rule-used" (unused.map (·.template)) #[]
   | "Notation" =>
-    -- M4: every rule of the other packs has a golden use.
+    -- M4: every rule of the other packs has a golden use; but not the
+    -- `informath` packs, generated from a lexicon and screened when the packs
+    -- are assembled (`Entry.packRules`), not chosen rule by rule.
     let usedRules ← used.get
-    let unused := (Packs.all.toArray.filter (·.1 != "mathlib") |>.flatMap (·.2)).filter fun r =>
+    let unused := (Packs.all.toArray.filter (fun p => p.1 != "mathlib" && !p.1.startsWith "informath")
+        |>.flatMap (·.2)).filter fun r =>
       !usedRules.contains s!"{r.origin}: {r.template}"
     checkEq "extract/notation/every-pack-rule-used" (unused.map (·.template)) #[]
     -- Prose labels a hypothesis only where the paper refers to it.
