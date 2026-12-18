@@ -13,6 +13,17 @@ first release.
 
 ## Unreleased
 
+- The export is about a third faster on a Mathlib corpus, and the
+  `informath` pack no longer slows it: on 559 statements of
+  formal-conjectures, 304 s → 197 s, and with `informath` 529 s → 214 s,
+  bundles byte-identical. Found with `perf`: module names were rebuilt from
+  the environment's header once per constant; the record's table, kept in a
+  global reference whose contents Lean's runtime never updates in place,
+  was copied whole for each node added (now persistent structures, and
+  `Record.Host.modifyTable`); the grammar and the synonyms' template
+  readings were computed for every view; a formula's best text was read
+  back a second time only to be reported on; and every denotation parsed
+  every rule's template to find the coercions.
 - `informath` and `informath-words` notation packs, not selected by default:
   rules for Mathlib constants from Aarne Ranta's symbol table for Informath
   (github.com/GrammaticalFramework/mathlib-informath), about 570 formulas
