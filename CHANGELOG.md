@@ -42,7 +42,10 @@ first release.
   form, or one the rules kept already read (`Entry.composes`), is left out
   (docs/notation.md, "Packs"). On 559 statements of formal-conjectures,
   `informath` leaves 26% fewer constants bare, and 9 more of 1,118 views
-  not validated, none misread.
+  not validated, none misread. The table is under the BSD 3-Clause
+  License: the generated file carries its notice, conditions and
+  disclaimer in its header, and `LICENSES/mathlib-informath.txt`, among
+  the root package's `licenseFiles`, has it in full.
 - The coercion functions the skeleton's refinement consults are a table
   built once per view (`Skeleton.coercionTable`, `Render.Ctx.coe`). They were
   a `let` under a lambda, which Lean compiles as a function of three

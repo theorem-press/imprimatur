@@ -32,7 +32,7 @@ the more used one is kept.
 
     scripts/gen-informath-pack.py LEXICON_CLONE > extract/Imprimatur/Packs/Informath.lean
 """
-import collections, json, re, subprocess, sys
+import collections, json, os, re, subprocess, sys
 
 GREEK = {"alpha", "beta", "gamma", "delta", "epsilon", "varepsilon", "zeta", "eta", "theta",
          "vartheta", "iota", "kappa", "lambda", "mu", "nu", "xi", "pi", "varpi", "rho", "varrho",
@@ -44,6 +44,15 @@ VARS = "abcdefgh"
 # in its grammar, and reading it back costs more; they are a pack of their own.
 PACK = {"formula": "informath", "wording": "informath-words"}
 DOC = {"formula": "the table's formulas", "wording": "propositions in the table's words"}
+
+# The lexicon's license, which the generated file carries in its header (BSD-3-Clause:
+# a redistribution of source retains the notice, the conditions and the disclaimer).
+LICENSE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "LICENSES", "mathlib-informath.txt")
+
+def lexicon_license():
+    """The BSD-3-Clause text of LICENSES/mathlib-informath.txt, from its title on."""
+    s = open(LICENSE, encoding="utf-8").read()
+    return s[s.index("BSD 3-Clause License"):].rstrip("\n").split("\n")
 
 def rows(repo):
     s = open(f"{repo}/synopsis-data.js", encoding="utf-8").read()
@@ -129,6 +138,11 @@ def main():
     out = ["/-",
            "Copyright (c) 2026 The imprimatur authors.",
            "Released under Apache 2.0 license as described in the file LICENSE.",
+           "",
+           "The rules below are derived from mathlib-informath",
+           "(https://github.com/GrammaticalFramework/mathlib-informath), and are",
+           "distributed under its license (LICENSES/mathlib-informath.txt):",
+           ""] + ["  " + l if l else "" for l in lexicon_license()] + [
            "-/",
            "import Imprimatur.Notation", "",
            "/-!",
