@@ -268,6 +268,13 @@ instance : Record.Host WorldM where
   locals := do return (← get).locals.map fun l => { fvarId := l.fvarId, name := l.name, type := l.type, bi := l.bi }
   getTable := do return (← get).table
   setTable t := modify fun w => { w with table := t }
+  -- The table is taken out of the world before `f` runs, so that `f` holds
+  -- the only reference to it.
+  modifyTable f := modifyGet fun w =>
+    let t := w.table
+    let w := { w with table := {} }
+    let (a, t) := f t
+    (a, { w with table := t })
 
 instance : Record.Fails WorldM := ⟨fun msg => throw msg⟩
 

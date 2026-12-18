@@ -34,9 +34,12 @@ unsafe def importPrivate (modules : Array Name) : IO Environment := do
   enableInitializersExecution
   importModules (modules.map fun m => { module := m }) {} (loadExts := true) (level := .private)
 
-/-- The modules an environment imports, by index. -/
+/-- The modules an environment imports, by index. Read from the header's
+array of imports: `EnvironmentHeader.moduleNames` maps over all of them on
+every call, which, once per constant, was a third of a Mathlib export's
+time. -/
 def moduleName? (env : Environment) (idx : ModuleIdx) : Option Name :=
-  env.header.moduleNames[idx.toNat]?
+  env.header.modules[idx.toNat]?.map (·.module)
 
 /-- The constants the notation files define, each with the file that
 defines it: they are elaborated, not imported, so the environment names no
@@ -80,7 +83,7 @@ unsafe def elaborateNotation (paths : Array System.FilePath) (modules : Array Na
     let inputCtx := Parser.mkInputContext text path.toString
     let (hdr, parserState, messages) ← Parser.parseHeader inputCtx
     for imp in Elab.headerToImports hdr do
-      unless env.header.moduleNames.contains imp.module do
+      unless env.header.modules.any (·.module == imp.module) do
         throw (IO.userError s!"{path} imports {imp.module}, which the first notation file \
           ({first}) must import too (later notation files share its environment)")
     let st ← Elab.IO.processCommands inputCtx parserState (Elab.Command.mkState env messages {})

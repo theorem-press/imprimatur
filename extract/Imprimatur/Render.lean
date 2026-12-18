@@ -1727,12 +1727,23 @@ def reportDebug (e : Expr) (rd : Read) (f : Found) (dec : Decision) : RenderIn m
         Host.eprintln s!"validate: open holes {hs} in {tex}\n  denoted {← Host.print #[] (← Host.instantiate d.term)}"
       | _, _ => pure ()
 
+/-- IMPRIMATUR_TIMING: a formula, its sizes, and the time rendering, reading
+it back and denoting it took (`Imprimatur.Timing`), between the marks
+`checked` and `readFormula` set; nothing when `timing` is off, for a text
+reported on again without being read again (`checked.levels`). -/
+def formulaTiming (timing : Bool) (fields : List (String × Json)) : RenderIn m Unit :=
+  if timing then
+    Host.timing "formula" "read"
+      [("render_ms", "render", "rendered"), ("parse_ms", "read", "parsed"), ("denote_ms", "parsed", "now")]
+      fields
+  else pure ()
+
 /-- Report on a formula read back (`readFormula`): the problem `decide`
 finds goes to `problems` (`pushDecision`), a text to be rendered again is
 answered (`open`, `differs`); then the formula's record for the audit and
 the problems beside the reading (`reportRest`). The logs and the debug
 output are here too. -/
-def report (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found) :
+def report (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found) (timing : Bool := true) :
     RenderIn m Verdict := do
   let ctx ← read
   let before := (← problems.get).size
@@ -1743,8 +1754,7 @@ def report (e : Expr) (problems : Cell m (Array String)) (rd : Read) (f : Found)
   -- IMPRIMATUR_TIMING: the formula, its sizes, and the time rendering,
   -- reading it back and denoting it took (`Imprimatur.Timing`), between the
   -- marks `checked` and `readFormula` set.
-  Host.timing "formula" "read"
-    [("render_ms", "render", "rendered"), ("parse_ms", "read", "parsed"), ("denote_ms", "parsed", "now")]
+  formulaTiming timing
     [("key", toJson ctx.key), ("view", toJson ctx.view),
      ("tokens", toJson ts.size), ("steps", toJson steps), ("readings", toJson rs.size),
      ("tex", toJson (String.ofList (tex.toList.take 120)))]
@@ -1771,11 +1781,18 @@ leaves open, is not reported but answered `differs` or `open`: the caller
 renders it again with more shown and reads that back
 (docs/verified-extraction.md, phase A). What was read (`readFormula`)
 comes back with the verdict, which is `decide` of it (`report`). -/
+def validateWith (e : Expr) (d : Doc) (atoms : Array Atom)
+    (problems : Cell m (Array String)) (retry : Bool := false) :
+    RenderIn m (Verdict × Read × Found) := do
+  let (rd, f) ← Host.framed (readFormula e d atoms retry)
+  let v ← report e problems rd f
+  return (v, rd, f)
+
+/-- `validateWith`, without what was found. -/
 def validate (e : Expr) (d : Doc) (atoms : Array Atom)
     (problems : Cell m (Array String)) (retry : Bool := false) :
     RenderIn m (Verdict × Read) := do
-  let (rd, f) ← Host.framed (readFormula e d atoms retry)
-  let v ← report e problems rd f
+  let (v, rd, _) ← validateWith e d atoms problems retry
   return (v, rd)
 
 /-- Render a formula and read it back, under `problems`: the text, with
@@ -1797,32 +1814,36 @@ def checked (e : Expr) (problems : Cell m (Array String))
   Host.mark "render"
   let (d₀, atoms₀) ← Host.framed (renderAt level)
   Host.mark "rendered"
-  let (v, r) ← validate e d₀ atoms₀ problems (retry := level < 2)
-  levels (d₀, atoms₀) (2 - level) level d₀ atoms₀ v r none
+  let (v, r, f) ← validateWith e d₀ atoms₀ problems (retry := level < 2)
+  levels (d₀, r, f) (2 - level) level d₀ atoms₀ v r f none
 where
-  /-- The texts at the levels left, from the one at hand with its verdict;
-  `first` is the first text, `best` the least explicit one that agrees up
-  to the holes it leaves open. With no level left, the best text, else the
-  first, is read back again and reported on. -/
-  levels (first : Doc × Array Atom) (left level : Nat) (d : Doc) (atoms : Array Atom)
-      (v : Verdict) (r : Read) (best : Option (Doc × Array Atom)) :
+  /-- The texts at the levels left, from the one at hand with its verdict
+  and what reading it found; `first` is the first text's, `best` the least
+  explicit one's that agrees up to the holes it leaves open. With no level
+  left, the best text, else the first, is reported on, as read with no
+  retry: what was read is the same but for `retry`, which reading the text
+  again would only set (`readFormula`), so it is not read again. -/
+  levels (first : Doc × Read × Found) (left level : Nat) (d : Doc) (atoms : Array Atom)
+      (v : Verdict) (r : Read) (f : Found) (best : Option (Doc × Read × Found)) :
       RenderIn m (Doc × Read) := do
     if v == .done then return (d, r)
-    let best := if v == .open && best.isNone then some (d, atoms) else best
+    let best := if v == .open && best.isNone then some (d, r, f) else best
     match left with
     | 0 =>
-      let (db, ab) := best.getD first
-      return (db, (← validate e db ab problems).2)
+      let (db, rb, fb) := best.getD first
+      let rb := { rb with retry := false }
+      let _ ← report e problems rb fb (timing := false)
+      return (db, rb)
     | left + 1 =>
       let level := level + 1
       Host.mark "render"
       let (d', atoms') ← Host.framed (renderAt level)
       Host.mark "rendered"
-      if d'.render 100000 == d.render 100000 then levels first left level d atoms v r best
+      if d'.render 100000 == d.render 100000 then levels first left level d atoms v r f best
       else
-        let (v', r') ← withReader (fun c => { c with explicit := level })
-          (validate e d' atoms' problems (retry := true))
-        levels first left level d' atoms' v' r' best
+        let (v', r', f') ← withReader (fun c => { c with explicit := level })
+          (validateWith e d' atoms' problems (retry := true))
+        levels first left level d' atoms' v' r' f' best
 
 /-- The constant the index of notation lists a rule under, and so the target
 of its links: its head, or, for a project's rule headed by the library's

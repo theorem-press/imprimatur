@@ -90,37 +90,67 @@ theorem readFormula_inv (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (
     refine satisfies_bind env (satisfies_true env _) fun free _ => ?_
     exact satisfies_bind env (satisfies_true env _) fun judged _ => satisfies_pure env hinv
 
-theorem validate_inv (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
+theorem validateWith_inv (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
     (problems : Cell Prog (Array String)) (retry : Bool) :
-    Satisfies env (Prog.run ((validate e d atoms problems retry).run c)) fun p => ReadInv c d p.2 := by
-  unfold validate
+    Satisfies env (Prog.run ((validateWith e d atoms problems retry).run c)) fun p => ReadInv c d p.2.1 := by
+  unfold validateWith
   simp only [ReaderT.run_bind, Prog.run_bind, run_renderIn_framed]
   refine satisfies_bind env (satisfies_framed env (readFormula_inv env c e d atoms retry)) fun ⟨rd, f⟩ hrd => ?_
   exact satisfies_bind env (satisfies_true env _) fun v _ => satisfies_pure env hrd
 
+theorem validate_inv (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
+    (problems : Cell Prog (Array String)) (retry : Bool) :
+    Satisfies env (Prog.run ((validate e d atoms problems retry).run c)) fun p => ReadInv c d p.2 := by
+  unfold validate
+  simp only [ReaderT.run_bind, Prog.run_bind]
+  exact satisfies_bind env (validateWith_inv env c e d atoms problems retry) fun ⟨_, _, _⟩ h => satisfies_pure env h
+
+/-- The text the levels end on, best or first, keeps the invariant. -/
+theorem levels_pick_inv {c : Ctx Prog} {first : Layout.Doc × Read × Found} (hfirst : ReadInv c first.1 first.2.1)
+    {d : Layout.Doc} {r : Read} {f : Found} (hr : ReadInv c d r) {v : Render.Verdict}
+    {best : Option (Layout.Doc × Read × Found)} (hb : ∀ b, best = some b → ReadInv c b.1 b.2.1) :
+    (∀ b, (if v == .open && best.isNone then some (d, r, f) else best) = some b → ReadInv c b.1 b.2.1) ∧
+      ReadInv c ((if v == .open && best.isNone then some (d, r, f) else best).getD first).1
+        ((if v == .open && best.isNone then some (d, r, f) else best).getD first).2.1 := by
+  have hb' : ∀ b, (if v == .open && best.isNone then some (d, r, f) else best) = some b →
+      ReadInv c b.1 b.2.1 := by
+    intro b h
+    split at h
+    · cases h; exact hr
+    · exact hb b h
+  refine ⟨hb', ?_⟩
+  cases h : (if v == .open && best.isNone then some (d, r, f) else best) with
+  | none => exact hfirst
+  | some b => exact hb' b h
+
 theorem levels_inv (env : Env) (c : Ctx Prog) (e : Expr) (problems : Cell Prog (Array String))
-    (renderAt : Nat → RenderIn Prog (Layout.Doc × Array Atom)) (first : Layout.Doc × Array Atom) :
+    (renderAt : Nat → RenderIn Prog (Layout.Doc × Array Atom)) (first : Layout.Doc × Read × Found)
+    (hfirst : ReadInv c first.1 first.2.1) :
     ∀ (left level : Nat) (d : Layout.Doc) (atoms : Array Atom) (v : Render.Verdict)
-      (r : Read) (best : Option (Layout.Doc × Array Atom)), ReadInv c d r →
-      Satisfies env (Prog.run ((checked.levels e problems renderAt first left level d atoms v r best).run c))
+      (r : Read) (f : Found) (best : Option (Layout.Doc × Read × Found)), ReadInv c d r →
+      (∀ b, best = some b → ReadInv c b.1 b.2.1) →
+      Satisfies env (Prog.run ((checked.levels e problems renderAt first left level d atoms v r f best).run c))
         fun p => ReadInv c p.1 p.2
-  | 0, level, d, atoms, v, r, best, hr => by
+  | 0, level, d, atoms, v, r, f, best, hr, hb => by
     unfold checked.levels
     refine satisfies_run_ite env _ _ (satisfies_pure env hr) ?_
-    rcases hb : (if v == .open && best.isNone then some (d, atoms) else best).getD first with ⟨db, ab⟩
-    simp only [hb, ReaderT.run_bind, Prog.run_bind]
-    exact satisfies_bind env (validate_inv env c e db ab problems false) fun p hp => satisfies_pure env hp
-  | left + 1, level, d, atoms, v, r, best, hr => by
+    have hsel := (levels_pick_inv (v := v) (f := f) hfirst hr hb).2
+    rcases hbd : (if v == .open && best.isNone then some (d, r, f) else best).getD first with ⟨db, rb, fb⟩
+    rw [hbd] at hsel
+    simp only [hbd, ReaderT.run_bind, Prog.run_bind]
+    exact satisfies_bind env (satisfies_true env _) fun _ _ => satisfies_pure env hsel
+  | left + 1, level, d, atoms, v, r, f, best, hr, hb => by
+    have hb' := (levels_pick_inv (v := v) (f := f) hfirst hr hb).1
     unfold checked.levels
     refine satisfies_run_ite env _ _ (satisfies_pure env hr) ?_
     simp only [ReaderT.run_bind, Prog.run_bind]
     refine satisfies_bind env (satisfies_true env _) fun t1 _ => ?_
     refine satisfies_bind env (satisfies_true env _) fun ⟨d', atoms'⟩ _ => ?_
     refine satisfies_bind env (satisfies_true env _) fun now _ => ?_
-    refine satisfies_run_ite env _ _ (levels_inv env c e problems renderAt first left _ d atoms v r _ hr) ?_
+    refine satisfies_run_ite env _ _ (levels_inv env c e problems renderAt first hfirst left _ d atoms v r f _ hr hb') ?_
     simp only [ReaderT.run_bind, Prog.run_bind, run_withReader]
-    refine satisfies_bind env (validate_inv env _ e d' atoms' problems true) fun ⟨v', r'⟩ hr' => ?_
-    exact levels_inv env c e problems renderAt first left _ d' atoms' v' r' _ (ReadInv.congr rfl hr')
+    refine satisfies_bind env (validateWith_inv env _ e d' atoms' problems true) fun ⟨v', r', f'⟩ hr' => ?_
+    exact levels_inv env c e problems renderAt first hfirst left _ d' atoms' v' r' f' _ (ReadInv.congr rfl hr') hb'
 
 theorem checked_inv (env : Env) (c : Ctx Prog) (e : Expr) (problems : Cell Prog (Array String))
     (renderAt : Nat → RenderIn Prog (Layout.Doc × Array Atom)) :
@@ -130,8 +160,8 @@ theorem checked_inv (env : Env) (c : Ctx Prog) (e : Expr) (problems : Cell Prog 
   refine satisfies_bind env (satisfies_true env _) fun t0 _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun ⟨d₀, atoms₀⟩ _ => ?_
   refine satisfies_bind env (satisfies_true env _) fun now _ => ?_
-  refine satisfies_bind env (validate_inv env c e d₀ atoms₀ problems _) fun ⟨v, r⟩ hr => ?_
-  exact levels_inv env c e problems renderAt _ _ _ d₀ atoms₀ v r none hr
+  refine satisfies_bind env (validateWith_inv env c e d₀ atoms₀ problems _) fun ⟨v, r, f⟩ hr => ?_
+  exact levels_inv env c e problems renderAt (d₀, r, f) hr _ _ d₀ atoms₀ v r f none hr fun _ h => by cases h
 
 theorem renderTop_inv (env : Env) (c : Ctx Prog) (e : Expr) :
     Satisfies env (Prog.run ((renderTop e).run c)) fun p => ∀ r, p.2 = some r → ReadInv c p.1 r := by

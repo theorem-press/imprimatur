@@ -292,13 +292,29 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
            rulesStyles := projectRulesStyles env, ruleLabels := projectRuleLabels env,
            categoryArgs := projectCategoryArgs env }
 
+/-- The notation's grammars and synonym template readings computed so far,
+by `validatingCtx`'s key. -/
+initialize grammarCache : IO.Ref (Array (String × Validate.Grammar × Array (NotationRule × Validate.Reading))) ←
+  IO.mkRef #[]
+
 /-- The context for a view whose formulas are read back: with the grammar of
 the notation in scope (`Validate.notationGrammar`) and the synonym rules'
 equations and templates (`Imprimatur.Synonyms`), which Lean elaborates once
 per notation and the renderer takes as data. -/
 def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
-  let g := Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
-    ctx.listLiterals
+  -- The grammar and the synonyms' template readings are pure functions of
+  -- the rules, the variant and the styles, the same for every view of an
+  -- export: computed once (each template is read back in the whole grammar).
+  let key := s!"{Synonyms.cacheKey ctx.rules ctx.variant}|{ctx.callVars}|{ctx.subscriptVars}|\
+    {ctx.casesMatch}|{ctx.listLiterals}"
+  let (g, templates) ← match (← grammarCache.get).find? (·.1 == key) with
+    | some (_, g, ts) => pure (g, ts)
+    | none =>
+      let g := Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
+        ctx.listLiterals
+      let ts := Synonyms.synonymTemplates ctx.rules ctx.variant g
+      grammarCache.modify (·.push (key, g, ts))
+      pure (g, ts)
   -- The equations are Lean's elaboration: recorded for the replay as data
   -- of the notation (`Imprimatur.Judgements`).
   let synonyms ← Judgements.recording "synonyms" #[] #[ctx.variant.getD ""]
@@ -306,8 +322,7 @@ def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
     (Judgements.encArr fun (r, ab) => do
       return Json.mkObj [("rule", .str (Synonyms.ruleKey r)), ("term", ← Judgements.encTerm ab.expr),
         ("mvars", toJson ab.numMVars), ("params", toJson (ab.paramNames.map (·.toString)))])
-  return { ctx with grammar := some g, synonyms,
-                    synonymTemplates := Synonyms.synonymTemplates ctx.rules ctx.variant g }
+  return { ctx with grammar := some g, synonyms, synonymTemplates := templates }
 
 /-- Run a view that renders mathematics. The formulas it renders are read
 back unless the configuration says not to (DESIGN §18.4); the problems
