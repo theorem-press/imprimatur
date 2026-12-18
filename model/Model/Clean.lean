@@ -66,14 +66,14 @@ theorem keeps_pushDecision (env : Env) (c : Ctx Prog) (e : Expr) (rd : Read) (f 
     PKeeps env ((pushDecision e Prog.problemsCell rd f dec).run c) := pkeeps_all env _
 
 /-- The report keeps the problems: as every program does. -/
-theorem keeps_report (env : Env) (c : Ctx Prog) (e : Expr) (rd : Read) (f : Found) :
-    PKeeps env ((report e Prog.problemsCell rd f).run c) := pkeeps_all env _
+theorem keeps_report (env : Env) (c : Ctx Prog) (e : Expr) (rd : Read) (f : Found) (timing : Bool := true) :
+    PKeeps env ((report e Prog.problemsCell rd f timing).run c) := pkeeps_all env _
 
 /-- **The report, clean, is a decision that found no problem.** When the
 report leaves no problem logged, `decide` found none with what was read,
 and the verdict answered is the decision's. -/
-theorem passes_report (env : Env) (c : Ctx Prog) (e : Expr) (rd : Read) (f : Found) :
-    PPasses env ((report e Prog.problemsCell rd f).run c) fun v =>
+theorem passes_report (env : Env) (c : Ctx Prog) (e : Expr) (rd : Read) (f : Found) (timing : Bool := true) :
+    PPasses env ((report e Prog.problemsCell rd f timing).run c) fun v =>
       (Render.decide rd).problem = none ∧ v = (Render.decide rd).verdict := by
   unfold report
   psimp_run
@@ -121,12 +121,12 @@ theorem readFormula_retry (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc)
     refine satisfies_bind env (satisfies_true env _) fun free _ => ?_
     exact satisfies_bind env (satisfies_true env _) fun judged _ => satisfies_pure env rfl
 
-/-- `validate`, clean, answers the decision on a read with the `retry` asked. -/
-theorem passes_validate (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
+/-- `validateWith`, clean, answers the decision on a read with the `retry` asked. -/
+theorem passes_validateWith (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
     (retry : Bool) :
-    PPasses env ((validate e d atoms Prog.problemsCell retry).run c) fun p =>
-      p.2.retry = retry ∧ Answered p.1 p.2 := by
-  unfold validate
+    PPasses env ((validateWith e d atoms Prog.problemsCell retry).run c) fun p =>
+      p.2.1.retry = retry ∧ Answered p.1 p.2.1 := by
+  unfold validateWith
   simp only [ReaderT.run_bind]
   refine ppasses_bind env (P := fun p : Read × Found => p.1.retry = retry) (ppasses_of_satisfies env ?_)
     fun ⟨rd, f⟩ => ?_
@@ -136,25 +136,35 @@ theorem passes_validate (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (
   refine ppasses_bind env (passes_report env c e rd f) fun v => ?_
   exact ppasses_pure env fun hv hr => ⟨hr, hv⟩
 
+/-- `validate`, clean, answers the decision on a read with the `retry` asked. -/
+theorem passes_validate (env : Env) (c : Ctx Prog) (e : Expr) (d : Layout.Doc) (atoms : Array Atom)
+    (retry : Bool) :
+    PPasses env ((validate e d atoms Prog.problemsCell retry).run c) fun p =>
+      p.2.retry = retry ∧ Answered p.1 p.2 := by
+  unfold validate
+  simp only [ReaderT.run_bind]
+  refine ppasses_bind env (passes_validateWith env c e d atoms retry) fun ⟨v, rd, f⟩ => ?_
+  exact ppasses_pure env fun h => h
+
 /-- The levels of explicitness, clean, end on a clear read, given the
 verdict they start from is the decision's. -/
 theorem passes_levels (env : Env) (c : Ctx Prog) (e : Expr)
-    (renderAt : Nat → RenderIn Prog (Layout.Doc × Array Atom)) (first : Layout.Doc × Array Atom) :
+    (renderAt : Nat → RenderIn Prog (Layout.Doc × Array Atom)) (first : Layout.Doc × Read × Found) :
     ∀ (left level : Nat) (d : Layout.Doc) (atoms : Array Atom) (v : Render.Verdict)
-      (r : Read) (best : Option (Layout.Doc × Array Atom)),
-      PPasses env ((checked.levels e Prog.problemsCell renderAt first left level d atoms v r best).run c)
+      (r : Read) (f : Found) (best : Option (Layout.Doc × Read × Found)),
+      PPasses env ((checked.levels e Prog.problemsCell renderAt first left level d atoms v r f best).run c)
         fun p => Answered v r → Clear p.2
-  | 0, level, d, atoms, v, r, best => by
+  | 0, level, d, atoms, v, r, f, best => by
     unfold checked.levels
     rw [run_ite]
     refine ppasses_ite env _ (fun hv => ?_) fun hv => ?_
     · have hv := Verdict.eq_done_of_beq hv
       exact ppasses_pure env fun ha => ⟨ha.1, ha.2.symm.trans hv⟩
-    · rcases hb : (if v == .open && best.isNone then some (d, atoms) else best).getD first with ⟨db, ab⟩
+    · rcases hb : (if v == .open && best.isNone then some (d, r, f) else best).getD first with ⟨db, rb, fb⟩
       simp only [hb, ReaderT.run_bind]
-      refine ppasses_bind env (passes_validate env c e db ab false) fun ⟨v', r'⟩ => ?_
-      exact ppasses_pure env fun ⟨hr, ha'⟩ _ => ⟨ha'.1, decide_done_of_not_retry r' hr⟩
-  | left + 1, level, d, atoms, v, r, best => by
+      refine ppasses_bind env (passes_report env c e { rb with retry := false } fb false) fun v' => ?_
+      exact ppasses_pure env fun ⟨hp, _⟩ _ => ⟨hp, decide_done_of_not_retry _ rfl⟩
+  | left + 1, level, d, atoms, v, r, f, best => by
     unfold checked.levels
     rw [run_ite]
     refine ppasses_ite env _ (fun hv => ?_) fun hv => ?_
@@ -165,10 +175,10 @@ theorem passes_levels (env : Env) (c : Ctx Prog) (e : Expr)
       refine ppasses_bind_keeps env fun ⟨d', atoms'⟩ => ?_
       refine ppasses_bind_keeps env fun _ => ?_
       rw [run_ite]
-      refine ppasses_ite env _ (fun _ => passes_levels env c e renderAt first left _ d atoms v r _) fun _ => ?_
+      refine ppasses_ite env _ (fun _ => passes_levels env c e renderAt first left _ d atoms v r f _) fun _ => ?_
       simp only [ReaderT.run_bind, run_withReader]
-      refine ppasses_bind env (passes_validate env _ e d' atoms' true) fun ⟨v', r'⟩ => ?_
-      exact (passes_levels env c e renderAt first left _ d' atoms' v' r' _).mono fun p hp ⟨_, ha'⟩ _ => hp ha'
+      refine ppasses_bind env (passes_validateWith env _ e d' atoms' true) fun ⟨v', r', f'⟩ => ?_
+      exact (passes_levels env c e renderAt first left _ d' atoms' v' r' f' _).mono fun p hp ⟨_, ha'⟩ _ => hp ha'
 
 /-- `checked`, clean, ends on a clear read. -/
 theorem passes_checked (env : Env) (c : Ctx Prog) (e : Expr)
@@ -179,8 +189,8 @@ theorem passes_checked (env : Env) (c : Ctx Prog) (e : Expr)
   refine ppasses_bind_keeps env fun _ => ?_
   refine ppasses_bind_keeps env fun ⟨d₀, atoms₀⟩ => ?_
   refine ppasses_bind_keeps env fun _ => ?_
-  refine ppasses_bind env (passes_validate env c e d₀ atoms₀ _) fun ⟨v, r⟩ => ?_
-  exact (passes_levels env c e renderAt _ _ _ d₀ atoms₀ v r none).mono fun p hp h => hp h.2
+  refine ppasses_bind env (passes_validateWith env c e d₀ atoms₀ _) fun ⟨v, r, f⟩ => ?_
+  exact (passes_levels env c e renderAt _ _ _ d₀ atoms₀ v r f none).mono fun p hp h => hp h.2
 
 /-- `renderTop`, under the syntax's problems cell with no atoms yet, clean,
 ends on a clear read. -/

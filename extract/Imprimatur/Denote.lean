@@ -121,6 +121,23 @@ at a type with `OfNat` for every `n` would be well typed, and not the cast
 def isCoercion (r : NotationRule) : Bool :=
   (Validate.ofRule r).any (·.coercion) && r.pat.head != ``OfNat.ofNat
 
+/-- The coercion rules of notations seen so far, by the notation's size and
+a hash of what `isCoercion` reads of each rule (its template, head,
+variables, hidden variables, and whether a synonym or flattened): each denotation asks
+for them, and finding them parses every rule's template. -/
+initialize coercionCache : IO.Ref (Array ((Nat × UInt64) × Array NotationRule)) ← IO.mkRef #[]
+
+/-- The rules that are invisible coercions (`isCoercion`), computed once per
+notation (`coercionCache`). -/
+def coercionsOf (rules : Array NotationRule) : IO (Array NotationRule) := do
+  let key := (rules.size, hash (rules.map fun r =>
+    (r.template, r.pat.head.toString, r.pat.vars.map (·.toString), r.synonym, r.flatten,
+     r.hides.map (·.1.toString))))
+  if let some (_, cs) := (← coercionCache.get).find? (·.1 == key) then return cs
+  let cs := rules.filter isCoercion
+  coercionCache.modify (·.push (key, cs))
+  return cs
+
 /-- Whether an instance problem is ready to be solved: its arguments other
 than the class's out-parameters are known. Searching with an open argument
 (`AddCommMonoid ?β`) would try every instance there is. -/
@@ -914,7 +931,7 @@ def run (rules : Array NotationRule) (atoms : Array Atom) (r : Reading) (τ : Op
   let postponed : IO.Ref (Array (Expr × Expr × Nat × Bool)) ← IO.mkRef #[]
   let gaps ← IO.mkRef 0
   let ascribed : IO.Ref (Array (Expr × Expr × Expr)) ← IO.mkRef #[]
-  let coercions := rules.filter isCoercion
+  let coercions ← coercionsOf rules
   trace do return s!"coercions: {coercions.map (·.pat.head)}"
   let s ← saveState
   try

@@ -1,0 +1,12 @@
+# A host that is Mathlib and nothing else: the note states Mathlib's own
+# theorems. In external mode (DESIGN §6.3 A) imprimatur only reads it.
+name = "informath"
+defaultTargets = ["InformathHost"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "InformathHost"

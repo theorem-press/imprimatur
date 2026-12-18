@@ -43,19 +43,23 @@ instance : BEq Key := ⟨fun a b => a.e.equal b.e⟩
 instance : Hashable Key := ⟨fun k => k.e.hash⟩
 
 /-- The table being built: its nodes, each's index, and the index of
-each closed term interned so far. -/
+each closed term interned so far. Persistent structures, which a shared
+update copies a path of, not the whole: Lean's host keeps the table in a
+global reference (`tableRef`), whose contents Lean's runtime marks
+thread-shared and so never updates in place; with an array and hash maps,
+each node added copied the table, a fifth of a Mathlib export's time. -/
 structure Table where
   /-- The nodes, in the order added. -/
-  nodes : Array Node := #[]
+  nodes : PersistentArray Node := {}
   /-- Each node's index. -/
-  index : Std.HashMap Node Nat := {}
+  index : PersistentHashMap Node Nat := {}
   /-- Closed terms interned, which no formula's scope affects. -/
-  closed : Std.HashMap Key Nat := {}
+  closed : PersistentHashMap Key Nat := {}
   deriving Inhabited
 
 /-- Add a node to a table, or find it. -/
 def Table.add (t : Table) (n : Node) : Table × Nat :=
-  match t.index[n]? with
+  match t.index.find? n with
   | some i => (t, i)
   | none =>
     let i := t.nodes.size
@@ -89,6 +93,12 @@ class Host (m : Type → Type) [Monad m] where
   getTable : m Table
   /-- Replace the table. -/
   setTable : Table → m Unit
+  /-- Change the table, with something to return. The host takes the table
+  out of its state while `f` runs, so that `f` holds the only reference and
+  adds a node in place: by `getTable` and `setTable`, each node added copied
+  the table, its nodes and its index, which made interning a long export
+  quadratic. -/
+  modifyTable {α : Type} (f : Table → α × Table) : m α
 
 /-- A state over a host is a host: interning in a formula's scope asks the
 host beneath. -/
@@ -98,6 +108,7 @@ instance {m : Type → Type} [Monad m] [Host m] {σ : Type} : Host (StateT σ m)
   locals := monadLift (Host.locals (m := m))
   getTable := monadLift (Host.getTable (m := m))
   setTable t := monadLift (Host.setTable (m := m) t)
+  modifyTable f := monadLift (Host.modifyTable (m := m) f)
 
 variable {m : Type → Type} [Monad m] [Host m]
 
@@ -117,7 +128,7 @@ def reset : IO Unit := do
   viewsRef.set #[]
 
 /-- The table's nodes, for the bundle. -/
-def table : IO (Array Node) := return (← tableRef.get).nodes
+def table : IO (Array Node) := return (← tableRef.get).nodes.toArray
 
 /-- The formulas recorded since the last take. -/
 def takeFormulas : IO (Array Formula) := pendingRef.modifyGet fun fs => (fs, #[])
@@ -142,12 +153,11 @@ instance : Host MetaM where
     return out
   getTable := tableRef.get
   setTable t := tableRef.set t
+  modifyTable f := tableRef.modifyGet f
 
 /-- Add a node, or find it. -/
-def add (n : Node) : m Nat := do
-  let (t, i) := (← Host.getTable).add n
-  Host.setTable t
-  return i
+def add (n : Node) : m Nat :=
+  Host.modifyTable fun t => let (t, i) := t.add n; (i, t)
 
 /-- A binder's name as the file writes it: without macro scopes, which
 the elaborator numbers as it goes, so that the file is the same on every
@@ -245,7 +255,7 @@ def termCore : Nat → Expr → InternM m Nat
   | gas + 1, e => do
     let closed := !e.hasFVar && !e.hasMVar
     if closed then
-      if let some i := (← Host.getTable).closed[Key.mk e]? then return i
+      if let some i := (← Host.getTable).closed.find? (Key.mk e) then return i
     else
       if let some i := (← get).memo[Key.mk e]? then return i
     let i ← match e with
@@ -288,8 +298,7 @@ def termCore : Nat → Expr → InternM m Nat
       | .mdata _ e => termCore (gas + 1) e
       | .proj s i e => do add (.proj (nameToString s) i (← termCore (gas + 1) e))
     if closed then
-      let t ← Host.getTable
-      Host.setTable { t with closed := t.closed.insert ⟨e⟩ i }
+      Host.modifyTable fun t => ((), { t with closed := t.closed.insert ⟨e⟩ i })
     else modify fun l => { l with memo := l.memo.insert ⟨e⟩ i }
     return i
 termination_by gas e => (gas, sizeOf e)

@@ -228,6 +228,22 @@ where
         holeIdx := holeIdx + 1
     return some (name, syms, chain, shownVars, vars)
 
+/-- A production's tokens, with its holes, variables and lists as places. -/
+def Prod.shape (p : Prod) : List String := p.syms.map fun
+  | .tok t => "'" ++ t
+  | .hole .. => "_"
+  | .var => "x"
+  | .list .. => "L"
+
+/-- Whether two productions of different patterns print alike at compatible
+sorts: the test of `alikeRules`, without the rules' variants. Two rules of
+one pattern (a project's rule beside a pack's for the same constant) give
+one reading, not two, and are not alike. -/
+def Prod.alike (p p' : Prod) : Bool :=
+  let holes (p : Prod) : List String := p.syms.filterMap fun | .hole s _ => some s | _ => none
+  !p.coercion && !p'.coercion && p.name != p'.name && p.shape == p'.shape && compat p.sort p'.sort &&
+    ((holes p).zip (holes p')).all fun (a, b) => compat a b
+
 /-- Rules that print alike at compatible sorts (DESIGN §18.3, side condition
 1; docs/notation-types.md, property 4; #99): two rules, neither a synonym
 nor a coercion, that can be in scope together (of one variant, or one of
@@ -237,26 +253,14 @@ compatible: every formula either prints is then ambiguous. Two rules of
 one pattern (a project's beside a pack's, for one constant) give one
 reading and are not reported. A message per pair. -/
 def alikeRules (rules : Array NotationRule) : Array String := Id.run do
-  let shape (p : Prod) : List String := p.syms.map fun
-    | .tok t => "'" ++ t
-    | .hole .. => "_"
-    | .var => "x"
-    | .list .. => "L"
-  let holes (p : Prod) : List String := p.syms.filterMap fun | .hole s _ => some s | _ => none
   let prods := rules.filterMap fun r => (ofRule r).map (r, ·)
   let mut out : Array String := #[]
   for i in [0:prods.size] do
     for j in [i + 1:prods.size] do
       let (r, p) := prods[i]!
       let (r', p') := prods[j]!
-      if p.coercion || p'.coercion then continue
-      -- Two rules of one pattern (a project's rule beside a pack's for the
-      -- same constant) give one reading, not two.
-      if p.name == p'.name then continue
       unless r.variant.isNone || r'.variant.isNone || r.variant == r'.variant do continue
-      unless shape p == shape p' do continue
-      unless compat p.sort p'.sort do continue
-      unless ((holes p).zip (holes p')).all fun (a, b) => compat a b do continue
+      unless p.alike p' do continue
       out := out.push s!"rules {r.head} and {r'.head} print alike, as {r.template}, at compatible sorts \
         ({p.sort} and {p'.sort}): every formula they print is ambiguous. Mark one `synonym` if it is \
         the other by definition, or give it its own symbol"

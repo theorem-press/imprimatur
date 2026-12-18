@@ -142,6 +142,34 @@ initialize packCache : IO.Ref (Option (Array String × Array NotationRule)) ← 
 /-- What deriving the packs' sorts found to say, for the export to report. -/
 initialize packWarnings : IO.Ref (Array String) ← IO.mkRef #[]
 
+/-- The number of explicit arguments a constant of this type takes: the
+arguments a pattern matches. -/
+def explicitArity (ty : Expr) : MetaM Nat :=
+  forallTelescope ty fun xs _ =>
+    xs.foldlM (fun n x => do return if (← x.fvarId!.getBinderInfo) == .default then n + 1 else n) 0
+
+/-- Whether a rule writes its constant whatever its arguments are. -/
+def NotationRule.generic (r : NotationRule) : Bool :=
+  match r.pat with
+  | .app _ args => args.all (fun | .var _ => true | _ => false) && r.hides.isEmpty && r.guards.isEmpty
+  | _ => false
+
+/-- Whether the productions `prods` already read a rule's template, its
+variables as atoms of their sorts, at the rule's sort: a template spelled
+with other rules' tokens (`\{a\} \cup s`, a singleton and a union;
+`(-1)^{n}`, a power) prints formulas that read both ways. -/
+def composes (prods : Array Validate.Prod) (r : NotationRule) : Bool := Id.run do
+  let vars := r.pat.vars.map (·.toString)
+  let some parts := (splitTemplate r.template vars).toOption | return false
+  let atom (v : String) : String := "\\ImprimaturHole" ++ String.ofList (v.toList.filter Char.isAlpha)
+  let ts := parts.foldl (fun acc p => match p with
+    | .inl t => acc ++ Validate.tokenize t
+    | .inr v => acc.push (atom v)) #[]
+  let sortOf (v : String) : String := ((r.holeSorts.find? (·.1.toString == v)).map (·.2)).getD "*"
+  let atoms := vars.map fun v => Validate.atomProd (atom v) (sortOf v)
+  let (rs, _) := Validate.readBack (Validate.formulaGrammar prods atoms ts) ts r.sort
+  return !rs.isEmpty
+
 /-- The selected packs' rules for this environment. A pack names its
 constants rather than elaborating them, so the sorts it reads a rule at
 come from Lean's type of the constant here (`Pat.sorts`,
@@ -149,14 +177,47 @@ docs/notation-types.md) wherever the pack leaves them unknown; a sort the
 pack states stays, as its author's word (`!`, a datum, which Lean's types
 do not express), and each that Lean's type contradicts is a warning. A rule
 for a constant this environment lacks never matches, and would only
-enlarge the read-back grammar: it is dropped. -/
-def packRules (packs : Array String) : MetaM (Array NotationRule × Array String) := do
+enlarge the read-back grammar: it is dropped.
+
+The `informath` packs are a lexicon, made for another tool, and their rules are
+screened against `prior` (the project's rules) and the rules kept before
+them: one is dropped when its constant already has a rule for any
+arguments, when its arity is not the constant's here, when the read-back
+cannot parse its template, or when its template has the tokens of a rule
+kept or of a built-in form (the function arrow), with holes at the same
+places: whatever the sorts, since casts bridge sorts the lexicon's authors
+kept apart (`PNat.Prime` and `Nat.Prime`, `Int.gcd` and `Nat.gcd`), and
+every formula either printed would be ambiguous; or when the rules kept
+already read its template (`composes`). Its rules come most used
+first, so of two that print alike the more used is kept. The count of rules
+left out is a warning. -/
+def packRules (packs : Array String) (prior : Array NotationRule := #[]) :
+    MetaM (Array NotationRule × Array String) := do
   let env ← getEnv
   let mut rules : Array NotationRule := #[]
   let mut warnings : Array String := #[]
+  -- For the screen: constants with a rule for any arguments, and the kept
+  -- rules' productions by their tokens.
+  let mut generic : NameSet := {}
+  let mut byShape : Std.HashMap (List String) (Array Validate.Prod) := {}
+  let mut screened := 0
+  let mut prods : Array Validate.Prod := Validate.builtins
+  for p in Validate.builtins do
+    byShape := byShape.insert p.shape ((byShape.getD p.shape #[]).push p)
+  for r in prior do
+    if r.variant.isNone then
+      if r.generic then generic := generic.insert r.head
+      if let some p := Validate.ofRule r then
+        byShape := byShape.insert p.shape ((byShape.getD p.shape #[]).push p)
+        prods := prods.push p
   for r in Packs.select packs do
-    let .app h _ := r.pat | rules := rules.push r; continue
+    let .app h args := r.pat | rules := rules.push r; continue
     unless env.contains h do continue
+    let lexicon := r.origin.startsWith "pack informath"
+    if lexicon then
+      if generic.contains h then screened := screened + 1; continue
+      let some ci := env.find? h | continue
+      unless (← explicitArity ci.type) == args.size do screened := screened + 1; continue
     let (holes, sort) ← r.pat.sorts
     let mut r' := r
     let disagree (what stated found : String) : String :=
@@ -172,7 +233,20 @@ def packRules (packs : Array String) : MetaM (Array NotationRule × Array String
         else unless Validate.compat stated found do
           warnings := warnings.push (disagree s!"the hole {v}" stated found)
       | none => hs := hs.push (v, found)
-    rules := rules.push { r' with holeSorts := hs }
+    r' := { r' with holeSorts := hs }
+    let prod := Validate.ofRule r'
+    if lexicon then
+      let some p := prod | screened := screened + 1; continue
+      if (byShape.getD p.shape #[]).any (fun q => q.name != p.name) then screened := screened + 1; continue
+      if composes prods r' then screened := screened + 1; continue
+    if r'.generic then generic := generic.insert h
+    if let some p := prod then
+      byShape := byShape.insert p.shape ((byShape.getD p.shape #[]).push p)
+      prods := prods.push p
+    rules := rules.push r'
+  if screened > 0 then
+    warnings := warnings.push s!"packs informath: {screened} rules left out, as the project or another \
+      pack writes their constants, their arity is not Lean's here, or they would print alike a rule kept"
   return (rules, warnings)
 
 /-- The rendering context for the notation in scope: the project's rules and
@@ -200,7 +274,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let packs ← match cached with
     | some rs => pure rs
     | none => do
-      let (rs, ws) ← packRules s.notationPacks
+      let (rs, ws) ← packRules s.notationPacks (projectRules env)
       packCache.set (some (s.notationPacks, rs))
       -- Once per export, with the packs: the rules that print alike.
       packWarnings.modify (· ++ ws ++ Validate.alikeRules (projectRules env ++ rs))
@@ -218,13 +292,29 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
            rulesStyles := projectRulesStyles env, ruleLabels := projectRuleLabels env,
            categoryArgs := projectCategoryArgs env }
 
+/-- The notation's grammars and synonym template readings computed so far,
+by `validatingCtx`'s key. -/
+initialize grammarCache : IO.Ref (Array (String × Validate.Grammar × Array (NotationRule × Validate.Reading))) ←
+  IO.mkRef #[]
+
 /-- The context for a view whose formulas are read back: with the grammar of
 the notation in scope (`Validate.notationGrammar`) and the synonym rules'
 equations and templates (`Imprimatur.Synonyms`), which Lean elaborates once
 per notation and the renderer takes as data. -/
 def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
-  let g := Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
-    ctx.listLiterals
+  -- The grammar and the synonyms' template readings are pure functions of
+  -- the rules, the variant and the styles, the same for every view of an
+  -- export: computed once (each template is read back in the whole grammar).
+  let key := s!"{Synonyms.cacheKey ctx.rules ctx.variant}|{ctx.callVars}|{ctx.subscriptVars}|\
+    {ctx.casesMatch}|{ctx.listLiterals}"
+  let (g, templates) ← match (← grammarCache.get).find? (·.1 == key) with
+    | some (_, g, ts) => pure (g, ts)
+    | none =>
+      let g := Validate.notationGrammar ctx.rules ctx.variant ctx.callVars ctx.subscriptVars ctx.casesMatch
+        ctx.listLiterals
+      let ts := Synonyms.synonymTemplates ctx.rules ctx.variant g
+      grammarCache.modify (·.push (key, g, ts))
+      pure (g, ts)
   -- The equations are Lean's elaboration: recorded for the replay as data
   -- of the notation (`Imprimatur.Judgements`).
   let synonyms ← Judgements.recording "synonyms" #[] #[ctx.variant.getD ""]
@@ -232,8 +322,7 @@ def validatingCtx (ctx : Render.Ctx MetaM) : MetaM (Render.Ctx MetaM) := do
     (Judgements.encArr fun (r, ab) => do
       return Json.mkObj [("rule", .str (Synonyms.ruleKey r)), ("term", ← Judgements.encTerm ab.expr),
         ("mvars", toJson ab.numMVars), ("params", toJson (ab.paramNames.map (·.toString)))])
-  return { ctx with grammar := some g, synonyms,
-                    synonymTemplates := Synonyms.synonymTemplates ctx.rules ctx.variant g }
+  return { ctx with grammar := some g, synonyms, synonymTemplates := templates }
 
 /-- Run a view that renders mathematics. The formulas it renders are read
 back unless the configuration says not to (DESIGN §18.4); the problems

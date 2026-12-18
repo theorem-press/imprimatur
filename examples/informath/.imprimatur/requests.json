@@ -1,0 +1,40 @@
+{
+  "schema": "imprimatur-requests/1",
+  "config": {"imports": ["InformathHost"], "open_scoped": [], "strip_namespaces": ["Set", "Nat", "Real", "Matrix", "Polynomial", "Cardinal", "Asymptotics", "Filter"],
+    "trusted_prefixes": ["Mathlib", "Std", "Batteries", "Lean", "Init"], "challenges": {}, "notation_packs": ["core", "logic", "sets", "order", "mathlib", "informath", "informath-words"], "notation": ["notation/InformathTeX.lean"], "validate": true},
+  "document": {"blocks": [
+    {"key": "Set.range_comp", "env": "leanfact", "view": "math", "label": "fact:Set.range_comp", "order": 1},
+    {"key": "Cardinal.mk_le_aleph0_iff", "env": "leanfact", "view": "math", "label": "fact:Cardinal.mk_le_aleph0_iff", "order": 2},
+    {"key": "Nat.mem_divisors", "env": "leanfact", "view": "math", "label": "fact:Nat.mem_divisors", "order": 3},
+    {"key": "orderOf_dvd_card", "env": "leantheorem", "view": "prose", "label": "thm:orderOf_dvd_card", "order": 4},
+    {"key": "Real.isLittleO_log_id_atTop", "env": "leanfact", "view": "math", "label": "fact:Real.isLittleO_log_id_atTop", "order": 5},
+    {"key": "IsCompact.bddAbove", "env": "leantheorem", "view": "prose", "label": "thm:IsCompact.bddAbove", "order": 6},
+    {"key": "Continuous.comp", "env": "leantheorem", "view": "prose", "label": "thm:Continuous.comp", "order": 7},
+    {"key": "summable_geometric_of_lt_one", "env": "leantheorem", "view": "prose", "label": "thm:summable_geometric_of_lt_one", "order": 8},
+    {"key": "Polynomial.Monic.ne_zero", "env": "leantheorem", "view": "prose", "label": "thm:Polynomial.Monic.ne_zero", "order": 9},
+    {"key": "IsCoprime.mul_dvd", "env": "leantheorem", "view": "prose", "label": "thm:IsCoprime.mul_dvd", "order": 10},
+    {"key": "Set.Countable.image", "env": "leantheorem", "view": "prose", "label": "thm:Set.Countable.image", "order": 11},
+    {"key": "Real.hasDerivAt_exp", "env": "leantheorem", "view": "prose", "label": "thm:Real.hasDerivAt_exp", "order": 12},
+    {"key": "Matrix.isSymm_transpose_mul_self", "env": "leantheorem", "view": "prose", "label": "thm:Matrix.isSymm_transpose_mul_self", "order": 13},
+    {"key": "Matrix.det_mul", "env": "leantheorem", "view": "prose", "label": "thm:Matrix.det_mul", "order": 14},
+    {"key": "Notation", "env": "leannotation", "view": "vocabulary|packs=true|types=false", "order": 15}],
+    "labels": [
+    ]},
+  "requests": {
+    "Cardinal.mk_le_aleph0_iff": {"views": ["math"]},
+    "Continuous.comp": {"views": ["prose"]},
+    "IsCompact.bddAbove": {"views": ["prose"]},
+    "IsCoprime.mul_dvd": {"views": ["prose"]},
+    "Matrix.det_mul": {"views": ["prose"]},
+    "Matrix.isSymm_transpose_mul_self": {"views": ["prose"]},
+    "Nat.mem_divisors": {"views": ["math"]},
+    "Notation": {"views": ["vocabulary|packs=true|types=false"]},
+    "Polynomial.Monic.ne_zero": {"views": ["prose"]},
+    "Real.hasDerivAt_exp": {"views": ["prose"]},
+    "Real.isLittleO_log_id_atTop": {"views": ["math"]},
+    "Set.Countable.image": {"views": ["prose"]},
+    "Set.range_comp": {"views": ["math"]},
+    "orderOf_dvd_card": {"views": ["prose"]},
+    "summable_geometric_of_lt_one": {"views": ["prose"]}
+  }
+}

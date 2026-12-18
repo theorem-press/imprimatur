@@ -11,7 +11,7 @@ description = "Keep a paper's LaTeX in step with a Lean 4 development: render de
 keywords = ["latex", "documentation", "papers", "verification", "notation"]
 homepage = "https://theorem-press.github.io/imprimatur/"
 license = "Apache-2.0"
-licenseFiles = ["LICENSE"]
+licenseFiles = ["LICENSE", "LICENSES/mathlib-informath.txt"]
 readmeFile = "README.md"
 defaultTargets = ["Imprimatur", "imprimatur-export"]
 
