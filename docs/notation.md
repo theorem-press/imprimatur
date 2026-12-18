@@ -267,6 +267,9 @@ packs answer different questions, and are trusted differently.
 Keeping them apart keeps the default small, reviewed and fast, and lets a
 project with an unusual corner of Mathlib reach for breadth at the price of
 a slower read-back and renderings it should read.
+[examples/informath](../examples/informath/README.md) is a note written
+with them, and shows both what they give and where a paper still writes its
+own rules.
 
 The words are a pack of their own because they cost more to read back: the
 read-back takes each letter of a text as a token, and keeps in a formula's

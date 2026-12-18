@@ -13,6 +13,13 @@ first release.
 
 ## Unreleased
 
+- `examples/informath`: a note stating fourteen of Mathlib's own theorems
+  with the `informath` packs. It shows formulas and propositions in words
+  that the default packs leave bare, and the note's own rules where the
+  packs' screen left a rule out or a rule reads back but says the wrong
+  thing (`Matrix.IsSymm` as "is inverse"). It runs in the end-to-end tests
+  with `E2E_MATHLIB=1`. `imprimatur.sty` maps `ℵ`, `𝕜` and `ᵀ`, which
+  Mathlib's types and docstrings print.
 - The export is about a third faster on a Mathlib corpus, and the
   `informath` pack no longer slows it: on 559 statements of
   formal-conjectures, 304 s → 197 s, and with `informath` 529 s → 214 s,

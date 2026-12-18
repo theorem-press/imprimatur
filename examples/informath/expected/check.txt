@@ -1,0 +1,2 @@
+imprimatur-export: warning: packs informath: 702 rules left out, as the project or another pack writes their constants, their arity is not Lean's here, or they would print alike a rule kept
+check: 0 stale, 0 errors, 0 warnings
