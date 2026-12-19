@@ -36,10 +36,13 @@ What the note shows:
   - It restores rules the screen left out. The lexicon words `Countable`
     and `Set.Countable` alike, and the read-back tells them apart by sort.
     It writes `HasDerivAt` as `f'(x) = a`, which other rules already read.
-  - It corrects renderings that read back but say the wrong thing: the
-    lexicon words `Matrix.IsSymm` as "is inverse", and writes `\det M`
-    without brackets, so that `\det M \cdot N` is the determinant of a
-    product.
+    It words `Matrix.IsSymm`, `SetRel.IsSymm` and the forms' `IsSymm`
+    alike, "is symmetric".
+  - It corrects a rendering that reads back but says the wrong thing: the
+    lexicon writes `\det M` without brackets, so that `\det M \cdot N` is
+    the determinant of a product. Others were corrected in the lexicon
+    itself: it worded `Matrix.IsSymm` as "is inverse" until
+    [mathlib-informath#1](https://github.com/GrammaticalFramework/mathlib-informath/pull/1).
 - **An index of notation** of the library's rules the note uses, from the
   packs and from the note's own file, with each constant's gloss.
 
