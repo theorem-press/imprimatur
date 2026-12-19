@@ -16,10 +16,12 @@ latex_notation Nat.Perfect n => r"#n \text{ is perfect}" prec := 50
 -- derivative and a value.
 latex_notation HasDerivAt f a x => r"#f \text{ has derivative } #a \text{ at } #x" prec := 50
 
--- Read back, but wrong: the lexicon words `Matrix.IsSymm` as "is inverse",
--- and writes `\det M` without brackets, so `\det M \cdot N` is the
--- determinant of a product.
+-- Left out by the screen: the lexicon words `Matrix.IsSymm`, `SetRel.IsSymm`
+-- and the forms' `IsSymm` alike, "is symmetric", and the screen keeps one.
 latex_notation Matrix.IsSymm A => r"#A \text{ is symmetric}" prec := 50
+
+-- Read back, but wrong: the lexicon writes `\det M` without brackets, so
+-- `\det M \cdot N` is the determinant of a product.
 latex_notation Matrix.det M => r"\det(#M)"
 
 -- Functions named point-free, and the transpose.

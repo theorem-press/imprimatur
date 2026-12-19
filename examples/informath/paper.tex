@@ -134,12 +134,16 @@ words it instead:
 \LeanProse{Let $\LeanVar{ℝ}{x} \in \LeanRef{Real}{\mathbb{R}}$. Then $\LeanRef{exp}{\exp} \LeanRef{HasDerivAt}{\text{ has derivative }} \LeanRef{exp}{\exp} \LeanVar{ℝ}{x} \LeanRef{HasDerivAt}{\text{ at }} \LeanVar{ℝ}{x}$.}
 \end{leantheorem}
 
-\paragraph{Rules that say the wrong thing.} The lexicon words
-\texttt{Matrix.IsSymm} as ``is inverse''. The rendering reads back without
-ambiguity, so no check can object; only a reader can. It writes the
-determinant as $\det M$ without brackets, so that the determinant of a
-product prints as $\det M \cdot N$, which the read-back parses as intended
-and a reader as $(\det M) \cdot N$. The note's rules say what is meant:
+\paragraph{Rules that say the wrong thing.} A rendering can read back
+without ambiguity and still say the wrong thing: no check can object, only
+a reader can. The lexicon writes the determinant as $\det M$ without
+brackets, so that the determinant of a product prints as $\det M \cdot N$,
+which the read-back parses as intended and a reader as $(\det M) \cdot N$.
+The note's rule says what is meant. Readers found others in the lexicon
+itself, such as \texttt{Matrix.IsSymm} worded as ``is inverse'', since
+corrected there. The corrected lexicon words several such predicates alike,
+``is symmetric'', and the screen keeps one, so the note writes
+\texttt{Matrix.IsSymm} itself; the read-back tells them apart by sort.
 
 \begin{leantheorem}[sum=QhNy3_ocHQ]{Matrix.isSymm_transpose_mul_self}{A Gram matrix is symmetric}
 \label{thm:Matrix.isSymm_transpose_mul_self}

@@ -68,11 +68,15 @@ The lexicon writes a derivative as f′
 (x) = a, which the kept rules already
 read as an equation between a derivative and a value. The note words it instead:
 Theorem 8 (The derivative of the exponential). Let x ∈ R. Then exp has derivative exp x at x.
-Rules that say the wrong thing. The lexicon words Matrix.IsSymm as “is
-inverse”. The rendering reads back without ambiguity, so no check can object;
-only a reader can. It writes the determinant as det M without brackets, so that
-the determinant of a product prints as det M · N, which the read-back parses
-as intended and a reader as (det M) · N. The note’s rules say what is meant:
+Rules that say the wrong thing. A rendering can read back without ambi-
+guity and still say the wrong thing: no check can object, only a reader can. The
+lexicon writes the determinant as det M without brackets, so that the determi-
+nant of a product prints as det M · N, which the read-back parses as intended
+and a reader as (det M)·N. The note’s rule says what is meant. Readers found
+others in the lexicon itself, such as Matrix.IsSymm worded as “is inverse”, since
+corrected there. The corrected lexicon words several such predicates alike, “is
+symmetric”, and the screen keeps one, so the note writes Matrix.IsSymm itself;
+the read-back tells them apart by sort.
 Theorem 9 (A Gram matrix is symmetric). Let α be a type, n be a type and A ∈
 Matn×n(α). Assume n is finite and α is a non unital commutative semiring.
 Then A⊤

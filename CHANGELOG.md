@@ -13,11 +13,20 @@ first release.
 
 ## Unreleased
 
+- The `informath` packs are generated from mathlib-informath at d088057,
+  which has 30 corrections suggested from imprimatur's use of the lexicon
+  ([mathlib-informath#1](https://github.com/GrammaticalFramework/mathlib-informath/pull/1)):
+  wordings derived from names (`IsSymm` as "is inverse", `IsRefl` as "is a
+  identity", `IsAdjMatrix` as "adjoint matrix"), and "an" before a vowel
+  throughout; 118 rules change. `scripts/gen-informath-pack.py` takes each
+  constant's entry from the lexicon's symbol tables, as its
+  `synopsis-data.js` lags them, and the packs' notice names "Aarne Ranta and
+  the mathlib-informath contributors", as the lexicon's LICENSE does.
 - `examples/informath`: a note stating fourteen of Mathlib's own theorems
   with the `informath` packs. It shows formulas and propositions in words
   that the default packs leave bare, and the note's own rules where the
   packs' screen left a rule out or a rule reads back but says the wrong
-  thing (`Matrix.IsSymm` as "is inverse"). It runs in the end-to-end tests
+  thing (`\det M` without brackets). It runs in the end-to-end tests
   with `E2E_MATHLIB=1`. `imprimatur.sty` maps `ℵ`, `𝕜` and `ᵀ`, which
   Mathlib's types and docstrings print.
 - The export is about a third faster on a Mathlib corpus, and the

@@ -7,7 +7,7 @@ under the Apache License 2.0, in the file LICENSE.
 
 BSD 3-Clause License
 
-Copyright (c) 2026, Aarne Ranta
+Copyright (c) 2026, Aarne Ranta and the mathlib-informath contributors
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:
