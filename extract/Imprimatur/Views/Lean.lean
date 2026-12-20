@@ -25,6 +25,9 @@ The whole is `\LeanCode{…}`, with lines separated by `\LeanNewline` and
 indented with `\LeanIndent{n}`. There is no verbatim environment, so the
 output works inside macro arguments.
 
+The `lean|source` view (`leanSourceView`) is the declaration as its file
+has it, body and all, with the same macros.
+
 The signature comes from `ppSignature`, so it reads exactly as Lean prints
 it. Tokens are then classified by looking at the text and the environment
 rather than the delaborator's internal structures, which keeps this stable
@@ -214,5 +217,68 @@ def leanView (c : ConstantInfo) (strip : Array Name) (width : Nat) : MetaM Strin
   return match declKeyword env c with
     | some kw => body.replace "\\LeanCode{%\n" s!"\\LeanCode\{%\n\\LeanKeyword\{{kw}} "
     | none => body
+
+/-- A declaration's source text without the documentation comment it opens
+with, if any. -/
+def dropDocComment (text : String) : String :=
+  if text.startsWith "/--" then
+    match text.splitOn "-/" with
+    | _ :: rest@(_ :: _) => ("-/".intercalate rest).trimAsciiStart.toString
+    | _ => text
+  else text
+
+/-- The part of a file between two positions: lines from 1, columns in
+characters from 0, the end exclusive. -/
+def sliceSource (src : String) (line col endLine endCol : Nat) : String :=
+  let lines := (src.splitOn "\n").toArray
+  let picked := (lines.extract (line - 1) endLine).toList
+  let picked := match picked.reverse with
+    | last :: before =>
+      (String.ofList (last.toList.take endCol) :: before).reverse
+    | [] => []
+  let picked := match picked with
+    | first :: after => String.ofList (first.toList.drop col) :: after
+    | [] => []
+  "\n".intercalate picked
+
+/-- The `lean|source` view of a constant: its declaration as its file has
+it, body and all, without its documentation comment, each token wrapped as
+in the `lean` view. The text is the author's, read from the source file by
+the range Lean recorded when the module was compiled, so the file must be
+the one that was compiled. `root` is the Lean project's directory. -/
+def leanSourceView (c : ConstantInfo) (strip : Array Name) (root : System.FilePath) : MetaM String := do
+  let env ← getEnv
+  let some ranges ← findDeclarationRanges? c.name
+    | throwError "Lean recorded no source range for {c.name}"
+  let some idx := env.getModuleIdxFor? c.name
+    | throwError "{c.name} is not defined in an imported module, so its source is not read"
+  let some mod := env.header.modules[idx.toNat]?.map (·.module)
+    | throwError "the module of {c.name} is not known"
+  -- The module's file: on Lean's source path (`lake env` sets it), or under
+  -- the project's root.
+  let underRoot := mod.components.foldl (fun (p : System.FilePath) n => p / n.toString) root |>.withExtension "lean"
+  let path ← match ← (← getSrcSearchPath).findModuleWithExt "lean" mod with
+    | some p => pure p
+    | none =>
+      if ← underRoot.pathExists then pure underRoot
+      else throwError "the source file of module {mod} was not found"
+  let src ← IO.FS.readFile path
+  let r := ranges.range
+  let text := dropDocComment (sliceSource src r.pos.line r.pos.column r.endPos.line r.endPos.column)
+  if text.trimAscii.isEmpty then throwError "the source of {c.name} in {path} is empty"
+  -- Names resolve as in the declaration's own namespaces, and in those the
+  -- views strip.
+  let rec prefixes : Name → List Name
+    | .str p _ => p :: prefixes p
+    | .num p _ => p :: prefixes p
+    | .anonymous => []
+  let opened := (prefixes c.name).filter (· != .anonymous) ++ strip.toList
+  let openDecls := opened.map (OpenDecl.simple · [])
+  let bound := boundNames c.type (c.levelParams.toArray.map (·.toString))
+  let bound := match c.value? with
+    | some v => boundNames v bound
+    | none => bound
+  let ctx : LeanCtx := { env, openDecls, bound }
+  return renderLines ctx text "" ""
 
 end Imprimatur.Views

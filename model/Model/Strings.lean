@@ -187,7 +187,8 @@ def Reads (I : Inputs) (doc : Splice.Doc) (b rb : FileBundle) : Prop :=
 /-- The verifier, of what the strings parse as: `true` exactly when all
 three parsed, the bundle replays over the record, and `check` reports
 nothing, warnings included, of the document the files give. -/
-def verifyParsed (I : Inputs) (opts : ApplyOpts) (extra : Array String) (files : String → Option String) :
+def verifyParsed (I : Inputs) (opts : ApplyOpts) (extra : Array String)
+    (files : String → Option String) :
     Except String Config × Except String FileBundle × Except String FileBundle → Bool
   | (.ok cfg, .ok b, .ok rb) =>
     replayOk I (docOf cfg files).cfg.allowedAxioms (recordIn I rb) b &&

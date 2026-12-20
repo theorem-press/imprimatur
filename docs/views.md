@@ -29,6 +29,25 @@ The whole view is wrapped in `\LeanCode{…}`:
 There is no verbatim environment, so the view also works inside
 `\leaninline` and inside macro arguments.
 
+**The source: `lean|source`.** With the option `source`, the view is the
+declaration as its file has it, body and all, without its documentation
+comment:
+
+```toml
+[aliases]
+leancode = { view = "lean|source" }
+```
+
+The text is the author's, line breaks included, and not the
+pretty-printer's: the extractor reads it from the source file by the range
+Lean recorded when the module was compiled, so the file must be the one
+that was compiled (after an edit, build before exporting). Tokens are
+wrapped as above; a name is a `\LeanConst` when it resolves in the
+declaration's own namespaces or in those the configuration strips, and is
+plain otherwise, since the file's `open`s are not known to the view. A
+constant with no source range (one a tactic or a `deriving` clause made)
+has no such view, and the block reports it.
+
 **Colour.** `\usepackage[colour]{imprimatur}` (or `color`) colours the
 tokens as the Lean 4 VS Code theme does: keywords purple, sorts blue,
 constants teal, bound variables dark blue, numbers green, strings red. The

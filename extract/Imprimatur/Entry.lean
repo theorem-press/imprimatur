@@ -489,6 +489,12 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
       -- `math`, `prose` and `rules`, with a notation variant (`math:named`,
       -- DESIGN §7.5) and options (`rules|include=App,Lam`, DESIGN §9.1).
       let spec := parseViewSpec other
+      -- `lean|source`: the declaration as its file has it (DESIGN §7.3).
+      if spec.base == "lean" && spec.opts.any (·.1 == "source") then
+        match ← guarded (Views.leanSourceView c s.stripNamespaces root) with
+        | .ok v => views := views.push (other, v); stage "lean view"
+        | .error msg => errors := errors.push (other, msg)
+        continue
       let spec := { spec with opts := spec.opts ++ extra }
       let base := spec.base
       let variant := spec.variant

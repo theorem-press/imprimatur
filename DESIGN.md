@@ -412,6 +412,11 @@ resulting `Syntax`, to avoid exposing instance arguments
   `strip_namespaces` open), a keyword or a sort. Working on the text keeps the
   output identical across toolchains. The fixtures' bundles are
   byte-identical from v4.28 to v4.35.
+  With the option `source` (`lean|source`), the view is instead the
+  declaration as its file has it, body and all, without its documentation
+  comment: the extractor reads the file by the range Lean recorded for the
+  declaration, and classifies the tokens the same way, with the
+  declaration's own namespaces open too.
 - **`meta`.** The extractor writes `\leanmetasource{}` for the source
   location, and the splicer fills it according to the active profile (§11).
 - **Requests.** The extractor reads its settings (`imports`, `open_scoped`,
