@@ -80,7 +80,7 @@ def fixtures : Array Fixture := #[
   { dir := "Patterns", module := `Patterns, strip := #[`Patterns],
     keys := #["Patterns.three", "Patterns.nested", "Patterns.side", "Patterns.safeHead",
       "Patterns.konst", "Patterns.ident", "Patterns.Tagged", "Patterns.Side"],
-    views := #["math|def="] },
+    views := #["math|def=", "lean|source"] },
   { dir := "Trust", module := `Trust, strip := #[`Trust],
     keys := #["Trust.double_even", "Trust.double_even_renamed", "Trust.pairMap_fst",
       "Trust.pairMap_fst_renamed",
@@ -589,6 +589,12 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
       ((view "Patterns.Tagged" "lean").startsWith "\\LeanCode{%\n\\LeanKeyword{class} ") (view "Patterns.Tagged" "lean")
     check "extract/lean/class-inductive"
       ((view "Patterns.Side" "lean").startsWith "\\LeanCode{%\n\\LeanKeyword{class inductive} ") (view "Patterns.Side" "lean")
+    -- The `lean|source` view is the declaration as its file has it: the
+    -- body is there, and the documentation comment is not.
+    let src := view "Patterns.konst" "lean|source"
+    check "extract/lean/source-body"
+      (src.startsWith "\\LeanCode{%\n\\LeanKeyword{def} " && (src.splitOn ":=").length > 1) src
+    check "extract/lean/source-no-doc" ((src.splitOn "/--").length == 1) src
   | "Trust" =>
     checkEq "extract/trust/same-hash-renamed-binder"
       (field r.bundle "Trust.double_even" "stmtHash") (field r.bundle "Trust.double_even_renamed" "stmtHash")

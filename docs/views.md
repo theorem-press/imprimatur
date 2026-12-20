@@ -29,6 +29,27 @@ The whole view is wrapped in `\LeanCode{…}`:
 There is no verbatim environment, so the view also works inside
 `\leaninline` and inside macro arguments.
 
+**The source: `lean|source`.** With the option `source`, the view is the
+declaration as its file has it, body and all, without its documentation
+comment:
+
+```toml
+[aliases]
+leancode = { view = "lean|source" }
+```
+
+The text is the author's, line breaks included, and not the
+pretty-printer's: the extractor reads it from the source file by the range
+Lean recorded when the module was compiled, so the file must be the one
+that was compiled (after an edit, build before exporting). Tokens are
+wrapped as above. The file's `open`s are not known to the view, so a name
+is a `\LeanConst` when it resolves in the declaration's own namespaces or
+in those the configuration strips, or when it is a constant the
+declaration uses, written in full or by its last components (`parse` for
+`Config.parse`, a field after a dot, a constructor in a pattern). A
+constant with no source range (one a tactic or a `deriving` clause made)
+has no such view, and the block reports it.
+
 **Colour.** `\usepackage[colour]{imprimatur}` (or `color`) colours the
 tokens as the Lean 4 VS Code theme does: keywords purple, sorts blue,
 constants teal, bound variables dark blue, numbers green, strings red. The
@@ -116,7 +137,9 @@ The prose is built in four parts:
   in a `LeanItems` list whose labels the layout writes (`\item[(1)]`), so
   the numbers are the sentence's and a paper's "Part (2)" still holds
   ([prose-items.md](prose-items.md)). `↔` reads "if and only if", and
-  `∃ x, p` reads "there is x such that p".
+  `∃ x, p` reads "there is x such that p", and several, one in
+  another, are said together: `∃ x, ∃ y, p` reads "there are x, y such
+  that p".
 - **A definition** reads "We define …".
 
 ## `rules`: an inductive predicate as inference rules

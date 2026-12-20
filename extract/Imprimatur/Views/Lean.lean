@@ -25,6 +25,9 @@ The whole is `\LeanCode{…}`, with lines separated by `\LeanNewline` and
 indented with `\LeanIndent{n}`. There is no verbatim environment, so the
 output works inside macro arguments.
 
+The `lean|source` view (`leanSourceView`) is the declaration as its file
+has it, body and all, with the same macros.
+
 The signature comes from `ppSignature`, so it reads exactly as Lean prints
 it. Tokens are then classified by looking at the text and the environment
 rather than the delaborator's internal structures, which keeps this stable
@@ -99,7 +102,7 @@ def tokenize (line : String) : Array Tok := Id.run do
 def keywords : List String :=
   ["fun", "let", "have", "show", "from", "if", "then", "else", "match", "with", "do", "by",
    "at", "in", "where", "theorem", "def", "instance", "axiom", "opaque", "inductive",
-   "structure", "class", "abbrev"]
+   "structure", "class", "abbrev", "return", "unsafe", "partial", "private", "noncomputable"]
 
 /-- Words printed as sorts. -/
 def sorts : List String := ["Type", "Prop", "Sort"]
@@ -123,18 +126,46 @@ structure LeanCtx where
   openDecls : List OpenDecl
   /-- Names bound in the signature. -/
   bound : Array String
+  /-- The constants the declaration uses, for the `lean|source` view: a
+  name its text writes is a constant when it is one of these, written in
+  full or by its last components (the file's `open`s are not known). -/
+  used : Array Name := #[]
 
 /-- Whether a printed identifier names a constant. -/
 def LeanCtx.isConst (ctx : LeanCtx) (s : String) : Bool :=
   let n := Imprimatur.toName s
   (ResolveName.resolveGlobalName ctx.env {} .anonymous ctx.openDecls n).any (·.2.isEmpty)
 
-/-- Render one identifier. -/
-def renderIdent (ctx : LeanCtx) (s : String) : String :=
-  if sorts.contains s then s!"\\LeanSort\{{TeX.escape s}}"
+/-- Whether a written name is a constant the declaration uses, in full or
+by its last components. -/
+def LeanCtx.isUsed (ctx : LeanCtx) (s : String) : Bool :=
+  let cs := (Imprimatur.toName s).components
+  !cs.isEmpty && ctx.used.any fun u =>
+    let us := u.components
+    cs.length ≤ us.length && us.drop (us.length - cs.length) == cs
+
+/-- Render the fields of a projection chain, `a.b` after a dot: each is a
+constant when a constant the declaration uses ends with it. -/
+def renderFields (ctx : LeanCtx) (fields : List String) : String :=
+  ".".intercalate (fields.map fun f =>
+    if ctx.isUsed f then s!"\\LeanConst\{{TeX.escape f}}" else TeX.escape f)
+
+/-- Render one identifier. `afterDot` says the text has a dot just before
+it, so that it is a field or a constructor and not a variable. -/
+def renderIdent (ctx : LeanCtx) (s : String) (afterDot : Bool := false) : String :=
+  if afterDot && !ctx.used.isEmpty then renderFields ctx (s.splitOn ".")
+  else if sorts.contains s then s!"\\LeanSort\{{TeX.escape s}}"
   else if keywords.contains s then s!"\\LeanKeyword\{{TeX.escape s}}"
   else if ctx.bound.contains s then s!"\\LeanBound\{{TeX.escape s}}"
-  else if ctx.isConst s then s!"\\LeanConst\{{TeX.escape s}}"
+  else if ctx.isConst s || ctx.isUsed s then s!"\\LeanConst\{{TeX.escape s}}"
+  else if !ctx.used.isEmpty then
+    -- The source view: `p.fst.snd`, a chain of fields out of a variable.
+    match s.splitOn "." with
+    | first :: rest@(_ :: _) =>
+      if ctx.bound.contains first then
+        s!"\\LeanBound\{{TeX.escape first}}." ++ renderFields ctx rest
+      else TeX.escape s
+    | _ => TeX.escape s
   else
     -- `p.fst` where `p` is bound: a projection out of a bound variable.
     match s.splitOn "." with
@@ -153,6 +184,7 @@ def renderLines (ctx : LeanCtx) (text declName displayName : String) : String :=
     let toks := tokenize line
     let mut out := ""
     let mut leading := true
+    let mut afterDot := false
     for t in toks do
       match t with
       | .space k =>
@@ -162,12 +194,13 @@ def renderLines (ctx : LeanCtx) (text declName displayName : String) : String :=
       | .ident s =>
         if first && s == declName then
           out := out ++ s!"\\LeanConst\{{TeX.escape displayName}}"
-        else out := out ++ renderIdent ctx s
+        else out := out ++ renderIdent ctx s afterDot
         first := false
       | .num s => out := out ++ s!"\\LeanNumber\{{TeX.escape s}}"
       | .str s => out := out ++ s!"\\LeanString\{{TeX.escape s}}"
       | .sym s => out := out ++ TeX.escape s
       leading := leading && (match t with | .space _ => true | _ => false)
+      afterDot := (match t with | .sym "." => true | _ => false)
     lines := lines.push out
   return "\\LeanCode{%\n" ++ "\\LeanNewline\n".intercalate lines.toList ++ "}"
 
@@ -214,5 +247,77 @@ def leanView (c : ConstantInfo) (strip : Array Name) (width : Nat) : MetaM Strin
   return match declKeyword env c with
     | some kw => body.replace "\\LeanCode{%\n" s!"\\LeanCode\{%\n\\LeanKeyword\{{kw}} "
     | none => body
+
+/-- A declaration's source text without the documentation comment it opens
+with, if any. -/
+def dropDocComment (text : String) : String :=
+  if text.startsWith "/--" then
+    match text.splitOn "-/" with
+    | _ :: rest@(_ :: _) => ("-/".intercalate rest).trimAsciiStart.toString
+    | _ => text
+  else text
+
+/-- The part of a file between two positions: lines from 1, columns in
+characters from 0, the end exclusive. -/
+def sliceSource (src : String) (line col endLine endCol : Nat) : String :=
+  let lines := (src.splitOn "\n").toArray
+  let picked := (lines.extract (line - 1) endLine).toList
+  let picked := match picked.reverse with
+    | last :: before =>
+      (String.ofList (last.toList.take endCol) :: before).reverse
+    | [] => []
+  let picked := match picked with
+    | first :: after => String.ofList (first.toList.drop col) :: after
+    | [] => []
+  "\n".intercalate picked
+
+/-- The `lean|source` view of a constant: its declaration as its file has
+it, body and all, without its documentation comment, each token wrapped as
+in the `lean` view. The text is the author's, read from the source file by
+the range Lean recorded when the module was compiled, so the file must be
+the one that was compiled. `root` is the Lean project's directory. -/
+def leanSourceView (c : ConstantInfo) (strip : Array Name) (root : System.FilePath) : MetaM String := do
+  let env ← getEnv
+  let some ranges ← findDeclarationRanges? c.name
+    | throwError "Lean recorded no source range for {c.name}"
+  let some idx := env.getModuleIdxFor? c.name
+    | throwError "{c.name} is not defined in an imported module, so its source is not read"
+  let some mod := env.header.modules[idx.toNat]?.map (·.module)
+    | throwError "the module of {c.name} is not known"
+  -- The module's file: on Lean's source path (`lake env` sets it), or under
+  -- the project's root.
+  let underRoot := mod.components.foldl (fun (p : System.FilePath) n => p / n.toString) root |>.withExtension "lean"
+  let path ← match ← (← getSrcSearchPath).findModuleWithExt "lean" mod with
+    | some p => pure p
+    | none =>
+      if ← underRoot.pathExists then pure underRoot
+      else throwError "the source file of module {mod} was not found"
+  let src ← IO.FS.readFile path
+  let r := ranges.range
+  let text := dropDocComment (sliceSource src r.pos.line r.pos.column r.endPos.line r.endPos.column)
+  if text.trimAscii.isEmpty then throwError "the source of {c.name} in {path} is empty"
+  -- Names resolve as in the declaration's own namespaces, and in those the
+  -- views strip.
+  let rec prefixes : Name → List Name
+    | .str p _ => p :: prefixes p
+    | .num p _ => p :: prefixes p
+    | .anonymous => []
+  let opened := (prefixes c.name).filter (· != .anonymous) ++ strip.toList
+  let openDecls := opened.map (OpenDecl.simple · [])
+  let bound := boundNames c.type (c.levelParams.toArray.map (·.toString))
+  let bound := match c.value? with
+    | some v => boundNames v bound
+    | none => bound
+  -- The constants it uses: its type's and its value's, and those of the
+  -- auxiliary definitions Lean made for it (a `match`'s patterns are in its
+  -- matcher's type).
+  let direct := c.type.getUsedConstants ++ (c.value?.map (·.getUsedConstants)).getD #[]
+  let aux := direct.filter fun n => c.name.isPrefixOf n && n != c.name
+  let used := aux.foldl (init := direct.push c.name) fun acc n =>
+    match env.find? n with
+    | some ci => acc ++ ci.type.getUsedConstants
+    | none => acc
+  let ctx : LeanCtx := { env, openDecls, bound, used }
+  return renderLines ctx text "" ""
 
 end Imprimatur.Views

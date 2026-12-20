@@ -76,7 +76,8 @@ Each view becomes two steps:
     *be a proposition*);
   - hypotheses, each with its label, if the paper refers to it;
   - the conclusion: a formula; numbered conjuncts; *if and only if*; or
-    *there is v such that* another conclusion.
+    *there is v such that* another conclusion (several witnesses, one in
+    another, are said together: *there are v, w such that*).
 - **`FigureData`** holds the rules of a figure, one per constructor: its
   label (and label macro), its premises and its conclusion, each rendered.
 - **The views:** `proseView c = proseLayout (← gatherProse c)`, and

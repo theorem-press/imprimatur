@@ -15,3 +15,6 @@ import Model.Clean
 import Model.Accepted
 import Model.Document
 import Model.Export
+import Model.Verify
+import Model.Strings
+import Model.Command

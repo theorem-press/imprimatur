@@ -23,7 +23,7 @@
         ]
       },
       "kind": "inductive",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource", "\\mathrm", "\\to"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource", "\\mathrm", "\\to"],
       "sigHash": "721ad17e666bb48ad4f89c296aa7802e546b62da07841df0aee645902ecf9b5f",
       "sorry": false,
       "source": {
@@ -37,6 +37,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{class inductive} \\LeanConst{Side} (\\LeanBound{α} : \\LeanSort{Type}) : \\LeanSort{Type}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{class} \\LeanKeyword{inductive} \\LeanConst{Side} (\\LeanBound{α} : \\LeanSort{Type}) \\LeanKeyword{where}\\LeanNewline\n\\LeanIndent{2}| left (a : \\LeanBound{α})\\LeanNewline\n\\LeanIndent{2}| right (a : \\LeanBound{α})}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Side} : \\mathrm{Type} \\to \\mathrm{Type}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A class inductive, headed \\LeanCodeInline{class inductive}.}"
       }
@@ -64,7 +65,7 @@
         ]
       },
       "kind": "structure",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource", "\\mathrm", "\\to"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanSort", "\\leanmetasource", "\\mathrm", "\\to"],
       "sigHash": "cebca065e6ef97624b299f6ed72d993db000e3190b038ec013487ce5ea718c9c",
       "sorry": false,
       "source": {
@@ -78,6 +79,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{class} \\LeanConst{Tagged} (\\LeanBound{α} : \\LeanSort{Type}) : \\LeanSort{Type}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{class} \\LeanConst{Tagged} (\\LeanBound{α} : \\LeanSort{Type}) \\LeanKeyword{where}\\LeanNewline\n\\LeanIndent{2}tag : \\LeanBound{α} → \\LeanConst{Nat}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Tagged} : \\mathrm{Type} \\to \\mathrm{Type}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A class, which the \\LeanCodeInline{lean} view heads with \\LeanCodeInline{class}, not \\LeanCodeInline{structure}.}"
       }
@@ -129,6 +131,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{ident} : \\LeanConst{Nat} → \\LeanConst{Nat}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{ident} : \\LeanConst{Nat} → \\LeanConst{Nat} := \\LeanConst{id}}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{ident} &= \\LeanMathConst{id}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A constant applied only to an implicit argument (\\LeanCodeInline{@id Nat}), which shows\nno argument and reads back as an atom.}"
       }
@@ -172,7 +175,7 @@
         ]
       },
       "kind": "definition",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\lambda", "\\leanmetasource"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\begin", "\\end", "\\lambda", "\\leanmetasource"],
       "sigHash": "964d06b88c4b6fa936d0be63ea398c20d1d414da4604befb250e83f3e0fbb9a2",
       "sorry": false,
       "source": {
@@ -186,6 +189,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{konst} (\\LeanBound{x} : \\LeanConst{Nat}) : \\LeanConst{List} (\\LeanConst{Nat} → \\LeanConst{Nat} → \\LeanConst{Nat})}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{konst} (\\LeanBound{x} : \\LeanConst{Nat}) : \\LeanConst{List} (\\LeanConst{Nat} → \\LeanConst{Nat} → \\LeanConst{Nat}) := [\\LeanKeyword{fun} \\_ \\_ => \\LeanBound{x}, \\LeanKeyword{fun} \\LeanBound{x} \\_ => \\LeanBound{x} + \\LeanNumber{1}]}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{konst}\\,x &= [\\lambda \\_.\\,\\lambda \\_.\\,x,\\ \\lambda x_{1}.\\,\\lambda \\_.\\,x_{1} + 1]\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Functions that ignore their arguments, and one whose binder is named as a\nvariable in scope.}"
       }
@@ -230,7 +234,7 @@
         ]
       },
       "kind": "definition",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\Rightarrow", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\mid"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanRef", "\\LeanSorryFree", "\\Rightarrow", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\mid"],
       "sigHash": "6851d0f47d46072cb11af99cd905ecd8e2319691ce0584179508c378d96acbbf",
       "sorry": false,
       "source": {
@@ -244,6 +248,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{nested} (\\LeanBound{o} \\LeanBound{p} : \\LeanConst{Option} (\\LeanConst{Nat} × \\LeanConst{Nat})) : \\LeanConst{Nat}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{nested} (\\LeanBound{o} \\LeanBound{p} : \\LeanConst{Option} (\\LeanConst{Nat} × \\LeanConst{Nat})) : \\LeanConst{Nat} :=\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{match} \\LeanConst{id} \\LeanBound{o} \\LeanKeyword{with}\\LeanNewline\n\\LeanIndent{2}| \\LeanConst{some} (\\LeanBound{x}, \\LeanBound{\\_}) =>\\LeanNewline\n\\LeanIndent{4}\\LeanKeyword{match} \\LeanConst{id} \\LeanBound{p} \\LeanKeyword{with}\\LeanNewline\n\\LeanIndent{4}| \\LeanConst{some} (\\LeanBound{x}, \\LeanBound{y}) => \\LeanBound{x} + \\LeanBound{y}\\LeanNewline\n\\LeanIndent{4}| \\LeanConst{none} => \\LeanBound{x}\\LeanNewline\n\\LeanIndent{2}| \\LeanConst{none} => \\LeanNumber{0}}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{nested}\\,o\\,p &= \\mathsf{case}\\ \\LeanMathConst{id}\\,o\\ \\mathsf{of}\\ \\LeanRef{Option.some}{\\mathsf{some}\\,}(x, \\_) \\Rightarrow (\\mathsf{case}\\ \\LeanMathConst{id}\\,p\\ \\mathsf{of}\\ \\LeanRef{Option.some}{\\mathsf{some}\\,}(x_{1}, y) \\Rightarrow x_{1} + y \\mid \\LeanRef{Option.none}{\\mathsf{none}} \\Rightarrow x) \\mid \\LeanRef{Option.none}{\\mathsf{none}} \\Rightarrow 0\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Nested cases whose patterns bind the same name: the inner \\LeanCodeInline{x} is not the\nouter one. (The discriminants are not variables, so the cases are not split\ninto equations.)}"
       }
@@ -290,7 +295,7 @@
         ]
       },
       "kind": "definition",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\ne"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathsf", "\\ne"],
       "sigHash": "ec06de703ee03c136688d61be656b64593bf9733acc0ae248fab9cf1e32a391c",
       "sorry": false,
       "source": {
@@ -304,6 +309,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{safeHead} (\\LeanBound{l} : \\LeanConst{List} \\LeanConst{Nat}) : \\LeanConst{Nat}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{safeHead} (\\LeanBound{l} : \\LeanConst{List} \\LeanConst{Nat}) : \\LeanConst{Nat} :=\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{if} \\LeanBound{h} : \\LeanBound{l} ≠ [] \\LeanKeyword{then} \\LeanBound{l}.\\LeanConst{head} \\LeanBound{h} \\LeanKeyword{else} \\LeanNumber{0}}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{safeHead}\\,l &= \\LeanRef{dite}{\\mathsf{if}\\ }l \\ne \\LeanRef{List.nil}{[\\,]}\\LeanRef{dite}{\\ \\mathsf{then}\\ }\\LeanRef{List.head}{\\mathsf{head}(}l)\\LeanRef{dite}{\\ \\mathsf{else}\\ }0\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A dependent \\LeanCodeInline{if}, whose branches bind a proof.}"
       }
@@ -372,7 +378,7 @@
         ]
       },
       "kind": "definition",
-      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathrm", "\\mathsf"],
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanRef", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource", "\\mathrm", "\\mathsf"],
       "sigHash": "46c64ada509dbf71a089bbc49f3aa08e87b3633143160c3c882807a7c752d037",
       "sorry": false,
       "source": {
@@ -386,6 +392,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{side} : \\LeanConst{Nat} ⊕ \\LeanConst{Nat} → \\LeanConst{Bool}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{side} : \\LeanConst{Nat} ⊕ \\LeanConst{Nat} → \\LeanConst{Bool}\\LeanNewline\n\\LeanIndent{2}| .\\LeanConst{inl} \\_ => \\LeanConst{true}\\LeanNewline\n\\LeanIndent{2}| .\\LeanConst{inr} \\_ => \\LeanConst{false}}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{side}\\,(\\LeanRef{Sum.inl}{\\mathsf{inl}\\,}\\_) &= \\mathrm{true} \\\\ \\LeanMathConst{side}\\,(\\LeanRef{Sum.inr}{\\mathsf{inr}\\,}\\_) &= \\mathrm{false}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A case on a disjoint union, whose injections the patterns test.}"
       }
@@ -423,7 +430,7 @@
         ]
       },
       "kind": "definition",
-      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource"],
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\begin", "\\end", "\\leanmetasource"],
       "sigHash": "e9739a99171b783ac05072262b25b0651cfd60e6a34b1d53a7488a474fb8bec5",
       "sorry": false,
       "source": {
@@ -437,6 +444,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{three} : \\LeanConst{List} \\LeanConst{Nat}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{three} : \\LeanConst{List} \\LeanConst{Nat} := [\\LeanNumber{1}, \\LeanNumber{2}, \\LeanNumber{3}]}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{three} &= [1,\\ 2,\\ 3]\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A list literal.}"
       }
@@ -524,7 +532,7 @@
     ["a", 70, 71],
     ["S", 1],
     ["c", "Patterns.nested.match_1", 73],
-    ["fun", "x", "d", 67, 3],
+    ["fun", "✝x", "d", 67, 3],
     ["a", 74, 75],
     ["c", "id", 73],
     ["a", 77, 67],
@@ -552,7 +560,7 @@
     ["b", 2],
     ["fun", "_", "d", 99, 100],
     ["a", 98, 101],
-    ["fun", "snd", "d", 3, 102],
+    ["fun", "✝snd", "d", 3, 102],
     ["fun", "x", "d", 3, 103],
     ["a", 80, 104],
     ["n", 0],
@@ -592,7 +600,7 @@
     ["a", 139, 3],
     ["a", 140, 3],
     ["c", "Bool"],
-    ["pi", "a", "d", 141, 142],
+    ["pi", "✝a", "d", 141, 142],
     ["c", "Patterns.safeHead"],
     ["a", 144, 69],
     ["c", "dite", 73],
@@ -658,14 +666,14 @@
     ["pi", "l", "d", 62, 3],
     ["c", "Patterns.konst"],
     ["a", 207, 69],
-    ["pi", "a", "d", 3, 3],
-    ["pi", "a", "d", 3, 209],
+    ["pi", "✝a", "d", 3, 3],
+    ["pi", "✝a", "d", 3, 209],
     ["a", 2, 210],
-    ["fun", "x", "d", 3, 69],
-    ["fun", "x", "d", 3, 212],
+    ["fun", "✝x", "d", 3, 69],
+    ["fun", "✝x", "d", 3, 212],
     ["a", 211, 213],
     ["a", 93, 11],
-    ["fun", "x", "d", 3, 215],
+    ["fun", "✝x", "d", 3, 215],
     ["fun", "x", "d", 3, 216],
     ["a", 211, 217],
     ["a", 23, 210],
@@ -713,7 +721,7 @@
     ["a", 260, 34],
     ["sort", 73],
     ["pi", "α", "d", 262, 262],
-    ["pi", "x", "d", 262, 262],
+    ["pi", "✝x", "d", 262, 262],
     ["pi", "a", "d", 262, 262]
   ]
 }

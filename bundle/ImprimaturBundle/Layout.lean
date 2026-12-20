@@ -257,7 +257,8 @@ inductive Concl (α : Type) where
   | conjuncts (fs : List α) (listed : Bool)
   /-- *lhs if and only if rhs*. -/
   | iff (lhs rhs : α)
-  /-- *there is v such that …*. -/
+  /-- *there is v such that …*; several, one in another, are said together,
+  *there are v, v' such that …*. -/
   | exists_ (w : α) (body : Concl α)
   deriving Repr, BEq, Inhabited, DecidableEq
 
@@ -474,6 +475,8 @@ inductive Kw where
   | endK
   /-- `there is ` -/
   | thereIs
+  /-- `there are `, before several witnesses -/
+  | thereAre
   /-- ` such that ` -/
   | suchThat
   /-- ` if and only if ` -/
@@ -500,6 +503,7 @@ def kwText : Kw → List Char
   | .dotSpace => ". ".toList
   | .endK => ".}".toList
   | .thereIs => "there is ".toList
+  | .thereAre => "there are ".toList
   | .suchThat => " such that ".toList
   | .iffK => " if and only if ".toList
   | .itemsOpen => "\\begin{LeanItems}".toList
@@ -509,7 +513,7 @@ def kwText : Kw → List Char
 of another, so the order does not matter. -/
 def kws : List Kw :=
   [.prose, .weDefine, .letK, .assumeK, .thenK, .comma, .andK, .beAType, .beTypes, .beAProp,
-   .beProps, .dotSpace, .endK, .thereIs, .suchThat, .iffK, .itemsOpen, .itemsClose]
+   .beProps, .dotSpace, .endK, .thereIs, .thereAre, .suchThat, .iffK, .itemsOpen, .itemsClose]
 
 /-- A token of a sentence. -/
 inductive Tok where
@@ -604,15 +608,29 @@ def numbered (listed : Bool) (i : Nat) : List (List Char) → List (List Tok)
   | [] => []
   | f :: fs => [itemTok listed (decimal i), .formula f] :: numbered listed (i + 1) fs
 
-/-- A conclusion, in words. Listed conjuncts are in a `LeanItems` list,
-with the separators of the sentence, so the list reads as the sentence
-does, one part to a line. -/
-def conclToks : Concl (List Char) → List Tok
+/-- A conclusion with no witness, in words. Listed conjuncts are in a
+`LeanItems` list, with the separators of the sentence, so the list reads as
+the sentence does, one part to a line. -/
+def plainToks : Concl (List Char) → List Tok
   | .formula f => [.formula f]
   | .conjuncts fs false => andToks (numbered false 1 fs)
   | .conjuncts fs true => .kw .itemsOpen :: (andToks (numbered true 1 fs) ++ [.kw .itemsClose])
   | .iff lhs rhs => [.formula lhs, .kw .iffK, .formula rhs]
-  | .exists_ w body => .kw .thereIs :: .formula w :: .kw .suchThat :: conclToks body
+  | .exists_ _ _ => []
+
+/-- What follows the witnesses already said: the further witnesses, each
+after a comma, then *such that* and the rest. -/
+def moreToks : Concl (List Char) → List Tok
+  | .exists_ w body => .kw .comma :: .formula w :: moreToks body
+  | c => .kw .suchThat :: plainToks c
+
+/-- A conclusion, in words: *there is w such that …* for one witness,
+*there are w, w', … such that …* for several, said together. -/
+def conclToks : Concl (List Char) → List Tok
+  | .exists_ w (.exists_ w' body) =>
+    .kw .thereAre :: .formula w :: .kw .comma :: .formula w' :: moreToks body
+  | .exists_ w body => .kw .thereIs :: .formula w :: .kw .suchThat :: plainToks body
+  | c => plainToks c
 
 /-- Sentences, each ending with a full stop, separated by a space. -/
 def sentencesToks : List (List Tok) → List Tok
@@ -792,14 +810,27 @@ def afterSuch (w : List Char) :
   | some (c, rest) => some (.exists_ w c, rest)
   | none => none
 
-/-- A conclusion. -/
-def parseConcl : List Tok → Option (Concl (List Char) × List Tok)
-  | .kw .thereIs :: .formula w :: .kw .suchThat :: ts => afterSuch w (parseConcl ts)
+/-- A conclusion with no witness. -/
+def parsePlain : List Tok → Option (Concl (List Char) × List Tok)
   | .item _ :: .formula f :: ts => itemsInline (parseItems [f] ts)
   | .kw .itemsOpen :: .listItem _ :: .formula f :: ts => itemsListed (parseItems [f] ts)
   | .formula lhs :: .kw .iffK :: .formula rhs :: ts => some (.iff lhs rhs, ts)
   | .formula f :: ts => some (.formula f, ts)
   | _ => none
+
+/-- After the witnesses already read: further witnesses, each after a
+comma, then *such that* and the rest. -/
+def parseMore : List Tok → Option (Concl (List Char) × List Tok)
+  | .kw .comma :: .formula w :: ts => afterSuch w (parseMore ts)
+  | .kw .suchThat :: ts => parsePlain ts
+  | _ => none
+
+/-- A conclusion. -/
+def parseConcl : List Tok → Option (Concl (List Char) × List Tok)
+  | .kw .thereIs :: .formula w :: .kw .suchThat :: ts => afterSuch w (parsePlain ts)
+  | .kw .thereAre :: .formula w :: .kw .comma :: .formula w' :: ts =>
+    afterSuch w (afterSuch w' (parseMore ts))
+  | ts => parsePlain ts
 
 /-- The sentence, once its conclusion ends the text. -/
 def finishWith (gs : List (VarGroup (List Char))) (hs : List (Hyp (List Char))) :

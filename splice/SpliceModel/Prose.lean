@@ -398,25 +398,71 @@ theorem parseItems_rest (l : Bool) : ∀ (fs : List (List Char)) (i : Nat) (acc 
     cases l <;> simp only [numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andRestToks, List.cons_append,
       List.nil_append] at ih ⊢ <;> simp only [parseItems] <;> rw [ih] <;> simp
 
+/-- A conclusion with no witness is read back. -/
+theorem parsePlain_plain : ∀ {c : Concl (List Char)}, c.Plain → (∀ w body, c ≠ .exists_ w body) →
+    parsePlain (plainToks c ++ [.kw .endK]) = some (c, [.kw .endK])
+  | .formula f, _, _ => by simp [plainToks, parsePlain]
+  | .conjuncts [] _, h, _ => absurd rfl h.1
+  | .conjuncts (f :: fs) false, _, _ => by
+    simp only [plainToks, numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andToks_cons, List.cons_append,
+      List.nil_append, parsePlain]
+    rw [parseItems_rest false fs 2 [f] .endK [] (by decide) (by decide)]
+    simp [itemsInline]
+  | .conjuncts (f :: fs) true, _, _ => by
+    simp only [plainToks, numbered, itemTok, ↓reduceIte, andToks_cons, List.cons_append, List.nil_append,
+      List.append_assoc, parsePlain]
+    rw [parseItems_rest true fs 2 [f] .itemsClose [.kw .endK] (by decide) (by decide)]
+    simp [itemsListed]
+  | .iff lhs rhs, _, _ => by simp [plainToks, parsePlain]
+  | .exists_ w body, _, h => absurd rfl (h w body)
+
+/-- What follows the witnesses is read back. -/
+theorem parseMore_more : ∀ {c : Concl (List Char)}, c.Plain →
+    parseMore (moreToks c ++ [.kw .endK]) = some (c, [.kw .endK])
+  | .exists_ w body, h => by
+    simp only [moreToks, List.cons_append, parseMore, afterSuch]
+    rw [parseMore_more h.2]
+  | .formula f, h => by
+    simp only [moreToks, List.cons_append, parseMore]
+    exact parsePlain_plain h (by simp)
+  | .conjuncts fs l, h => by
+    simp only [moreToks, List.cons_append, parseMore]
+    exact parsePlain_plain h (by simp)
+  | .iff lhs rhs, h => by
+    simp only [moreToks, List.cons_append, parseMore]
+    exact parsePlain_plain h (by simp)
+
 /-- A conclusion is read back. -/
 theorem parseConcl_concl : ∀ {c : Concl (List Char)}, c.Plain →
     parseConcl (conclToks c ++ [.kw .endK]) = some (c, [.kw .endK])
-  | .formula f, _ => by simp [conclToks, parseConcl]
-  | .conjuncts [] _, h => absurd rfl h.1
-  | .conjuncts (f :: fs) false, _ => by
-    simp only [conclToks, numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andToks_cons, List.cons_append,
-      List.nil_append, parseConcl]
-    rw [parseItems_rest false fs 2 [f] .endK [] (by decide) (by decide)]
-    simp [itemsInline]
-  | .conjuncts (f :: fs) true, _ => by
-    simp only [conclToks, numbered, itemTok, ↓reduceIte, andToks_cons, List.cons_append, List.nil_append,
-      List.append_assoc, parseConcl]
-    rw [parseItems_rest true fs 2 [f] .itemsClose [.kw .endK] (by decide) (by decide)]
-    simp [itemsListed]
-  | .iff lhs rhs, _ => by simp [conclToks, parseConcl]
-  | .exists_ w body, h => by
+  | .exists_ w (.exists_ w' body), h => by
     simp only [conclToks, List.cons_append, parseConcl, afterSuch]
-    rw [parseConcl_concl h.2]
+    rw [parseMore_more h.2.2]
+  | .exists_ w (.formula f), h => by
+    simp only [conclToks, List.cons_append, parseConcl, afterSuch]
+    rw [parsePlain_plain h.2 (by simp)]
+  | .exists_ w (.conjuncts fs l), h => by
+    simp only [conclToks, List.cons_append, parseConcl, afterSuch]
+    rw [parsePlain_plain h.2 (by simp)]
+  | .exists_ w (.iff lhs rhs), h => by
+    simp only [conclToks, List.cons_append, parseConcl, afterSuch]
+    rw [parsePlain_plain h.2 (by simp)]
+  | .formula f, h => by
+    have := parsePlain_plain h (by simp)
+    simpa [conclToks, plainToks, parseConcl] using this
+  | .conjuncts [] _, h => absurd rfl h.1
+  | .conjuncts (f :: fs) false, h => by
+    have := parsePlain_plain h (by simp)
+    simp only [conclToks, plainToks, numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andToks_cons,
+      List.cons_append, List.nil_append, parseConcl] at this ⊢
+    exact this
+  | .conjuncts (f :: fs) true, h => by
+    have := parsePlain_plain h (by simp)
+    simp only [conclToks, plainToks, List.cons_append, parseConcl] at this ⊢
+    exact this
+  | .iff lhs rhs, h => by
+    have := parsePlain_plain h (by simp)
+    simpa [conclToks, plainToks, parseConcl] using this
 
 theorem finish_concl {c : Concl (List Char)} (h : c.Plain) (gs : List (VarGroup (List Char)))
     (hs : List (Hyp (List Char))) : finish gs hs (conclToks c ++ [.kw .endK]) = some ⟨gs, hs, c⟩ := by
@@ -426,12 +472,12 @@ theorem finish_concl {c : Concl (List Char)} (h : c.Plain) (gs : List (VarGroup 
 theorem conclToks_head : ∀ {c : Concl (List Char)}, c.Plain → ∀ (rest : List Tok),
     (∀ ts, conclToks c ++ rest ≠ .kw .letK :: ts) ∧ (∀ ts, conclToks c ++ rest ≠ .kw .assumeK :: ts) ∧
     (∀ ts, conclToks c ++ rest ≠ .kw .weDefine :: ts)
-  | .formula f, _, rest => by simp [conclToks]
+  | .formula f, _, rest => by simp [conclToks, plainToks]
   | .conjuncts [] _, h, _ => absurd rfl h.1
-  | .conjuncts (f :: fs) false, _, rest => by simp [conclToks, numbered, itemTok, andToks_cons]
-  | .conjuncts (f :: fs) true, _, rest => by simp [conclToks]
-  | .iff lhs rhs, _, rest => by simp [conclToks]
-  | .exists_ w body, _, rest => by simp [conclToks]
+  | .conjuncts (f :: fs) false, _, rest => by simp [conclToks, plainToks, numbered, itemTok, andToks_cons]
+  | .conjuncts (f :: fs) true, _, rest => by simp [conclToks, plainToks]
+  | .iff lhs rhs, _, rest => by simp [conclToks, plainToks]
+  | .exists_ w body, _, rest => by cases body <;> simp [conclToks]
 
 /-- A sentence that starts with neither *Let* nor *Assume* is a conclusion. -/
 theorem parseStatement_default {l : List Tok} (h1 : ∀ ts, l ≠ .kw .letK :: ts)
@@ -611,34 +657,92 @@ theorem wf_numbered (l : Bool) : ∀ {fs : List (List Char)} (i : Nat), (∀ f �
       · exact h f (by simp)
     · exact wf_numbered l (i + 1) (fun y hy => h y (by simp [hy])) x hx
 
-theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclToks c, TokWF t
+theorem wf_plainToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ plainToks c, TokWF t
   | .formula f, h => by
     intro t ht
-    simp only [conclToks, List.mem_cons, List.not_mem_nil, or_false] at ht
+    simp only [plainToks, List.mem_cons, List.not_mem_nil, or_false] at ht
     subst ht; exact h
   | .conjuncts fs false, h => wf_andToks (wf_numbered false 1 h.2)
   | .conjuncts fs true, h => by
     intro t ht
-    simp only [conclToks, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at ht
+    simp only [plainToks, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at ht
     rcases ht with rfl | ht | rfl
     · trivial
     · exact wf_andToks (wf_numbered true 1 h.2) t ht
     · trivial
   | .iff a b, h => by
     intro t ht
-    simp only [conclToks, List.mem_cons, List.not_mem_nil, or_false] at ht
+    simp only [plainToks, List.mem_cons, List.not_mem_nil, or_false] at ht
     rcases ht with rfl | rfl | rfl
     · exact h.1
     · trivial
     · exact h.2
+  | .exists_ v body, _ => by simp [plainToks]
+
+theorem wf_moreToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ moreToks c, TokWF t
   | .exists_ v body, h => by
+    intro t ht
+    simp only [moreToks, List.mem_cons] at ht
+    rcases ht with rfl | rfl | ht
+    · trivial
+    · exact h.1
+    · exact wf_moreToks h.2 t ht
+  | .formula f, h => by
+    intro t ht
+    simp only [moreToks, List.mem_cons] at ht
+    rcases ht with rfl | ht
+    · trivial
+    · exact wf_plainToks h t ht
+  | .conjuncts fs l, h => by
+    intro t ht
+    simp only [moreToks, List.mem_cons] at ht
+    rcases ht with rfl | ht
+    · trivial
+    · exact wf_plainToks h t ht
+  | .iff a b, h => by
+    intro t ht
+    simp only [moreToks, List.mem_cons] at ht
+    rcases ht with rfl | ht
+    · trivial
+    · exact wf_plainToks h t ht
+
+theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclToks c, TokWF t
+  | .exists_ v (.exists_ v' body), h => by
+    intro t ht
+    simp only [conclToks, List.mem_cons] at ht
+    rcases ht with rfl | rfl | rfl | rfl | ht
+    · trivial
+    · exact h.1
+    · trivial
+    · exact h.2.1
+    · exact wf_moreToks h.2.2 t ht
+  | .exists_ v (.formula f), h => by
     intro t ht
     simp only [conclToks, List.mem_cons] at ht
     rcases ht with rfl | rfl | rfl | ht
     · trivial
     · exact h.1
     · trivial
-    · exact wf_conclToks h.2 t ht
+    · exact wf_plainToks h.2 t ht
+  | .exists_ v (.conjuncts fs l), h => by
+    intro t ht
+    simp only [conclToks, List.mem_cons] at ht
+    rcases ht with rfl | rfl | rfl | ht
+    · trivial
+    · exact h.1
+    · trivial
+    · exact wf_plainToks h.2 t ht
+  | .exists_ v (.iff a b), h => by
+    intro t ht
+    simp only [conclToks, List.mem_cons] at ht
+    rcases ht with rfl | rfl | rfl | ht
+    · trivial
+    · exact h.1
+    · trivial
+    · exact wf_plainToks h.2 t ht
+  | .formula f, h => by intro t ht; exact wf_plainToks h t (by simpa [conclToks] using ht)
+  | .conjuncts fs l, h => by intro t ht; exact wf_plainToks h t (by simpa [conclToks] using ht)
+  | .iff a b, h => by intro t ht; exact wf_plainToks h t (by simpa [conclToks] using ht)
 
 theorem wf_sentencesToks : ∀ {ss : List (List Tok)}, (∀ x ∈ ss, ∀ t ∈ x, TokWF t) →
     ∀ t ∈ sentencesToks ss, TokWF t
