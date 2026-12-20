@@ -184,17 +184,6 @@ def Reads (I : Inputs) (doc : Splice.Doc) (b rb : FileBundle) : Prop :=
   ∀ f ∈ doc.files, ∀ it ∈ f.scan.items, it.kind = .block ∨ it.kind = .inline → it.live = true →
     ∃ S t, ItemReads I doc b rb it S t
 
-/-- The verifier, of what the strings parse as: `true` exactly when all
-three parsed, the bundle replays over the record, and `check` reports
-nothing, warnings included, of the document the files give. -/
-def verifyParsed (I : Inputs) (opts : ApplyOpts) (extra : Array String)
-    (files : String → Option String) :
-    Except String Config × Except String FileBundle × Except String FileBundle → Bool
-  | (.ok cfg, .ok b, .ok rb) =>
-    replayOk I (docOf cfg files).cfg.allowedAxioms (recordIn I rb) b &&
-      (checkDoc (docOf cfg files) b opts extra false).isEmpty
-  | _ => false
-
 /-- **The verifier.** A function of strings, and of what it reads of the
 environment (`I`): the configuration's text `c`, the paper's files by path,
 the bundle's text `s` and the record's `s'` (a bundle's file with its
@@ -205,7 +194,11 @@ nothing, warnings included, of the document the files give. `opts` and
 define. -/
 def verify (I : Inputs) (opts : ApplyOpts) (extra : Array String) (c : String)
     (files : String → Option String) (s s' : String) : Bool :=
-  verifyParsed I opts extra files (Config.parse c, Bundle.parse s, Bundle.parse s')
+  match (Config.parse c, Bundle.parse s, Bundle.parse s') with
+  | (.ok cfg, .ok b, .ok rb) =>
+    replayOk I (docOf cfg files).cfg.allowedAxioms (recordIn I rb) b &&
+      (checkDoc (docOf cfg files) b opts extra false).isEmpty
+  | _ => false
 
 /-- **Of strings alone.** If the verifier answers `true`, then the strings
 parse, as a configuration, a bundle and a record; every item of every file
@@ -219,7 +212,6 @@ theorem verify_sound (I : Inputs) (opts : ApplyOpts) (extra : Array String) (c :
       Claims (worldOf I (docOf cfg files) b rb) (docOf cfg files) b opts ∧
       Reads I (docOf cfg files) b rb := by
   unfold verify at h
-  unfold verifyParsed at h
   split at h
   · rename_i cfg b rb heq
     simp only [Prod.mk.injEq] at heq
