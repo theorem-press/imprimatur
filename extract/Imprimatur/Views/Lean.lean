@@ -126,18 +126,46 @@ structure LeanCtx where
   openDecls : List OpenDecl
   /-- Names bound in the signature. -/
   bound : Array String
+  /-- The constants the declaration uses, for the `lean|source` view: a
+  name its text writes is a constant when it is one of these, written in
+  full or by its last components (the file's `open`s are not known). -/
+  used : Array Name := #[]
 
 /-- Whether a printed identifier names a constant. -/
 def LeanCtx.isConst (ctx : LeanCtx) (s : String) : Bool :=
   let n := Imprimatur.toName s
   (ResolveName.resolveGlobalName ctx.env {} .anonymous ctx.openDecls n).any (·.2.isEmpty)
 
-/-- Render one identifier. -/
-def renderIdent (ctx : LeanCtx) (s : String) : String :=
-  if sorts.contains s then s!"\\LeanSort\{{TeX.escape s}}"
+/-- Whether a written name is a constant the declaration uses, in full or
+by its last components. -/
+def LeanCtx.isUsed (ctx : LeanCtx) (s : String) : Bool :=
+  let cs := (Imprimatur.toName s).components
+  !cs.isEmpty && ctx.used.any fun u =>
+    let us := u.components
+    cs.length ≤ us.length && us.drop (us.length - cs.length) == cs
+
+/-- Render the fields of a projection chain, `a.b` after a dot: each is a
+constant when a constant the declaration uses ends with it. -/
+def renderFields (ctx : LeanCtx) (fields : List String) : String :=
+  ".".intercalate (fields.map fun f =>
+    if ctx.isUsed f then s!"\\LeanConst\{{TeX.escape f}}" else TeX.escape f)
+
+/-- Render one identifier. `afterDot` says the text has a dot just before
+it, so that it is a field or a constructor and not a variable. -/
+def renderIdent (ctx : LeanCtx) (s : String) (afterDot : Bool := false) : String :=
+  if afterDot && !ctx.used.isEmpty then renderFields ctx (s.splitOn ".")
+  else if sorts.contains s then s!"\\LeanSort\{{TeX.escape s}}"
   else if keywords.contains s then s!"\\LeanKeyword\{{TeX.escape s}}"
   else if ctx.bound.contains s then s!"\\LeanBound\{{TeX.escape s}}"
-  else if ctx.isConst s then s!"\\LeanConst\{{TeX.escape s}}"
+  else if ctx.isConst s || ctx.isUsed s then s!"\\LeanConst\{{TeX.escape s}}"
+  else if !ctx.used.isEmpty then
+    -- The source view: `p.fst.snd`, a chain of fields out of a variable.
+    match s.splitOn "." with
+    | first :: rest@(_ :: _) =>
+      if ctx.bound.contains first then
+        s!"\\LeanBound\{{TeX.escape first}}." ++ renderFields ctx rest
+      else TeX.escape s
+    | _ => TeX.escape s
   else
     -- `p.fst` where `p` is bound: a projection out of a bound variable.
     match s.splitOn "." with
@@ -156,6 +184,7 @@ def renderLines (ctx : LeanCtx) (text declName displayName : String) : String :=
     let toks := tokenize line
     let mut out := ""
     let mut leading := true
+    let mut afterDot := false
     for t in toks do
       match t with
       | .space k =>
@@ -165,12 +194,13 @@ def renderLines (ctx : LeanCtx) (text declName displayName : String) : String :=
       | .ident s =>
         if first && s == declName then
           out := out ++ s!"\\LeanConst\{{TeX.escape displayName}}"
-        else out := out ++ renderIdent ctx s
+        else out := out ++ renderIdent ctx s afterDot
         first := false
       | .num s => out := out ++ s!"\\LeanNumber\{{TeX.escape s}}"
       | .str s => out := out ++ s!"\\LeanString\{{TeX.escape s}}"
       | .sym s => out := out ++ TeX.escape s
       leading := leading && (match t with | .space _ => true | _ => false)
+      afterDot := (match t with | .sym "." => true | _ => false)
     lines := lines.push out
   return "\\LeanCode{%\n" ++ "\\LeanNewline\n".intercalate lines.toList ++ "}"
 
@@ -278,7 +308,16 @@ def leanSourceView (c : ConstantInfo) (strip : Array Name) (root : System.FilePa
   let bound := match c.value? with
     | some v => boundNames v bound
     | none => bound
-  let ctx : LeanCtx := { env, openDecls, bound }
+  -- The constants it uses: its type's and its value's, and those of the
+  -- auxiliary definitions Lean made for it (a `match`'s patterns are in its
+  -- matcher's type).
+  let direct := c.type.getUsedConstants ++ (c.value?.map (·.getUsedConstants)).getD #[]
+  let aux := direct.filter fun n => c.name.isPrefixOf n && n != c.name
+  let used := aux.foldl (init := direct.push c.name) fun acc n =>
+    match env.find? n with
+    | some ci => acc ++ ci.type.getUsedConstants
+    | none => acc
+  let ctx : LeanCtx := { env, openDecls, bound, used }
   return renderLines ctx text "" ""
 
 end Imprimatur.Views

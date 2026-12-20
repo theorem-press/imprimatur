@@ -309,7 +309,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{safeHead} (\\LeanBound{l} : \\LeanConst{List} \\LeanConst{Nat}) : \\LeanConst{Nat}}",
-        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{safeHead} (\\LeanBound{l} : \\LeanConst{List} \\LeanConst{Nat}) : \\LeanConst{Nat} :=\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{if} \\LeanBound{h} : \\LeanBound{l} ≠ [] \\LeanKeyword{then} \\LeanBound{l}.head \\LeanBound{h} \\LeanKeyword{else} \\LeanNumber{0}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{safeHead} (\\LeanBound{l} : \\LeanConst{List} \\LeanConst{Nat}) : \\LeanConst{Nat} :=\\LeanNewline\n\\LeanIndent{2}\\LeanKeyword{if} \\LeanBound{h} : \\LeanBound{l} ≠ [] \\LeanKeyword{then} \\LeanBound{l}.\\LeanConst{head} \\LeanBound{h} \\LeanKeyword{else} \\LeanNumber{0}}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{safeHead}\\,l &= \\LeanRef{dite}{\\mathsf{if}\\ }l \\ne \\LeanRef{List.nil}{[\\,]}\\LeanRef{dite}{\\ \\mathsf{then}\\ }\\LeanRef{List.head}{\\mathsf{head}(}l)\\LeanRef{dite}{\\ \\mathsf{else}\\ }0\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A dependent \\LeanCodeInline{if}, whose branches bind a proof.}"
       }
@@ -392,7 +392,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{side} : \\LeanConst{Nat} ⊕ \\LeanConst{Nat} → \\LeanConst{Bool}}",
-        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{side} : \\LeanConst{Nat} ⊕ \\LeanConst{Nat} → \\LeanConst{Bool}\\LeanNewline\n\\LeanIndent{2}| .inl \\_ => \\LeanConst{true}\\LeanNewline\n\\LeanIndent{2}| .inr \\_ => \\LeanConst{false}}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{side} : \\LeanConst{Nat} ⊕ \\LeanConst{Nat} → \\LeanConst{Bool}\\LeanNewline\n\\LeanIndent{2}| .\\LeanConst{inl} \\_ => \\LeanConst{true}\\LeanNewline\n\\LeanIndent{2}| .\\LeanConst{inr} \\_ => \\LeanConst{false}}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{side}\\,(\\LeanRef{Sum.inl}{\\mathsf{inl}\\,}\\_) &= \\mathrm{true} \\\\ \\LeanMathConst{side}\\,(\\LeanRef{Sum.inr}{\\mathsf{inr}\\,}\\_) &= \\mathrm{false}\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{A case on a disjoint union, whose injections the patterns test.}"
       }

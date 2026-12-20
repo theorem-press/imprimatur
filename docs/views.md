@@ -42,9 +42,11 @@ The text is the author's, line breaks included, and not the
 pretty-printer's: the extractor reads it from the source file by the range
 Lean recorded when the module was compiled, so the file must be the one
 that was compiled (after an edit, build before exporting). Tokens are
-wrapped as above; a name is a `\LeanConst` when it resolves in the
-declaration's own namespaces or in those the configuration strips, and is
-plain otherwise, since the file's `open`s are not known to the view. A
+wrapped as above. The file's `open`s are not known to the view, so a name
+is a `\LeanConst` when it resolves in the declaration's own namespaces or
+in those the configuration strips, or when it is a constant the
+declaration uses, written in full or by its last components (`parse` for
+`Config.parse`, a field after a dot, a constructor in a pattern). A
 constant with no source range (one a tactic or a `deriving` clause made)
 has no such view, and the block reports it.
 
