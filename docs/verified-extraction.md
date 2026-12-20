@@ -1912,7 +1912,13 @@ the hypothesis by unfolding.
   Pollack-consistency of a rendering with no document in sight, from the
   anatomy's soundness; `readsAs_of_replayOk` applies it to what
   `checkDoc_block` gives of a typeset block. `verify` and `verify_sound`
-  join them: the three parses, the replay, `checkDoc`.
+  join them: the three parses, the replay, `checkDoc`. Both are stated to
+  be read in a paper: `verify` is `verifyParsed` of the three parses, a
+  function by cases with one clause for three that succeed; and the
+  theorem's conclusion names its parts, the world the files present
+  (`worldOf`), its development (`developmentOf`), the record a bundle's
+  file holds (`recordIn`), and `Reads`, that every typeset block or inline
+  item of the files reads only as its key's statement (`ItemReads`).
 - **`imprimatur-verify`.** Run in the Lean project (`lake env`), with
   `--root` the paper's directory, `--bundle`, and `--record` when the
   record is another file. The shell reads the files once into a table,

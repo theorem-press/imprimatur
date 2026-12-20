@@ -152,52 +152,88 @@ function of their paths). -/
 def docOf (cfg : Config) (files : String → Option String) : Splice.Doc :=
   Doc.load (m := Id) cfg files
 
+/-- The record a bundle's file holds: its judgements over its table of
+terms, in the contexts `I` gives the views. -/
+def recordIn (I : Inputs) (rb : FileBundle) : Record :=
+  recordOf I rb.terms rb.judgements
+
+/-- The world the files present: the record's, with the keys' data read off
+the bundle under the axioms the document's configuration permits, and its
+renderings as \TeX{}. -/
+def worldOf (I : Inputs) (doc : Splice.Doc) (b rb : FileBundle) : Imprimatur.World TeX :=
+  worldTeX (metaOf I doc.cfg.allowedAxioms b) (recordIn I rb) I.width
+
+/-- The development the files present, which the record's world is of. -/
+def developmentOf (I : Inputs) (doc : Splice.Doc) (b rb : FileBundle) : SpliceModel.Development :=
+  Development.ofEnv (metaOf I doc.cfg.allowedAxioms b) (recordIn I rb) I.width
+
+/-- An item reads only as its key's statement `S`, by the text `t`: its
+key names `S`, the world renders `S` in the item's view as `t`, and `t`
+reads, in the notation's grammar at the view, as the key's statement,
+formula by formula. -/
+def ItemReads (I : Inputs) (doc : Splice.Doc) (b rb : FileBundle) (it : Item)
+    (S : (worldOf I doc b rb).Stmt) (t : TeX) : Prop :=
+  (worldOf I doc b rb).stmt it.key = some S ∧
+    (worldOf I doc b rb).render (itemView doc.cfg it) S = some t ∧
+    (developmentOf I doc b rb).ReadsAs (Notation.ofRules (recordIn I rb) (Validator.ofRules (recordIn I rb)))
+      (itemView doc.cfg it) (gen t) it.key
+
+/-- Every block and inline item of the files that TeX typesets reads only
+as its key's statement: Pollack-consistency, of the files. -/
+def Reads (I : Inputs) (doc : Splice.Doc) (b rb : FileBundle) : Prop :=
+  ∀ f ∈ doc.files, ∀ it ∈ f.scan.items, it.kind = .block ∨ it.kind = .inline → it.live = true →
+    ∃ S t, ItemReads I doc b rb it S t
+
+/-- The verifier, of what the strings parse as: `true` exactly when all
+three parsed, the bundle replays over the record, and `check` reports
+nothing, warnings included, of the document the files give. -/
+def verifyParsed (I : Inputs) (opts : ApplyOpts) (extra : Array String) (files : String → Option String) :
+    Except String Config × Except String FileBundle × Except String FileBundle → Bool
+  | (.ok cfg, .ok b, .ok rb) =>
+    replayOk I (docOf cfg files).cfg.allowedAxioms (recordIn I rb) b &&
+      (checkDoc (docOf cfg files) b opts extra false).isEmpty
+  | _ => false
+
 /-- **The verifier.** A function of strings, and of what it reads of the
 environment (`I`): the configuration's text `c`, the paper's files by path,
-the bundle's text `s` and the record's `r` (a bundle's file with its
+the bundle's text `s` and the record's `s'` (a bundle's file with its
 judgements, which may be `s` itself). It answers `true` exactly when the
 three parse, the bundle replays over the record, and `check` reports
 nothing, warnings included, of the document the files give. `opts` and
 `extra` are `check`'s own: its options, and the macros the paper's packages
 define. -/
 def verify (I : Inputs) (opts : ApplyOpts) (extra : Array String) (c : String)
-    (files : String → Option String) (s r : String) : Bool :=
-  match Config.parse c, Bundle.parse s, Bundle.parse r with
-  | .ok cfg, .ok b, .ok rb =>
-    replayOk I (docOf cfg files).cfg.allowedAxioms (recordOf I rb.terms rb.judgements) b &&
-      (checkDoc (docOf cfg files) b opts extra false).isEmpty
-  | _, _, _ => false
+    (files : String → Option String) (s s' : String) : Bool :=
+  verifyParsed I opts extra files (Config.parse c, Bundle.parse s, Bundle.parse s')
 
 /-- **Of strings alone.** If the verifier answers `true`, then the strings
 parse, as a configuration, a bundle and a record; every item of every file
-of the document makes a claim true of the world the record presents, its
-renderings as \TeX{}; and every block or inline item that TeX typesets
-names a statement whose rendering in its view reads, in the notation's
-grammar, only as that statement. Nothing is assumed of where the strings
-came from. -/
+of the document makes a claim true of the world the files present; and
+every block or inline item that TeX typesets names a statement whose
+rendering in its view reads, in the notation's grammar, only as that
+statement. Nothing is assumed of where the strings came from. -/
 theorem verify_sound (I : Inputs) (opts : ApplyOpts) (extra : Array String) (c : String)
-    (files : String → Option String) (s r : String) (h : verify I opts extra c files s r = true) :
-    ∃ cfg b rb, Config.parse c = .ok cfg ∧ Bundle.parse s = .ok b ∧ Bundle.parse r = .ok rb ∧
-      Claims (worldTeX (metaOf I (docOf cfg files).cfg.allowedAxioms b) (recordOf I rb.terms rb.judgements) I.width)
-        (docOf cfg files) b opts ∧
-      ∀ f fi, (f, fi) ∈ (docOf cfg files).files.toList.zipIdx →
-        ∀ it ii, (it, ii) ∈ f.scan.items.toList.zipIdx → (it.kind = .block ∨ it.kind = .inline) → it.live = true →
-          ∃ t, (∃ S, (worldTeX (metaOf I (docOf cfg files).cfg.allowedAxioms b)
-                (recordOf I rb.terms rb.judgements) I.width).stmt it.key = some S ∧
-              (worldTeX (metaOf I (docOf cfg files).cfg.allowedAxioms b)
-                (recordOf I rb.terms rb.judgements) I.width).render (itemView (docOf cfg files).cfg it) S = some t) ∧
-            (Development.ofEnv (metaOf I (docOf cfg files).cfg.allowedAxioms b)
-                (recordOf I rb.terms rb.judgements) I.width).ReadsAs
-              (Notation.ofRules (recordOf I rb.terms rb.judgements)
-                (Validator.ofRules (recordOf I rb.terms rb.judgements)))
-              (itemView (docOf cfg files).cfg it) (gen t) it.key := by
+    (files : String → Option String) (s s' : String) (h : verify I opts extra c files s s' = true) :
+    ∃ cfg b rb, Config.parse c = .ok cfg ∧ Bundle.parse s = .ok b ∧ Bundle.parse s' = .ok rb ∧
+      Claims (worldOf I (docOf cfg files) b rb) (docOf cfg files) b opts ∧
+      Reads I (docOf cfg files) b rb := by
   unfold verify at h
+  unfold verifyParsed at h
   split at h
-  · rename_i cfg b rb hc hb hr
+  · rename_i cfg b rb heq
+    simp only [Prod.mk.injEq] at heq
+    obtain ⟨hc, hb, hr⟩ := heq
     simp only [Bool.and_eq_true, Array.isEmpty_iff] at h
     obtain ⟨hrep, hchk⟩ := h
-    exact ⟨cfg, b, rb, hc, hb, hr, claims_of_replayOk I _ hrep hchk,
-      fun f fi hf it ii hi hk hl => readsAs_of_replayOk I _ hrep hchk hf hi hk hl⟩
+    refine ⟨cfg, b, rb, hc, hb, hr, claims_of_replayOk I _ hrep hchk, fun f hf it hi hk hl => ?_⟩
+    obtain ⟨fi, hfi⟩ : ∃ fi, (f, fi) ∈ (docOf cfg files).files.toList.zipIdx := by
+      obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem (Array.mem_toList_iff.mpr hf)
+      exact ⟨i, List.mem_zipIdx_iff_getElem?.mpr (by simp)⟩
+    obtain ⟨ii, hii⟩ : ∃ ii, (it, ii) ∈ f.scan.items.toList.zipIdx := by
+      obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem (Array.mem_toList_iff.mpr hi)
+      exact ⟨i, List.mem_zipIdx_iff_getElem?.mpr (by simp)⟩
+    obtain ⟨t, ⟨S, hS, ht⟩, hreads⟩ := readsAs_of_replayOk I _ hrep hchk hfi hii hk hl
+    exact ⟨S, t, hS, ht, hreads⟩
   · exact absurd h (by simp)
 
 end Imprimatur.Model
