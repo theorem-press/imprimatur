@@ -334,10 +334,10 @@ def term (sc : Scope) (i : Nat) (fuel : Nat := Gather.maxFuel) : ReplayM Expr :=
   | .sort l => .sort <$> level sc l
   | .const n ls => return .const (nameOfString n) (← ls.toList.mapM (level sc ·))
   | .app f a => return .app (← term sc f fuel) (← term sc a fuel)
-  | .lam x bi t b => return .lam (nameOfString x) (← term sc t fuel) (← term sc b fuel) (Record.binderInfoOf bi)
-  | .pi x bi t b => return .forallE (nameOfString x) (← term sc t fuel) (← term sc b fuel) (Record.binderInfoOf bi)
+  | .lam x bi t b => return .lam (Record.binderOfString x) (← term sc t fuel) (← term sc b fuel) (Record.binderInfoOf bi)
+  | .pi x bi t b => return .forallE (Record.binderOfString x) (← term sc t fuel) (← term sc b fuel) (Record.binderInfoOf bi)
   | .letE x t v b nonDep =>
-    return .letE (nameOfString x) (← term sc t fuel) (← term sc v fuel) (← term sc b fuel) nonDep
+    return .letE (Record.binderOfString x) (← term sc t fuel) (← term sc v fuel) (← term sc b fuel) nonDep
   | .natLit n => pure (.lit (.natVal n))
   | .strLit s => pure (.lit (.strVal s))
   | .proj s k e => return .proj (nameOfString s) k (← term sc e fuel)

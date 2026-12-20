@@ -159,10 +159,24 @@ instance : Host MetaM where
 def add (n : Node) : m Nat :=
   Host.modifyTable fun t => let (t, i) := t.add n; (i, t)
 
-/-- A binder's name as the file writes it: without macro scopes, which
+/-- The mark of a binder's name that had macro scopes. -/
+def hygienicMark : String := "✝"
+
+/-- A binder's name as the file writes it: without its macro scopes, which
 the elaborator numbers as it goes, so that the file is the same on every
-run; a binder's name is not part of a term's meaning. -/
-def binderName (n : Name) : String := nameToString n.eraseMacroScopes
+run, but marked as having had them. A binder's name is not part of a
+term's meaning; whether Lean made the name is part of what the renderer
+reads (a binder Lean named that its body does not use is shown as `_`), so
+a replay over the file's terms must read it too
+(docs/verified-extraction.md, phase I). -/
+def binderName (n : Name) : String :=
+  if n.hasMacroScopes then hygienicMark ++ nameToString n.eraseMacroScopes else nameToString n
+
+/-- The binder's name the file wrote: a marked name has macro scopes again
+(one scope, the same in every run), and erases to the name written. -/
+def binderOfString (s : String) : Name :=
+  if s.startsWith hygienicMark then addMacroScope `_imprimatur (nameOfString (s.drop hygienicMark.length).toString) 0
+  else nameOfString s
 
 /-- A binder's info as the file writes it. -/
 def binderInfo : BinderInfo → String

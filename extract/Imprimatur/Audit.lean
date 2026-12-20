@@ -101,11 +101,11 @@ partial def term (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr)) (i : Nat) : Me
     | .const n ls => return .const (nameOfString n) (← ls.toList.mapM (level c))
     | .app f a => return .app (← term c memo f) (← term c memo a)
     | .lam x bi t b =>
-      return .lam (nameOfString x) (← term c memo t) (← term c memo b) (Record.binderInfoOf bi)
+      return .lam (Record.binderOfString x) (← term c memo t) (← term c memo b) (Record.binderInfoOf bi)
     | .pi x bi t b =>
-      return .forallE (nameOfString x) (← term c memo t) (← term c memo b) (Record.binderInfoOf bi)
+      return .forallE (Record.binderOfString x) (← term c memo t) (← term c memo b) (Record.binderInfoOf bi)
     | .letE x t v b nonDep =>
-      return .letE (nameOfString x) (← term c memo t) (← term c memo v) (← term c memo b) nonDep
+      return .letE (Record.binderOfString x) (← term c memo t) (← term c memo v) (← term c memo b) nonDep
     | .natLit k => pure (.lit (.natVal k))
     | .strLit s => pure (.lit (.strVal s))
     | .proj s k e => return .proj (nameOfString s) k (← term c memo e)
@@ -121,7 +121,7 @@ partial def withScope {α : Type} (c : Ctx) (memo : IO.Ref (Std.HashMap Nat Expr
   | [] => k c
   | b :: rest => do
     let t ← term c memo b.type
-    let n := nameOfString b.name
+    let n := Record.binderOfString b.name
     match b.value with
     | some v =>
       let v ← term c memo v

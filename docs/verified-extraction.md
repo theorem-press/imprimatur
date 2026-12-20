@@ -1881,6 +1881,92 @@ parser answered. `Scan.print_scan` is what makes a claim about an item a
 claim about the file's characters. Not said: that TeX reads a file as the
 scanner does.
 
+### As built (2026-12-20)
+
+The theorem of strings alone is proved, `Imprimatur.Model.verify_sound`
+(`model/Model/Strings.lean`), on Lean's standard axioms, and the verifier
+runs as `imprimatur-verify` (`model/VerifyMain.lean`). It did not need the
+replay of the tool restructured: the verifier has its own, written to be
+the hypothesis by unfolding.
+
+- **`Model.Verify`.** `Inputs` is `I`: the width, what each key states,
+  and a base context per view. `recordOf I terms judgements` is the record
+  a file gives, each view's context made from the base with the syntax's
+  problems cell, no atoms, the notation grammar and the record's synonym
+  equations, so that the three `ctxAt_*` facts hold by `rfl`. `metaOf I
+  permitted b` is the exporter's word read off the bundle: a key's kind and
+  verdict are its entry's, a statement's hashes and its renderings in the
+  views the model does not compute are the first entry's that states it
+  (looked up by `Stmt.id`, any function, since what is looked up is then
+  compared). `replayOk` runs `Prog.run` of each view's `viewRun` over
+  `Replay.run` from the record and compares, and decides `hrules`.
+  `replays_of_replayOk`: if it answers `true`, `Bundle.Replays` of the
+  bundle as the model holds it (`modelOf`: each text a body of generated
+  text, each verdict read under the permitted axioms).
+- **`Model.Strings`.** `worldTeX`, the record's world with its renderings
+  as TeX: a rendering is the text of the model's, and reading back is the
+  model's, which never looked at the rendering (`Reads := fun v _ S =>
+  AcceptsView v S`). `true_of_replayOk` carries `Model.bundle_true` to it;
+  `claims_of_replayOk` is then `checkDoc_sound`. `readsAs_of_render`
+  (stated in `SpliceModel.Development`, to move to `Summary.lean`) is
+  Pollack-consistency of a rendering with no document in sight, from the
+  anatomy's soundness; `readsAs_of_replayOk` applies it to what
+  `checkDoc_block` gives of a typeset block. `verify` and `verify_sound`
+  join them: the three parses, the replay, `checkDoc`.
+- **`imprimatur-verify`.** Run in the Lean project (`lake env`), with
+  `--root` the paper's directory, `--bundle`, and `--record` when the
+  record is another file. The shell reads the files once into a table,
+  which is the verifier's `files`; computes the document's requests itself
+  (`Splice.requests`) for the settings; loads the environment as the
+  export does; and builds `I` (`stmtOf` mirrors `exportEntries`; a
+  context per variant by `renderCtx` and `Prog.ctxOf`). `--explain`
+  prints, when the answer is `false`, what differs: no theorem is of that
+  report.
+
+On `examples/semantics` (33 entries; prose, rules, math and grammar views)
+it answers `true`, and `false` when a view's text is changed in the
+bundle, when half the record is dropped, and when the paper is edited.
+On the paper about imprimatur (123 entries, 285 views), in a copy whose
+Lean project requires this tree, it answers `true` in 11 s, once the
+`module` judgements below are fixed; before, it refused the three views
+the tool's replay refuses.
+
+What the statement proved has that the plan's did not:
+
+- `verify` takes `check`'s options and the macros the paper's packages
+  define (`opts`, `extra`), which the command line computes; the shell
+  passes the defaults and `--macro`.
+- The record is parsed as a bundle's file, for its `terms` and
+  `judgements`.
+- A key that names no declaration, group or display (a key of custom or
+  index views only) states, in `I`, a group of no rules under its title:
+  the model's `Stmt` has no other way to say "nothing".
+
+Limits, each a way to answer `false` of an honest export, none a way to
+answer `true` wrongly:
+
+- **A view's context does not know its key.** `Record.ctxAt` is by view.
+  The export's context has the key, which the math view reads for
+  `\leanhypref` (`Views/Math.lean`, `hypRefs`); the verifier replays with
+  no key, so a block whose hypotheses the paper refers to would differ.
+  The paper has none. To lift it the model's context must depend on the
+  statement, with the key in it.
+- **Challenge entries** (`@challenge`) are not replayed by the tool and
+  are refused here.
+- **`IMPRIMATUR_DRIVE=0`**, and a bundle exported without `--judgements`,
+  have nothing to replay.
+
+**The missing `module` judgements, found.** The record's table wrote a
+binder's name without its macro scopes (`Record.binderName`), and the
+renderer names a binder Lean named, whose body does not use it, `_`
+(`Render.lean`, the `.lam` case; `Views/Math.lean` reads the same bit). So
+a replay over the table's terms saw `x` where the export saw a hygienic
+`x✝`, named the local `x` where the export named it `_`, and asked its
+next question under another scope. The table now marks such a name
+(`✝x`), and reading it gives a name with macro scopes again
+(`Record.binderOfString`), one scope, the same in every run. This changes
+the bundle's terms and scopes where a binder is hygienic.
+
 ### The replay, as it is
 
 `Replay.replayBundle` (`extract/Imprimatur/ReplayRun.lean`) is close to
