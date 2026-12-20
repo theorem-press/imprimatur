@@ -1919,6 +1919,11 @@ the hypothesis by unfolding.
   (`worldOf`), its development (`developmentOf`), the record a bundle's
   file holds (`recordIn`), and `Reads`, that every typeset block or inline
   item of the files reads only as its key's statement (`ItemReads`).
+- **`Model.Command`.** The shell, in the library so that a paper can show
+  it: `verifyFiles` gathers each argument of `verify` on a line of its
+  own (the four strings by `IO.FS.readFile` and `readFiles`, `I` by
+  `readInputs`, `check`'s defaults and the macros) and calls it.
+  `VerifyMain.lean` reads the flags and prints the answer.
 - **`imprimatur-verify`.** Run in the Lean project (`lake env`), with
   `--root` the paper's directory, `--bundle`, and `--record` when the
   record is another file. The shell reads the files once into a table,

@@ -102,7 +102,7 @@ def tokenize (line : String) : Array Tok := Id.run do
 def keywords : List String :=
   ["fun", "let", "have", "show", "from", "if", "then", "else", "match", "with", "do", "by",
    "at", "in", "where", "theorem", "def", "instance", "axiom", "opaque", "inductive",
-   "structure", "class", "abbrev"]
+   "structure", "class", "abbrev", "return", "unsafe", "partial", "private", "noncomputable"]
 
 /-- Words printed as sorts. -/
 def sorts : List String := ["Type", "Prop", "Sort"]
