@@ -137,7 +137,9 @@ The prose is built in four parts:
   in a `LeanItems` list whose labels the layout writes (`\item[(1)]`), so
   the numbers are the sentence's and a paper's "Part (2)" still holds
   ([prose-items.md](prose-items.md)). `↔` reads "if and only if", and
-  `∃ x, p` reads "there is x such that p".
+  `∃ x, p` reads "there is x such that p", and several, one in
+  another, are said together: `∃ x, ∃ y, p` reads "there are x, y such
+  that p".
 - **A definition** reads "We define …".
 
 ## `rules`: an inductive predicate as inference rules

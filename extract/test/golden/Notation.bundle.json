@@ -8450,8 +8450,8 @@
         "math:binders": "\\LeanMath{\\LeanRef{Exists/ce8559}{\\exists} \\LeanVar{Nat}{m}, \\LeanVar{Nat}{k}.\\, \\LeanVar{Nat}{m} = \\LeanVar{Nat}{n} \\LeanRef{And}{\\wedge} \\LeanVar{Nat}{k} = \\LeanVar{Nat}{m}}",
         "math:named": "\\LeanMath{\\exists \\LeanVar{Nat}{m},\\ \\exists \\LeanVar{Nat}{k},\\ \\LeanVar{Nat}{m} = \\LeanVar{Nat}{n} \\wedge \\LeanVar{Nat}{k} = \\LeanVar{Nat}{m}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Existentials in the conclusion: \"there is … such that\", nested, over\nnumbered conjuncts.}",
-        "prose": "\\LeanProse{Let $\\LeanVar{Nat}{n} \\in \\mathbb{N}$. Then there is $\\LeanVar{Nat}{m}$ such that there is $\\LeanVar{Nat}{k}$ such that (1)~$\\LeanVar{Nat}{m} = \\LeanVar{Nat}{n}$ and (2)~$\\LeanVar{Nat}{k} = \\LeanVar{Nat}{m}$.}",
-        "prose|items=list": "\\LeanProse{Let $\\LeanVar{Nat}{n} \\in \\mathbb{N}$. Then there is $\\LeanVar{Nat}{m}$ such that there is $\\LeanVar{Nat}{k}$ such that \\begin{LeanItems}\\item[(1)] $\\LeanVar{Nat}{m} = \\LeanVar{Nat}{n}$ and \\item[(2)] $\\LeanVar{Nat}{k} = \\LeanVar{Nat}{m}$\\end{LeanItems}.}"
+        "prose": "\\LeanProse{Let $\\LeanVar{Nat}{n} \\in \\mathbb{N}$. Then there are $\\LeanVar{Nat}{m}$, $\\LeanVar{Nat}{k}$ such that (1)~$\\LeanVar{Nat}{m} = \\LeanVar{Nat}{n}$ and (2)~$\\LeanVar{Nat}{k} = \\LeanVar{Nat}{m}$.}",
+        "prose|items=list": "\\LeanProse{Let $\\LeanVar{Nat}{n} \\in \\mathbb{N}$. Then there are $\\LeanVar{Nat}{m}$, $\\LeanVar{Nat}{k}$ such that \\begin{LeanItems}\\item[(1)] $\\LeanVar{Nat}{m} = \\LeanVar{Nat}{n}$ and \\item[(2)] $\\LeanVar{Nat}{k} = \\LeanVar{Nat}{m}$\\end{LeanItems}.}"
       }
     }
   },
