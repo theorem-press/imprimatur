@@ -1696,3 +1696,323 @@ Danielsson, instead of validated formula by formula: agreed 2026-12-14 not
 to pursue at the moment. It runs against the paper's thesis, that the
 notation is the authors' and is checked run by run, and the paper's figure
 keeps validation as the mechanism.
+
+## Phase I: a theorem of the files
+
+Planned 2026-12-20. Theorems 13 and 14 are of a record that no file holds.
+This phase restates them of the files on disk, with one hypothesis, a check
+that a program decides: for any bundle file and any record file, if the
+replay of the one over the other passes and `check` is clean, the paper is
+true of the world the record file gives. The exporter is then not trusted
+for it, as the prover is not once the kernel has checked the proof.
+
+### Where things stand: three records
+
+- **The raw record**, in the export's memory (`Driven.rawRef`, Lean's
+  `Expr`s). `Model.viewReplays_of_export` is of this one, and it is gone
+  when the export ends.
+- **The judgements, encoded** (`Bundle.judgements`, with `Bundle.terms`).
+  Written only under `--judgements`, so not in the `bundle.json` that
+  `build` and `check` use: `imprimatur replay` exports a second time, to
+  `.imprimatur/replay.json` (4.9 MB on the paper, against 1.4 MB), and
+  replays that file against its own texts. Nothing compares it with
+  `bundle.json`, and nothing asks Lean these judgements again.
+- **The formula records** (`validation`, `formulas`), in `bundle.json`:
+  per formula, its reading, denotation and verdicts. `imprimatur audit`
+  asks Lean these again. It does not read `judgements`.
+
+So the theorem's record, the record replayed and the record audited are
+three, in two files, tied by the export's being the same program each
+time. On the paper, 2026-12-20 at the pin `6e77f81`, `imprimatur replay`
+reports `3 differ, 3 judgements missing`: three `clauses` views (*The
+prose parser*, *The rules layout*, *The rules parser*) ask a `module`
+judgement the encoded record lacks. `refresh.sh` runs the audit and not
+the replay, so nothing said so.
+
+### The theorem to reach
+
+> **A bundle that replays is true of its record.** Let `b` be the bundle
+> parsed from one file and `R` the record parsed from another (or the
+> same), and `I` what the replay reads of the environment: the notation's
+> contexts and what each key names. If `replayOk I R b = true`, then
+> `Bundle.Replays (metaOf I b) (recordOf I R) I.width (model b)`.
+
+With `paper_true_of_replays`: if moreover `SpliceModel.check (model b) d =
+[]`, the paper `d` is true of `world (metaOf I b) (recordOf I R) I.width`.
+The statement starts from the strings read, so the JSON's printer, the
+file system and the export are outside it. `Bundle.parse` is inside it, as
+it is for `check` already.
+
+What the theorem does not say is that `R`'s judgements are Lean's. That is
+the audit's part, and today's audit covers the formula records only
+(decision 3 below).
+
+### The guarantee, as the paper would state it
+
+**The record.** To render a statement the extractor asks Lean questions:
+the type of a subterm, whether two terms are definitionally equal, whether
+a binder is a proposition. The rendering is a function of the statement,
+the notation and the answers. The record is those questions with Lean's
+answers, and the replay is the renderer run again with each answer looked
+up in the record. It asks Lean nothing, so it is a pure function. The
+record may be a part of the bundle's file or a file beside it (decision 1).
+
+> **Theorem (of the files).** Let *s* and *r* be any two strings, *L* a
+> Lean development with notation *N*, and *d* a paper. Suppose *s* parses
+> as a bundle *b* and *r* as a record *R*, the replay of *b* over *R*
+> succeeds, and `check` reports nothing of *d* against *b*. Then every
+> generated block of *d* shows the rendering of the statement its key
+> names in *L*, as the model of the extractor defines it when Lean's
+> judgements are those *R* records; every formula *b* records as validated
+> reads back as its statement; and every `\leancheck` attests a statement
+> whose hash is current.
+>
+> The theorem assumes nothing of where *s* and *r* came from. The
+> extractor that wrote them is to it what a proof search is to a proof
+> checker: its output is checked, and it is not trusted. The three
+> hypotheses are computations a reader can run again on the files they
+> hold, by the functions the theorem is about: `Bundle.parse`, the replay
+> and `check`.
+>
+> `imprimatur audit` puts each question of *R* to Lean again and compares
+> the answers. A reader who trusts Lean's answers has the conclusion of
+> *L* itself.
+
+The last paragraph can be claimed only once the audit reads the record
+(decision 3). Until then the statement is "true of the record".
+
+Against Theorem 13 as it stands: its hypothesis, that the bundle replays
+over the record, is of a value in the export's memory that no file holds,
+a claim about a run that is over. Here the hypothesis is the answer of a
+function applied to files, and the theorem is of that function.
+
+What stays trusted, as the paper would list it:
+
+- Lean: the kernel, which accepted the proofs, and the elaborator's
+  answers, which the audit asks again.
+- The compiler and the shells: the theorem is of the definitions of
+  `Bundle.parse`, the replay and `check`; the binaries are those
+  definitions compiled, in a few lines that read the files and print.
+- What a key names: its kind, hashes and verdict are the bundle's, as the
+  exporter wrote them; the audit compares the statement with the
+  constant's type.
+- The notation's meaning, and TeX, as before.
+
+Two limits the paper should state:
+
+- **The views covered.** The replay renders the views the model computes
+  (`math`, `prose`, `rules`, `clauses`, `grammar`). On the paper,
+  2026-12-20, it rendered 86 views again and left 199 (not counted by
+  kind; `lean` and `meta`, which every entry has, are among them). Of a
+  block in a view not covered the theorem says that it is what the bundle
+  holds, and no more.
+- **The record's audit**, as above.
+
+### The verifier, and the theorem of strings alone
+
+The theorem above takes the paper as a document already scanned, and its
+hypotheses are spread over commands: `check` parses the configuration and
+the bundle, loads the files and compares; `replay` parses a record and
+replays it, of another export; `audit` computes none of them. One
+function gathers them, of the strings a reader holds:
+
+> `verify I c φ s r = true` exactly when there are `cfg`, `doc`, `b`, `R`
+> with
+> (a) `Config.parse c = .ok cfg`;
+> (b) `Doc.load cfg φ = doc`, the main file and its inputs, scanned,
+>     without errors;
+> (c) `Bundle.parse s = .ok b`;
+> (d) the record parsed from `r` is `R`;
+> (e) `replayOk I R b = true`;
+> (f) `checkDoc doc b … = #[]`, warnings included.
+
+Here `c` is `imprimatur.toml`'s text, `φ` the files by path, `s` the
+bundle's file and `r` the record's (the same string under decision 1's
+first option). One `s` is replayed and checked.
+
+**`I` is not a string.** It is what the replay reads of the Lean
+development as built, the environment the `.olean` files give: the
+notation's rules and settings, from which each view's context is made
+(approach 3), and what each key names, a constant, a `latex_group` or a
+`latex_display`, with the entry's options (`projectEntries`,
+`projectGroups`, `projectDisplays`, `env.find?`). The verifier loads it
+as the export does. That it is the development the paper cites stays
+trusted, as *What stays trusted afterwards* says of the environment.
+
+> **Theorem (of strings alone).** If `verify I c φ s r = true`, then
+> `Claims W doc b opts` for `W` the world the record presents, with its
+> renderings as TeX (`checkDoc_sound`'s conclusion,
+> `splice/SpliceModel/Theorem1.lean`); and for every typeset block of
+> `doc` in a math, prose or rules view, the rendering `t'` its claim
+> names reads only as its key's statement
+> (`Development.ReadsAs`, at `ofEnv` and `ofRules` of the record).
+
+The paper states both as conjectures (imprimatur-paper, Section 6,
+2026-12-20): the first with the document scanned, the second of strings
+alone with `verify` as its one hypothesis, followed by its instance for
+the paper itself. What the second needs beyond the first:
+
+- **The record's world over TeX.** `checkDoc_sound` assumes
+  `b.True W (Verdict.trusted cfg.allowedAxioms)` for a `World TeX` and the
+  bundle as parsed; `Model.bundle_true` gives it of the model's bundle, of
+  bodies and Booleans, in `world E R width`. Either the world over TeX is
+  the model's world's image and the truth of the bundle is carried along
+  `Bundle.map`, or `Anatomy` is generalised over the rendering's type.
+  To be read first: how `Theorem1` and the model's world are related now.
+- **Pollack-consistency, of the files** (`checkDoc_pollack`). It is proved
+  of the model's document only (`prose_true`, `rules_true`, `math_true`,
+  `splice/SpliceModel/Views.lean`), but those proofs take from `check`
+  just two facts of a block, `W.render v S = some r` and `W.Reads v r S`,
+  and `checkDoc_block` gives both of a typeset block. The rest is the
+  anatomy's soundness (`proseShows`, `rulesShow`, `mathShows`), which
+  holds of any world. It is claimed of the rendering: the block's text is
+  the rendering in its environment up to `normalize`, since a rendering in
+  those views has no slots (`proseIds` and its like).
+- **Where `verify` lives.** `checkDoc` is the splicer's, which imports
+  nothing of Lean's but JSON (`lint/splice-imports`); `replayOk` needs
+  `Expr`. One function needs a package that imports both, as `model/`
+  does. Two processes run by the wrapper would not be one function.
+- **The command.** `imprimatur verify`: reads the four inputs, loads `I`,
+  calls `verify`, exits 0 exactly when it answers `true`. Its shell is
+  what stays read by eye.
+
+No theorem about a parser is needed: each of (a) to (d) says what the
+parser answered. `Scan.print_scan` is what makes a claim about an item a
+claim about the file's characters. Not said: that TeX reads a file as the
+scanner does.
+
+### The replay, as it is
+
+`Replay.replayBundle` (`extract/Imprimatur/ReplayRun.lean`) is close to
+`Bundle.Replays` and is not it:
+
+- It runs each view in `ReplayM` directly (`Driven.viewAct` at `m :=
+  ReplayM`); `ViewReplays` runs the view's program by the interpreter
+  (`Prog.run` of `viewAct` at `m := Prog`).
+- It builds each view's context in the run: the grammar by
+  `notationGrammar`, the synonym equations from the record (`synonyms`, a
+  `ReplayM` action). The model's `Record.ctxAt` is data with three facts.
+  Phase H left the synonyms open for the same reason.
+- It finds what a key states in the environment (`projectEntries`,
+  `projectDisplays`, `projectGroups`, `env.find?`), in `IO`, mixed with
+  the comparison.
+- It compares the text, the problems and the formula records, and reports
+  judgements missing. It does not check that a `rules` view names
+  constructors (`hrules`).
+- It reads the judgements from the file it replays, so it cannot be
+  pointed at `bundle.json`.
+
+### Approach
+
+1. **The inputs, then a pure function.** Split `replayBundle` into the
+   part that reads the environment (`I`: a context per variant, and per
+   key its `Stmt` and the entry's options) and `replayOk I R b : Bool`,
+   which is `Replay.run` and comparisons. The report stays, computed
+   beside it.
+2. **Run the program.** The replay runs `Prog.run (act ctx)` for `act :=
+   viewAct (m := Prog) …`, as the export's driver builds it, so that what
+   it runs is `ViewReplays`'s term by unfolding. The alternative, proving
+   `Prog.run (viewAct at Prog) = viewAct at ReplayM` with the homomorphism
+   laws of `Model.Prog`, changes no code and is a larger proof.
+3. **The context as data.** A first pass over the record computes each
+   view's context (the synonyms among it); `recordOf I R` has it as
+   `ctxAt`, with `ctxAt_problems` and `ctxAt_atoms` by `rfl` and
+   `ctxAt_grammar` by the call the fact names.
+4. **`hrules`, decided.** For a `rules` view the replay also evaluates
+   `rulesParts` and requires `rulesOf` of it to be `some`. The smaller
+   item of phase H closes.
+5. **`metaOf I b`.** The kinds, hashes and verdicts are the bundle's own,
+   and `stmt` is `I`'s lookup, so `Entry.Replays`'s `kind` and `verdict`
+   hold by definition. This is the exporter's word as before, now said of
+   the file.
+6. **The theorem**, in `model/`: per view from `replayOk`'s comparisons
+   (`dedupOnce_eq_empty` for the problems, as in `Model.Export`), then per
+   entry and per bundle.
+7. **One bundle.** The replay takes the `bundle.json` that `check` reads.
+   Either `build` records the judgements in it, or the record is a second
+   file and the replay takes both (decision 1).
+8. **The world over TeX**, and the bundle's truth of it from a replay
+   that succeeds (*The verifier*, first item).
+9. **`checkDoc_pollack`** (second item).
+10. **`verify`**, the theorem of strings alone, and `imprimatur verify`
+    (third and fourth items).
+
+### What becomes of phase H, and of the export's certificates
+
+Phase H's theorem turns from soundness to completeness: an export that
+drives its views writes a bundle the replay accepts, given that the
+encoding is faithful. It is no longer what the paper's truth rests on.
+
+Making the export's write proof-carrying (the `Drove` certificate kept
+through `Driven.runView`, `Entry.runRendered` and the entry, to an
+`Exported` value with `Bundle.Replays` of the raw record) would close
+phase H's "read off the code" for that completeness claim. Not planned:
+the replay failing says the same at run time. Two things of it are worth
+doing anyway:
+
+- **The export fails on a judgement it did not encode.** When it records
+  judgements, every key of the raw table must have one in the bundle;
+  otherwise it stops and names the key. By `throw`, not `assert!` or
+  `panic!`: a panic in compiled Lean prints and carries on with a default
+  value unless `LEAN_ABORT_ON_PANIC` is set, so the bundle would be
+  written. This would have reported the paper's three.
+- **`dedupOnce` once.** `Driven.runView` and `Entry.runRendered` both
+  apply it to the driven view's problems.
+
+### Steps
+
+1. Fix the missing `module` judgements; `refresh.sh` and the paper's CI
+   run the replay beside the audit. Independent of the rest.
+2. Decision 1, measured: the export's time and the bundle's size with the
+   judgements recorded, on the paper and on uktax.
+3. Approach 1 to 4: the replay restructured. Its report on every example
+   unchanged (`scripts/e2e.sh`).
+4. Approach 5 and 6: the theorem. `scripts/check-axioms.lean` covers it.
+5. Approach 7. The paper's first conjecture is then a theorem.
+6. Approach 8 and 9, in the splicer's model: neither needs the replay.
+   They can go beside steps 3 to 5.
+7. Approach 10: `verify`, its theorem and the command. `refresh.sh` and CI
+   run it in place of `check` and the replay. The paper's second
+   conjecture is then a theorem.
+8. Decision 3 if taken: the audit asks Lean the record's judgements again.
+9. The paper: the two conjectures as theorems, rendered from the Lean; the
+   instance for the paper itself, with its counts generated; the figure;
+   the paragraph *The hypothesis*; and the sentence before Theorem 13 that
+   Lean's host "records every answer in the bundle", which holds only
+   under `--judgements`.
+
+### Risks
+
+- **Cost.** The second export and the replay took 60 s on the paper, where
+  `build` takes 34 s; the replay alone was not measured. It is paid by
+  whoever wants the theorem (CI, `refresh.sh`), not by every `build`.
+- **The context's first pass.** If a view's synonyms depend on the state
+  the earlier views left, step 3 is not a pure pre-pass. `startView`
+  resets the logs, not the world: to be read.
+- **Two world types.** The splicer's theorem of the code is of a world
+  over TeX, the model's of a world over bodies. If the bridge (approach
+  8) is not the restatement it looks, the theorem of strings alone waits
+  on it, and the first theorem does not.
+- **The size of the proof terms.** Phase H's frame module outgrew the
+  kernel when the interpreter was pushed inward; approach 2's first form
+  avoids that, the alternative may not.
+
+### Decisions needed
+
+1. **One file or two.** `bundle.json` with the judgements in it (one file,
+   one theorem's worth of hypotheses, 3.5 times the size on the paper, and
+   every `build` pays the recording), or `bundle.json` and a record file
+   beside it, replayed together. Recommended: two files, unless step 2
+   finds the recording cheap.
+2. **What the commands are.** `imprimatur verify` computes `verify` and
+   asks Lean nothing beyond loading `I`. `imprimatur audit` asks Lean
+   again. Either they stay two, or `audit` runs `verify` first, so that
+   one command says the files are true of this Lean. Recommended: `audit`
+   runs `verify`; `replay` stays as the report of what differs.
+3. **The judgements, asked again.** The audit asks Lean the formula
+   records again, not the judgements the replay answers from. An audit of
+   the record (each judgement's question put to Lean, the answers
+   compared) would make "true of the record" into "true of this Lean" for
+   a reader who trusts Lean. `--drive` is near it: it runs the views with
+   Lean as the oracle and compares the texts. Recommended: yes, after the
+   theorem.
