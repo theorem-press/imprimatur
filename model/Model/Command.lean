@@ -68,6 +68,8 @@ def explain (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle
             if t' != t then out := out.push s!"{k} ({v}): the text differs\n  bundle: {t}\n  replay: {t'}"
             else if clean && !s'.logs.problems.isEmpty then
               out := out.push s!"{k} ({v}): the bundle records no problem, the replay logs {s'.logs.problems}"
+            else if !s'.logs.missing.isEmpty then
+              out := out.push s!"{k} ({v}): a question was not on record{String.join (s'.logs.missing.toList.map fun q => s!"\n  no judgement on record: {q}")}"
             else out := out.push s!"{k} ({v}): a rules view that names what is no constructor"
   return out
 

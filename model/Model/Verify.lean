@@ -99,7 +99,9 @@ def metaOf (I : Inputs) (permitted : Array String) (b : FileBundle) : Meta where
 
 /-- Whether a view of a statement replays as the text `t`: its program, run
 over the pure host from the record in the view's context, answers `t`, logs
-no problem when the bundle records none (`clean`), and, for a rules view,
+no problem when the bundle records none (`clean`), found every answer it
+asked for on the record (no question missed, which a failure caught would
+otherwise hide: `Model.viewOk_agrees` needs it), and, for a rules view,
 names constructors; or the model does not compute the view, and `t` is what
 the bundle holds for the statement. -/
 def viewOk (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (clean : Bool) (v : View) (t : TeX) : Bool :=
@@ -107,7 +109,7 @@ def viewOk (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (clean : Bool) (v : V
   | some x =>
     match Replay.run R.env (Replay.initial R.env) (Prog.run (x.run (R.view v).ctx)) with
     | (.ok t', s') =>
-      t' == t && (!clean || s'.logs.problems.isEmpty) &&
+      t' == t && (!clean || s'.logs.problems.isEmpty) && s'.logs.missing.isEmpty &&
         ((parseViewSpec v).base != "rules" || ((Development.ofEnv E R I.width).ctors v S).isSome)
     | (.error _, _) => false
   | none => decide ((parseViewSpec v).base ∉ modelled) && decide (E.others v S = some (gen t))
@@ -159,7 +161,7 @@ theorem viewReplays_of_viewOk (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (c
     · rename_i t' s' hrun
       simp only [Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, decide_eq_false_iff_not,
         bne_iff_ne, ne_eq, Bool.not_eq_eq_eq_not, Bool.not_true] at h
-      obtain ⟨⟨rfl, hclean⟩, hrules⟩ := h
+      obtain ⟨⟨⟨rfl, hclean⟩, -⟩, hrules⟩ := h
       refine Or.inl ⟨x, t', Replay.initial R.env, s', hx, rfl, hrun, fun hc => ?_, fun hb => ?_⟩
       · rcases hclean with hn | hp
         · exact absurd hc hn

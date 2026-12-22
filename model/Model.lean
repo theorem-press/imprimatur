@@ -16,5 +16,6 @@ import Model.Accepted
 import Model.Document
 import Model.Export
 import Model.Verify
+import Model.Agree
 import Model.Strings
 import Model.Command

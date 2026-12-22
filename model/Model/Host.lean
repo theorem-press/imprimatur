@@ -486,6 +486,18 @@ theorem keeps_readRaw {α : Type} (env : Env) (j : RawJudgement) {dec : Scope �
   · exact keeps_fail env _
   · exact keeps_withoutRaw env (hdec _ _ _)
 
+/-- A decoding keeps the problems when its body does, with the judgements
+out of reach. -/
+theorem keeps_decoding {α : Type} (env : Env) {x : ReplayM α} (hx : Keeps env.withoutJudgements x) :
+    Keeps env (decoding x) := by
+  intro s r s' h
+  have hd : Replay.run env s (decoding x) =
+      ((Replay.run env.withoutJudgements s x).1,
+       { (Replay.run env.withoutJudgements s x).2 with logs.missing := s.logs.missing }) := rfl
+  rw [hd] at h
+  cases h
+  exact hx s (Replay.run env.withoutJudgements s x).1 (Replay.run env.withoutJudgements s x).2 rfl
+
 theorem keeps_ask {α : Type} (env : Env) (kind : String) (args : Array Expr) (texts : Array String)
     {dec : Scope → Answer → ReplayM α} (hdec : ∀ env sc a, Keeps env (dec sc a)) :
     Keeps env (ask kind args texts dec) := by
@@ -497,7 +509,7 @@ theorem keeps_ask {α : Type} (env : Env) (kind : String) (args : Array Expr) (t
   · refine keeps_bind env (keeps_question env kind args texts) fun ⟨key, l⟩ => ?_
     refine keeps_bind env (keeps_read env) fun e => ?_
     split
-    · exact keeps_bind env (keeps_answerScope env _ _) fun sc => hdec env sc _
+    · exact keeps_decoding env (keeps_bind _ (keeps_answerScope _ _ _) fun sc => hdec _ sc _)
     · exact keeps_bind env (keeps_modify env _ fun _ => rfl) fun _ => keeps_fail env _
 
 theorem keeps_decTerm (env : Env) (sc : Scope) (a : Answer) : Keeps env (decTerm sc a) := by
