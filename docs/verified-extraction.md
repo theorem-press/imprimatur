@@ -2641,3 +2641,29 @@ against this branch; the paper's pin is not moved.
   conclusion of its own, so the theorem has five.
 - **As it was.** Figure 5 (`analytics/verified-diagram.py`) still draws
   `audit` dashed, outside the theorems, which it remains.
+- **The theorem, of the files.** After the phase, the theorem a paper
+  shows is stated of a file system and three paths, not of three strings
+  (`Model/Strings.lean`). `FileSystem` is the text at each path;
+  `Φ.under root` is the files by their paths from a directory;
+  `HoldsConfig`, `HoldsBundle` and `HoldsDoc` say what a file holds, the
+  first two that its text parses to the object. `verifyAt opts extra Φ
+  root config bundle` is `verify` of the text at those paths, and
+  `verifyAt_sound` is `verify_sound` with each string named by the path
+  it is read at; `verify` and `verify_sound` are as they were. The
+  command reads the files into one `FileSystem` (`readFileSystem`, in
+  place of `readFiles` and two `IO.FS.readFile`s) and calls `verifyAt`,
+  so which files are read, and at which paths, is inside the theorem;
+  what is left to read by eye is that the map is the disk's. No clause
+  says that a directory holds a development: that is Lean's. Two things
+  met on the way, neither changed here. `FileSystem` is an `abbrev`: as a
+  `def` its value is not written to the bundle's environment
+  (`Environment.writesValue` writes the reducible definitions and those
+  the keys name), the views read it all the same, and the verifier's
+  replay then failed to read back every formula with a variable of that
+  type, where the extractor's replay, over Lean's own environment,
+  passed; the verifier answered false, as it should, but the two replays
+  differ there. And a display of `HoldsConfig` is refused as untrusted,
+  rightly: `Config.parse` rests on the TOML parser, which is `partial`.
+  The cone of `verify`'s own display reaches the same parser and is not
+  refused, because its walk gives up at 2,000 members (`Trust.maxCone`)
+  before it gets there, and `check` does not report a walk that gave up.

@@ -231,4 +231,64 @@ theorem verify_sound (opts : ApplyOpts) (extra : Array String) (c : String)
     exact ⟨S, t, hS, ht, hreads⟩
   · exact absurd h (by simp)
 
+/-! ## Of the file system
+
+The verifier's strings are the text of files, and the tools are run on
+paths. A file system is the text at each path; a file *holds* an object
+when its text parses to it. `verifyAt` is `verify` of what a file system
+holds at three paths, and its theorem is `verify_sound` with the strings
+named by where they are. -/
+
+/-- A file system: the text at each path that names a file. Reducible, so
+that a bundle's environment holds its definition: the views read it. -/
+abbrev FileSystem : Type := String → Option String
+
+/-- The file system under a directory: its files, by their paths from the
+directory. -/
+def FileSystem.under (Φ : FileSystem) (root : String) : FileSystem :=
+  fun path => Φ (System.FilePath.mk root / path).toString
+
+/-- The file at a path holds a configuration: there is a file there, and
+its text parses to the configuration. -/
+def HoldsConfig (Φ : FileSystem) (path : String) (cfg : Config) : Prop :=
+  ∃ c, Φ path = some c ∧ Config.parse c = .ok cfg
+
+/-- The file at a path holds a bundle: there is a file there, and its text
+parses to the bundle. -/
+def HoldsBundle (Φ : FileSystem) (path : String) (b : FileBundle) : Prop :=
+  ∃ json, Φ path = some json ∧ Bundle.parse json = .ok b
+
+/-- The files hold a document, under a configuration: it is what the
+loader scans of the configuration's main file and the files it inputs. -/
+def HoldsDoc (Φ : FileSystem) (cfg : Config) (doc : Splice.Doc) : Prop :=
+  doc = docOf cfg Φ
+
+/-- **The verifier, of a file system.** `verify` of the text the file
+system holds at three paths: the paper's directory `root`, the
+configuration under it, and the bundle. It answers `false` when the
+configuration or the bundle is not there. -/
+def verifyAt (opts : ApplyOpts) (extra : Array String) (Φ : FileSystem)
+    (root config bundle : String) : Bool :=
+  match ((Φ.under root) config, Φ bundle) with
+  | (some c, some json) => verify opts extra c (Φ.under root) json
+  | _ => false
+
+/-- **Of the files.** If the verifier answers `true` of a file system at
+three paths, then the files there hold a configuration, a bundle and a
+document; every item of the document makes a claim true of the world the
+bundle presents; and every block or inline item that TeX typesets reads
+only as its key's statement. It is `verify_sound`, with each string named
+by the path it is read at. -/
+theorem verifyAt_sound (opts : ApplyOpts) (extra : Array String) (Φ : FileSystem)
+    (root config bundle : String) (h : verifyAt opts extra Φ root config bundle = true) :
+    ∃ cfg b doc, HoldsConfig (Φ.under root) config cfg ∧ HoldsBundle Φ bundle b ∧
+      HoldsDoc (Φ.under root) cfg doc ∧ Claims (worldOf doc b) doc b opts ∧ Reads doc b := by
+  unfold verifyAt at h
+  split at h
+  · rename_i c json heq
+    simp only [Prod.mk.injEq] at heq
+    obtain ⟨cfg, b, doc, hc, hb, hd, hcl, hr⟩ := verify_sound opts extra c _ json h
+    exact ⟨cfg, b, doc, ⟨c, heq.1, hc⟩, ⟨json, heq.2, hb⟩, hd, hcl, hr⟩
+  · exact absurd h (by simp)
+
 end Imprimatur.Model
