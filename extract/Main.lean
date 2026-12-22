@@ -191,9 +191,12 @@ unsafe def main (args : List String) : IO UInt32 := do
     -- The record's questions, put to Lean again.
     let rr ← Audit.runRecord env b
     if let some rr := rr then IO.print rr.render
+    -- The verdicts, computed again.
+    let rv ← Audit.runVerdicts env b
+    if let some rv := rv then IO.print rv.render
     IO.print r.render
     return if r.problems.isEmpty && (re.map (·.problems.isEmpty)).getD true &&
-      (rr.map (·.problems.isEmpty)).getD true then 0 else 1
+      (rr.map (·.problems.isEmpty)).getD true && (rv.map (·.problems.isEmpty)).getD true then 0 else 1
   let (entries, warnings, environment) ← match ← load.toBaseIO with
     | .ok env =>
       Timing.event "load" ((← IO.monoMsNow) - tLoad)

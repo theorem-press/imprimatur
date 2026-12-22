@@ -752,7 +752,9 @@ from the development, finds it as written; and a constant given another's
 type, a rule's template changed, and a key said to state another's
 declaration are each reported. The record asked again (`Audit.record`)
 agrees; a judgement's answer changed, a judgement left out and a view's
-text changed are each reported. -/
+text changed are each reported. The verdicts computed again
+(`Audit.verdicts`) agree; a `sorry` denied or claimed, and an axiom added
+to a verdict's list, are each reported. -/
 unsafe def environmentTest : TestM Unit := do
   let some f := fixtures.find? (·.dir == "Semantics") | fail "extract/environment" "no Semantics fixture"
   let dir := fixturesDir / f.dir
@@ -814,6 +816,21 @@ unsafe def environmentTest : TestM Unit := do
     check "extract/environment/tampered-statement"
       (ps.size == 2 && ps.all fun p => (p.splitOn "the bundle says it states").length > 1) (toString ps)
   | _, _ => fail "extract/environment/tampered-statement" "fewer than two keys name declarations"
+  -- The verdicts, computed again (the audit's check 4).
+  let rv ← Audit.verdicts env b d.json
+  check "extract/environment/verdicts-agree" (rv.problems.isEmpty && rv.verdicts == b.entries.size)
+    s!"{rv.verdicts} verdicts, {rv.problems}"
+  -- Tampered: the first entry's verdict says the opposite of `sorry`; and
+  -- an axiom is added to the first that lists any.
+  let flipped := b.entries.modify 0 fun (k, e) => (k, { e with verdict := { e.verdict with usesSorry := !e.verdict.usesSorry } })
+  let rv ← Audit.verdicts env { b with entries := flipped } d.json
+  check "extract/environment/tampered-sorry"
+    (rv.problems.size == 1 && rv.problems.all fun p => (p.splitOn "the bundle's verdict is not the development's").length > 1)
+    (toString rv.problems)
+  let i := (b.entries.findIdx? fun (_, e) => !e.verdict.axioms.isEmpty).getD 0
+  let fewer := b.entries.modify i fun (k, e) => (k, { e with verdict := { e.verdict with axioms := e.verdict.axioms.push "Forged.axiom" } })
+  let rv ← Audit.verdicts env { b with entries := fewer } d.json
+  check "extract/environment/tampered-axioms" (rv.problems.size == 1) (toString rv.problems)
   -- The record, asked again (the audit's check 3): the views the replay
   -- computes are run with Lean answering, and each answer is the record's.
   let rr ← Audit.record env b d.json

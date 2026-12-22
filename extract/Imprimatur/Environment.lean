@@ -226,7 +226,8 @@ def encode (s : Settings) (keys : Array String) : MetaM Json := do
   let names ← Looked.names
   return Json.mkObj («notation» ++
     [("packs", .arr (s.notationPacks.map .str)), ("notationFiles", .arr (s.notationFiles.map .str)),
-     ("openScoped", .arr (s.openScoped.map fun n => .str n.toString)), ("maxHeartbeats", toJson s.maxHeartbeats)] ++
+     ("openScoped", .arr (s.openScoped.map fun n => .str n.toString)), ("maxHeartbeats", toJson s.maxHeartbeats),
+     ("trustedPrefixes", .arr (s.trustedPrefixes.map fun n => .str n.toString))] ++
     (← encDevelopment env genv coe keys names))
 
 /-! ## Reading -/
@@ -505,6 +506,7 @@ def readSettings (j : Json) : Except String Settings := do
            width := ← nat "width" (← field w j "width"),
            notationPacks := ← strs "packs", notationFiles := ← strs "notationFiles",
            openScoped := ← optD j "openScoped" (names w) #[],
-           maxHeartbeats := ← optD j "maxHeartbeats" (nat w) 1000000 }
+           maxHeartbeats := ← optD j "maxHeartbeats" (nat w) 1000000,
+           trustedPrefixes := ← optD j "trustedPrefixes" (names w) ({} : Settings).trustedPrefixes }
 
 end Imprimatur.Environment

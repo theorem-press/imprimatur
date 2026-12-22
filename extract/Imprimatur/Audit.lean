@@ -546,6 +546,80 @@ def RecordReport.render (r : RecordReport) : String :=
      {r.asked} questions asked, {r.problems.size} differ; {r.unasked} recorded judgements not asked for\
      {if r.unaskedKinds.isEmpty then "" else " (" ++ ", ".intercalate (r.unaskedKinds.toList.map fun (k, n) => s!"{k} {n}") ++ ")"}\n"
 
+/-- What recomputing the verdicts found. -/
+structure VerdictReport where
+  /-- Keys whose verdict in the bundle is not the development's. -/
+  problems : Array String := #[]
+  /-- Verdicts computed again. -/
+  verdicts : Nat := 0
+
+/-- A verdict, to show. -/
+def showVerdict (v : Verdict) : String :=
+  let cone := match v.cone with
+    | some c => s!"a cone of {c.size}, untrusted {c.reasons}"
+    | none => "no cone"
+  s!"axioms {v.axioms}, {if v.usesSorry then "uses sorry" else "no sorry"}, {cone}"
+
+/-- **The verdicts, computed again** (docs/verified-extraction.md, phase J,
+the audit's check 4). For each key, of what the bundle's environment says
+it states: the axioms its proof uses are those the walk of its
+dependencies finds in the development the audit runs in
+(`Lean.collectAxioms`'s walk, `Imprimatur.Axioms`), `sorry` is among them
+exactly when the bundle says so, and its cone, with what is untrusted in
+it and why, is the one walked now (`Trust.cone`), under the trusted
+prefixes the bundle records. The verdict is computed by the export's own
+functions (`declVerdict`, `groupVerdict`) and compared whole. Which axioms
+a paper permits is not asked here: that is the verifier's, of the list
+this check says is right. -/
+def verdicts (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO VerdictReport := do
+  let s ← match Environment.readSettings j with
+    | .ok s => pure s
+    | .error e => return { problems := #[s!"the bundle's environment does not read: {e}"] }
+  let r ← match Environment.read b.terms j with
+    | .ok r => pure r
+    | .error e => return { problems := #[s!"the bundle's environment does not read: {e}"] }
+  let options := Lean.maxHeartbeats.set ({} : Options) s.maxHeartbeats
+  let coreCtx : Core.Context :=
+    { fileName := "<imprimatur-audit>", fileMap := default, maxHeartbeats := s.maxHeartbeats * 1000, options }
+  Trust.resetMemo
+  Axioms.reset
+  let mut rep : VerdictReport := {}
+  for (key, e) in b.entries do
+    if key.endsWith challengeSuffix then continue
+    let some st := r.stated[key]?
+      | rep := { rep with problems := rep.problems.push s!"{key}: the bundle's environment does not say what it states" }
+    let act : MetaM (Except String Verdict) := do
+      match st with
+      | .decl n _ =>
+        let some c := env.find? n | return .error s!"the development has no constant {n}"
+        match ← guarded (axiomsOf c.name) with
+        | .error msg => return .error s!"collecting the axioms failed: {msg}"
+        | .ok axioms => return .ok (declVerdict axioms (← guarded (Trust.cone s.trustedPrefixes c)))
+      | .group g => return .ok (← groupVerdict s.trustedPrefixes (g.ctors.filterMap env.find?)).1
+      | .display ds => return .ok (← groupVerdict s.trustedPrefixes (ds.filterMap env.find?)).1
+    rep := { rep with verdicts := rep.verdicts + 1 }
+    match ← ((act.run' {} {}).toIO coreCtx { env }).toBaseIO with
+    | .error ex => rep := { rep with problems := rep.problems.push s!"{key}: {ex}" }
+    | .ok (.error msg, _) => rep := { rep with problems := rep.problems.push s!"{key}: {msg}" }
+    | .ok (.ok v, _) =>
+      unless v == e.verdict do
+        let msg := s!"{key}: the bundle's verdict is not the development's\n  bundle:      {showVerdict e.verdict}\n  \
+          development: {showVerdict v}"
+        rep := { rep with problems := rep.problems.push msg }
+  return rep
+
+/-- The audit of a bundle's verdicts, run in `env`; nothing for a bundle
+that holds no environment. -/
+def runVerdicts (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option VerdictReport) := do
+  let some d := b.environment | return none
+  return some (← verdicts env b d.json)
+
+/-- The report of the verdicts' audit: each problem, then one line of
+counts. -/
+def VerdictReport.render (r : VerdictReport) : String :=
+  String.join (r.problems.toList.map (· ++ "\n")) ++
+  s!"audit: the verdicts: {r.verdicts} computed again, {r.problems.size} differ\n"
+
 /-- The notation rules in scope for an audit: the project's, and the packs
 named, as the export has them. -/
 def rulesFor (env : Environment) (packs : Array String) : IO (Array NotationRule) := do

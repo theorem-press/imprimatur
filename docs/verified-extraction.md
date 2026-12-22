@@ -2532,3 +2532,24 @@ What differs from the plan, and what is left:
   change.
 - **Tests.** `extract/environment/record-agrees`,
   `tampered-judgement`, `missing-judgement`, `tampered-text`.
+
+#### Step 7: the verdicts, computed again (2026-12-22)
+
+`Audit.verdicts`. For each key, of what the bundle's environment says it
+states, the verdict is computed again in the development and compared
+whole with the bundle's: the axioms, whether `sorry` is among them, and
+the cone with what is untrusted in it and why. More than the plan asked
+(the axioms and `sorry`): the verifier's `Verdict.trusted` reads the cone
+too, so the cone is checked with them.
+
+- The export's computation was moved into two functions the audit calls
+  as well (`declVerdict`, `groupVerdict`, in `Entry.lean`), so the two
+  cannot drift. The goldens are unchanged.
+- The cone depends on the trusted prefixes, a setting; `trustedPrefixes`
+  went into the environment.
+- A `@challenge` key is not computed again: its statement is another
+  module's, which the audit does not load.
+- On the paper 132 verdicts, on uktax 73, on examples/semantics 33: 0
+  differ.
+- Tests: `extract/environment/verdicts-agree`, `tampered-sorry`,
+  `tampered-axioms`.
