@@ -331,6 +331,8 @@
 \newcommand\LeanBound[1]{\textsl{#1}}
 \newcommand\LeanNumber[1]{#1}
 \newcommand\LeanString[1]{#1}
+% A line comment of the source (the lean|source view), without its dashes.
+\newcommand\LeanComment[1]{\textit{-{}- #1}}
 \newcommand\LeanCodeInline[1]{{\LeanCodeFont\LeanCodeSpecials #1}}
 % With the colour option, the tokens are coloured as the Lean 4 VS Code
 % theme colours them: the classification is Lean's pretty-printer's, so this
@@ -345,6 +347,8 @@
   \definecolor{leanbound}{HTML}{001080}
   \definecolor{leannumber}{HTML}{098658}
   \definecolor{leanstring}{HTML}{A31515}
+  \definecolor{leancomment}{HTML}{008000}
+  \renewcommand\LeanComment[1]{\textcolor{leancomment}{\textit{-{}- #1}}}
   \renewcommand\LeanKeyword[1]{\textcolor{leankeyword}{\textbf{#1}}}
   \renewcommand\LeanSort[1]{\textcolor{leansort}{\textbf{#1}}}
   \renewcommand\LeanConst[1]{\imprimatur@linked{#1}{\textcolor{leanconst}{\imprimatur@name{#1}}}}

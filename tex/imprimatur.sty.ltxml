@@ -162,6 +162,7 @@ DefMacro('\LeanConst{}', '\LeanRef{#1}{#1}');
 DefMacro('\LeanBound{}', '\textsl{#1}');
 DefMacro('\LeanNumber{}', '#1');
 DefMacro('\LeanString{}', '#1');
+DefMacro('\LeanComment{}', '\textit{-{}- #1}');
 DefMacro('\LeanCodeInline{}', '\texttt{#1}');
 DefMacro('\LeanSorryFree', 'sorry-free');
 DefMacro('\LeanUsesSorry', '\textbf{uses sorry}');

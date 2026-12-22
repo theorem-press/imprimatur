@@ -27,7 +27,7 @@
       "sigHash": "721ad17e666bb48ad4f89c296aa7802e546b62da07841df0aee645902ecf9b5f",
       "sorry": false,
       "source": {
-        "line": 46,
+        "line": 47,
         "path": "Patterns/Defs.lean"
       },
       "stmt": 263,
@@ -69,7 +69,7 @@
       "sigHash": "cebca065e6ef97624b299f6ed72d993db000e3190b038ec013487ce5ea718c9c",
       "sorry": false,
       "source": {
-        "line": 42,
+        "line": 43,
         "path": "Patterns/Defs.lean"
       },
       "stmt": 263,
@@ -121,7 +121,7 @@
       "sigHash": "8a6f2cfc64ee20e4b43d250d3699b5cc2bc46f8c51e9c63392e73f9f7448407a",
       "sorry": false,
       "source": {
-        "line": 39,
+        "line": 40,
         "path": "Patterns/Defs.lean"
       },
       "stmt": 209,
@@ -175,7 +175,7 @@
         ]
       },
       "kind": "definition",
-      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanConst", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNumber", "\\LeanSorryFree", "\\begin", "\\end", "\\lambda", "\\leanmetasource"],
+      "macros": ["\\LeanBound", "\\LeanCode", "\\LeanComment", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanNumber", "\\LeanSorryFree", "\\begin", "\\end", "\\lambda", "\\leanmetasource"],
       "sigHash": "964d06b88c4b6fa936d0be63ea398c20d1d414da4604befb250e83f3e0fbb9a2",
       "sorry": false,
       "source": {
@@ -189,7 +189,7 @@
       },
       "views": {
         "lean": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{konst} (\\LeanBound{x} : \\LeanConst{Nat}) : \\LeanConst{List} (\\LeanConst{Nat} → \\LeanConst{Nat} → \\LeanConst{Nat})}",
-        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{konst} (\\LeanBound{x} : \\LeanConst{Nat}) : \\LeanConst{List} (\\LeanConst{Nat} → \\LeanConst{Nat} → \\LeanConst{Nat}) := [\\LeanKeyword{fun} \\_ \\_ => \\LeanBound{x}, \\LeanKeyword{fun} \\LeanBound{x} \\_ => \\LeanBound{x} + \\LeanNumber{1}]}",
+        "lean|source": "\\LeanCode{%\n\\LeanKeyword{def} \\LeanConst{konst} (\\LeanBound{x} : \\LeanConst{Nat}) : \\LeanConst{List} (\\LeanConst{Nat} → \\LeanConst{Nat} → \\LeanConst{Nat}) := \\LeanComment{two functions, \"--\" and all}\\LeanNewline\n\\LeanIndent{2}[\\LeanKeyword{fun} \\_ \\_ => \\LeanBound{x}, \\LeanKeyword{fun} \\LeanBound{x} \\_ => \\LeanBound{x} + \\LeanNumber{1}]}",
         "math|def=": "\\LeanMath{\\begin{aligned}\\LeanMathConst{konst}\\,x &= [\\lambda \\_.\\,\\lambda \\_.\\,x,\\ \\lambda x_{1}.\\,\\lambda \\_.\\,x_{1} + 1]\\end{aligned}}",
         "meta": "\\LeanMeta{\\leanmetasource{}}{}{\\LeanSorryFree}{Functions that ignore their arguments, and one whose binder is named as a\nvariable in scope.}"
       }

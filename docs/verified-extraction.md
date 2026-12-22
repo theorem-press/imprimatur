@@ -1816,19 +1816,21 @@ the bundle, loads the files and compares; `replay` parses a record and
 replays it, of another export; `audit` computes none of them. One
 function gathers them, of the strings a reader holds:
 
-> `verify I c φ s r = true` exactly when there are `cfg`, `doc`, `b`, `R`
-> with
+> `verify I c φ json = true` exactly when there are `cfg`, `doc`, `b` with
 > (a) `Config.parse c = .ok cfg`;
 > (b) `Doc.load cfg φ = doc`, the main file and its inputs, scanned,
 >     without errors;
-> (c) `Bundle.parse s = .ok b`;
-> (d) the record parsed from `r` is `R`;
-> (e) `replayOk I R b = true`;
-> (f) `checkDoc doc b … = #[]`, warnings included.
+> (c) `Bundle.parse json = .ok b`;
+> (d) `replayOk I R b = true`, for `R` the record `b` holds, its
+>     judgements over its table of terms (`recordIn`);
+> (e) `checkDoc doc b … = #[]`, warnings included.
 
-Here `c` is `imprimatur.toml`'s text, `φ` the files by path, `s` the
-bundle's file and `r` the record's (the same string under decision 1's
-first option). One `s` is replayed and checked.
+Here `c` is `imprimatur.toml`'s text, `φ` the files by path, and `json` the
+bundle's file, exported with its record (decision 1's first option). One
+bundle is the thing a reader holds: its entries are replayed over its own
+record, and checked against. The verifier first took the record's text as
+a second string, which could be the same file; no use was made of another,
+and the one argument is what the paper can show.
 
 **`I` is not a string.** It is what the replay reads of the Lean
 development as built, the environment the `.olean` files give: the
@@ -1839,7 +1841,7 @@ notation's rules and settings, from which each view's context is made
 as the export does. That it is the development the paper cites stays
 trusted, as *What stays trusted afterwards* says of the environment.
 
-> **Theorem (of strings alone).** If `verify I c φ s r = true`, then
+> **Theorem (of strings alone).** If `verify I c φ json = true`, then
 > `Claims W doc b opts` for `W` the world the record presents, with its
 > renderings as TeX (`checkDoc_sound`'s conclusion,
 > `splice/SpliceModel/Theorem1.lean`); and for every typeset block of
@@ -1912,21 +1914,21 @@ the hypothesis by unfolding.
   Pollack-consistency of a rendering with no document in sight, from the
   anatomy's soundness; `readsAs_of_replayOk` applies it to what
   `checkDoc_block` gives of a typeset block. `verify` and `verify_sound`
-  join them: the three parses, the replay, `checkDoc`. Both are stated to
-  be read in a paper: `verify` is one `match` on the three parses, with one
-  clause for three that succeed; and the
+  join them: the two parses, the replay, `checkDoc`. Both are stated to
+  be read in a paper: `verify` is one `match` on the two parses, with one
+  clause for two that succeed; and the
   theorem's conclusion names its parts, the world the files present
-  (`worldOf`), its development (`developmentOf`), the record a bundle's
-  file holds (`recordIn`), and `Reads`, that every typeset block or inline
+  (`worldOf`), its development (`developmentOf`), the record the bundle
+  holds (`recordIn`), and `Reads`, that every typeset block or inline
   item of the files reads only as its key's statement (`ItemReads`).
 - **`Model.Command`.** The shell, in the library so that a paper can show
   it: `verifyFiles` gathers each argument of `verify` on a line of its
-  own (the four strings by `IO.FS.readFile` and `readFiles`, `I` by
+  own (the strings by `IO.FS.readFile` and `readFiles`, `I` by
   `readInputs`, `check`'s defaults and the macros) and calls it.
   `VerifyMain.lean` reads the flags and prints the answer.
 - **`imprimatur-verify`.** Run in the Lean project (`lake env`), with
-  `--root` the paper's directory, `--bundle`, and `--record` when the
-  record is another file. The shell reads the files once into a table,
+  `--root` the paper's directory and `--bundle`, a bundle exported with
+  its record. The shell reads the files once into a table,
   which is the verifier's `files`; computes the document's requests itself
   (`Splice.requests`) for the settings; loads the environment as the
   export does; and builds `I` (`stmtOf` mirrors `exportEntries`; a
@@ -2113,3 +2115,226 @@ doing anyway:
    a reader who trusts Lean. `--drive` is near it: it runs the views with
    Lean as the oracle and compares the texts. Recommended: yes, after the
    theorem.
+
+## Phase J: two tools, and the bundle between them
+
+Planned 2026-12-22. Phase I ends with one verifier, of strings and of `I`,
+what the replay reads of the development as built. `I` is not a string:
+the command loads it from the compiled Lean, by code no theorem is of
+(`Model.Command.readInputs`, `unsafe`). So the theorem "of strings alone"
+has an argument that is not one, and the paper must say so beside it.
+
+This phase splits the work in two at the bundle. One tool faces the paper
+and asks Lean nothing; the other faces the Lean and never sees the paper.
+
+```lean
+-- the paper against the bundle: pure, no Lean, a theorem
+def verify (opts : ApplyOpts) (extra : Array String) (c : String)
+    (files : String → Option String) (json : String) : Bool
+
+-- the bundle against the Lean: runs Lean, no paper, no configuration
+def audit (json : String) : MetaM Bool        -- in the development's environment
+unsafe def auditFiles (libs : List System.FilePath) (bundle : System.FilePath) : IO Bool
+```
+
+> **The claim, in two parts.** If `verify opts extra c files json = true`
+> and `audit json = true` in the environment of a development, then the
+> paper the files hold is true of that development and reads only as it.
+> The first conjunct is a theorem. The second is the trusted hypothesis,
+> made a computation: it is trusted to mean what it says, and Lean is the
+> one thing trusted for it.
+
+### Where things stand
+
+- **`verify`** (`Model.Strings`, as of the branch `single-bundle`) takes
+  `I`, `opts`, `extra`, `c`, `files` and `json`. The bundle's entries are
+  replayed over the record the same bundle holds; the record's text is no
+  longer a second argument.
+- **`I`** (`Model.Verify.Inputs`) is three things: `stmt`, what each key
+  states, a constant with its type and value, a group or a display;
+  `base`, the renderer's context at each view, which is the notation's
+  rules and the settings; and `width`. `readInputs` makes all three from
+  the loaded environment. It reads `json` only to find which variants of
+  the notation the bundle has views in.
+- **The bundle** holds, per key, the renderings, two hashes, a kind and a
+  verdict with the axioms found; and, with `--judgements`, a table of
+  terms and Lean's answers over it. It does not hold the notation's rules,
+  nor the constants: of a key it has a name and a kind.
+- **`imprimatur audit`** (`extract/Imprimatur/Audit.lean`) loads the
+  development and asks Lean again the two judgements recorded with each
+  formula. It does not read the record's judgements (phase I, decision 3,
+  not taken), nor compare what a key states, nor recompute a verdict.
+- **What ties `I` to the Lean today** is that the command loads it. That
+  is a weak audit done implicitly, inside the tool whose theorem is meant
+  to need none.
+
+### What the bundle must come to hold
+
+For `verify` to need no `I`, a pure function must make one of `json`:
+
+> `inputsOf : FileBundle → Inputs`, and `verify … json` is today's
+> `verify (inputsOf b) … json` at the bundle `b` that `json` parses to.
+
+1. **The statements.** For each key, what it states, as terms over the
+   bundle's own table: a declaration's name, kind, universe parameters,
+   type, and the entry's options; a group's rules; a display's members.
+   The model's `Stmt.decl` carries a `ConstantInfo`, value and all. What
+   the views read of it is to be measured (step 1): if the type and the
+   kind are all, the statement in the bundle is small; a proof term is
+   not to be serialised.
+2. **The notation.** The rules (`NotationRule`), the metavariable rules
+   and the settings that make a `Render.Ctx`: the styles, the strip list,
+   the variant. The rules are data already; their patterns are terms.
+3. **The width**, with the settings.
+
+The bundle then has three parts: entries, record, and this, which we call
+its *environment*. It grows; by how much is step 1's to measure.
+
+### The theorem to reach
+
+> **Of strings alone.** For all `opts`, `extra`, `c`, `files` and `json`:
+> if `verify opts extra c files json = true`, there are `cfg` and `b` with
+> `Config.parse c = .ok cfg`, `Bundle.parse json = .ok b`,
+> `Claims (worldOf (docOf cfg files) b) (docOf cfg files) b opts`, and
+> `Reads (docOf cfg files) b`.
+
+It is phase I's theorem with `I := inputsOf b`: `verify_sound` holds for
+every `I`, so the proof is an instantiation, and the work is in `inputsOf`
+and the parser of the new part. `worldOf`, `developmentOf`, `recordIn`,
+`Reads` and `ItemReads` lose their first argument. Nothing is unsafe in
+the command that runs it: it reads three files and calls a function.
+
+What the theorem then says is *true of the world the bundle presents*, and
+no more. Phase I's said the same of the world `I` and the bundle present,
+and left "`I` is the development's" to the loading.
+
+### The audit, specified
+
+`audit json = true` exactly when, in the environment it runs in:
+
+1. **Statements.** Each key's statement in the bundle is the
+   environment's: the constant of that name has that kind and that type
+   (compared as terms, after the table is decoded), or the notation module
+   declares that group or display with those members.
+2. **Notation.** The rules and settings in the bundle are those the
+   notation module's environment extensions hold.
+3. **The record.** Each recorded question, put to Lean again, gets the
+   recorded answer: phase I's decision 3, now required, and covering every
+   kind of question the host asks, not the two judgements per formula
+   alone.
+4. **Verdicts.** For each key, the axioms listed are those the walk of its
+   proof's dependencies finds, and `sorry` is among them exactly when the
+   bundle says so.
+5. **The kernel, optionally** (`--recheck`). The modules the statements
+   come from are replayed through Lean's kernel (`Lean.Environment.replay`,
+   or `lake comparator`, in Lean since v4.35.0), so that a compiled file
+   altered after the build, or a declaration added behind the kernel's
+   back, is refused. Slow on a development with large imports; off by
+   default, on in CI.
+
+No theorem in Lean is of `audit`: there is no model of the elaborator to
+prove it against. It is the definition of the hypothesis. What is proved
+stays on the other side of the bundle.
+
+It needs neither `c` nor the files. Which axioms a paper permits is the
+paper's policy, and `verify` applies it to the axioms the bundle lists;
+the audit says only that the list is right.
+
+### What becomes of the commands
+
+- `imprimatur-verify` needs no Lean project, no `lake env`, no `--lib`. It
+  can be a subcommand of the splicer's binary, if the replay's code can be
+  built without Lean's frontend (risk 2); else it stays the model's.
+- `imprimatur audit` takes the bundle and the development, and gains
+  checks 1 to 4, then 5.
+- `imprimatur replay` stays as the report of what differs.
+- `Model.Command.readInputs` goes. What it computed, the export writes.
+- Phase I's decision 2 ("`audit` runs `verify` first") is withdrawn: the
+  two tools share no input but the bundle, and are run separately.
+
+### Steps
+
+1. **Measure.** What the views read of a `ConstantInfo`; the size of the
+   statements and the rules as terms over the table, on the paper and on
+   uktax. Decides 1 and 2 of *What the bundle must come to hold*.
+2. **The statements in the bundle.** Export writes them; `Bundle.parse`
+   reads them; the model's `Stmt` is made of them. `readInputs` still
+   builds `base`.
+3. **The notation in the bundle.** Likewise for the rules and settings.
+4. **`inputsOf`**, and `verify` without `I`. `verify_sound` restated; the
+   command loses its loading. The paper's Figures 6 and 7 and its last
+   theorem regenerate; the trust-gap paragraph beside Figure 7 goes.
+5. **The audit, checks 1 and 2.** These replace what loading did, and
+   should land with step 4, so that nothing is tied to the Lean by less
+   than before.
+6. **The audit, check 3**: the record's questions asked again.
+7. **The audit, check 4**: the verdicts recomputed.
+8. **The audit, check 5**: the kernel's re-check, behind a flag.
+9. **The paper.** Section 6 ends on two tools and the bundle between
+   them; the table of artifacts loses the row for `I` as a thing loaded;
+   *What is trusted* names the audit as where Lean enters.
+
+10. **The corollary, with the oracle abstract.** A theorem that needs no
+   model of Lean: for any host that agrees with the record a bundle
+   holds, a view run over that host asks the questions the replay asked
+   and prints the text the replay printed. A replay that succeeds found
+   every answer it asked for, so agreement on the record is enough.
+   `Model.viewReplays_of_export` is near it, of the host the export
+   drives. With `verify_sound` it gives *Both tools* (below), from the
+   hypothesis that Lean's host agrees with the record, which is what
+   check 3 computes.
+
+Steps 1 to 5 are the phase. Steps 6 to 8 each shrink what is trusted and
+can follow one at a time. Step 10 depends on none of them and can be
+proved now, against today's `verify`.
+
+### Both tools
+
+> **Both tools.** If `verify … c files json = true` and `audit json =
+> true` in the environment `E`, then every block of the files that TeX
+> typesets, on a key `k` that names a declaration, in a view `v`, with
+> text `r`: (1) `E` has a constant `d` of that name; (2) its proof rests
+> on the axioms `c` permits and on no `sorry`; (3) `r` is, with the
+> authors' text in its slots, what the extractor's view `v` prints of
+> `d`'s type when it asks Lean in `E`; (4) in a math, prose or rules
+> view, each formula of that rendering has one reading that Lean types in
+> `E` and judges to be the part it was printed from.
+
+The bundle and the record are not in the conclusion. (1), (2) and (4) are
+`verify_sound`'s conclusions with the audit's checks 1, 3 and 4; (3) is
+step 10. The paper states it as a conjecture beside the audit's
+(imprimatur-paper, Section 6).
+
+### Risks
+
+1. **The size of the bundle.** With the record it is already 3.5 times
+   the plain bundle on the paper. Statements and rules as terms add to it.
+   If it is too much for every `build`, the environment and the record are
+   written only when the export is asked for them, as the record is now.
+2. **The replay imports Lean's frontend**, for `Expr` and the types it
+   computes over. A `verify` that asks Lean nothing may still need Lean's
+   library to build. That is no trust in a Lean development, but it keeps
+   the verifier out of the splicer's toolchain.
+3. **The context is not all data.** `Render.Ctx` has cells and, in a
+   notation module's own views, code. Those views the model does not
+   compute already; `inputsOf` covers the views it does.
+4. **Check 1 by comparison of terms.** The bundle's terms are written
+   without the numbers Lean gives the names it makes up (phase I found a
+   defect of this kind). The comparison must be of what the views read,
+   or it will refuse a faithful bundle.
+5. **Weaker on its own.** Until step 5 lands, a `verify` without `I`
+   says less of the Lean than phase I's does. Steps 4 and 5 go together.
+
+### Decisions needed
+
+1. **Is a proof term ever serialised?** Recommended: no. A statement in
+   the bundle is its type and kind; that it is proved is the verdict's
+   part, and check 4's.
+2. **The environment in every bundle, or on request.** Recommended: on
+   request, with the record, under the one flag; `verify` refuses a bundle
+   without them.
+3. **Where `verify` lives.** The splicer's binary if risk 2 allows,
+   else the model's. Recommended: decide after step 4.
+4. **The kernel's re-check: which tool.** `Lean.Environment.replay` in
+   process, or `lake comparator` as a subprocess. Recommended: try the
+   first; it needs no challenge files.

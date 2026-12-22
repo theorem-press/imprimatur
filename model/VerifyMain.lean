@@ -8,8 +8,8 @@ import Model
 # `imprimatur-verify`: the verifier, as a command
 
 The shell of `Imprimatur.Model.verify` (docs/verified-extraction.md,
-phase I): it reads the configuration, the paper's files, the bundle and the
-record, loads the development for what the verifier reads of it (`Inputs`),
+phase I): it reads the configuration, the paper's files and the bundle,
+exported with its record, loads the development for what the verifier reads of it (`Inputs`),
 calls `verify`, and exits 0 exactly when it answers `true`. The theorem is
 `Imprimatur.Model.verify_sound`; what is read by eye is
 `Imprimatur.Model.verifyFiles` (`Model/Command.lean`), which gathers the
@@ -35,14 +35,14 @@ def flags : List String → String → List String
 
 /-- The usage message. -/
 def usage : String :=
-  "usage: imprimatur-verify --bundle bundle.json [--record record.json] [--root DIR] [--config FILE] [--lib DIR]... [--explain]"
+  "usage: imprimatur-verify --bundle bundle.json [--root DIR] [--config FILE] [--lib DIR]... [--explain]"
 
 /-- Entry point: the flags, then `Imprimatur.Model.verifyFiles`. -/
 unsafe def main (args : List String) : IO UInt32 := do
   let some bundle := flag args "--bundle" | IO.eprintln usage; return 2
   let paths : Paths :=
     { root := (flag args "--root").getD ".", config := (flag args "--config").getD "imprimatur.toml",
-      bundle, record := (flag args "--record").getD bundle,
+      bundle,
       libs := (flags args "--lib").map System.FilePath.mk }
   try
     let ok ← verifyFiles paths (flags args "--macro").toArray (args.contains "--explain")

@@ -8,11 +8,11 @@ import Splice
 /-!
 # The verifier's shell: its arguments, gathered
 
-`Imprimatur.Model.verify` is a function of four strings and of what it
+`Imprimatur.Model.verify` is a function of strings and of what it
 reads of the development (docs/verified-extraction.md, phase I). This
 module is the code between the files and that call, on which no theorem
 bears and which is read by eye: `verifyFiles` gathers each argument, calls
-`verify`, and returns its answer. The four strings are the files' own
+`verify`, and returns its answer. The strings are the files' own
 text; `readFiles` is the paper's files as a function of their paths; and
 `readInputs` loads the development as the export does, for what each key
 names and for the renderer's context at each view.
@@ -77,10 +77,8 @@ structure Paths where
   root : System.FilePath
   /-- the configuration, under `root` -/
   config : System.FilePath
-  /-- the bundle -/
+  /-- the bundle, exported with its record (`--judgements`) -/
   bundle : System.FilePath
-  /-- the record: a bundle's file with its judgements, which may be `bundle` -/
-  record : System.FilePath
   /-- directories of compiled Lean to search, besides Lean's own -/
   libs : List System.FilePath := []
 
@@ -142,30 +140,36 @@ unsafe def readInputs (p : Paths) (c : String) (files : String → Option String
 /-- What differs, when the verifier answers `false`: the shell's report, of
 which no theorem is claimed. -/
 def report (I : Inputs) (opts : Splice.ApplyOpts) (extra : Array String) (c : String)
-    (files : String → Option String) (s s' : String) : IO Unit := do
+    (files : String → Option String) (json : String) : IO Unit := do
   let doc := docOf (← configOf c) files
-  match Bundle.parse s, Bundle.parse s' with
-  | .ok b, .ok rb =>
-    for l in explain I doc.cfg.allowedAxioms (recordIn I rb) b do IO.println l
+  match Bundle.parse json with
+  | .ok b =>
+    for l in explain I doc.cfg.allowedAxioms (recordIn I b) b do IO.println l
     for d in Splice.checkDoc doc b opts extra false do IO.println d.render
-  | .error e, _ => IO.println s!"the bundle: {e}"
-  | _, .error e => IO.println s!"the record: {e}"
+  | .error e => IO.println s!"the bundle: {e}"
 
 /-- **The verifier, of the files.** Each argument of `verify` is gathered,
-and `verify` is called: the four strings are the text of the configuration,
-of the paper's files, of the bundle and of the record; `I` is read from the
+and `verify` is called: the strings are the text of the configuration, of
+the paper's files and of the bundle, exported with its record; `I` is read from the
 development as built; `opts` and `extra` are `check`'s defaults and the
 macros given. The answer is `verify`'s. -/
 unsafe def verifyFiles (p : Paths) (macros : Array String) (explaining : Bool) : IO Bool := do
+  -- c: the configuration's text, imprimatur.toml as the file has it
   let c ← IO.FS.readFile (p.root / p.config)
+  -- files: the paper's TeX, the text at each path the configuration loads
   let files ← readFiles p.root c
-  let s ← IO.FS.readFile p.bundle
-  let s' ← IO.FS.readFile p.record
-  let I ← readInputs p c files s
+  -- json: the bundle's text, bundle.json: the renderings, and Lean's answers they replay over
+  let json ← IO.FS.readFile p.bundle
+  -- I: the development as built: what each key names, and the notation's rules
+  let I ← readInputs p c files json
+  -- opts: the options of check, at their defaults
   let opts : Splice.ApplyOpts := {}
+  -- extra: the macros the paper's packages define, given on the command line
   let extra := macros
-  let ok := verify I opts extra c files s s'
-  if explaining && !ok then report I opts extra c files s s'
+  -- the verifier, of which the theorem is: a function of these six
+  let ok := verify I opts extra c files json
+  -- diagnostic only: say what differs; the answer stays the verifier's
+  if explaining && !ok then report I opts extra c files json
   return ok
 
 end Imprimatur.Model
