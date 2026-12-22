@@ -202,17 +202,17 @@ def verify (opts : ApplyOpts) (extra : Array String) (c : String)
   | _ => false
 
 /-- **Of strings alone.** If the verifier answers `true`, then the strings
-parse, as a configuration and a bundle; every item of every file of the
-document makes a claim true of the world the bundle presents; and every
-block or inline item that TeX typesets names a statement whose rendering in
-its view reads, in the notation's grammar, only as that statement. Nothing
+parse, as a configuration and a bundle; of the document `doc` the files
+give under that configuration, every item of every file makes a claim
+true of the world the bundle presents; and every block or inline item that
+TeX typesets names a statement whose rendering in its view reads, in the
+notation's grammar, only as that statement. Nothing
 is assumed of where the strings came from, and no argument is anything but
 a string, an option of `check` or a macro's name. -/
 theorem verify_sound (opts : ApplyOpts) (extra : Array String) (c : String)
     (files : String → Option String) (json : String) (h : verify opts extra c files json = true) :
-    ∃ cfg b, Config.parse c = .ok cfg ∧ Bundle.parse json = .ok b ∧
-      Claims (worldOf (docOf cfg files) b) (docOf cfg files) b opts ∧
-      Reads (docOf cfg files) b := by
+    ∃ cfg b doc, Config.parse c = .ok cfg ∧ Bundle.parse json = .ok b ∧
+      doc = docOf cfg files ∧ Claims (worldOf doc b) doc b opts ∧ Reads doc b := by
   unfold verify at h
   split at h
   · rename_i cfg b heq
@@ -220,7 +220,7 @@ theorem verify_sound (opts : ApplyOpts) (extra : Array String) (c : String)
     obtain ⟨hc, hb⟩ := heq
     simp only [Bool.and_eq_true, Array.isEmpty_iff] at h
     obtain ⟨hrep, hchk⟩ := h
-    refine ⟨cfg, b, hc, hb, claims_of_replayOk (inputsOf b) _ hrep hchk, fun f hf it hi hk hl => ?_⟩
+    refine ⟨cfg, b, _, hc, hb, rfl, claims_of_replayOk (inputsOf b) _ hrep hchk, fun f hf it hi hk hl => ?_⟩
     obtain ⟨fi, hfi⟩ : ∃ fi, (f, fi) ∈ (docOf cfg files).files.toList.zipIdx := by
       obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem (Array.mem_toList_iff.mpr hf)
       exact ⟨i, List.mem_zipIdx_iff_getElem?.mpr (by simp)⟩
