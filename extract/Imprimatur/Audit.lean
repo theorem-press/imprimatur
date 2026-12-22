@@ -8,6 +8,9 @@ import Imprimatur.Record
 import Imprimatur.Skeleton
 import Imprimatur.Entry
 import Imprimatur.Environment
+import Imprimatur.Driven
+import Imprimatur.Export
+import Imprimatur.Synonyms
 
 /-!
 # The audit (`imprimatur audit`)
@@ -379,6 +382,10 @@ def environment (b : Bundle (Image TeX) Verdict) (j : Json) : MetaM EnvironmentR
 that holds none. -/
 def runEnvironment (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option EnvironmentReport) := do
   let some d := b.environment | return none
+  -- The packs' rules are derived afresh, as the export derives them
+  -- (`exportEntries`): elaborating a notation file may have derived them
+  -- already, in the elaborator's context, where more of their sorts are found.
+  packCache.set none
   let act : CoreM EnvironmentReport := (environment b d.json).run' {} {}
   match ← (act.toIO { fileName := "<imprimatur-audit>", fileMap := default } { env }).toBaseIO with
   | .ok (r, _) => return some r
@@ -390,6 +397,154 @@ def EnvironmentReport.render (r : EnvironmentReport) : String :=
   String.join (r.problems.toList.map (· ++ "\n")) ++
   s!"audit: the environment: {r.statements} statements, {r.constants} constants, {r.rules} rules compared, \
      {r.problems.size} differ\n"
+
+/-- What asking the record again found. -/
+structure RecordReport where
+  /-- Where Lean answers otherwise than the record, or prints otherwise
+  than the bundle. -/
+  problems : Array String := #[]
+  /-- Views run again with Lean answering. -/
+  views : Nat := 0
+  /-- Views the replay does not compute, left alone. -/
+  skipped : Nat := 0
+  /-- Questions put to Lean. -/
+  asked : Nat := 0
+  /-- Judgements the bundle records that no view run again asked for. -/
+  unasked : Nat := 0
+  /-- Those, counted by kind. -/
+  unaskedKinds : Array (String × Nat) := #[]
+
+/-- The synonym equations of a notation variant, as Lean elaborates them,
+recorded as the export records them (`validatingCtx`). -/
+def synonymsAgain (rules : Array NotationRule) (variant : Option String) (g : Validate.Grammar) :
+    MetaM (Array (NotationRule × AbstractMVarsResult)) :=
+  Judgements.recording "synonyms" #[] #[variant.getD ""] (Synonyms.synonymEquations rules variant g)
+    (Judgements.encArr fun (r, ab) => do
+      return Json.mkObj [("rule", .str (Synonyms.ruleKey r)), ("term", ← Judgements.encTerm ab.expr),
+        ("mvars", toJson ab.numMVars), ("params", toJson (ab.paramNames.map (·.toString)))])
+
+/-- **The record, asked again** (docs/verified-extraction.md, phase J, the
+audit's check 3). Each view the verifier replays is run again, as the same
+program in the same context (the bundle's environment, read as the
+verifier reads it: `Environment.read`), by the driver with Lean answering
+(`Imprimatur.Drive`), from the bundle's own table of terms. Every question
+Lean is asked is recorded as the export records it, and compared with the
+bundle's judgement of that question: Lean must be asked nothing the record
+does not hold, and must answer as recorded; and the view must print the
+bundle's text.
+
+A recorded judgement that no view asks for when run again is counted and
+not compared: it is one no replay of these views reads. -/
+def record (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO RecordReport := do
+  let s ← match Environment.readSettings j with
+    | .ok s => pure s
+    | .error e => return { problems := #[s!"the bundle's environment does not read: {e}"] }
+  let r ← match Environment.read b.terms j with
+    | .ok r => pure r
+    | .error e => return { problems := #[s!"the bundle's environment does not read: {e}"] }
+  Record.tableRef.set (Replay.worldOf b.terms).table
+  let wasOn ← Judgements.on
+  Judgements.set true
+  let options := Lean.maxHeartbeats.set ({} : Options) s.maxHeartbeats
+  let coreCtx : Core.Context :=
+    { fileName := "<imprimatur-audit>", fileMap := default, maxHeartbeats := s.maxHeartbeats * 1000, options }
+  let mut rep : RecordReport := {}
+  let mut raw : Replay.RawTable := {}
+  -- The grammar, the synonyms' templates and Lean's equations, per variant.
+  let mut notations : Array (Option String × Validate.Grammar × Array (NotationRule × Validate.Reading) ×
+    Array (NotationRule × AbstractMVarsResult)) := #[]
+  for (key, e) in b.entries do
+    if key.endsWith challengeSuffix then continue
+    let some st := r.stated[key]?
+      | rep := { rep with problems := rep.problems.push s!"{key}: the bundle's environment does not say what it states" }
+    let (c?, g, ds, extra) : Option ConstantInfo × Option RuleGroup × Option (Array Name) × Array (String × String) :=
+      match st with
+      | .decl n extra => (r.constants[n]?.bind (·.info), none, none, extra)
+      | .group g => (none, some g, none, #[])
+      | .display ds => (none, none, some ds, #[])
+    if let .decl n _ := st then
+      if c?.isNone then
+        rep := { rep with problems := rep.problems.push s!"{key}: the bundle's environment has no constant {n}" }
+        continue
+    for (v, text) in e.statement.views do
+      let some view := Driven.viewAct (m := Prog) r.width c? g ds extra v
+        | rep := { rep with skipped := rep.skipped + 1 }
+      rep := { rep with views := rep.views + 1 }
+      let variant := (parseViewSpec v).variant
+      let c := { r.ctx with variant }
+      let known := notations.find? (·.1 == variant)
+      let rawNow := raw
+      let act : MetaM (_ × Except String (Except String String × Replay.RawTable)) := do
+        for ns in s.openScoped do activateScoped ns
+        let (gr, ts, eqs) ← match known with
+          | some (_, n) => pure n
+          | none =>
+            let gr := Validate.notationGrammar c.rules variant c.callVars c.subscriptVars c.casesMatch c.listLiterals
+            pure (gr, Synonyms.synonymTemplates c.rules variant gr, ← synonymsAgain c.rules variant gr)
+        let ctx : Render.Ctx Prog :=
+          { c with view := v, problems := some Prog.problemsCell, atoms := none, grammar := some gr,
+                   synonyms := eqs, synonymTemplates := ts }
+        let E ← Driven.startEnv b.terms rawNow
+        let out ← guarded do
+          let d ← Drive.drive E { world := E.world₀ } (view ctx)
+          return (d.out, d.raw)
+        return ((gr, ts, eqs), out)
+      let at_ := s!"{key} ({v})"
+      match ← ((act.run' {} {}).toIO coreCtx { env }).toBaseIO with
+      | .error ex => rep := { rep with problems := rep.problems.push s!"{at_}: {ex}" }
+      | .ok ((n, out), _) =>
+        if known.isNone then notations := notations.push (variant, n)
+        match out with
+        | .error msg => rep := { rep with problems := rep.problems.push s!"{at_}: asking Lean again failed: {msg}" }
+        | .ok (res, raw') =>
+          raw := raw'
+          match res with
+          | .error msg => rep := { rep with problems := rep.problems.push s!"{at_}: with Lean answering, the view fails: {msg}" }
+          | .ok text' =>
+            unless text' == text do
+              let msg := s!"{at_}: with Lean answering, the view prints otherwise\n  bundle: {text}\n  Lean:   {text'}"
+              rep := { rep with problems := rep.problems.push msg }
+  -- Lean's answers, against the record's.
+  let again ← Judgements.take
+  Judgements.set wasOn
+  let recorded := (Replay.envOf b.terms b.judgements).judgements
+  let keyOf (g : Judgement) : String :=
+    s!"{g.kind}|{g.texts}|{g.args}|{g.scope.map fun b => (b.name, b.type, b.bi, b.value)}"
+  let mut met : Std.HashSet String := {}
+  for g in again do
+    let k := keyOf g
+    match recorded[k]? with
+    | none =>
+      let msg := s!"Lean was asked a question the record does not hold: {g.kind} {g.texts} {g.args}"
+      rep := { rep with problems := rep.problems.push msg }
+    | some g₀ =>
+      met := met.insert k
+      unless g₀.answer.compress == g.answer.compress && g₀.holes == g.holes && g₀.levelHoles == g.levelHoles do
+        let msg := s!"Lean answers otherwise than the record: {g.kind} {g.texts} {g.args}\n  \
+          record: {g₀.answer.compress}\n  Lean:   {g.answer.compress}"
+        rep := { rep with problems := rep.problems.push msg }
+  let mut kinds : Array (String × Nat) := #[]
+  for (k, g) in recorded.toArray do
+    unless met.contains k do
+      kinds := match kinds.findIdx? (·.1 == g.kind) with
+        | some i => kinds.modify i fun (n, c) => (n, c + 1)
+        | none => kinds.push (g.kind, 1)
+  return { rep with asked := again.size, unasked := recorded.size - met.size,
+                    unaskedKinds := kinds.qsort (·.1 < ·.1) }
+
+/-- The audit of a bundle's record, run in `env`; nothing for a bundle that
+holds no environment. -/
+def runRecord (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option RecordReport) := do
+  let some d := b.environment | return none
+  return some (← record env b d.json)
+
+/-- The report of the record's audit: each problem, then one line of
+counts. -/
+def RecordReport.render (r : RecordReport) : String :=
+  String.join (r.problems.toList.map (· ++ "\n")) ++
+  s!"audit: the record: {r.views} views run again with Lean answering, {r.skipped} not covered, \
+     {r.asked} questions asked, {r.problems.size} differ; {r.unasked} recorded judgements not asked for\
+     {if r.unaskedKinds.isEmpty then "" else " (" ++ ", ".intercalate (r.unaskedKinds.toList.map fun (k, n) => s!"{k} {n}") ++ ")"}\n"
 
 /-- The notation rules in scope for an audit: the project's, and the packs
 named, as the export has them. -/

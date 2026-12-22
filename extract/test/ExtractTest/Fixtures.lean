@@ -750,7 +750,9 @@ survives the file round trip and reads back with no Lean at hand, each
 key's declaration among its constants; the audit, which writes it again
 from the development, finds it as written; and a constant given another's
 type, a rule's template changed, and a key said to state another's
-declaration are each reported. -/
+declaration are each reported. The record asked again (`Audit.record`)
+agrees; a judgement's answer changed, a judgement left out and a view's
+text changed are each reported. -/
 unsafe def environmentTest : TestM Unit := do
   let some f := fixtures.find? (·.dir == "Semantics") | fail "extract/environment" "no Semantics fixture"
   let dir := fixturesDir / f.dir
@@ -812,6 +814,36 @@ unsafe def environmentTest : TestM Unit := do
     check "extract/environment/tampered-statement"
       (ps.size == 2 && ps.all fun p => (p.splitOn "the bundle says it states").length > 1) (toString ps)
   | _, _ => fail "extract/environment/tampered-statement" "fewer than two keys name declarations"
+  -- The record, asked again (the audit's check 3): the views the replay
+  -- computes are run with Lean answering, and each answer is the record's.
+  let rr ← Audit.record env b d.json
+  check "extract/environment/record-agrees" (rr.problems.isEmpty && rr.views > 0 && rr.asked > 0)
+    s!"{rr.views} views, {rr.asked} asked, {rr.problems}"
+  -- Tampered: a recorded sort of a type is another.
+  match b.judgements.findIdx? (·.kind == "sortkey") with
+  | none => fail "extract/environment/tampered-judgement" "no sortkey judgement recorded"
+  | some i =>
+    let g := b.judgements[i]!
+    let rr ← Audit.record env { b with judgements := b.judgements.set! i { g with answer := .str "Forged" } } d.json
+    check "extract/environment/tampered-judgement"
+      (rr.problems.size == 1 && rr.problems.all (·.startsWith "Lean answers otherwise than the record: sortkey"))
+      (toString rr.problems)
+  -- Tampered: a recorded judgement is left out, so Lean is asked what the
+  -- record does not hold.
+  let rr ← Audit.record env { b with judgements := b.judgements.filter (·.kind != "sortkey") } d.json
+  check "extract/environment/missing-judgement"
+    (!rr.problems.isEmpty && rr.problems.all (·.startsWith "Lean was asked a question the record does not hold"))
+    (toString (rr.problems.extract 0 2))
+  -- Tampered: the text of a view the replay computes.
+  let isMath (v : String) : Bool := (parseViewSpec v).base == "math"
+  let bump (vt : String × String) : String × String := bif isMath vt.1 then (vt.1, vt.2 ++ "!") else vt
+  let forged := b.entries.map fun (k, e) =>
+    (k, { e with statement := { e.statement with views := e.statement.views.map bump } })
+  let rr ← Audit.record env { b with entries := forged } d.json
+  let maths := (b.entries.flatMap fun (_, e) => e.statement.views.filter (isMath ·.1)).size
+  check "extract/environment/tampered-text"
+    (maths > 0 && rr.problems.size == maths && rr.problems.all fun p => (p.splitOn "the view prints otherwise").length > 1)
+    s!"{maths} math views, {rr.problems.size} problems"
 
 /-- The fixture tests, in parts. Each imports a Lean environment, and
 environments accumulate in a process, so the driver (`ExtractTests.lean`)

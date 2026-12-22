@@ -2483,3 +2483,52 @@ What differs from the plan, and what is left:
   `encode` and `read`, and the audit on a faithful and an altered
   bundle). No test in CI yet runs `imprimatur-verify` on a bundle with an
   environment end to end.
+
+#### Step 6: the record, asked again (2026-12-22)
+
+`Audit.record`, run by `imprimatur-export --audit` after checks 1 and 2.
+
+- **How.** Not by decoding each recorded question and putting it to
+  Lean: a question's arguments are not all in the record (the `denote`
+  question's reading and atoms, a `signature` question's pattern are
+  written as text). Instead each view the verifier replays is run again,
+  the same program (`Driven.viewAct`) in the same context (the bundle's
+  environment, read by `Environment.read` as `inputsOf` reads it), by the
+  driver of phase H with Lean answering, from the bundle's own table of
+  terms. Lean's answers are recorded as the export records them, so a
+  question and its answer are spelt over the same table, and each is
+  compared with the bundle's judgement of that question.
+- **What it requires.** Lean is asked nothing the record does not hold;
+  each answer, with the holes it leaves, is the recorded one; and the
+  view prints the bundle's text. That is step 10's hypothesis, computed:
+  Lean's host agrees with the record on every question the replay asks.
+  The synonym equations of each notation variant, which the context is
+  built from, are elaborated again and compared likewise.
+- **What it leaves.** A recorded judgement that no such view asks for is
+  counted, by kind, and not compared: no replay reads it. These are the
+  questions of the views the model does not compute (`lean`, `meta`, the
+  indexes, a project's own).
+- **The settings a run depends on** went into the environment:
+  `openScoped` and `maxHeartbeats`. Each view runs under the export's
+  budget.
+- **Measured.** The paper: 90 views run again, 215 not covered, 10,638
+  questions asked, 0 differ; 385 recorded judgements not asked for
+  (`typecode` 117, `module` 109, `doc` 96, and 60 others); the whole
+  audit 5.9 s. uktax (against `expected/paper.tex`): 61 views, 1,584
+  questions, 0 differ, 301 not asked for. examples/semantics: 25 views,
+  754 questions, 0 differ, 90 not asked for. `verify` is true of all
+  three bundles (9.2 s on the paper).
+- **Tried by hand** on examples/semantics: a recorded `sortkey` answer
+  changed, and the synonym equations dropped, each leave `verify` true
+  and the audit reports 1; a `print`, `type`, `typed`, `agrees` or `doc`
+  answer changed makes `verify` false and the audit reports 1.
+- **A defect found in checks 1 and 2**, on the paper: four pack rules
+  differed in their sorts. A pack's sorts are derived once and kept
+  (`packCache`); elaborating the paper's notation files derives them in
+  the elaborator's context, where `Function.comp`'s and three others'
+  are found, and the export, which starts afresh, finds `*` for them.
+  The audit now starts afresh as the export does. That the derivation
+  depends on where it runs is the extractor's, and not this phase's to
+  change.
+- **Tests.** `extract/environment/record-agrees`,
+  `tampered-judgement`, `missing-judgement`, `tampered-text`.

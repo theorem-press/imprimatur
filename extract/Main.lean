@@ -188,8 +188,12 @@ unsafe def main (args : List String) : IO UInt32 := do
     -- The bundle's environment, when it holds one, against this one.
     let re ← Audit.runEnvironment env b
     if let some re := re then IO.print re.render
+    -- The record's questions, put to Lean again.
+    let rr ← Audit.runRecord env b
+    if let some rr := rr then IO.print rr.render
     IO.print r.render
-    return if r.problems.isEmpty && (re.map (·.problems.isEmpty)).getD true then 0 else 1
+    return if r.problems.isEmpty && (re.map (·.problems.isEmpty)).getD true &&
+      (rr.map (·.problems.isEmpty)).getD true then 0 else 1
   let (entries, warnings, environment) ← match ← load.toBaseIO with
     | .ok env =>
       Timing.event "load" ((← IO.monoMsNow) - tLoad)
