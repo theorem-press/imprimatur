@@ -2667,3 +2667,20 @@ against this branch; the paper's pin is not moved.
   The cone of `verify`'s own display reaches the same parser and is not
   refused, because its walk gives up at 2,000 members (`Trust.maxCone`)
   before it gets there, and `check` does not report a walk that gave up.
+- **One bundle.** The model's bundle and the file's are two instances of
+  one structure (`Imprimatur.Bundle σ π`), and `modelOf` takes the file's
+  to the model's; but the theorems of the record took a model's bundle
+  with a record `R` and the keys' data `E` given apart, so a paper showed
+  two kinds of bundle. `Model/Strings.lean` restates them of the one
+  bundle a file holds: `replayed ax b` is the replay over the bundle's own
+  record and environment, `worldIn`, `developmentIn` and `notationIn` are
+  what it presents, and `paper_true_of_bundle` and `block_shows_of_bundle`
+  are `paper_true_of_replays` and `block_shows` at those, their hypothesis
+  computed. The general forms stay. Two things are not unified. `modelOf`
+  holds a rendering as one generated segment, so in the model a block of a
+  bundle that replays has no slots, and `r = fill (slots r) r'` says
+  `r = r'`; the slots are the code's (`checkDoc_sound`). A view of the
+  bundle with the splicer's own slot parser (`Splice.body`) needs
+  `ViewReplays` generalised from `r = [.gen t]`. And the documents: the
+  model's `SpliceModel.Doc` and the code's `Splice.Doc` have no function
+  or theorem between them.

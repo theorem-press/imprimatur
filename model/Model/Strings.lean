@@ -167,6 +167,59 @@ def worldOf (doc : Splice.Doc) (b : FileBundle) : Imprimatur.World TeX :=
 def developmentOf (doc : Splice.Doc) (b : FileBundle) : SpliceModel.Development :=
   Development.ofEnv (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width
 
+/-! ## One bundle: the file's, and the splicer's view of it
+
+The model's theorems are of a bundle as the splicer holds it
+(`SpliceModel.Bundle`), a record and what the exporter says of the keys,
+each given apart. A file's bundle holds all three: `modelOf` is the
+splicer's view of it, and its record and its keys' data are read off it.
+So the theorems are restated here of the one bundle a file holds, with
+their hypothesis computed. -/
+
+/-- A bundle replays: its entries replay over its own record, in the
+contexts its own environment gives the views, under the axioms permitted.
+A function of the bundle. -/
+def replayed (ax : Array String) (b : FileBundle) : Bool :=
+  replayOk (inputsOf b) ax (recordIn b) b
+
+/-- The world a bundle presents under the axioms permitted, its renderings
+as bodies: the model's world, at the record the bundle holds. -/
+def worldIn (ax : Array String) (b : FileBundle) : SpliceModel.World :=
+  world (metaOf (inputsOf b) ax b) (recordIn b) (inputsOf b).width
+
+/-- The development a bundle presents under the axioms permitted. -/
+def developmentIn (ax : Array String) (b : FileBundle) : SpliceModel.Development :=
+  Development.ofEnv (metaOf (inputsOf b) ax b) (recordIn b) (inputsOf b).width
+
+/-- The notation a bundle presents: its record's, read by the validator
+its record gives. -/
+def notationIn (b : FileBundle) : SpliceModel.Notations Views.Part :=
+  Notation.ofRules (recordIn b) (Validator.ofRules (recordIn b))
+
+/-- **A paper that checks clean against a bundle that replays is true of
+the world the bundle presents.** `paper_true_of_replays`, of the one
+bundle a file holds: the record and the keys' data are the bundle's own,
+and the hypothesis is computed. If the bundle replays and `check` reports
+nothing of a document against the splicer's view of it, the document is
+true of the world the bundle presents, and each formula of each of its
+blocks reads only as the part of the statement it was printed from. -/
+theorem paper_true_of_bundle (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc}
+    (hr : replayed ax b = true) (hc : SpliceModel.check (modelOf ax b) d = []) :
+    d.True (worldIn ax b) ∧ (developmentIn ax b).Pollack (notationIn b) d :=
+  paper_true_of_replayOk (inputsOf b) ax (recordIn b) b hr hc
+
+/-- **What a block of a clean paper shows.** `block_shows`, of the one
+bundle a file holds. -/
+theorem block_shows_of_bundle (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc}
+    (hr : replayed ax b = true) (hc : SpliceModel.check (modelOf ax b) d = [])
+    {k : Key} {v : View} {r : SpliceModel.Body} (hp : SpliceModel.Piece.block k v r ∈ d) :
+    ∃ (S : (worldIn ax b).Stmt) (r' : SpliceModel.Body), (worldIn ax b).stmt k = some S ∧
+      (worldIn ax b).trusted k = true ∧ (worldIn ax b).render v S = some r' ∧
+      r = SpliceModel.fill (SpliceModel.slots r) r' ∧ (worldIn ax b).Reads v r' S ∧
+      (developmentIn ax b).ReadsAs (notationIn b) v r k :=
+  block_shows (metaOf (inputsOf b) ax b) (recordIn b) (inputsOf b).width
+    (replays_of_replayOk (inputsOf b) ax (recordIn b) b hr) hc hp
+
 /-- An item reads only as its key's statement `S`, by the text `t`: its
 key names `S`, the world renders `S` in the item's view as `t`, and `t`
 reads, in the notation's grammar at the view, as the key's statement,
