@@ -1816,19 +1816,21 @@ the bundle, loads the files and compares; `replay` parses a record and
 replays it, of another export; `audit` computes none of them. One
 function gathers them, of the strings a reader holds:
 
-> `verify I c φ s r = true` exactly when there are `cfg`, `doc`, `b`, `R`
-> with
+> `verify I c φ s = true` exactly when there are `cfg`, `doc`, `b` with
 > (a) `Config.parse c = .ok cfg`;
 > (b) `Doc.load cfg φ = doc`, the main file and its inputs, scanned,
 >     without errors;
 > (c) `Bundle.parse s = .ok b`;
-> (d) the record parsed from `r` is `R`;
-> (e) `replayOk I R b = true`;
-> (f) `checkDoc doc b … = #[]`, warnings included.
+> (d) `replayOk I R b = true`, for `R` the record `b` holds, its
+>     judgements over its table of terms (`recordIn`);
+> (e) `checkDoc doc b … = #[]`, warnings included.
 
-Here `c` is `imprimatur.toml`'s text, `φ` the files by path, `s` the
-bundle's file and `r` the record's (the same string under decision 1's
-first option). One `s` is replayed and checked.
+Here `c` is `imprimatur.toml`'s text, `φ` the files by path, and `s` the
+bundle's file, exported with its record (decision 1's first option). One
+bundle is the thing a reader holds: its entries are replayed over its own
+record, and checked against. The verifier first took the record's text as
+a second string, which could be the same file; no use was made of another,
+and the one argument is what the paper can show.
 
 **`I` is not a string.** It is what the replay reads of the Lean
 development as built, the environment the `.olean` files give: the
@@ -1839,7 +1841,7 @@ notation's rules and settings, from which each view's context is made
 as the export does. That it is the development the paper cites stays
 trusted, as *What stays trusted afterwards* says of the environment.
 
-> **Theorem (of strings alone).** If `verify I c φ s r = true`, then
+> **Theorem (of strings alone).** If `verify I c φ s = true`, then
 > `Claims W doc b opts` for `W` the world the record presents, with its
 > renderings as TeX (`checkDoc_sound`'s conclusion,
 > `splice/SpliceModel/Theorem1.lean`); and for every typeset block of
@@ -1912,21 +1914,21 @@ the hypothesis by unfolding.
   Pollack-consistency of a rendering with no document in sight, from the
   anatomy's soundness; `readsAs_of_replayOk` applies it to what
   `checkDoc_block` gives of a typeset block. `verify` and `verify_sound`
-  join them: the three parses, the replay, `checkDoc`. Both are stated to
-  be read in a paper: `verify` is one `match` on the three parses, with one
-  clause for three that succeed; and the
+  join them: the two parses, the replay, `checkDoc`. Both are stated to
+  be read in a paper: `verify` is one `match` on the two parses, with one
+  clause for two that succeed; and the
   theorem's conclusion names its parts, the world the files present
-  (`worldOf`), its development (`developmentOf`), the record a bundle's
-  file holds (`recordIn`), and `Reads`, that every typeset block or inline
+  (`worldOf`), its development (`developmentOf`), the record the bundle
+  holds (`recordIn`), and `Reads`, that every typeset block or inline
   item of the files reads only as its key's statement (`ItemReads`).
 - **`Model.Command`.** The shell, in the library so that a paper can show
   it: `verifyFiles` gathers each argument of `verify` on a line of its
-  own (the four strings by `IO.FS.readFile` and `readFiles`, `I` by
+  own (the strings by `IO.FS.readFile` and `readFiles`, `I` by
   `readInputs`, `check`'s defaults and the macros) and calls it.
   `VerifyMain.lean` reads the flags and prints the answer.
 - **`imprimatur-verify`.** Run in the Lean project (`lake env`), with
-  `--root` the paper's directory, `--bundle`, and `--record` when the
-  record is another file. The shell reads the files once into a table,
+  `--root` the paper's directory and `--bundle`, a bundle exported with
+  its record. The shell reads the files once into a table,
   which is the verifier's `files`; computes the document's requests itself
   (`Splice.requests`) for the settings; loads the environment as the
   export does; and builds `I` (`stmtOf` mirrors `exportEntries`; a
