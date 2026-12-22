@@ -32,7 +32,8 @@ def safeHead (l : List Nat) : Nat :=
 
 /-- Functions that ignore their arguments, and one whose binder is named as a
 variable in scope. -/
-def konst (x : Nat) : List (Nat → Nat → Nat) := [fun _ _ => x, fun x _ => x + 1]
+def konst (x : Nat) : List (Nat → Nat → Nat) := -- two functions, "--" and all
+  [fun _ _ => x, fun x _ => x + 1]
 
 /-- A constant applied only to an implicit argument (`@id Nat`), which shows
 no argument and reads back as an atom. -/

@@ -595,6 +595,8 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     check "extract/lean/source-body"
       (src.startsWith "\\LeanCode{%\n\\LeanKeyword{def} " && (src.splitOn ":=").length > 1) src
     check "extract/lean/source-no-doc" ((src.splitOn "/--").length == 1) src
+    check "extract/lean/source-comment"
+      ((src.splitOn "\\LeanComment{two functions, \"--\" and all}\\LeanNewline").length == 2) src
   | "Trust" =>
     checkEq "extract/trust/same-hash-renamed-binder"
       (field r.bundle "Trust.double_even" "stmtHash") (field r.bundle "Trust.double_even_renamed" "stmtHash")

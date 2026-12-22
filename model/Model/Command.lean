@@ -157,14 +157,23 @@ of the paper's files, of the bundle and of the record; `I` is read from the
 development as built; `opts` and `extra` are `check`'s defaults and the
 macros given. The answer is `verify`'s. -/
 unsafe def verifyFiles (p : Paths) (macros : Array String) (explaining : Bool) : IO Bool := do
+  -- c: the configuration's text, imprimatur.toml as the file has it
   let c ← IO.FS.readFile (p.root / p.config)
+  -- files: the paper's TeX, the text at each path the configuration loads
   let files ← readFiles p.root c
+  -- s: the bundle's text, whose renderings are replayed and checked against
   let s ← IO.FS.readFile p.bundle
+  -- s': the record's text, read for Lean's answers only; it may be the bundle's file
   let s' ← IO.FS.readFile p.record
+  -- I: the development as built: what each key names, and the notation's rules
   let I ← readInputs p c files s
+  -- opts: the options of check, at their defaults
   let opts : Splice.ApplyOpts := {}
+  -- extra: the macros the paper's packages define, given on the command line
   let extra := macros
+  -- the verifier, of which the theorem is: a function of these seven
   let ok := verify I opts extra c files s s'
+  -- diagnostic only: say what differs; the answer stays the verifier's
   if explaining && !ok then report I opts extra c files s s'
   return ok
 
