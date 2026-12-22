@@ -2553,3 +2553,36 @@ too, so the cone is checked with them.
   differ.
 - Tests: `extract/environment/verdicts-agree`, `tampered-sorry`,
   `tampered-axioms`.
+
+#### Step 8: the kernel, again (2026-12-22)
+
+`Audit.recheck`, behind `imprimatur-export --audit … --recheck` and
+`imprimatur audit --recheck`. Decision 4 as recommended:
+`Lean.Environment.replay`, in process.
+
+- **What is sent.** Every constant the audit's environment took from a
+  compiled module outside the trusted prefixes, over an environment
+  imported afresh that holds only the trusted modules those modules
+  import. One replay of the whole development, not one per module as
+  `leanchecker` does: it needs one import, and none of the toolchain's
+  functions that changed between the supported versions
+  (`importModulesCore`, `finalizeImport`, `readModuleDataParts`).
+- **Wider than the plan's wording.** Not the modules the statements come
+  from alone, but all the development's: a statement's proof may rest on
+  any of them.
+- **What it does not check.** The modules under the trusted prefixes
+  (Lean's, Mathlib's) are taken as given, as the cone takes them. What a
+  notation file declares is elaborated by the audit's own process and is
+  not sent again. Unsafe and partial constants are skipped, as
+  `leanchecker` skips them. And a forged constant the kernel accepts is
+  accepted: the check is of proofs, not of who wrote them.
+- **Measured.** The paper: 15,367 constants of 112 modules, none
+  refused; the audit takes 26.7 s with it, 5.9 s without. uktax: 9,191
+  constants of 58 modules, 9.4 s. examples/semantics: 8,361 of 54, 4.1 s.
+  (Each development imports the extractor's library for its notation
+  commands, and that is replayed with it.)
+- **Compiled under v4.35.0 only.** `Lean.Environment.replay` is a
+  deprecated synonym there (`Compat.kernelReplay` silences the warning);
+  the other supported toolchains were not tried on this machine.
+- **Tests.** `extract/environment/recheck-agrees`; `recheck-forged`, a
+  theorem of `False` proved by `True.intro` among the constants, refused.

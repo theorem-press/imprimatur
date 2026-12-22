@@ -754,7 +754,9 @@ declaration are each reported. The record asked again (`Audit.record`)
 agrees; a judgement's answer changed, a judgement left out and a view's
 text changed are each reported. The verdicts computed again
 (`Audit.verdicts`) agree; a `sorry` denied or claimed, and an axiom added
-to a verdict's list, are each reported. -/
+to a verdict's list, are each reported. The kernel accepts the
+development's constants again (`Audit.recheck`), and refuses them with a
+forged theorem among them. -/
 unsafe def environmentTest : TestM Unit := do
   let some f := fixtures.find? (·.dir == "Semantics") | fail "extract/environment" "no Semantics fixture"
   let dir := fixturesDir / f.dir
@@ -831,6 +833,19 @@ unsafe def environmentTest : TestM Unit := do
   let fewer := b.entries.modify i fun (k, e) => (k, { e with verdict := { e.verdict with axioms := e.verdict.axioms.push "Forged.axiom" } })
   let rv ← Audit.verdicts env { b with entries := fewer } d.json
   check "extract/environment/tampered-axioms" (rv.problems.size == 1) (toString rv.problems)
+  -- The kernel, again (the audit's check 5): the development's constants
+  -- pass; with a theorem of `False` proved by `True.intro` among them, the
+  -- kernel refuses.
+  let trusted := ({} : Settings).trustedPrefixes
+  let rk ← Audit.recheck env trusted
+  check "extract/environment/recheck-agrees" (rk.problems.isEmpty && rk.constants > 0)
+    s!"{rk.constants} constants, {rk.problems}"
+  let (consts, base, modules) := Audit.developmentConstants env trusted
+  let forged : ConstantInfo := .thmInfo
+    { name := `Forged.absurd, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro }
+  let rk ← Audit.recheckConstants (consts.insert forged.name forged) base modules
+  check "extract/environment/recheck-forged"
+    (rk.problems.size == 1 && rk.problems.all (·.startsWith "the kernel refuses the development")) (toString rk.problems)
   -- The record, asked again (the audit's check 3): the views the replay
   -- computes are run with Lean answering, and each answer is the record's.
   let rr ← Audit.record env b d.json

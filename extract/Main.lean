@@ -28,7 +28,7 @@ open Imprimatur
 /-- The usage message. -/
 def usage : String :=
   "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose] [--judgements]\n\
-   \x20      imprimatur-export [--requests requests.json] --audit bundle.json [--base DIR]\n\
+   \x20      imprimatur-export [--requests requests.json] --audit bundle.json [--base DIR] [--recheck]\n\
    \x20      imprimatur-export --requests requests.json --replay bundle.json [--base DIR]\n\
    \x20      imprimatur-export --requests requests.json --drive bundle.json [--base DIR]\n\
    \x20      imprimatur-export --version"
@@ -195,8 +195,12 @@ unsafe def main (args : List String) : IO UInt32 := do
     let rv ← Audit.runVerdicts env b
     if let some rv := rv then IO.print rv.render
     IO.print r.render
+    -- `--recheck`: the development's constants through the kernel again.
+    let rk ← if args.contains "--recheck" then some <$> Audit.recheck env settings.trustedPrefixes else pure none
+    if let some rk := rk then IO.print rk.render
     return if r.problems.isEmpty && (re.map (·.problems.isEmpty)).getD true &&
-      (rr.map (·.problems.isEmpty)).getD true && (rv.map (·.problems.isEmpty)).getD true then 0 else 1
+      (rr.map (·.problems.isEmpty)).getD true && (rv.map (·.problems.isEmpty)).getD true &&
+      (rk.map (·.problems.isEmpty)).getD true then 0 else 1
   let (entries, warnings, environment) ← match ← load.toBaseIO with
     | .ok env =>
       Timing.event "load" ((← IO.monoMsNow) - tLoad)

@@ -620,6 +620,75 @@ def VerdictReport.render (r : VerdictReport) : String :=
   String.join (r.problems.toList.map (· ++ "\n")) ++
   s!"audit: the verdicts: {r.verdicts} computed again, {r.problems.size} differ\n"
 
+/-- What the kernel's re-check found. -/
+structure RecheckReport where
+  /-- What the kernel refused, or why nothing was checked. -/
+  problems : Array String := #[]
+  /-- Modules whose constants were sent to the kernel again. -/
+  modules : Nat := 0
+  /-- Constants sent. -/
+  constants : Nat := 0
+
+/-- The constants an environment took from compiled modules outside the
+trusted prefixes, the trusted modules those modules import, and how many
+modules the constants come from. -/
+def developmentConstants (env : Environment) (trusted : Array Name) :
+    Std.HashMap Name ConstantInfo × Array Import × Nat := Id.run do
+  let names := env.header.moduleNames
+  let isTrusted (m : Name) : Bool := trusted.any (·.isPrefixOf m)
+  let mut consts : Std.HashMap Name ConstantInfo := {}
+  let mut used : Std.HashSet Nat := {}
+  for (n, ci) in env.constants.map₁ do
+    let some idx := env.getModuleIdxFor? n | continue
+    let some m := names[idx.toNat]? | continue
+    unless isTrusted m do
+      consts := consts.insert n ci
+      used := used.insert idx.toNat
+  let mut base : Array Import := #[]
+  for i in [0:names.size] do
+    if isTrusted names[i]! then continue
+    let some data := env.header.moduleData[i]? | continue
+    for imp in data.imports do
+      if isTrusted imp.module && !base.any (·.module == imp.module) then
+        base := base.push { module := imp.module }
+  return (consts, base, used.size)
+
+/-- Send constants to the kernel again, over the modules `base` imported
+afresh. -/
+def recheckConstants (consts : Std.HashMap Name ConstantInfo) (base : Array Import) (modules : Nat) :
+    IO RecheckReport := do
+  let rep : RecheckReport := { modules, constants := consts.size }
+  if consts.isEmpty then return rep
+  match ← (do Compat.kernelReplay consts (← Compat.importForKernel base) : IO Unit).toBaseIO with
+  | .ok () => return rep
+  | .error e => return { rep with problems := #[s!"the kernel refuses the development: {e}"] }
+
+/-- **The kernel, again** (docs/verified-extraction.md, phase J, the
+audit's check 5; `--recheck`). Every constant the audit's environment took
+from a compiled module outside the trusted prefixes is sent to Lean's
+kernel again (`Lean.Environment.replay`, as `leanchecker` does), over an
+environment imported afresh that holds the trusted modules those modules
+import and nothing of the development. A compiled file altered after its
+build, or a declaration put into the environment behind the kernel's back,
+is refused, unless what was put there is itself a proof the kernel
+accepts.
+
+The constants are the environment's own, as loaded: the very ones the
+other checks read. The modules under the trusted prefixes (Lean's and
+Mathlib's, by default) are taken as given, as the cone takes them. What a
+notation file declares is elaborated by the audit itself and is not sent
+again. Unsafe and partial constants are skipped, as `leanchecker` skips
+them. -/
+def recheck (env : Environment) (trusted : Array Name) : IO RecheckReport := do
+  let (consts, base, modules) := developmentConstants env trusted
+  recheckConstants consts base modules
+
+/-- The report of the kernel's re-check. -/
+def RecheckReport.render (r : RecheckReport) : String :=
+  String.join (r.problems.toList.map (· ++ "\n")) ++
+  s!"audit: the kernel: {r.constants} constants of {r.modules} modules checked again, \
+     {if r.problems.isEmpty then "none" else "some"} refused\n"
+
 /-- The notation rules in scope for an audit: the project's, and the packs
 named, as the export has them. -/
 def rulesFor (env : Environment) (packs : Array String) : IO (Array NotationRule) := do

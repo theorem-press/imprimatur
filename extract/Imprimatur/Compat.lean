@@ -3,6 +3,7 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Lean
+import Lean.Replay
 
 /-!
 # Differences between toolchains
@@ -33,6 +34,20 @@ open Lean
 unsafe def importPrivate (modules : Array Name) : IO Environment := do
   enableInitializersExecution
   importModules (modules.map fun m => { module := m }) {} (loadExts := true) (level := .private)
+
+/-- Import modules for the kernel alone: at the `private` level, so that
+proof bodies are present, and with no extension loaded, so that no
+initializer runs. The search path must already be set. -/
+def importForKernel (imports : Array Import) : IO Environment :=
+  importModules imports {} (loadExts := false) (level := .private)
+
+set_option linter.deprecated false in
+/-- Send constants to Lean's kernel again, over an environment
+(`Lean.Environment.replay`, the function `leanchecker` is made of): an
+error when the kernel refuses one. The name is the one every supported
+toolchain has; from v4.35 it is a deprecated synonym. -/
+def kernelReplay (consts : Std.HashMap Name ConstantInfo) (env : Environment) : IO Unit :=
+  discard <| env.replay consts
 
 /-- The modules an environment imports, by index. Read from the header's
 array of imports: `EnvironmentHeader.moduleNames` maps over all of them on
