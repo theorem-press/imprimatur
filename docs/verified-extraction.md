@@ -2630,5 +2630,14 @@ against this branch; the paper's pin is not moved.
   stripping strings and miscounted an interpolated string in
   `Audit.showVerdict`, which is written without nested quotes now: 39,183
   lines in 131 files, 0 sorry.
+- **The audit as a figure.** The audit of a bundle that holds its
+  environment is one function, `Audit.auditFile`, which `main` calls and
+  the paper shows as source beside the verifier's command: the bundle
+  read, the development loaded from the settings the bundle holds, and one
+  line per check. With it, such a bundle's settings are used whatever
+  requests are given (the splicer still passes them): before, the modules
+  to import and the settings of the formulas' check were the requests'.
+  `verify_sound` names the document, `doc = docOf cfg files`, as a
+  conclusion of its own, so the theorem has five.
 - **As it was.** Figure 5 (`analytics/verified-diagram.py`) still draws
   `audit` dashed, outside the theorems, which it remains.

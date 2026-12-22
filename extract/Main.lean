@@ -54,18 +54,12 @@ unsafe def main (args : List String) : IO UInt32 := do
   let driveB := flag args "--drive"
   let some outPath := (((flag args "--out").orElse fun _ => audit).orElse fun _ => replay).orElse fun _ => driveB
     | IO.eprintln usage; return 2
-  let (settings, reqs) ← match flag args "--requests", audit with
-    | some reqPath, _ =>
-      let text ← match ← (IO.FS.readFile reqPath).toBaseIO with
-        | .ok t => pure t
-        | .error e => IO.eprintln s!"imprimatur-export: cannot read {reqPath}: {e}"; return (2 : UInt32)
-      match parseRequests text with
-      | .ok r => pure r
-      | .error e => IO.eprintln s!"imprimatur-export: {reqPath}: {e}"; return (2 : UInt32)
-    | none, some bundlePath =>
-      -- The audit of a bundle that holds its environment needs no requests:
-      -- the modules to import and the settings are the bundle's
-      -- (docs/verified-extraction.md, phase J).
+  -- The audit of a bundle that holds its environment takes the modules to
+  -- import and the settings from it, whatever requests are given: it is of
+  -- the bundle and the Lean (docs/verified-extraction.md, phase J).
+  let held : Option Settings ← match audit with
+    | none => pure none
+    | some bundlePath =>
       let text ← match ← (IO.FS.readFile bundlePath).toBaseIO with
         | .ok t => pure t
         | .error e => IO.eprintln s!"imprimatur-export: cannot read {bundlePath}: {e}"; return (2 : UInt32)
@@ -73,13 +67,23 @@ unsafe def main (args : List String) : IO UInt32 := do
       | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
       | .ok b =>
         match b.environment.map fun d => Environment.readSettings d.json with
-        | some (.ok s) => pure (s, #[])
+        | some (.ok s) => pure (some s)
         | some (.error e) => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
-        | none =>
-          IO.eprintln s!"imprimatur-export: {bundlePath} holds no environment (export it with --judgements), \
-            so the audit needs --requests"
-          return (2 : UInt32)
-    | none, none => IO.eprintln usage; return 2
+        | none => pure none
+  let (settings, reqs) ← match held, flag args "--requests", audit with
+    | some s, _, _ => pure (s, #[])
+    | none, some reqPath, _ =>
+      let text ← match ← (IO.FS.readFile reqPath).toBaseIO with
+        | .ok t => pure t
+        | .error e => IO.eprintln s!"imprimatur-export: cannot read {reqPath}: {e}"; return (2 : UInt32)
+      match parseRequests text with
+      | .ok r => pure r
+      | .error e => IO.eprintln s!"imprimatur-export: {reqPath}: {e}"; return (2 : UInt32)
+    | none, none, some bundlePath =>
+      IO.eprintln s!"imprimatur-export: {bundlePath} holds no environment (export it with --judgements), \
+        so the audit needs --requests"
+      return (2 : UInt32)
+    | none, none, none => IO.eprintln usage; return 2
   if settings.imports.isEmpty && settings.notationFiles.isEmpty then
     IO.eprintln "imprimatur-export: no modules to import; set imports in imprimatur.toml"
     return 2
@@ -124,10 +128,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   -- Notation files (external mode) are elaborated, with the imports; otherwise
   -- the imports are imported.
   let base : System.FilePath := (flag args "--base").getD "."
-  let load : IO Lean.Environment :=
-    if settings.notationFiles.isEmpty then Compat.importPrivate settings.imports
-    else Compat.elaborateNotation (settings.notationFiles.map fun f => base / System.FilePath.mk f) settings.imports
-      (names := settings.notationFiles)
+  let load : IO Lean.Environment := Audit.development base settings
   let tLoad ← IO.monoMsNow
   -- `--replay`: render the bundle's entries again over the host that answers
   -- from the record, and compare (`Imprimatur.Replay`).
@@ -169,8 +170,17 @@ unsafe def main (args : List String) : IO UInt32 := do
     let r ← DriveRun.driveBundle env b settings
     IO.print (r.render.replace "replay:" "drive:")
     return if r.problems.isEmpty then 0 else 1
-  -- `--audit`: judge again what the bundle recorded, in this environment.
+  -- `--audit`: the bundle against the Lean. Of a bundle that holds its
+  -- environment, all of it (`Audit.auditFile`).
   if let some bundlePath := audit then
+    if held.isSome then
+      match ← (Audit.auditFile bundlePath base (args.contains "--recheck")).toBaseIO with
+      | .ok ok => return if ok then 0 else 1
+      | .error e =>
+        IO.eprintln s!"imprimatur-export: cannot import {settings.imports}: {e}\n\
+          (is the Lean project built? run `lake build` in it)"
+        return (1 : UInt32)
+    -- Of one that holds none: what it recorded of each formula, judged again.
     let env ← match ← load.toBaseIO with
       | .ok env => pure env
       | .error e =>
@@ -185,22 +195,11 @@ unsafe def main (args : List String) : IO UInt32 := do
       | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
     let rules ← Audit.rulesFor env settings.notationPacks
     let r ← Audit.run env b settings.maxHeartbeats rules settings
-    -- The bundle's environment, when it holds one, against this one.
-    let re ← Audit.runEnvironment env b
-    if let some re := re then IO.print re.render
-    -- The record's questions, put to Lean again.
-    let rr ← Audit.runRecord env b
-    if let some rr := rr then IO.print rr.render
-    -- The verdicts, computed again.
-    let rv ← Audit.runVerdicts env b
-    if let some rv := rv then IO.print rv.render
     IO.print r.render
     -- `--recheck`: the development's constants through the kernel again.
     let rk ← if args.contains "--recheck" then some <$> Audit.recheck env settings.trustedPrefixes else pure none
     if let some rk := rk then IO.print rk.render
-    return if r.problems.isEmpty && (re.map (·.problems.isEmpty)).getD true &&
-      (rr.map (·.problems.isEmpty)).getD true && (rv.map (·.problems.isEmpty)).getD true &&
-      (rk.map (·.problems.isEmpty)).getD true then 0 else 1
+    return if r.problems.isEmpty && (rk.map (·.problems.isEmpty)).getD true then 0 else 1
   let (entries, warnings, environment) ← match ← load.toBaseIO with
     | .ok env =>
       Timing.event "load" ((← IO.monoMsNow) - tLoad)

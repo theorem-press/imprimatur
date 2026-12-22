@@ -378,18 +378,23 @@ def environment (b : Bundle (Image TeX) Verdict) (j : Json) : MetaM EnvironmentR
       problems := problems.push s!"{key}: the bundle's environment says nothing of what it states"
   return { problems, constants := constsB.size, statements := statedB.size, rules := rulesB.size }
 
-/-- The audit of a bundle's environment, run in `env`; nothing for a bundle
-that holds none. -/
-def runEnvironment (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option EnvironmentReport) := do
-  let some d := b.environment | return none
+/-- The bundle's environment, compared with `env`'s (`environment`), run
+from `IO`. -/
+def compareEnvironment (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO EnvironmentReport := do
   -- The packs' rules are derived afresh, as the export derives them
   -- (`exportEntries`): elaborating a notation file may have derived them
   -- already, in the elaborator's context, where more of their sorts are found.
   packCache.set none
-  let act : CoreM EnvironmentReport := (environment b d.json).run' {} {}
+  let act : CoreM EnvironmentReport := (environment b j).run' {} {}
   match ← (act.toIO { fileName := "<imprimatur-audit>", fileMap := default } { env }).toBaseIO with
-  | .ok (r, _) => return some r
-  | .error ex => return some { problems := #[s!"the bundle's environment could not be compared: {ex}"] }
+  | .ok (r, _) => return r
+  | .error ex => return { problems := #[s!"the bundle's environment could not be compared: {ex}"] }
+
+/-- The audit of a bundle's environment, run in `env`; nothing for a bundle
+that holds none. -/
+def runEnvironment (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option EnvironmentReport) := do
+  let some d := b.environment | return none
+  return some (← compareEnvironment env b d.json)
 
 /-- The report of the environment's audit: each problem, then one line of
 counts. -/
@@ -693,6 +698,8 @@ def recheck (env : Environment) (trusted : Array Name) : IO RecheckReport := do
 
 /-- The report of the kernel's re-check. -/
 def RecheckReport.render (r : RecheckReport) : String :=
+  -- Nothing, of a re-check that was not asked for.
+  bif r.modules == 0 && r.problems.isEmpty then "" else
   String.join (r.problems.toList.map (· ++ "\n")) ++
   bif r.constants == 0 && !r.problems.isEmpty then "audit: the kernel: nothing checked again\n" else
   s!"audit: the kernel: {r.constants} constants of {r.modules} modules checked again, \
@@ -715,5 +722,43 @@ def Report.render (r : Report) : String :=
   String.join (r.skipped.toList.map fun s => s!"skipped: {s}\n") ++
   s!"audit: {r.entries} entries, {r.statements} statements, {r.recorded} formulas recorded, \
      {r.normalised} read by the notation again, {r.judged} judged again, {r.problems.size} disagree\n"
+
+/-- The development as built: the modules the settings name, imported with
+their proofs, and the notation's files, when there are any, elaborated
+over them. `base` is the directory the notation's paths are relative to.
+The search path must already be set. -/
+unsafe def development (base : System.FilePath) (s : Settings) : IO Environment :=
+  if s.notationFiles.isEmpty then Compat.importPrivate s.imports
+  else Compat.elaborateNotation (s.notationFiles.map fun f => base / System.FilePath.mk f) s.imports
+    (names := s.notationFiles)
+
+/-- **The audit, of a bundle's file** (docs/verified-extraction.md, phase
+J): what `imprimatur audit --bundle` runs, less its reading of flags. It
+reads the bundle and the Lean, and no file of the paper nor its
+configuration: the modules to import and the settings of the export are
+those the bundle's environment holds. The answer is `true` when no check
+finds anything; each check prints its problems and a line of counts. A
+bundle that does not parse, or holds no environment, is answered `false`. -/
+unsafe def auditFile (bundle base : System.FilePath) (rechecking : Bool) : IO Bool := do
+  -- json: the bundle's text, bundle.json: the one file read that is not the Lean's
+  let json ← IO.FS.readFile bundle
+  -- b: the bundle; d: its environment; s: the settings of its export, read from d
+  let .ok b := Bundle.parse json | return false
+  let some d := b.environment | return false
+  let .ok s := Environment.readSettings d.json | return false
+  -- E: the development as built: the modules s names, imported, and its notation
+  let E ← development base s
+  -- the environment: written again from E, and compared with d
+  let e ← compareEnvironment E b d.json
+  -- the record: each view run again with Lean answering in E, each answer compared
+  let r ← record E b d.json
+  -- the verdicts: the axioms under each key's proof, found again in E
+  let v ← verdicts E b d.json
+  -- the readings: each formula read again by the notation, and judged again in E
+  let f ← run E b s.maxHeartbeats (← rulesFor E s.notationPacks) s
+  -- the kernel, when asked: every constant of the development, checked again
+  let k ← if rechecking then recheck E s.trustedPrefixes else pure {}
+  IO.print (e.render ++ r.render ++ v.render ++ f.render ++ k.render)
+  return #[e.problems, r.problems, v.problems, f.problems, k.problems].all (·.isEmpty)
 
 end Imprimatur.Audit
