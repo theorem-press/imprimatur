@@ -24,9 +24,9 @@ path = "../splice"
 [[lean_lib]]
 name = "Model"
 
-# The verifier, as a command (docs/verified-extraction.md, phase I):
-# `Imprimatur.Model.verify`, with the shell that reads the files.
+# The verifier, as a command (docs/verified-extraction.md, phases I and J):
+# `Imprimatur.Model.verify`, with the shell that reads the files. It loads no
+# Lean development, so it needs no interpreter.
 [[lean_exe]]
 name = "imprimatur-verify"
 root = "VerifyMain"
-supportInterpreter = true

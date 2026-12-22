@@ -8,19 +8,20 @@ import Model
 # `imprimatur-verify`: the verifier, as a command
 
 The shell of `Imprimatur.Model.verify` (docs/verified-extraction.md,
-phase I): it reads the configuration, the paper's files and the bundle,
-exported with its record, loads the development for what the verifier reads of it (`Inputs`),
-calls `verify`, and exits 0 exactly when it answers `true`. The theorem is
+phases I and J): it reads the configuration, the paper's files and the
+bundle, exported with its record and its environment, calls `verify`, and
+exits 0 exactly when it answers `true`. The theorem is
 `Imprimatur.Model.verify_sound`; what is read by eye is
-`Imprimatur.Model.verifyFiles` (`Model/Command.lean`), which gathers the
+`Imprimatur.Model.verifyFiles` (`Model/Command.lean`), which reads the
 arguments and calls `verify`, and this file, which reads the flags and
 prints the answer.
 
-Run in the Lean project, as the extractor is (`lake env imprimatur-verify
-…`), with `--root` the paper's directory.
+It loads no Lean development and needs no Lean project: run it anywhere,
+with `--root` the paper's directory. That the bundle's environment is a
+development's is `imprimatur audit`'s to say.
 -/
 
-open Lean Meta Imprimatur Imprimatur.Model
+open Imprimatur Imprimatur.Model
 
 /-- `--flag value`. -/
 def flag (args : List String) (name : String) : Option String :=
@@ -35,15 +36,14 @@ def flags : List String → String → List String
 
 /-- The usage message. -/
 def usage : String :=
-  "usage: imprimatur-verify --bundle bundle.json [--root DIR] [--config FILE] [--lib DIR]... [--explain]"
+  "usage: imprimatur-verify --bundle bundle.json [--root DIR] [--config FILE] [--macro NAME]... [--explain]"
 
 /-- Entry point: the flags, then `Imprimatur.Model.verifyFiles`. -/
-unsafe def main (args : List String) : IO UInt32 := do
+def main (args : List String) : IO UInt32 := do
   let some bundle := flag args "--bundle" | IO.eprintln usage; return 2
   let paths : Paths :=
     { root := (flag args "--root").getD ".", config := (flag args "--config").getD "imprimatur.toml",
-      bundle,
-      libs := (flags args "--lib").map System.FilePath.mk }
+      bundle }
   try
     let ok ← verifyFiles paths (flags args "--macro").toArray (args.contains "--explain")
     IO.println s!"verify: {ok}"

@@ -124,6 +124,63 @@
      "answer": {}
     }
    }
+  },
+  "environment": {
+   "description": "What the views read of the development, when the export recorded the judgements (imprimatur-export --judgements; docs/verified-extraction.md, phase J): the settings, the notation's rules, each constant the views looked up, and what each key states. Every term is an index into terms. The verifier makes the replay's inputs of this part alone; the audit compares it with the Lean.",
+   "type": "object",
+   "required": [
+    "width",
+    "styles",
+    "rules",
+    "constants",
+    "statements"
+   ],
+   "properties": {
+    "width": {
+     "description": "The width the views were laid out to.",
+     "type": "integer"
+    },
+    "styles": {
+     "description": "The style settings the views were rendered under.",
+     "type": "object"
+    },
+    "strip": {
+     "description": "The namespaces stripped from printed names.",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "imports": {
+     "description": "The modules the development was read from.",
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "rules": {
+     "description": "The notation's rules, in the order they are tried: a pattern, a template, a precedence, the sorts of the pattern and its holes, and where the rule comes from.",
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "constants": {
+     "description": "Each name the views looked up, sorted: its kind (none when it names nothing), universe parameters and type, a definition's value where a view may read it, an inductive type's constructors, a structure's fields.",
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "name",
+       "kind"
+      ]
+     }
+    },
+    "statements": {
+     "description": "What each key states: a declaration, a group with its rules, or a display with its members.",
+     "type": "object"
+    }
+   }
   }
  },
  "$defs": {

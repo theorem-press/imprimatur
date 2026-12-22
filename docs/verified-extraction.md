@@ -2338,3 +2338,306 @@ step 10. The paper states it as a conjecture beside the audit's
 4. **The kernel's re-check: which tool.** `Lean.Environment.replay` in
    process, or `lake comparator` as a subprocess. Recommended: try the
    first; it needs no challenge files.
+
+### As built
+
+#### Step 1: the measurement (2026-12-22)
+
+*What the views read of a `ConstantInfo`.* Its name, universe parameters,
+type and kind. Of a definition, its value, in three places: the math view
+of a definition, the unfolding of a reducible one (`Typing.whnf`), and the
+names its author gave its binders (`authorNames`, of the definition and
+its matchers). Of an inductive type, its constructors and the number of
+its parameters; of a constructor, its type and that number. No view reads
+a theorem's value.
+
+*More than the plan listed.* The views do not read the keyed constants
+alone. `Render.Ctx.env` is consulted in pure code for every name a view
+meets (`find?`, a structure's fields, whether a constant is reducible),
+and coercions are looked up by name. None of this is a question the record
+holds, so the bundle must hold each constant looked up, and each name
+looked up that names nothing.
+
+*Sizes*, of the bundle exported with `--judgements`:
+
+| | paper | uktax |
+|---|---|---|
+| plain bundle | 1.4 MB | 506,694 B |
+| with the record | 5,267,503 B | 1,348,662 B |
+| with the record and the environment | 5,865,704 B (+11%) | 1,545,880 B (+15%) |
+| entries | 132 | 73 |
+| constants looked up | 773 | 199 |
+| rules | 551 | 200 |
+| nodes added to the table | 7,036 (12,923 → 19,959) | 174 |
+| the export | 11.2 s | 1.7 s |
+
+On the paper the 773 names are 376 definitions (267 written with a value,
+104 reducible), 136 constructors, 87 inductive types, 67 theorems and 107
+names that name nothing. The environment's own JSON is 322 KB, of which
+the rules are 182 KB and the statements 14 KB; the nodes it adds to the
+table are 269 KB (6,006 under types, 5,391 more under values, 5 under
+rules: a rule's patterns are syntax, not terms).
+
+*Decisions.* 1: no proof term is serialised, and none is read; the
+measurement supports the recommendation. A definition's value is written
+only where a view may read it: of a reducible definition, of one a key or
+a display names, and of their matchers. 2: on request, under
+`--judgements`; at +11% and +15% on a bundle the record has already made
+3.7 and 2.7 times the plain one, the environment is no reason to choose
+otherwise, and the record is.
+
+#### Step 10: the oracle abstract (2026-12-22)
+
+`Model/Agree.lean`. A host is the record with another table of answers
+(`hostOf E J`); it agrees with the record when it answers the same every
+question the record answers (`Agrees`). `run_agrees`: if a program's
+replay over a record with no raw judgement ends with no question missed,
+its run over any agreeing host has the same end and the same state.
+`viewOk_agrees` and `viewOk_agrees_recordOf`: a view the verifier accepted
+against the text `t` answers `t` over any such host, from the record's own
+world. No axiom beyond Lean's three.
+
+What differs from the plan:
+
+- `Model.viewReplays_of_export` is not near it. That theorem is of the raw
+  record the export's own drive leaves (monotonicity over more raw
+  answers); this one is of another table of keyed answers. They share a
+  shape only.
+- *A replay that succeeds found every answer it asked for* was not so.
+  The replay logged a missed question and went on with a default, and
+  `viewOk` did not look at the log. It now requires the log empty
+  (`s'.logs.missing.isEmpty`), and `explain` reports a missed question.
+- `ask`, on an answer found, decoded it in the state the question left.
+  It now decodes with the judgements withheld (`Env.withoutJudgements`,
+  `decoding`), so that decoding an answer asks nothing: without this the
+  host's other answers could show through a decode.
+
+#### Steps 2 to 5: the environment, `inputsOf`, the audit's first two checks (2026-12-22)
+
+Done together, in one commit.
+
+- **The bundle** has a third part, `environment`
+  (`ImprimaturBundle.EnvironmentData`, the schema's `environment`): the
+  settings (width, styles, strip list, imports, packs), the notation
+  (rules in the order they are tried, metavariable rules, conventions,
+  categories, rule styles and labels), each constant looked up, and what
+  each key states. Terms are indices into the bundle's table. Written by
+  the export under `--judgements` (`Imprimatur.Environment.encode`,
+  `Export.exportEnvironment`), read by `Environment.read`.
+- **Which constants** is found by logging: under `--judgements` the
+  context's environment and coercion table are wrapped
+  (`Imprimatur.Looked`), and each name looked up is noted. The note is a
+  side effect behind `implemented_by`; the export is the only code that
+  reads it. A name the replay looks up that the bundle lacks is answered
+  as naming nothing, so a list too short fails the replay rather than
+  passing it (tried: one constant dropped, `verify` false).
+- **`inputsOf : FileBundle → Inputs`** (`Model/Inputs.lean`) reads that
+  part. A bundle without an environment, or with one that does not read,
+  gives inputs under which no key states anything, and is refused.
+- **`verify opts extra c files json`** and `verify_sound` are as *The
+  theorem to reach* states them. `recordIn`, `worldOf`, `developmentOf`,
+  `ItemReads` and `Reads` lost `I`. The proof is the old one at
+  `inputsOf b`.
+- **The command.** `Model.Command.readInputs` and `stmtOf` are gone;
+  `verifyFiles` and `imprimatur-verify`'s `main` are not `unsafe`; the
+  executable loses `--lib` and `supportInterpreter`, and runs outside any
+  Lean project (examples/semantics: `verify: true` in 0.2 s from a
+  directory with no `lakefile`).
+- **The audit** (`Audit.environment`, `Audit.runEnvironment`). Checks 1
+  and 2 are one comparison: the audit encodes the environment again from
+  the Lean, for the keys and the names the bundle lists, over the
+  bundle's own table, and compares the two as JSON, part by part. It
+  prints `audit: the environment: N statements, N constants, N rules
+  compared, N differ`, and each difference. `imprimatur-export --audit`
+  needs no `--requests` when the bundle holds an environment (the imports
+  and notation files are read from it); `imprimatur audit` takes
+  `--bundle FILE`, the splicer's existing flag, to audit a bundle other
+  than the last build's, which has no environment.
+
+What differs from the plan, and what is left:
+
+- **Risk 2, decision 3: `verify` stays in the model's package.** It loads
+  no development and needs no interpreter, but the replay computes over
+  `Lean.Expr`, so the executable links Lean's library. It cannot be a
+  subcommand of the splicer's binary without that.
+- **Risk 4 was real, in the rules.** A pack rule's sort is a string in
+  which Lean's made-up universe names appear (`?_uniq.N`), different at
+  each run, so an honest audit differed on 11 rules. The context's rules
+  are now canonical in those names (`Validate.canonSorts`). Terms needed
+  nothing: the table already writes them without such numbers.
+- **The audit checks what the bundle lists.** A constant is compared when
+  it is among the bundle's; that the list is all the views read is the
+  replay's to enforce (above), not the audit's.
+- **Settings are not audited.** The width, strip list, styles and imports
+  are choices of the paper's configuration, not facts of the Lean; the
+  audit takes them from the bundle. The rules, conventions and
+  metavariable rules are compared.
+- **Tried by hand** on examples/semantics, each change made to the
+  bundle's JSON: no environment, `verify` false; two constructors' types
+  swapped, `verify` true and the audit reports 2; a rule's template,
+  `verify` false, audit 1; a style flag, `verify` true, audit 1 (the
+  styles a notation module declares are compared); two statements
+  swapped, `verify` false, audit 2; a reducible flag removed, `verify`
+  true, audit 1; the width, `verify` true, audit 0 (above).
+- **Tests.** `extract/environment/*` (seven: the round trip through
+  `encode` and `read`, and the audit on a faithful and an altered
+  bundle). No test in CI yet runs `imprimatur-verify` on a bundle with an
+  environment end to end.
+
+#### Step 6: the record, asked again (2026-12-22)
+
+`Audit.record`, run by `imprimatur-export --audit` after checks 1 and 2.
+
+- **How.** Not by decoding each recorded question and putting it to
+  Lean: a question's arguments are not all in the record (the `denote`
+  question's reading and atoms, a `signature` question's pattern are
+  written as text). Instead each view the verifier replays is run again,
+  the same program (`Driven.viewAct`) in the same context (the bundle's
+  environment, read by `Environment.read` as `inputsOf` reads it), by the
+  driver of phase H with Lean answering, from the bundle's own table of
+  terms. Lean's answers are recorded as the export records them, so a
+  question and its answer are spelt over the same table, and each is
+  compared with the bundle's judgement of that question.
+- **What it requires.** Lean is asked nothing the record does not hold;
+  each answer, with the holes it leaves, is the recorded one; and the
+  view prints the bundle's text. That is step 10's hypothesis, computed:
+  Lean's host agrees with the record on every question the replay asks.
+  The synonym equations of each notation variant, which the context is
+  built from, are elaborated again and compared likewise.
+- **What it leaves.** A recorded judgement that no such view asks for is
+  counted, by kind, and not compared: no replay reads it. These are the
+  questions of the views the model does not compute (`lean`, `meta`, the
+  indexes, a project's own).
+- **The settings a run depends on** went into the environment:
+  `openScoped` and `maxHeartbeats`. Each view runs under the export's
+  budget.
+- **Measured.** The paper: 90 views run again, 215 not covered, 10,638
+  questions asked, 0 differ; 385 recorded judgements not asked for
+  (`typecode` 117, `module` 109, `doc` 96, and 60 others); the whole
+  audit 5.9 s. uktax (against `expected/paper.tex`): 61 views, 1,584
+  questions, 0 differ, 301 not asked for. examples/semantics: 25 views,
+  754 questions, 0 differ, 90 not asked for. `verify` is true of all
+  three bundles (9.2 s on the paper).
+- **Tried by hand** on examples/semantics: a recorded `sortkey` answer
+  changed, and the synonym equations dropped, each leave `verify` true
+  and the audit reports 1; a `print`, `type`, `typed`, `agrees` or `doc`
+  answer changed makes `verify` false and the audit reports 1.
+- **A defect found in checks 1 and 2**, on the paper: four pack rules
+  differed in their sorts. A pack's sorts are derived once and kept
+  (`packCache`); elaborating the paper's notation files derives them in
+  the elaborator's context, where `Function.comp`'s and three others'
+  are found, and the export, which starts afresh, finds `*` for them.
+  The audit now starts afresh as the export does. That the derivation
+  depends on where it runs is the extractor's, and not this phase's to
+  change.
+- **Tests.** `extract/environment/record-agrees`,
+  `tampered-judgement`, `missing-judgement`, `tampered-text`.
+
+#### Step 7: the verdicts, computed again (2026-12-22)
+
+`Audit.verdicts`. For each key, of what the bundle's environment says it
+states, the verdict is computed again in the development and compared
+whole with the bundle's: the axioms, whether `sorry` is among them, and
+the cone with what is untrusted in it and why. More than the plan asked
+(the axioms and `sorry`): the verifier's `Verdict.trusted` reads the cone
+too, so the cone is checked with them.
+
+- The export's computation was moved into two functions the audit calls
+  as well (`declVerdict`, `groupVerdict`, in `Entry.lean`), so the two
+  cannot drift. The goldens are unchanged.
+- The cone depends on the trusted prefixes, a setting; `trustedPrefixes`
+  went into the environment.
+- A `@challenge` key is not computed again: its statement is another
+  module's, which the audit does not load.
+- On the paper 132 verdicts, on uktax 73, on examples/semantics 33: 0
+  differ.
+- Tests: `extract/environment/verdicts-agree`, `tampered-sorry`,
+  `tampered-axioms`.
+
+#### Step 8: the kernel, again (2026-12-22)
+
+`Audit.recheck`, behind `imprimatur-export --audit … --recheck` and
+`imprimatur audit --recheck`. Decision 4 as recommended:
+`Lean.Environment.replay`, in process.
+
+- **What is sent.** Every constant the audit's environment took from a
+  compiled module outside the trusted prefixes, over an environment
+  imported afresh that holds only the trusted modules those modules
+  import. One replay of the whole development, not one per module as
+  `leanchecker` does: it needs one import, and none of the toolchain's
+  functions that changed between the supported versions
+  (`importModulesCore`, `finalizeImport`, `readModuleDataParts`).
+- **Wider than the plan's wording.** Not the modules the statements come
+  from alone, but all the development's: a statement's proof may rest on
+  any of them.
+- **What it does not check.** The modules under the trusted prefixes
+  (Lean's, Mathlib's) are taken as given, as the cone takes them. What a
+  notation file declares is elaborated by the audit's own process and is
+  not sent again. Unsafe and partial constants are skipped, as
+  `leanchecker` skips them. And a forged constant the kernel accepts is
+  accepted: the check is of proofs, not of who wrote them.
+- **Measured.** The paper: 15,367 constants of 112 modules, none
+  refused; the audit takes 26.7 s with it, 5.9 s without. uktax: 9,191
+  constants of 58 modules, 9.4 s. examples/semantics: 8,361 of 54, 4.1 s.
+  (Each development imports the extractor's library for its notation
+  commands, and that is replayed with it.)
+- **Compiled under v4.35.0 only.** `Lean.Environment.replay` is a
+  deprecated synonym there (`Compat.kernelReplay` silences the warning);
+  the other supported toolchains were not tried on this machine.
+- **Tests.** `extract/environment/recheck-agrees`; `recheck-forged`, a
+  theorem of `False` proved by `True.intro` among the constants, refused.
+- **Before Lean v4.30 the kernel is not asked** (found by CI, on
+  v4.28.0-rc1). There `Lean.Environment.replay` adds to an elaborator's
+  environment, not the kernel's alone: private names two modules share
+  collide, the auxiliary recursors of a nested inductive are not found
+  again, and an honest development is refused. `--recheck` on such a
+  toolchain sends nothing and reports that as a problem, so the audit
+  fails and does not pass in silence (`Compat.kernelReplayReliable`).
+
+#### Step 9: the paper (2026-12-22)
+
+On a branch of imprimatur-paper, `two-tools`, built in a scratch copy
+against this branch; the paper's pin is not moved.
+
+- **Regenerated.** Theorem 15, Figure 6 (the verifier, without `I`) and
+  Figure 7 (the command: three files read, nothing loaded, not `unsafe`);
+  the definitions under *What the verifier shows*; the index of notation.
+- **A theorem block for step 10**: `run_agrees`, as Theorem 18, after
+  Conjecture 17, whose conclusion (3) it gives. Its binders were renamed
+  for the paper (`H`, `q`, `prog`): the paper's metavariables `E`, `k` and
+  `p` are of other types. `viewOk_agrees_recordOf` is cited by name: its
+  statement needs notation for the verifier's per-view check, which the
+  paper does not show.
+- **By hand.** The trust-gap passage beside Figure 7 is gone; Table 1 has
+  a row for the bundle's environment and none says `I` is loaded;
+  Conjecture 16's conclusion (5) and Conjecture 17's hypotheses have no
+  `I`; the paragraph after them says what `audit` now computes, with this
+  paper's numbers; *What is trusted* names the audit as where Lean enters.
+- **What the paper's own check found.** `readPat`, which `inputsOf` reads
+  rules by, was `partial`: the verifier's cone had an opaque constant in
+  it, and `check` said so (`untrusted`). It is by fuel now.
+- **The attestations.** Twelve `\leancheck` sites (sixteen keys, the
+  splicer's laws and `checkDoc_sound` among them) drifted: `Bundle`
+  gained a field, which is in their cone; their statements are as they
+  were. Each was read again against its prose and accepted by key. After
+  that `check` reports 0 stale, 0 errors, 0 warnings; the replay 133
+  entries, 91 views, 0 differ, 0 missing; the audit with `--recheck`
+  nothing differing and 15,795 constants of 116 modules through the
+  kernel, none refused; and `imprimatur-verify` answers true of the
+  paper, in ten seconds (the paper's sentence now says ten).
+- **The chart.** `analytics/chart.py` lists `Environment.lean` and
+  `Looked.lean` with the extractor's validation. It counts `sorry` after
+  stripping strings and miscounted an interpolated string in
+  `Audit.showVerdict`, which is written without nested quotes now: 39,183
+  lines in 131 files, 0 sorry.
+- **The audit as a figure.** The audit of a bundle that holds its
+  environment is one function, `Audit.auditFile`, which `main` calls and
+  the paper shows as source beside the verifier's command: the bundle
+  read, the development loaded from the settings the bundle holds, and one
+  line per check. With it, such a bundle's settings are used whatever
+  requests are given (the splicer still passes them): before, the modules
+  to import and the settings of the formulas' check were the requests'.
+  `verify_sound` names the document, `doc = docOf cfg files`, as a
+  conclusion of its own, so the theorem has five.
+- **As it was.** Figure 5 (`analytics/verified-diagram.py`) still draws
+  `audit` dashed, outside the theorems, which it remains.

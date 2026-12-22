@@ -45,5 +45,7 @@ import Imprimatur.Requests
 import Imprimatur.Views.Lean
 import Imprimatur.Entry
 import Imprimatur.Export
+import Imprimatur.Looked
+import Imprimatur.Environment
 import Imprimatur.Validate
 import Imprimatur.Quote

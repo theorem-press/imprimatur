@@ -388,9 +388,26 @@ def readRaw {α : Type} (j : RawJudgement) (dec : Scope → Answer → ReplayM �
   | .error msg => fail msg
   | .ok a => withReader Env.withoutRaw (dec {} a)
 
+/-- The record without its encoded judgements: what an answer's decoding
+reads, so that what it answers is, by definition, the same whatever else
+the record holds (docs/verified-extraction.md, phase J). -/
+def Env.withoutJudgements (env : Env) : Env := { env with judgements := {} }
+
+/-- Run the decoding of an answer found on record: with the judgements out
+of reach, and the questions missed left as they were. A decoder reads the
+table of terms and asks nothing, so this changes nothing it computes; it is
+written on the monad's representation, as `isolated` and `framed` are, so
+that two facts hold of every decoder by this definition and need no proof
+of each: a decoding reads no other judgement, and logs no question as
+missed. The model's theorem that a host agreeing with the record prints
+what the replay printed (`Model.run_agrees`) rests on both. -/
+def decoding {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
+  let (r, s') := x env.withoutJudgements s
+  (r, { s' with logs.missing := s.logs.missing })
+
 /-- The answer on record to a question: the raw judgement when the record
 has the question, raw (`readRaw`); else the encoded one, decoded by `dec`
-in the answer's scope; an error when there is none. -/
+in the answer's scope (`decoding`); an error when there is none. -/
 def ask {α : Type} (kind : String) (args : Array Expr) (texts : Array String)
     (dec : Scope → Answer → ReplayM α) : ReplayM α := do
   match (← read).raw.find? (rawKey (← get) kind args texts) with
@@ -398,7 +415,7 @@ def ask {α : Type} (kind : String) (args : Array Expr) (texts : Array String)
   | none =>
   let (key, l) ← question kind args texts
   match (← read).judgements[key]? with
-  | some g => dec (← answerScope g l) (.enc g.answer)
+  | some g => decoding do dec (← answerScope g l) (.enc g.answer)
   | none =>
     modify fun s => { s with logs.missing := appendOnce s.logs.missing #[key] }
     fail s!"no judgement on record for {kind} {texts}"

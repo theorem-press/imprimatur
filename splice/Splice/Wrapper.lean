@@ -56,7 +56,8 @@ def usage : String :=
        imprimatur [--config FILE] check [--timing] [--log] [--no-checker] [--no-install] [check options]
        imprimatur [--config FILE] accept KEY... | --all
        imprimatur [--config FILE] show KEY [--view VIEW]... [--timing] [--log] [--no-checker] [--no-install]
-       imprimatur [--config FILE] audit [--no-install]   (judge again what .imprimatur/bundle.json records)
+       imprimatur [--config FILE] audit [--bundle B.json] [--recheck] [--no-install]
+                                                         (judge again what the bundle records, .imprimatur/bundle.json by default)
        imprimatur [--config FILE] replay [--no-install]  (render again over the judgements recorded, and compare)
        imprimatur toolchain install VERSION   (external mode; build does it when none is cached)
        imprimatur [--config FILE] scan|apply|check|strip|migrate-slots ...  (see imprimatur-splice --help)"
@@ -256,8 +257,11 @@ def externalExtractor (cfg : Config) (leanDir : System.FilePath) (a : Args) :
   return some exe
 
 /-- `imprimatur audit`: run the extractor in audit mode on the last bundle,
-`.imprimatur/bundle.json`, which judges again in the development what the
-bundle records of Lean's verdicts on each formula, and prints what
+`.imprimatur/bundle.json`, or on the one `--bundle` names, which judges again in the development what the
+bundle records of Lean's verdicts on each formula and, when the bundle
+holds its environment, compares that with the Lean, asks the record again
+and computes the verdicts again (phase J); with `--recheck`, the
+development's constants go through Lean's kernel again; and prints what
 disagrees (DESIGN §18.4, docs/verified-extraction.md, phase B). Nothing is
 written but the requests, which carry the settings. The exit code is the
 extractor's: 1 when anything disagrees. -/
@@ -275,16 +279,18 @@ def runAudit (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × 
   let work := root / ".imprimatur"
   IO.FS.createDirAll work
   let workAbs ← IO.FS.realPath work
-  let bundle := workAbs / "bundle.json"
+  let bundle ← match a.bundle with
+    | some f => (IO.FS.realPath (root / f) : IO System.FilePath)
+    | none => pure (workAbs / "bundle.json")
   unless ← bundle.pathExists do
-    throw "no bundle to audit at .imprimatur/bundle.json: run imprimatur build or check first"
+    throw s!"no bundle to audit at {a.bundle.getD ".imprimatur/bundle.json"}: run imprimatur build or check first"
   let reqs := workAbs / "requests.json"
   writeAtomic reqs (requests doc none)
   let leanDir := root / cfg.leanProject
   unless ← leanDir.pathExists do throw s!"lean_project {cfg.leanProject} does not exist"
   let external ← externalExtractor cfg leanDir a
   let args := #["--requests", reqs.toString, "--audit", bundle.toString,
-    "--base", (← IO.FS.realPath root).toString]
+    "--base", (← IO.FS.realPath root).toString] ++ (if a.recheck then #["--recheck"] else #[])
   let lakeArgs := match external with
     | some exe => #["env", exe.toString] ++ args
     | none => #["exe", "imprimatur-export"] ++ args

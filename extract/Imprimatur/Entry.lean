@@ -18,6 +18,7 @@ import Imprimatur.CustomViews
 import Imprimatur.Views.Index
 import Imprimatur.Driven
 import Imprimatur.Views.Display
+import Imprimatur.Looked
 
 /-!
 # Bundle entries
@@ -284,7 +285,12 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let genv ← Render.gatherEnv
   let coeTable := Skeleton.coercionTable env (projectRules env ++ packs)
   let coe := Skeleton.coercions coeTable
-  return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes, env := genv, coe,
+  -- With the record, each name the views look up is noted, for the bundle's
+  -- environment (`Imprimatur.Looked`, docs/verified-extraction.md, phase J).
+  let noting ← Judgements.on
+  let genv := if noting then Looked.env genv else genv
+  let coe := if noting then Looked.coe coe else coe
+  return { rules := Validate.canonSorts (projectRules env ++ packs), checkSignatures, packLinks, variableTypes, env := genv, coe,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used := Render.Cell.ofRef used,
            rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links,
            document := s.document, key, root, imports := s.imports,
@@ -371,6 +377,42 @@ def stageLogger (key : String) : MetaM (String → MetaM Unit) := do
     last.set now
     if trace == some "1" then IO.eprintln s!"imprimatur-export: {key}: {what} ({now})"
 
+/-- A dependency cone as the bundle writes it: its size, the untrusted
+constants in it, and why each is untrusted. -/
+def coneOf (cone : Trust.Cone) : Cone :=
+  let untrusted := cone.issues.map (·.1.toString) |>.foldl (fun a n => if a.contains n then a else a.push n) #[]
+  { size := cone.members.size, untrusted,
+    reasons := untrusted.map fun n => (n, (cone.issues.filter (·.1.toString == n)).map (·.2.name)) }
+
+/-- The verdict on a declaration, of the axioms its proof uses and of its
+cone, where the walk ended; without a cone, an empty one. The export
+writes it, and the audit computes it again (docs/verified-extraction.md,
+phase J, check 4). -/
+def declVerdict (axioms : Array Name) (coneR : Except String Trust.Cone) : Verdict :=
+  let cone : Trust.Cone := match coneR with
+    | .ok k => k
+    | .error _ => { members := #[], issues := #[] }
+  { axioms := axioms.map (·.toString), usesSorry := axioms.contains ``sorryAx, cone := some (coneOf cone) }
+
+/-- The verdict on a group's or a display's members: their cones united,
+and whether any depends on `sorry`; with the cone, and what the walk said
+where it failed. It has no axioms of its own, since its members are
+constructors or definitions, whose axioms are the compiler's and differ
+between toolchains. -/
+def groupVerdict (trusted : Array Name) (cis : Array ConstantInfo) :
+    MetaM (Verdict × Trust.Cone × Option String) := do
+  let mut cone : Trust.Cone := { members := #[], issues := #[] }
+  let mut failed : Option String := none
+  let mut axioms : Array Name := #[]
+  for ci in cis do
+    match ← guarded (Trust.cone trusted ci) with
+    | .ok k => cone := cone.union k
+    | .error msg => if failed.isNone then failed := some msg
+    if let .ok ax ← guarded (axiomsOf ci.name) then
+      axioms := axioms ++ ax.filter (!axioms.contains ·)
+  return ({ axioms := #[], usesSorry := axioms.contains ``sorryAx,
+            cone := if cis.isEmpty then none else some (coneOf cone) }, cone, failed)
+
 /-- The entry for a title: a `latex_group` of rules or a `latex_display`,
 which names several declarations. It states what they state: its hash and
 cone are theirs, united. -/
@@ -435,31 +477,18 @@ def groupEntry (s : Settings) (r : Request) (g : Option RuleGroup) (used : IO.Re
   let env ← getEnv
   let members : Array Name := ((g.map (·.ctors)).getD (disp.getD #[]))
   let cis := members.filterMap env.find?
-  let mut cone : Trust.Cone := { members := #[], issues := #[] }
-  let mut coneOk := true
-  let mut axioms : Array Name := #[]
-  for ci in cis do
-    match ← guarded (Trust.cone s.trustedPrefixes ci) with
-    | .ok k => cone := cone.union k
-    | .error msg =>
-      coneOk := false
-      if errors.all (·.1 != "cone") then errors := errors.push ("cone", msg)
-    if let .ok ax ← guarded (axiomsOf ci.name) then
-      axioms := axioms ++ ax.filter (!axioms.contains ·)
+  let (verdict, cone, failed) ← groupVerdict s.trustedPrefixes cis
+  let coneOk := failed.isNone
+  if let some msg := failed then
+    if errors.all (·.1 != "cone") then errors := errors.push ("cone", msg)
   stage "cone"
-  let untrusted := cone.issues.map (·.1.toString) |>.foldl (fun a n => if a.contains n then a else a.push n) #[]
   return {
     decl := { kind := .group, name := r.key },
     statement := {
       stmtHash := if coneOk && !cis.isEmpty then some (Trust.sha (Trust.groupStmtText cis cone)) else none,
       views, errors, validation := if s.validate then validation else #[], macros := macrosOf allTeX,
       formulas },
-    verdict := {
-      axioms := #[], usesSorry := axioms.contains ``sorryAx,
-      cone := if cis.isEmpty then none else some {
-        size := cone.members.size, untrusted,
-        reasons := untrusted.map fun n =>
-          (n, (cone.issues.filter (·.1.toString == n)).map (·.2.name)) } } }
+    verdict }
 
 /-- The entry for a constant. -/
 def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : ConstantInfo)
@@ -565,7 +594,6 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
     | .ok k => k
     | .error _ => { members := #[], issues := #[] }
   let leanText := ((views.find? (·.1 == "lean")).map (·.2)).getD ""
-  let untrusted := cone.issues.map (·.1.toString) |>.foldl (fun a n => if a.contains n then a else a.push n) #[]
   return {
     decl := { kind := kindOf env c, name := c.name.toString, doc,
               source := src },
@@ -576,11 +604,6 @@ def entryFor (root : System.FilePath) (s : Settings) (r : Request) (c : Constant
       sigHash := some (Trust.sha leanText),
       views, errors, validation := if s.validate then validation else #[], macros := macrosOf allTeX,
       stmt, levels, formulas },
-    verdict := {
-      axioms := axioms.map (·.toString), usesSorry,
-      cone := some {
-        size := cone.members.size, untrusted,
-        reasons := untrusted.map fun n =>
-          (n, (cone.issues.filter (·.1.toString == n)).map (·.2.name)) } } }
+    verdict := declVerdict axioms coneR }
 
 end Imprimatur

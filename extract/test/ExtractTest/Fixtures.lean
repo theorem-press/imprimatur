@@ -744,6 +744,145 @@ unsafe def auditTest : TestM Unit := do
   let rep₀ ← Audit.run env { b with terms := #[] } (rules := rules)
   check "extract/audit/no-terms" (rep₀.problems.size == 1 && (rep₀.problems[0]!.startsWith "the bundle records no terms"))
 
+/-- The bundle's environment (`Imprimatur.Environment`,
+docs/verified-extraction.md, phase J): exported with the record, it
+survives the file round trip and reads back with no Lean at hand, each
+key's declaration among its constants; the audit, which writes it again
+from the development, finds it as written; and a constant given another's
+type, a rule's template changed, and a key said to state another's
+declaration are each reported. The record asked again (`Audit.record`)
+agrees; a judgement's answer changed, a judgement left out and a view's
+text changed are each reported. The verdicts computed again
+(`Audit.verdicts`) agree; a `sorry` denied or claimed, and an axiom added
+to a verdict's list, are each reported. The kernel accepts the
+development's constants again (`Audit.recheck`), and refuses them with a
+forged theorem among them. -/
+unsafe def environmentTest : TestM Unit := do
+  let some f := fixtures.find? (·.dir == "Semantics") | fail "extract/environment" "no Semantics fixture"
+  let dir := fixturesDir / f.dir
+  let env ← fixtureEnv f
+  let settings : Settings := { imports := #[f.module], stripNamespaces := f.strip, document := f.document }
+  let reqs := f.keys.map fun k => { key := k, views := f.views }
+  Record.reset
+  Judgements.set true
+  Looked.reset
+  let (entries, _) ← exportEntries env dir settings reqs
+  let (envJson, ws) ← exportEnvironment env settings (entries.map (·.1))
+  let text ← renderBundle entries none envJson
+  Judgements.set false
+  checkEq "extract/environment/written" ws #[]
+  let b ← match Bundle.parse text with
+    | .ok b => pure b
+    | .error e => fail "extract/environment/parse" e; return
+  checkEq "extract/environment/round-trip" (Bundle.render b) text
+  let some d := b.environment | fail "extract/environment/present" "the bundle holds no environment"
+  match Environment.read b.terms d.json with
+  | .error e => fail "extract/environment/reads" e
+  | .ok r =>
+    -- Every key states something, and a declaration it names is a constant
+    -- the environment holds.
+    check "extract/environment/reads" (b.entries.all fun (k, _) =>
+      match r.stated[k]? with
+      | some (.decl n _) => (r.constants[n]?.bind (·.info)).isSome
+      | some _ => true
+      | none => false) s!"{r.stated.size} statements, {r.constants.size} constants"
+  let problemsOf (j : Json) : IO (Array String) := do
+    return ((← Audit.runEnvironment env { b with environment := some { json := j } }).map (·.problems)).getD
+      #["no environment"]
+  checkEq "extract/environment/audit-agrees" (← problemsOf d.json) #[]
+  -- Tampered: the first two constants with distinct types exchange them.
+  let consts := ((d.json.getObjVal? "constants").toOption.bind (·.getArr?.toOption)).getD #[]
+  let typeOf (c : Json) : Option Json := (c.getObjVal? "type").toOption
+  let some i := consts.findIdx? (typeOf · |>.isSome) | fail "extract/environment/tampered-constant" "no constant"
+  let some k := consts.findIdx? fun c => (typeOf c).isSome && (typeOf c).map (·.compress) != (typeOf consts[i]!).map (·.compress)
+    | fail "extract/environment/tampered-constant" "no second constant"
+  let swapped := (consts.set! i (consts[i]!.setObjVal! "type" ((typeOf consts[k]!).getD .null))).set! k
+    (consts[k]!.setObjVal! "type" ((typeOf consts[i]!).getD .null))
+  let ps ← problemsOf (d.json.setObjVal! "constants" (.arr swapped))
+  check "extract/environment/tampered-constant"
+    (ps.size == 2 && ps.all fun p => p.startsWith "the constant ") (toString ps)
+  -- Tampered: a rule's template.
+  let rules := ((d.json.getObjVal? "rules").toOption.bind (·.getArr?.toOption)).getD #[]
+  let ps ← problemsOf (d.json.setObjVal! "rules" (.arr (rules.set! 0 (rules[0]!.setObjVal! "template" (.str "#a")))))
+  check "extract/environment/tampered-rule"
+    (ps.size == 1 && ps.all fun p => p.startsWith "the notation: the rule ") (toString ps)
+  -- Tampered: a key is said to state what another states.
+  let stated := match (d.json.getObjVal? "statements").toOption.bind (·.getObj?.toOption) with
+    | some kvs => kvs.toArray
+    | none => #[]
+  let decls := stated.filter fun (_, v) => (v.getObjVal? "decl").toOption.isSome
+  match decls[0]?, decls[1]? with
+  | some (k₀, v₀), some (k₁, v₁) =>
+    let ps ← problemsOf (d.json.setObjVal! "statements"
+      (Json.mkObj (stated.toList.map fun (k, v) => if k == k₀ then (k, v₁) else if k == k₁ then (k, v₀) else (k, v))))
+    check "extract/environment/tampered-statement"
+      (ps.size == 2 && ps.all fun p => (p.splitOn "the bundle says it states").length > 1) (toString ps)
+  | _, _ => fail "extract/environment/tampered-statement" "fewer than two keys name declarations"
+  -- The verdicts, computed again (the audit's check 4).
+  let rv ← Audit.verdicts env b d.json
+  check "extract/environment/verdicts-agree" (rv.problems.isEmpty && rv.verdicts == b.entries.size)
+    s!"{rv.verdicts} verdicts, {rv.problems}"
+  -- Tampered: the first entry's verdict says the opposite of `sorry`; and
+  -- an axiom is added to the first that lists any.
+  let flipped := b.entries.modify 0 fun (k, e) => (k, { e with verdict := { e.verdict with usesSorry := !e.verdict.usesSorry } })
+  let rv ← Audit.verdicts env { b with entries := flipped } d.json
+  check "extract/environment/tampered-sorry"
+    (rv.problems.size == 1 && rv.problems.all fun p => (p.splitOn "the bundle's verdict is not the development's").length > 1)
+    (toString rv.problems)
+  let i := (b.entries.findIdx? fun (_, e) => !e.verdict.axioms.isEmpty).getD 0
+  let fewer := b.entries.modify i fun (k, e) => (k, { e with verdict := { e.verdict with axioms := e.verdict.axioms.push "Forged.axiom" } })
+  let rv ← Audit.verdicts env { b with entries := fewer } d.json
+  check "extract/environment/tampered-axioms" (rv.problems.size == 1) (toString rv.problems)
+  -- The kernel, again (the audit's check 5): the development's constants
+  -- pass; with a theorem of `False` proved by `True.intro` among them, the
+  -- kernel refuses.
+  let trusted := ({} : Settings).trustedPrefixes
+  let rk ← Audit.recheck env trusted
+  if Compat.kernelReplayReliable then
+    check "extract/environment/recheck-agrees" (rk.problems.isEmpty && rk.constants > 0)
+      s!"{rk.constants} constants, {rk.problems}"
+    let (consts, base, modules) := Audit.developmentConstants env trusted
+    let forged : ConstantInfo := .thmInfo
+      { name := `Forged.absurd, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro }
+    let rk ← Audit.recheckConstants (consts.insert forged.name forged) base modules
+    check "extract/environment/recheck-forged"
+      (rk.problems.size == 1 && rk.problems.all (·.startsWith "the kernel refuses the development")) (toString rk.problems)
+  else
+    -- Before Lean v4.30 the audit sends nothing and says so, as a problem.
+    check "extract/environment/recheck-agrees"
+      (rk.constants == 0 && rk.problems.size == 1 && rk.problems.all (·.startsWith "the kernel was not asked again"))
+      s!"{rk.constants} constants, {rk.problems}"
+  -- The record, asked again (the audit's check 3): the views the replay
+  -- computes are run with Lean answering, and each answer is the record's.
+  let rr ← Audit.record env b d.json
+  check "extract/environment/record-agrees" (rr.problems.isEmpty && rr.views > 0 && rr.asked > 0)
+    s!"{rr.views} views, {rr.asked} asked, {rr.problems}"
+  -- Tampered: a recorded sort of a type is another.
+  match b.judgements.findIdx? (·.kind == "sortkey") with
+  | none => fail "extract/environment/tampered-judgement" "no sortkey judgement recorded"
+  | some i =>
+    let g := b.judgements[i]!
+    let rr ← Audit.record env { b with judgements := b.judgements.set! i { g with answer := .str "Forged" } } d.json
+    check "extract/environment/tampered-judgement"
+      (rr.problems.size == 1 && rr.problems.all (·.startsWith "Lean answers otherwise than the record: sortkey"))
+      (toString rr.problems)
+  -- Tampered: a recorded judgement is left out, so Lean is asked what the
+  -- record does not hold.
+  let rr ← Audit.record env { b with judgements := b.judgements.filter (·.kind != "sortkey") } d.json
+  check "extract/environment/missing-judgement"
+    (!rr.problems.isEmpty && rr.problems.all (·.startsWith "Lean was asked a question the record does not hold"))
+    (toString (rr.problems.extract 0 2))
+  -- Tampered: the text of a view the replay computes.
+  let isMath (v : String) : Bool := (parseViewSpec v).base == "math"
+  let bump (vt : String × String) : String × String := bif isMath vt.1 then (vt.1, vt.2 ++ "!") else vt
+  let forged := b.entries.map fun (k, e) =>
+    (k, { e with statement := { e.statement with views := e.statement.views.map bump } })
+  let rr ← Audit.record env { b with entries := forged } d.json
+  let maths := (b.entries.flatMap fun (_, e) => e.statement.views.filter (isMath ·.1)).size
+  check "extract/environment/tampered-text"
+    (maths > 0 && rr.problems.size == maths && rr.problems.all fun p => (p.splitOn "the view prints otherwise").length > 1)
+    s!"{maths} math views, {rr.problems.size} problems"
+
 /-- The fixture tests, in parts. Each imports a Lean environment, and
 environments accumulate in a process, so the driver (`ExtractTests.lean`)
 runs each part in a process of its own (`--part NAME`). -/
@@ -751,7 +890,7 @@ unsafe def parts : Array (String × TestM Unit) :=
   #[("drift", driftTest), ("index", indexTest), ("signature", signatureTest),
     ("signature-check", signatureCheckTest),
     ("categories", categoriesTest), ("plain", plainTest),
-    ("challenges", challengeTest), ("audit", auditTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
+    ("challenges", challengeTest), ("audit", auditTest), ("environment", environmentTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
 
 /-- Every fixture test, in this process. -/
 unsafe def tests : TestM Unit := group "fixtures" do
