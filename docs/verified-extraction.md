@@ -1816,16 +1816,16 @@ the bundle, loads the files and compares; `replay` parses a record and
 replays it, of another export; `audit` computes none of them. One
 function gathers them, of the strings a reader holds:
 
-> `verify I c φ s = true` exactly when there are `cfg`, `doc`, `b` with
+> `verify I c φ json = true` exactly when there are `cfg`, `doc`, `b` with
 > (a) `Config.parse c = .ok cfg`;
 > (b) `Doc.load cfg φ = doc`, the main file and its inputs, scanned,
 >     without errors;
-> (c) `Bundle.parse s = .ok b`;
+> (c) `Bundle.parse json = .ok b`;
 > (d) `replayOk I R b = true`, for `R` the record `b` holds, its
 >     judgements over its table of terms (`recordIn`);
 > (e) `checkDoc doc b … = #[]`, warnings included.
 
-Here `c` is `imprimatur.toml`'s text, `φ` the files by path, and `s` the
+Here `c` is `imprimatur.toml`'s text, `φ` the files by path, and `json` the
 bundle's file, exported with its record (decision 1's first option). One
 bundle is the thing a reader holds: its entries are replayed over its own
 record, and checked against. The verifier first took the record's text as
@@ -1841,7 +1841,7 @@ notation's rules and settings, from which each view's context is made
 as the export does. That it is the development the paper cites stays
 trusted, as *What stays trusted afterwards* says of the environment.
 
-> **Theorem (of strings alone).** If `verify I c φ s = true`, then
+> **Theorem (of strings alone).** If `verify I c φ json = true`, then
 > `Claims W doc b opts` for `W` the world the record presents, with its
 > renderings as TeX (`checkDoc_sound`'s conclusion,
 > `splice/SpliceModel/Theorem1.lean`); and for every typeset block of

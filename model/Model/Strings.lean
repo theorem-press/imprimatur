@@ -186,15 +186,15 @@ def Reads (I : Inputs) (doc : Splice.Doc) (b : FileBundle) : Prop :=
 
 /-- **The verifier.** A function of strings, and of what it reads of the
 environment (`I`): the configuration's text `c`, the paper's files by path,
-and the bundle's text `s`, a bundle exported with its record (its table of
+and the bundle's text `json`, a bundle exported with its record (its table of
 terms and Lean's judgements). It answers `true` exactly when the two parse,
 the bundle's entries replay over its own record, and `check` reports
 nothing, warnings included, of the document the files give. `opts` and
 `extra` are `check`'s own: its options, and the macros the paper's packages
 define. -/
 def verify (I : Inputs) (opts : ApplyOpts) (extra : Array String) (c : String)
-    (files : String → Option String) (s : String) : Bool :=
-  match (Config.parse c, Bundle.parse s) with
+    (files : String → Option String) (json : String) : Bool :=
+  match (Config.parse c, Bundle.parse json) with
   | (.ok cfg, .ok b) =>
     replayOk I (docOf cfg files).cfg.allowedAxioms (recordIn I b) b &&
       (checkDoc (docOf cfg files) b opts extra false).isEmpty
@@ -207,8 +207,8 @@ block or inline item that TeX typesets names a statement whose rendering in
 its view reads, in the notation's grammar, only as that statement. Nothing
 is assumed of where the strings came from. -/
 theorem verify_sound (I : Inputs) (opts : ApplyOpts) (extra : Array String) (c : String)
-    (files : String → Option String) (s : String) (h : verify I opts extra c files s = true) :
-    ∃ cfg b, Config.parse c = .ok cfg ∧ Bundle.parse s = .ok b ∧
+    (files : String → Option String) (json : String) (h : verify I opts extra c files json = true) :
+    ∃ cfg b, Config.parse c = .ok cfg ∧ Bundle.parse json = .ok b ∧
       Claims (worldOf I (docOf cfg files) b) (docOf cfg files) b opts ∧
       Reads I (docOf cfg files) b := by
   unfold verify at h
