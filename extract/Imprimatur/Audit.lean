@@ -679,14 +679,22 @@ other checks read. The modules under the trusted prefixes (Lean's and
 Mathlib's, by default) are taken as given, as the cone takes them. What a
 notation file declares is elaborated by the audit itself and is not sent
 again. Unsafe and partial constants are skipped, as `leanchecker` skips
-them. -/
+them.
+
+Before Lean v4.30 nothing is sent and the report says so, as a problem:
+`Compat.kernelReplayReliable`. -/
 def recheck (env : Environment) (trusted : Array Name) : IO RecheckReport := do
+  -- An older Lean's replay refuses honest developments: say so, send nothing.
+  unless Compat.kernelReplayReliable do
+    return { problems := #[s!"the kernel was not asked again: that needs Lean v4.30.0 or later, \
+      and this is Lean {Lean.versionString}"] }
   let (consts, base, modules) := developmentConstants env trusted
   recheckConstants consts base modules
 
 /-- The report of the kernel's re-check. -/
 def RecheckReport.render (r : RecheckReport) : String :=
   String.join (r.problems.toList.map (· ++ "\n")) ++
+  bif r.constants == 0 && !r.problems.isEmpty then "audit: the kernel: nothing checked again\n" else
   s!"audit: the kernel: {r.constants} constants of {r.modules} modules checked again, \
      {if r.problems.isEmpty then "none" else "some"} refused\n"
 

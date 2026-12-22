@@ -49,6 +49,14 @@ toolchain has; from v4.35 it is a deprecated synonym. -/
 def kernelReplay (consts : Std.HashMap Name ConstantInfo) (env : Environment) : IO Unit :=
   discard <| env.replay consts
 
+/-- Whether `kernelReplay` can be relied on. Before Lean v4.30 the replay
+adds each constant to an elaborator's environment and not to the kernel's
+alone: private names that two modules share collide there, and the
+auxiliary recursors of a nested inductive type are not found again, so an
+honest development is refused. -/
+def kernelReplayReliable : Bool :=
+  Lean.version.major > 4 || (Lean.version.major == 4 && Lean.version.minor ≥ 30)
+
 /-- The modules an environment imports, by index. Read from the header's
 array of imports: `EnvironmentHeader.moduleNames` maps over all of them on
 every call, which, once per constant, was a third of a Mathlib export's

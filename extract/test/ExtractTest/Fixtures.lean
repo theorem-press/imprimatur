@@ -838,14 +838,20 @@ unsafe def environmentTest : TestM Unit := do
   -- kernel refuses.
   let trusted := ({} : Settings).trustedPrefixes
   let rk ← Audit.recheck env trusted
-  check "extract/environment/recheck-agrees" (rk.problems.isEmpty && rk.constants > 0)
-    s!"{rk.constants} constants, {rk.problems}"
-  let (consts, base, modules) := Audit.developmentConstants env trusted
-  let forged : ConstantInfo := .thmInfo
-    { name := `Forged.absurd, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro }
-  let rk ← Audit.recheckConstants (consts.insert forged.name forged) base modules
-  check "extract/environment/recheck-forged"
-    (rk.problems.size == 1 && rk.problems.all (·.startsWith "the kernel refuses the development")) (toString rk.problems)
+  if Compat.kernelReplayReliable then
+    check "extract/environment/recheck-agrees" (rk.problems.isEmpty && rk.constants > 0)
+      s!"{rk.constants} constants, {rk.problems}"
+    let (consts, base, modules) := Audit.developmentConstants env trusted
+    let forged : ConstantInfo := .thmInfo
+      { name := `Forged.absurd, levelParams := [], type := mkConst ``False, value := mkConst ``True.intro }
+    let rk ← Audit.recheckConstants (consts.insert forged.name forged) base modules
+    check "extract/environment/recheck-forged"
+      (rk.problems.size == 1 && rk.problems.all (·.startsWith "the kernel refuses the development")) (toString rk.problems)
+  else
+    -- Before Lean v4.30 the audit sends nothing and says so, as a problem.
+    check "extract/environment/recheck-agrees"
+      (rk.constants == 0 && rk.problems.size == 1 && rk.problems.all (·.startsWith "the kernel was not asked again"))
+      s!"{rk.constants} constants, {rk.problems}"
   -- The record, asked again (the audit's check 3): the views the replay
   -- computes are run with Lean answering, and each answer is the record's.
   let rr ← Audit.record env b d.json

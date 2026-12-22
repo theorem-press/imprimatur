@@ -2586,6 +2586,13 @@ too, so the cone is checked with them.
   the other supported toolchains were not tried on this machine.
 - **Tests.** `extract/environment/recheck-agrees`; `recheck-forged`, a
   theorem of `False` proved by `True.intro` among the constants, refused.
+- **Before Lean v4.30 the kernel is not asked** (found by CI, on
+  v4.28.0-rc1). There `Lean.Environment.replay` adds to an elaborator's
+  environment, not the kernel's alone: private names two modules share
+  collide, the auxiliary recursors of a nested inductive are not found
+  again, and an honest development is refused. `--recheck` on such a
+  toolchain sends nothing and reports that as a problem, so the audit
+  fails and does not pass in silence (`Compat.kernelReplayReliable`).
 
 #### Step 9: the paper (2026-12-22)
 
