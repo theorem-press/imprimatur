@@ -558,7 +558,8 @@ def showVerdict (v : Verdict) : String :=
   let cone := match v.cone with
     | some c => s!"a cone of {c.size}, untrusted {c.reasons}"
     | none => "no cone"
-  s!"axioms {v.axioms}, {if v.usesSorry then "uses sorry" else "no sorry"}, {cone}"
+  let hole := bif v.usesSorry then "uses sorry" else "no sorry"
+  s!"axioms {v.axioms}, {hole}, {cone}"
 
 /-- **The verdicts, computed again** (docs/verified-extraction.md, phase J,
 the audit's check 4). For each key, of what the bundle's environment says

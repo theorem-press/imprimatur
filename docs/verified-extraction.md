@@ -2609,13 +2609,19 @@ against this branch; the paper's pin is not moved.
 - **What the paper's own check found.** `readPat`, which `inputsOf` reads
   rules by, was `partial`: the verifier's cone had an opaque constant in
   it, and `check` said so (`untrusted`). It is by fuel now.
-- **Left for the author.** Twelve `\leancheck`s drift (the splicer's laws
-  and `checkDoc_sound` among them): `Bundle` gained a field, which is in
-  their cone; their statements are as they were. They need
-  `imprimatur accept` after a re-reading, and until then `check` reports
-  12 errors and `imprimatur-verify` answers false of the paper for that
-  reason alone (the replay: 133 entries, 91 views, 0 differ, 0 missing;
-  the audit: nothing differs). The sentence "the verifier answers true,
-  in eleven seconds" is as it was and is to be measured again after the
-  accept. Figure 5 (`analytics/verified-diagram.py`) still draws `audit`
-  dashed, outside the theorems, which it remains.
+- **The attestations.** Twelve `\leancheck` sites (sixteen keys, the
+  splicer's laws and `checkDoc_sound` among them) drifted: `Bundle`
+  gained a field, which is in their cone; their statements are as they
+  were. Each was read again against its prose and accepted by key. After
+  that `check` reports 0 stale, 0 errors, 0 warnings; the replay 133
+  entries, 91 views, 0 differ, 0 missing; the audit with `--recheck`
+  nothing differing and 15,795 constants of 116 modules through the
+  kernel, none refused; and `imprimatur-verify` answers true of the
+  paper, in ten seconds (the paper's sentence now says ten).
+- **The chart.** `analytics/chart.py` lists `Environment.lean` and
+  `Looked.lean` with the extractor's validation. It counts `sorry` after
+  stripping strings and miscounted an interpolated string in
+  `Audit.showVerdict`, which is written without nested quotes now: 39,183
+  lines in 131 files, 0 sorry.
+- **As it was.** Figure 5 (`analytics/verified-diagram.py`) still draws
+  `audit` dashed, outside the theorems, which it remains.
