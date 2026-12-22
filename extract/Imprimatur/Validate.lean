@@ -297,4 +297,23 @@ def count (g : Grammar) (ts : Array String) (s : String) : Nat × Bool :=
   let (rs, flags) := readBack g ts s
   (rs.size, flags.any)
 
+/-- The rules, their unnamed type variables named by position. A rule's
+sort and its holes' sorts name a type the pattern leaves open by the
+metavariable Lean made for it (`?_uniq.346`), whose number is a counter of
+the run: a pack's rules, elaborated at each export, would name them
+otherwise each time, and a bundle's environment (`Imprimatur.Environment`)
+would not be the same twice. Here such a variable of rule `i` is `?_r{i}.{k}`,
+its `k`-th: the same in every run, shared among the rule's sorts as before
+and with no other rule. A variable the author named (`?α`) is left. -/
+def canonSorts (rules : Array NotationRule) : Array NotationRule :=
+  rules.mapIdx fun i r =>
+    let vars := (((r.holeSorts.map (·.2)).push r.sort).toList.flatMap fun s => STerm.tyvars (STerm.parse s)).eraseDups.filter
+      (·.startsWith "?_uniq.")
+    if vars.isEmpty then r else
+    let rename (a : String) : String := match vars.idxOf? a with
+      | some k => s!"?_r{i}.{k}"
+      | none => a
+    let f (s : String) : String := ((STerm.parse s).mapVars rename).render
+    { r with sort := f r.sort, holeSorts := r.holeSorts.map fun (n, s) => (n, f s) }
+
 end Imprimatur.Validate

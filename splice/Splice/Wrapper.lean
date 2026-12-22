@@ -256,8 +256,9 @@ def externalExtractor (cfg : Config) (leanDir : System.FilePath) (a : Args) :
   return some exe
 
 /-- `imprimatur audit`: run the extractor in audit mode on the last bundle,
-`.imprimatur/bundle.json`, which judges again in the development what the
-bundle records of Lean's verdicts on each formula, and prints what
+`.imprimatur/bundle.json`, or on the one `--bundle` names, which judges again in the development what the
+bundle records of Lean's verdicts on each formula and, when the bundle
+holds its environment, compares that with the Lean (phase J), and prints what
 disagrees (DESIGN §18.4, docs/verified-extraction.md, phase B). Nothing is
 written but the requests, which carry the settings. The exit code is the
 extractor's: 1 when anything disagrees. -/
@@ -275,9 +276,11 @@ def runAudit (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × 
   let work := root / ".imprimatur"
   IO.FS.createDirAll work
   let workAbs ← IO.FS.realPath work
-  let bundle := workAbs / "bundle.json"
+  let bundle ← match a.bundle with
+    | some f => (IO.FS.realPath (root / f) : IO System.FilePath)
+    | none => pure (workAbs / "bundle.json")
   unless ← bundle.pathExists do
-    throw "no bundle to audit at .imprimatur/bundle.json: run imprimatur build or check first"
+    throw s!"no bundle to audit at {a.bundle.getD ".imprimatur/bundle.json"}: run imprimatur build or check first"
   let reqs := workAbs / "requests.json"
   writeAtomic reqs (requests doc none)
   let leanDir := root / cfg.leanProject

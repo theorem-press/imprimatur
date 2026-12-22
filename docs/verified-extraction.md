@@ -2338,3 +2338,148 @@ step 10. The paper states it as a conjecture beside the audit's
 4. **The kernel's re-check: which tool.** `Lean.Environment.replay` in
    process, or `lake comparator` as a subprocess. Recommended: try the
    first; it needs no challenge files.
+
+### As built
+
+#### Step 1: the measurement (2026-12-22)
+
+*What the views read of a `ConstantInfo`.* Its name, universe parameters,
+type and kind. Of a definition, its value, in three places: the math view
+of a definition, the unfolding of a reducible one (`Typing.whnf`), and the
+names its author gave its binders (`authorNames`, of the definition and
+its matchers). Of an inductive type, its constructors and the number of
+its parameters; of a constructor, its type and that number. No view reads
+a theorem's value.
+
+*More than the plan listed.* The views do not read the keyed constants
+alone. `Render.Ctx.env` is consulted in pure code for every name a view
+meets (`find?`, a structure's fields, whether a constant is reducible),
+and coercions are looked up by name. None of this is a question the record
+holds, so the bundle must hold each constant looked up, and each name
+looked up that names nothing.
+
+*Sizes*, of the bundle exported with `--judgements`:
+
+| | paper | uktax |
+|---|---|---|
+| plain bundle | 1.4 MB | 506,694 B |
+| with the record | 5,267,503 B | 1,348,662 B |
+| with the record and the environment | 5,865,704 B (+11%) | 1,545,880 B (+15%) |
+| entries | 132 | 73 |
+| constants looked up | 773 | 199 |
+| rules | 551 | 200 |
+| nodes added to the table | 7,036 (12,923 → 19,959) | 174 |
+| the export | 11.2 s | 1.7 s |
+
+On the paper the 773 names are 376 definitions (267 written with a value,
+104 reducible), 136 constructors, 87 inductive types, 67 theorems and 107
+names that name nothing. The environment's own JSON is 322 KB, of which
+the rules are 182 KB and the statements 14 KB; the nodes it adds to the
+table are 269 KB (6,006 under types, 5,391 more under values, 5 under
+rules: a rule's patterns are syntax, not terms).
+
+*Decisions.* 1: no proof term is serialised, and none is read; the
+measurement supports the recommendation. A definition's value is written
+only where a view may read it: of a reducible definition, of one a key or
+a display names, and of their matchers. 2: on request, under
+`--judgements`; at +11% and +15% on a bundle the record has already made
+3.7 and 2.7 times the plain one, the environment is no reason to choose
+otherwise, and the record is.
+
+#### Step 10: the oracle abstract (2026-12-22)
+
+`Model/Agree.lean`. A host is the record with another table of answers
+(`hostOf E J`); it agrees with the record when it answers the same every
+question the record answers (`Agrees`). `run_agrees`: if a program's
+replay over a record with no raw judgement ends with no question missed,
+its run over any agreeing host has the same end and the same state.
+`viewOk_agrees` and `viewOk_agrees_recordOf`: a view the verifier accepted
+against the text `t` answers `t` over any such host, from the record's own
+world. No axiom beyond Lean's three.
+
+What differs from the plan:
+
+- `Model.viewReplays_of_export` is not near it. That theorem is of the raw
+  record the export's own drive leaves (monotonicity over more raw
+  answers); this one is of another table of keyed answers. They share a
+  shape only.
+- *A replay that succeeds found every answer it asked for* was not so.
+  The replay logged a missed question and went on with a default, and
+  `viewOk` did not look at the log. It now requires the log empty
+  (`s'.logs.missing.isEmpty`), and `explain` reports a missed question.
+- `ask`, on an answer found, decoded it in the state the question left.
+  It now decodes with the judgements withheld (`Env.withoutJudgements`,
+  `decoding`), so that decoding an answer asks nothing: without this the
+  host's other answers could show through a decode.
+
+#### Steps 2 to 5: the environment, `inputsOf`, the audit's first two checks (2026-12-22)
+
+Done together, in one commit.
+
+- **The bundle** has a third part, `environment`
+  (`ImprimaturBundle.EnvironmentData`, the schema's `environment`): the
+  settings (width, styles, strip list, imports, packs), the notation
+  (rules in the order they are tried, metavariable rules, conventions,
+  categories, rule styles and labels), each constant looked up, and what
+  each key states. Terms are indices into the bundle's table. Written by
+  the export under `--judgements` (`Imprimatur.Environment.encode`,
+  `Export.exportEnvironment`), read by `Environment.read`.
+- **Which constants** is found by logging: under `--judgements` the
+  context's environment and coercion table are wrapped
+  (`Imprimatur.Looked`), and each name looked up is noted. The note is a
+  side effect behind `implemented_by`; the export is the only code that
+  reads it. A name the replay looks up that the bundle lacks is answered
+  as naming nothing, so a list too short fails the replay rather than
+  passing it (tried: one constant dropped, `verify` false).
+- **`inputsOf : FileBundle → Inputs`** (`Model/Inputs.lean`) reads that
+  part. A bundle without an environment, or with one that does not read,
+  gives inputs under which no key states anything, and is refused.
+- **`verify opts extra c files json`** and `verify_sound` are as *The
+  theorem to reach* states them. `recordIn`, `worldOf`, `developmentOf`,
+  `ItemReads` and `Reads` lost `I`. The proof is the old one at
+  `inputsOf b`.
+- **The command.** `Model.Command.readInputs` and `stmtOf` are gone;
+  `verifyFiles` and `imprimatur-verify`'s `main` are not `unsafe`; the
+  executable loses `--lib` and `supportInterpreter`, and runs outside any
+  Lean project (examples/semantics: `verify: true` in 0.2 s from a
+  directory with no `lakefile`).
+- **The audit** (`Audit.environment`, `Audit.runEnvironment`). Checks 1
+  and 2 are one comparison: the audit encodes the environment again from
+  the Lean, for the keys and the names the bundle lists, over the
+  bundle's own table, and compares the two as JSON, part by part. It
+  prints `audit: the environment: N statements, N constants, N rules
+  compared, N differ`, and each difference. `imprimatur-export --audit`
+  needs no `--requests` when the bundle holds an environment (the imports
+  and notation files are read from it); `imprimatur audit` takes
+  `--bundle FILE`, the splicer's existing flag, to audit a bundle other
+  than the last build's, which has no environment.
+
+What differs from the plan, and what is left:
+
+- **Risk 2, decision 3: `verify` stays in the model's package.** It loads
+  no development and needs no interpreter, but the replay computes over
+  `Lean.Expr`, so the executable links Lean's library. It cannot be a
+  subcommand of the splicer's binary without that.
+- **Risk 4 was real, in the rules.** A pack rule's sort is a string in
+  which Lean's made-up universe names appear (`?_uniq.N`), different at
+  each run, so an honest audit differed on 11 rules. The context's rules
+  are now canonical in those names (`Validate.canonSorts`). Terms needed
+  nothing: the table already writes them without such numbers.
+- **The audit checks what the bundle lists.** A constant is compared when
+  it is among the bundle's; that the list is all the views read is the
+  replay's to enforce (above), not the audit's.
+- **Settings are not audited.** The width, strip list, styles and imports
+  are choices of the paper's configuration, not facts of the Lean; the
+  audit takes them from the bundle. The rules, conventions and
+  metavariable rules are compared.
+- **Tried by hand** on examples/semantics, each change made to the
+  bundle's JSON: no environment, `verify` false; two constructors' types
+  swapped, `verify` true and the audit reports 2; a rule's template,
+  `verify` false, audit 1; a style flag, `verify` true, audit 1 (the
+  styles a notation module declares are compared); two statements
+  swapped, `verify` false, audit 2; a reducible flag removed, `verify`
+  true, audit 1; the width, `verify` true, audit 0 (above).
+- **Tests.** `extract/environment/*` (seven: the round trip through
+  `encode` and `read`, and the audit on a faithful and an altered
+  bundle). No test in CI yet runs `imprimatur-verify` on a bundle with an
+  environment end to end.

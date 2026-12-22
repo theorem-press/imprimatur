@@ -401,6 +401,18 @@ structure Checker where
   report : String := ""
   deriving DecidableEq, Repr
 
+/-- What a bundle holds of the development and its notation, for a verifier
+that asks Lean nothing (docs/verified-extraction.md, phase J): the
+settings, the notation's rules, the constants the views read and what each
+key states, as the extractor encodes them (`Imprimatur.Environment`), over
+the bundle's table of terms. The splicer carries it and does not read it. -/
+structure EnvironmentData where
+  /-- the encoding -/
+  json : Lean.Json
+
+instance : Repr EnvironmentData where
+  reprPrec _ _ := "(environment)"
+
 /-- A bundle: an entry for each key a document cites. -/
 structure Bundle (σ π : Type) where
   /-- who made it -/
@@ -414,6 +426,9 @@ structure Bundle (σ π : Type) where
   /-- the judgements Lean answered while the entries were rendered, when
   the export recorded them (`--judgements`), for the replay -/
   judgements : Array Judgement := #[]
+  /-- the development and its notation as the views read them, when the
+  export recorded them (`--judgements`), for the verifier -/
+  environment : Option EnvironmentData := none
   deriving Repr
 
 /-- Whether `tool` accepted the development the bundle is about. -/
@@ -727,7 +742,8 @@ def Bundle.toJson (b : Bundle (Image TeX) Verdict) : Json :=
     opt "checker" (b.checker.map Checker.toJson) ++
     [("entries", Json.mkObj (b.entries.toList.map fun (k, e) => (k, e.toJson)))] ++
     (if b.terms.isEmpty then [] else [("terms", .arr (b.terms.map Node.toJson))]) ++
-    (if b.judgements.isEmpty then [] else [("judgements", .arr (b.judgements.map Judgement.toJson))])
+    (if b.judgements.isEmpty then [] else [("judgements", .arr (b.judgements.map Judgement.toJson))]) ++
+    opt "environment" (b.environment.map (·.json))
 
 /-- JSON as the file holds it: deterministic, and the same on every
 toolchain. -/
@@ -981,6 +997,9 @@ def Bundle.parse (text : String) : Except String (Bundle (Image TeX) Verdict) :=
   let judgements ← (optional j "judgements" fun v => do
     let .ok gs := v.getArr? | throw "judgements must be an array"
     gs.mapIdxM fun i g => Judgement.ofJson s!"judgements[{i}]" g).map (·.getD #[])
-  return { producer, entries := entries.qsort (·.1 < ·.1), checker, terms, judgements }
+  let environment := match j.getObjVal? "environment" with
+    | .ok v => some { json := v }
+    | .error _ => none
+  return { producer, entries := entries.qsort (·.1 < ·.1), checker, terms, judgements, environment }
 
 end Imprimatur

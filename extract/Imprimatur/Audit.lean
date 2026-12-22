@@ -7,6 +7,7 @@ import ImprimaturBundle.Bundle
 import Imprimatur.Record
 import Imprimatur.Skeleton
 import Imprimatur.Entry
+import Imprimatur.Environment
 
 /-!
 # The audit (`imprimatur audit`)
@@ -278,6 +279,117 @@ def run (env : Environment) (b : Bundle (Image TeX) Verdict) (maxHeartbeats : Na
     | .ok (f, _) => r := f r
     | .error ex => r := { r with entries := r.entries + 1, problems := r.problems.push s!"{key}: {ex}" }
   return r
+
+/-- What the audit of a bundle's environment found: what differs, and a
+line of counts. -/
+structure EnvironmentReport where
+  /-- What the development has otherwise than the bundle says. -/
+  problems : Array String := #[]
+  /-- Constants compared. -/
+  constants : Nat := 0
+  /-- Statements compared. -/
+  statements : Nat := 0
+  /-- Notation rules compared. -/
+  rules : Nat := 0
+
+/-- A JSON value as text, to compare: an object's fields in the order of
+their names. -/
+def canon (j : Json) : String := j.compress
+
+/-- **The bundle's environment against the development's**
+(docs/verified-extraction.md, phase J, the audit's checks 1 and 2). The
+environment is written again from the development the audit runs in
+(`Environment.encNotation`, `Environment.encDevelopment`), over the
+bundle's own table of terms, for the keys and the names the bundle lists,
+and compared with what the bundle holds, part by part:
+
+1. each key states what the bundle says it states; each constant the
+   bundle lists has the kind, universe parameters and type it gives (a
+   term is the same when it is interned at the same index of the table), a
+   definition the value, an inductive type the constructors; a name the
+   bundle lists as naming nothing names nothing; and a structure's fields,
+   reducibility and a coercion's shape are as listed;
+2. the notation's rules, metavariable names, categories, conventions and
+   styles are those of the notation modules' environment extensions, with
+   the packs the bundle names.
+
+The width, the namespaces left out of names and the two switches that are
+the export's (`packLinks`, which the document's blocks decide, and
+`checkSignatures`) are the paper's and the run's, not the development's:
+they are taken from the bundle and not compared. -/
+def environment (b : Bundle (Image TeX) Verdict) (j : Json) : MetaM EnvironmentReport := do
+  let env ← getEnv
+  let s ← match Environment.readSettings j with
+    | .ok s => pure s
+    | .error e => return { problems := #[s!"the bundle's environment does not read: {e}"] }
+  -- The bundle's table: a term of the development is the bundle's when it
+  -- is interned where the bundle has it.
+  Record.tableRef.set (Replay.worldOf b.terms).table
+  let size := b.terms.size
+  let mut problems : Array String := #[]
+  let get (o : Json) (k : String) : Json := (o.getObjVal? k).toOption.getD .null
+  -- 2. The notation.
+  let ctx ← renderCtx s none (← IO.mkRef #[])
+  let flagOf (k : String) (d : Bool) : Bool := ((get (get j "styles") k).getBool?).toOption.getD d
+  let ctx := { ctx with packLinks := flagOf "packLinks" ctx.packLinks,
+                        checkSignatures := flagOf "checkSignatures" ctx.checkSignatures }
+  let again := Json.mkObj (← Environment.encNotation ctx s.width)
+  let rulesB := ((get j "rules").getArr?).toOption.getD #[]
+  let rulesL := ((get again "rules").getArr?).toOption.getD #[]
+  if rulesB.size != rulesL.size then
+    problems := problems.push s!"the notation: the bundle has {rulesB.size} rules, the development {rulesL.size}"
+  else
+    for (rb, rl) in rulesB.zip rulesL do
+      if canon rb != canon rl then
+        problems := problems.push s!"the notation: the rule {canon (get rl "origin")} is, in the bundle, {canon rb}; \
+          in the development, {canon rl}"
+  for k in ["styles", "metavars", "categories", "categoryArgs", "conventions", "rulesStyles", "ruleLabels"] do
+    if canon (get j k) != canon (get again k) then
+      problems := problems.push s!"the notation: {k} in the bundle, {canon (get j k)}, \
+        are not the development's, {canon (get again k)}"
+  -- 1. The statements and the constants.
+  let statedB := match (get j "statements").getObj? with
+    | .ok kvs => kvs.toArray
+    | .error _ => #[]
+  let constsB := ((get j "constants").getArr?).toOption.getD #[]
+  let nameOf (c : Json) : Name := nameOfString (((get c "name").getStr?).toOption.getD "")
+  let genv ← Render.gatherEnv
+  let coe := Skeleton.coercions (Skeleton.coercionTable env ctx.rules)
+  let dev := Json.mkObj (← Environment.encDevelopment env genv coe (statedB.map (·.1)) (constsB.map nameOf))
+  for (k, st) in statedB do
+    let st' := get (get dev "statements") k
+    if canon st != canon st' then
+      problems := problems.push s!"{k}: the bundle says it states {canon st}; in the development it states {canon st'}"
+  for (cb, cl) in constsB.zip (((get dev "constants").getArr?).toOption.getD #[]) do
+    if canon cb != canon cl then
+      -- A term the bundle's table does not hold is interned after it.
+      let fresh (k : String) : Bool := match (get cl k).getNat? with
+        | .ok i => i ≥ size
+        | .error _ => false
+      let what := if fresh "type" then "its type is not the term the bundle gives"
+        else if fresh "value" then "its value is not the term the bundle gives"
+        else s!"the bundle has {canon cb}; the development, {canon cl}"
+      problems := problems.push s!"the constant {nameOf cb}: {what}"
+  for (key, e) in b.entries do
+    if e.decl.kind != .challenge && !statedB.any (·.1 == key) then
+      problems := problems.push s!"{key}: the bundle's environment says nothing of what it states"
+  return { problems, constants := constsB.size, statements := statedB.size, rules := rulesB.size }
+
+/-- The audit of a bundle's environment, run in `env`; nothing for a bundle
+that holds none. -/
+def runEnvironment (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option EnvironmentReport) := do
+  let some d := b.environment | return none
+  let act : CoreM EnvironmentReport := (environment b d.json).run' {} {}
+  match ← (act.toIO { fileName := "<imprimatur-audit>", fileMap := default } { env }).toBaseIO with
+  | .ok (r, _) => return some r
+  | .error ex => return some { problems := #[s!"the bundle's environment could not be compared: {ex}"] }
+
+/-- The report of the environment's audit: each problem, then one line of
+counts. -/
+def EnvironmentReport.render (r : EnvironmentReport) : String :=
+  String.join (r.problems.toList.map (· ++ "\n")) ++
+  s!"audit: the environment: {r.statements} statements, {r.constants} constants, {r.rules} rules compared, \
+     {r.problems.size} differ\n"
 
 /-- The notation rules in scope for an audit: the project's, and the packs
 named, as the export has them. -/

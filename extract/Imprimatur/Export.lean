@@ -3,6 +3,7 @@ Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Imprimatur.Entry
+import Imprimatur.Environment
 import Imprimatur.Version
 
 /-!
@@ -113,17 +114,34 @@ def exportEntries (env : Environment) (root : System.FilePath) (s : Settings)
 
 /-- The text of a bundle: the file is the JSON of the type (`Imprimatur.Bundle`),
 with the table of terms recorded for the audit (`Imprimatur.Record`). -/
-def renderBundle (entries : Array (String × Entry (Image TeX) Verdict)) (project? : Option String) :
-    IO String := do
+def renderBundle (entries : Array (String × Entry (Image TeX) Verdict)) (project? : Option String)
+    (environment : Option Json := none) : IO String := do
   return Bundle.render {
     producer := producer project?, entries := entries.qsort (·.1 < ·.1), terms := ← Record.table,
-    judgements := ← Judgements.take }
+    judgements := ← Judgements.take, environment := environment.map fun json => { json } }
+
+/-- The bundle's environment (`Imprimatur.Environment`), for the entries
+rendered from `env`: written with the record, when the export records
+Lean's judgements. An environment that cannot be written (a rule's literal
+that is no closed term, say) is left out, with a warning: a verifier then
+refuses the bundle. -/
+def exportEnvironment (env : Environment) (s : Settings) (keys : Array String) :
+    IO (Option Json × Array String) := do
+  unless ← Judgements.on do return (none, #[])
+  let coreCtx : Core.Context := { fileName := "<imprimatur>", fileMap := default }
+  let act : CoreM Json := do
+    for ns in s.openScoped do activateScoped ns
+    (Environment.encode s keys).run' {} {}
+  match ← (act.toIO coreCtx { env }).toBaseIO with
+  | .ok (j, _) => return (some j, #[])
+  | .error e => return (none, #[s!"the bundle's environment could not be written: {e}"])
 
 /-- Render every requested entry from `env`, except `@challenge` keys. -/
 def exportBundle (env : Environment) (root : System.FilePath) (s : Settings)
     (reqs : Array Request) (project? : Option String := none) : IO ExportResult := do
   let (entries, warnings) ← exportEntries env root s (reqs.filter (!·.key.endsWith challengeSuffix))
-  return { bundle := ← renderBundle entries project?, entries := entries.size, warnings }
+  let (environment, ws) ← exportEnvironment env s (entries.map (·.1))
+  return { bundle := ← renderBundle entries project? environment, entries := entries.size, warnings := warnings ++ ws }
 
 /-- Render the `@challenge` keys: each challenge module is imported on its
 own, because it declares the same names as the solution (DESIGN §10.5). -/

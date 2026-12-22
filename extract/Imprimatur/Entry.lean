@@ -18,6 +18,7 @@ import Imprimatur.CustomViews
 import Imprimatur.Views.Index
 import Imprimatur.Driven
 import Imprimatur.Views.Display
+import Imprimatur.Looked
 
 /-!
 # Bundle entries
@@ -284,7 +285,12 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let genv ← Render.gatherEnv
   let coeTable := Skeleton.coercionTable env (projectRules env ++ packs)
   let coe := Skeleton.coercions coeTable
-  return { rules := projectRules env ++ packs, checkSignatures, packLinks, variableTypes, env := genv, coe,
+  -- With the record, each name the views look up is noted, for the bundle's
+  -- environment (`Imprimatur.Looked`, docs/verified-extraction.md, phase J).
+  let noting ← Judgements.on
+  let genv := if noting then Looked.env genv else genv
+  let coe := if noting then Looked.coe coe else coe
+  return { rules := Validate.canonSorts (projectRules env ++ packs), checkSignatures, packLinks, variableTypes, env := genv, coe,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used := Render.Cell.ofRef used,
            rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links,
            document := s.document, key, root, imports := s.imports,

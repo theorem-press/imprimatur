@@ -28,7 +28,7 @@ open Imprimatur
 /-- The usage message. -/
 def usage : String :=
   "usage: imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME] [--verbose] [--judgements]\n\
-   \x20      imprimatur-export --requests requests.json --audit bundle.json [--base DIR]\n\
+   \x20      imprimatur-export [--requests requests.json] --audit bundle.json [--base DIR]\n\
    \x20      imprimatur-export --requests requests.json --replay bundle.json [--base DIR]\n\
    \x20      imprimatur-export --requests requests.json --drive bundle.json [--base DIR]\n\
    \x20      imprimatur-export --version"
@@ -52,15 +52,34 @@ unsafe def main (args : List String) : IO UInt32 := do
   let audit := flag args "--audit"
   let replay := flag args "--replay"
   let driveB := flag args "--drive"
-  let (some reqPath, some outPath) := (flag args "--requests",
-      (((flag args "--out").orElse fun _ => audit).orElse fun _ => replay).orElse fun _ => driveB)
+  let some outPath := (((flag args "--out").orElse fun _ => audit).orElse fun _ => replay).orElse fun _ => driveB
     | IO.eprintln usage; return 2
-  let text ← match ← (IO.FS.readFile reqPath).toBaseIO with
-    | .ok t => pure t
-    | .error e => IO.eprintln s!"imprimatur-export: cannot read {reqPath}: {e}"; return (2 : UInt32)
-  let (settings, reqs) ← match parseRequests text with
-    | .ok r => pure r
-    | .error e => IO.eprintln s!"imprimatur-export: {reqPath}: {e}"; return (2 : UInt32)
+  let (settings, reqs) ← match flag args "--requests", audit with
+    | some reqPath, _ =>
+      let text ← match ← (IO.FS.readFile reqPath).toBaseIO with
+        | .ok t => pure t
+        | .error e => IO.eprintln s!"imprimatur-export: cannot read {reqPath}: {e}"; return (2 : UInt32)
+      match parseRequests text with
+      | .ok r => pure r
+      | .error e => IO.eprintln s!"imprimatur-export: {reqPath}: {e}"; return (2 : UInt32)
+    | none, some bundlePath =>
+      -- The audit of a bundle that holds its environment needs no requests:
+      -- the modules to import and the settings are the bundle's
+      -- (docs/verified-extraction.md, phase J).
+      let text ← match ← (IO.FS.readFile bundlePath).toBaseIO with
+        | .ok t => pure t
+        | .error e => IO.eprintln s!"imprimatur-export: cannot read {bundlePath}: {e}"; return (2 : UInt32)
+      match Bundle.parse text with
+      | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
+      | .ok b =>
+        match b.environment.map fun d => Environment.readSettings d.json with
+        | some (.ok s) => pure (s, #[])
+        | some (.error e) => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
+        | none =>
+          IO.eprintln s!"imprimatur-export: {bundlePath} holds no environment (export it with --judgements), \
+            so the audit needs --requests"
+          return (2 : UInt32)
+    | none, none => IO.eprintln usage; return 2
   if settings.imports.isEmpty && settings.notationFiles.isEmpty then
     IO.eprintln "imprimatur-export: no modules to import; set imports in imprimatur.toml"
     return 2
@@ -76,6 +95,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   -- `--judgements`: record every judgement Lean answers while rendering, in
   -- the bundle, for the replay (`Imprimatur.Judgements`).
   Judgements.set (args.contains "--judgements")
+  Looked.reset
   let tStart ← IO.monoMsNow
   -- The host's search path (from `lake env`), then this program's own library,
   -- which a notation module may import (external mode, DESIGN §6.3 A). The
@@ -165,16 +185,24 @@ unsafe def main (args : List String) : IO UInt32 := do
       | .error e => IO.eprintln s!"imprimatur-export: {bundlePath}: {e}"; return (2 : UInt32)
     let rules ← Audit.rulesFor env settings.notationPacks
     let r ← Audit.run env b settings.maxHeartbeats rules settings
+    -- The bundle's environment, when it holds one, against this one.
+    let re ← Audit.runEnvironment env b
+    if let some re := re then IO.print re.render
     IO.print r.render
-    return if r.problems.isEmpty then 0 else 1
-  let (entries, warnings) ← match ← load.toBaseIO with
+    return if r.problems.isEmpty && (re.map (·.problems.isEmpty)).getD true then 0 else 1
+  let (entries, warnings, environment) ← match ← load.toBaseIO with
     | .ok env =>
       Timing.event "load" ((← IO.monoMsNow) - tLoad)
         [("what", Lean.toJson (if settings.notationFiles.isEmpty then "import" else "notation"))]
       let tEntries ← IO.monoMsNow
-      let r ← exportEntries env root settings main (args.contains "--verbose")
+      let (es, ws) ← exportEntries env root settings main (args.contains "--verbose")
       Timing.event "entries" ((← IO.monoMsNow) - tEntries) [("count", Lean.toJson main.size)]
-      pure r
+      -- With the record, what the views read of the development, for a
+      -- verifier that loads none (`Imprimatur.Environment`).
+      let tEnv ← IO.monoMsNow
+      let (environment, ews) ← exportEnvironment env settings (es.map (·.1))
+      if environment.isSome then Timing.event "environment" ((← IO.monoMsNow) - tEnv)
+      pure (es, ws ++ ews, environment)
     | .error e =>
       IO.eprintln s!"imprimatur-export: cannot import {settings.imports}: {e}\n\
         (is the Lean project built? run `lake build` in it)"
@@ -187,7 +215,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   let all := entries ++ chEntries
   let tWrite ← IO.monoMsNow
   let tmp := outPath ++ ".imprimatur-tmp"
-  IO.FS.writeFile tmp (← renderBundle all (flag args "--project"))
+  IO.FS.writeFile tmp (← renderBundle all (flag args "--project") environment)
   IO.FS.rename tmp outPath
   Timing.event "write" ((← IO.monoMsNow) - tWrite) [("entries", Lean.toJson all.size)]
   Timing.event "extractor" ((← IO.monoMsNow) - tStart)

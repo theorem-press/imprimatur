@@ -744,6 +744,75 @@ unsafe def auditTest : TestM Unit := do
   let rep₀ ← Audit.run env { b with terms := #[] } (rules := rules)
   check "extract/audit/no-terms" (rep₀.problems.size == 1 && (rep₀.problems[0]!.startsWith "the bundle records no terms"))
 
+/-- The bundle's environment (`Imprimatur.Environment`,
+docs/verified-extraction.md, phase J): exported with the record, it
+survives the file round trip and reads back with no Lean at hand, each
+key's declaration among its constants; the audit, which writes it again
+from the development, finds it as written; and a constant given another's
+type, a rule's template changed, and a key said to state another's
+declaration are each reported. -/
+unsafe def environmentTest : TestM Unit := do
+  let some f := fixtures.find? (·.dir == "Semantics") | fail "extract/environment" "no Semantics fixture"
+  let dir := fixturesDir / f.dir
+  let env ← fixtureEnv f
+  let settings : Settings := { imports := #[f.module], stripNamespaces := f.strip, document := f.document }
+  let reqs := f.keys.map fun k => { key := k, views := f.views }
+  Record.reset
+  Judgements.set true
+  Looked.reset
+  let (entries, _) ← exportEntries env dir settings reqs
+  let (envJson, ws) ← exportEnvironment env settings (entries.map (·.1))
+  let text ← renderBundle entries none envJson
+  Judgements.set false
+  checkEq "extract/environment/written" ws #[]
+  let b ← match Bundle.parse text with
+    | .ok b => pure b
+    | .error e => fail "extract/environment/parse" e; return
+  checkEq "extract/environment/round-trip" (Bundle.render b) text
+  let some d := b.environment | fail "extract/environment/present" "the bundle holds no environment"
+  match Environment.read b.terms d.json with
+  | .error e => fail "extract/environment/reads" e
+  | .ok r =>
+    -- Every key states something, and a declaration it names is a constant
+    -- the environment holds.
+    check "extract/environment/reads" (b.entries.all fun (k, _) =>
+      match r.stated[k]? with
+      | some (.decl n _) => (r.constants[n]?.bind (·.info)).isSome
+      | some _ => true
+      | none => false) s!"{r.stated.size} statements, {r.constants.size} constants"
+  let problemsOf (j : Json) : IO (Array String) := do
+    return ((← Audit.runEnvironment env { b with environment := some { json := j } }).map (·.problems)).getD
+      #["no environment"]
+  checkEq "extract/environment/audit-agrees" (← problemsOf d.json) #[]
+  -- Tampered: the first two constants with distinct types exchange them.
+  let consts := ((d.json.getObjVal? "constants").toOption.bind (·.getArr?.toOption)).getD #[]
+  let typeOf (c : Json) : Option Json := (c.getObjVal? "type").toOption
+  let some i := consts.findIdx? (typeOf · |>.isSome) | fail "extract/environment/tampered-constant" "no constant"
+  let some k := consts.findIdx? fun c => (typeOf c).isSome && (typeOf c).map (·.compress) != (typeOf consts[i]!).map (·.compress)
+    | fail "extract/environment/tampered-constant" "no second constant"
+  let swapped := (consts.set! i (consts[i]!.setObjVal! "type" ((typeOf consts[k]!).getD .null))).set! k
+    (consts[k]!.setObjVal! "type" ((typeOf consts[i]!).getD .null))
+  let ps ← problemsOf (d.json.setObjVal! "constants" (.arr swapped))
+  check "extract/environment/tampered-constant"
+    (ps.size == 2 && ps.all fun p => p.startsWith "the constant ") (toString ps)
+  -- Tampered: a rule's template.
+  let rules := ((d.json.getObjVal? "rules").toOption.bind (·.getArr?.toOption)).getD #[]
+  let ps ← problemsOf (d.json.setObjVal! "rules" (.arr (rules.set! 0 (rules[0]!.setObjVal! "template" (.str "#a")))))
+  check "extract/environment/tampered-rule"
+    (ps.size == 1 && ps.all fun p => p.startsWith "the notation: the rule ") (toString ps)
+  -- Tampered: a key is said to state what another states.
+  let stated := match (d.json.getObjVal? "statements").toOption.bind (·.getObj?.toOption) with
+    | some kvs => kvs.toArray
+    | none => #[]
+  let decls := stated.filter fun (_, v) => (v.getObjVal? "decl").toOption.isSome
+  match decls[0]?, decls[1]? with
+  | some (k₀, v₀), some (k₁, v₁) =>
+    let ps ← problemsOf (d.json.setObjVal! "statements"
+      (Json.mkObj (stated.toList.map fun (k, v) => if k == k₀ then (k, v₁) else if k == k₁ then (k, v₀) else (k, v))))
+    check "extract/environment/tampered-statement"
+      (ps.size == 2 && ps.all fun p => (p.splitOn "the bundle says it states").length > 1) (toString ps)
+  | _, _ => fail "extract/environment/tampered-statement" "fewer than two keys name declarations"
+
 /-- The fixture tests, in parts. Each imports a Lean environment, and
 environments accumulate in a process, so the driver (`ExtractTests.lean`)
 runs each part in a process of its own (`--part NAME`). -/
@@ -751,7 +820,7 @@ unsafe def parts : Array (String × TestM Unit) :=
   #[("drift", driftTest), ("index", indexTest), ("signature", signatureTest),
     ("signature-check", signatureCheckTest),
     ("categories", categoriesTest), ("plain", plainTest),
-    ("challenges", challengeTest), ("audit", auditTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
+    ("challenges", challengeTest), ("audit", auditTest), ("environment", environmentTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
 
 /-- Every fixture test, in this process. -/
 unsafe def tests : TestM Unit := group "fixtures" do
