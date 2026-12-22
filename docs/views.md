@@ -18,6 +18,7 @@ monospace font. Each token is wrapped in a semantic macro:
 | `\LeanConst` | a name that resolves to a constant | plain |
 | `\LeanBound` | a bound variable or universe parameter | slanted |
 | `\LeanNumber`, `\LeanString` | literals | plain |
+| `\LeanComment` | a line comment of the source, without its dashes (`lean\|source` only) | italic, after `--` |
 
 The whole view is wrapped in `\LeanCode{…}`:
 

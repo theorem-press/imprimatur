@@ -414,7 +414,7 @@ resulting `Syntax`, to avoid exposing instance arguments
   byte-identical from v4.28 to v4.35.
   With the option `source` (`lean|source`), the view is instead the
   declaration as its file has it, body and all, without its documentation
-  comment: the extractor reads the file by the range Lean recorded for the
+  comment and with its line comments, each a `\LeanComment`: the extractor reads the file by the range Lean recorded for the
   declaration, and classifies the tokens the same way, with the
   declaration's own namespaces open too.
 - **`meta`.** The extractor writes `\leanmetasource{}` for the source

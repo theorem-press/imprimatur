@@ -42,7 +42,7 @@ def stdMacros : Array String := #[
   "LARGE", "LT", "LTcapwidth", "LTchunksize", "LTleft", "LTpost", "LTpre", "LTright", "LaTeX",
   "LaTeXe", "LabTirName", "Lambda", "Large", "LastDeclaredEncoding", "LeanAlternative",
   "LeanBound", "LeanBreak", "LeanCategory", "LeanClause", "LeanCode", "LeanCodeFont",
-  "LeanCodeInline", "LeanCodeSpecials", "LeanConst", "LeanEntry", "LeanField", "LeanHyp",
+  "LeanCodeInline", "LeanCodeSpecials", "LeanComment", "LeanConst", "LeanEntry", "LeanField", "LeanHyp",
   "LeanIndent", "LeanIndexRow", "LeanKeyword", "LeanMath", "LeanMathCode", "LeanMathConst",
   "LeanMeta", "LeanNewline", "LeanNumber", "LeanProduction", "LeanProse", "LeanRef",
   "LeanRuleType", "LeanSorryFree", "LeanSort", "LeanSourceLine", "LeanSourceMark",

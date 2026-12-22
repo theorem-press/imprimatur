@@ -175,12 +175,30 @@ def renderIdent (ctx : LeanCtx) (s : String) (afterDot : Bool := false) : String
       else TeX.escape s
     | _ => TeX.escape s
 
+/-- A line of source, cut at its line comment: the code before `--`, and
+the comment's text after it, if the line has one. A `--` inside a string
+literal is not a comment's: it has an odd number of quotes before it. -/
+def splitComment (line : String) : String × Option String :=
+  let rec go (pre : List String) : List String → String × Option String
+    | [] => ("--".intercalate pre.reverse, none)
+    | piece :: rest =>
+      let code := "--".intercalate (piece :: pre).reverse
+      if rest.isEmpty then (code, none)
+      else if (code.toList.filter (· == '"')).length % 2 == 0 then
+        (code, some ("--".intercalate rest).trimAscii.toString)
+      else go (piece :: pre) rest
+  go [] (line.splitOn "--")
+
 /-- Render printed Lean as TeX. `declName` is the text the printer used for
-the declaration's own name, which is replaced by `displayName`. -/
-def renderLines (ctx : LeanCtx) (text declName displayName : String) : String := Id.run do
+the declaration's own name, which is replaced by `displayName`. With
+`comments`, the text is source: a line comment is kept, as a
+`\LeanComment`, and is not read as code. -/
+def renderLines (ctx : LeanCtx) (text declName displayName : String) (comments : Bool := false) :
+    String := Id.run do
   let mut lines : Array String := #[]
   let mut first := true
   for line in text.splitOn "\n" do
+    let (line, comment) := if comments then splitComment line else (line, none)
     let toks := tokenize line
     let mut out := ""
     let mut leading := true
@@ -201,6 +219,7 @@ def renderLines (ctx : LeanCtx) (text declName displayName : String) : String :=
       | .sym s => out := out ++ TeX.escape s
       leading := leading && (match t with | .space _ => true | _ => false)
       afterDot := (match t with | .sym "." => true | _ => false)
+    if let some text := comment then out := out ++ s!"\\LeanComment\{{TeX.escape text}}"
     lines := lines.push out
   return "\\LeanCode{%\n" ++ "\\LeanNewline\n".intercalate lines.toList ++ "}"
 
@@ -273,7 +292,7 @@ def sliceSource (src : String) (line col endLine endCol : Nat) : String :=
 
 /-- The `lean|source` view of a constant: its declaration as its file has
 it, body and all, without its documentation comment, each token wrapped as
-in the `lean` view. The text is the author's, read from the source file by
+in the `lean` view and each line comment kept, as a `\LeanComment`. The text is the author's, read from the source file by
 the range Lean recorded when the module was compiled, so the file must be
 the one that was compiled. `root` is the Lean project's directory. -/
 def leanSourceView (c : ConstantInfo) (strip : Array Name) (root : System.FilePath) : MetaM String := do
@@ -318,6 +337,6 @@ def leanSourceView (c : ConstantInfo) (strip : Array Name) (root : System.FilePa
     | some ci => acc ++ ci.type.getUsedConstants
     | none => acc
   let ctx : LeanCtx := { env, openDecls, bound, used }
-  return renderLines ctx text "" ""
+  return renderLines ctx text "" "" (comments := true)
 
 end Imprimatur.Views
