@@ -339,22 +339,28 @@ def opt {α : Type} (j : Json) (k : String) (f : Json → Except String α) : Ex
 def optD {α : Type} (j : Json) (k : String) (f : Json → Except String α) (d : α) : Except String α :=
   (·.getD d) <$> opt j k f
 
-/-- A pattern, read. -/
-partial def readPat (t : Terms) (w : String) (j : Json) : Except String Pat := do
-  if j == .str "_" then return .wild
-  if let some n := field? j "var" then return .var (← name w n)
-  if let some h := field? j "app" then
-    return .app (← name w h) (← (← arr w (← field w j "args")).mapM (readPat t w))
-  if let some i := field? j "lit" then return .lit (← t.term w (← nat w i))
-  if let some p := field? j "constrained" then
-    return .constrained (← readPat t w p) (← (← arr w (← field w j "at")).mapM (pair w (nat w) (readPat t w)))
-  if let some x := field? j "lam" then return .lam (← name w x) (← readPat t w (← field w j "body"))
-  if let some x := field? j "pi" then
-    return .pi (← name w x) (← readPat t w (← field w j "dom")) (← readPat t w (← field w j "body"))
-  if let some a := field? j "arrow" then
-    let (d, c) ← pair w (readPat t w) (readPat t w) a
-    return .arrow d c
-  throw s!"{w}: not a pattern"
+/-- A pattern, read. By fuel, as the readings of terms are, so that the
+verifier, which reads the notation's rules by it, is made of total
+functions only; a pattern is never as deep as the fuel. -/
+def readPat (t : Terms) (w : String) (j : Json) (fuel : Nat := Gather.maxFuel) : Except String Pat :=
+  match fuel with
+  | 0 => throw s!"{w}: a pattern too deep to read"
+  | fuel + 1 => do
+    let sub (j : Json) : Except String Pat := readPat t w j fuel
+    if j == .str "_" then return .wild
+    if let some n := field? j "var" then return .var (← name w n)
+    if let some h := field? j "app" then
+      return .app (← name w h) (← (← arr w (← field w j "args")).mapM sub)
+    if let some i := field? j "lit" then return .lit (← t.term w (← nat w i))
+    if let some p := field? j "constrained" then
+      return .constrained (← sub p) (← (← arr w (← field w j "at")).mapM (pair w (nat w) sub))
+    if let some x := field? j "lam" then return .lam (← name w x) (← sub (← field w j "body"))
+    if let some x := field? j "pi" then
+      return .pi (← name w x) (← sub (← field w j "dom")) (← sub (← field w j "body"))
+    if let some a := field? j "arrow" then
+      let (d, c) ← pair w sub sub a
+      return .arrow d c
+    throw s!"{w}: not a pattern"
 
 /-- A notation rule, read. -/
 def readRule (t : Terms) (w : String) (j : Json) : Except String NotationRule := do

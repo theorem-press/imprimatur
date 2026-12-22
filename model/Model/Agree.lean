@@ -509,16 +509,18 @@ theorem same_run (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E J) {α : Ty
 end
 
 /-- **A host that agrees with the record prints what the replay printed.**
-Let `E` be a record with no raw judgement, as a bundle's is, and `J` a
-table of answers that agrees with it. If a program's replay over `E` from
+Let `H` be a record with no raw judgement, as a bundle's is, and `J` a
+table of answers that agrees with it. If a program's replay over `H` from
 a state ends with no question missed, its run over the host from that
 state has the same end and the same state: the same questions asked, the
-same answers found, the same things logged. -/
-theorem run_agrees {E : Env} {J : Std.HashMap String Judgement} (hraw : ∀ k, E.raw.find? k = none)
-    (hJ : Agrees E J) {α : Type} (p : Prog α) {s s' : State} {out : Except String α}
-    (h : Replay.run E s (Prog.run p) = (out, s')) (hm : s'.logs.missing = #[]) :
-    Replay.run (hostOf E J) s (Prog.run p) = (out, s') :=
-  ((same_run hraw hJ p).1 s out s' h hm).2
+same answers found, the same things logged. (The names are the paper's,
+which cites the statement: `H`, `q` and `prog` clash with none of its
+metavariables.) -/
+theorem run_agrees {H : Env} {J : Std.HashMap String Judgement} (hraw : ∀ q, H.raw.find? q = none)
+    (hJ : Agrees H J) {α : Type} (prog : Prog α) {s s' : State} {out : Except String α}
+    (h : Replay.run H s (Prog.run prog) = (out, s')) (hm : s'.logs.missing = #[]) :
+    Replay.run (hostOf H J) s (Prog.run prog) = (out, s') :=
+  ((same_run hraw hJ prog).1 s out s' h hm).2
 
 /-- **A view the verifier accepted prints the bundle's text over any host
 that agrees with the record.** For a view the model computes (`viewRun`),

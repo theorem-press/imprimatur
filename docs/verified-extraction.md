@@ -2586,3 +2586,36 @@ too, so the cone is checked with them.
   the other supported toolchains were not tried on this machine.
 - **Tests.** `extract/environment/recheck-agrees`; `recheck-forged`, a
   theorem of `False` proved by `True.intro` among the constants, refused.
+
+#### Step 9: the paper (2026-12-22)
+
+On a branch of imprimatur-paper, `two-tools`, built in a scratch copy
+against this branch; the paper's pin is not moved.
+
+- **Regenerated.** Theorem 15, Figure 6 (the verifier, without `I`) and
+  Figure 7 (the command: three files read, nothing loaded, not `unsafe`);
+  the definitions under *What the verifier shows*; the index of notation.
+- **A theorem block for step 10**: `run_agrees`, as Theorem 18, after
+  Conjecture 17, whose conclusion (3) it gives. Its binders were renamed
+  for the paper (`H`, `q`, `prog`): the paper's metavariables `E`, `k` and
+  `p` are of other types. `viewOk_agrees_recordOf` is cited by name: its
+  statement needs notation for the verifier's per-view check, which the
+  paper does not show.
+- **By hand.** The trust-gap passage beside Figure 7 is gone; Table 1 has
+  a row for the bundle's environment and none says `I` is loaded;
+  Conjecture 16's conclusion (5) and Conjecture 17's hypotheses have no
+  `I`; the paragraph after them says what `audit` now computes, with this
+  paper's numbers; *What is trusted* names the audit as where Lean enters.
+- **What the paper's own check found.** `readPat`, which `inputsOf` reads
+  rules by, was `partial`: the verifier's cone had an opaque constant in
+  it, and `check` said so (`untrusted`). It is by fuel now.
+- **Left for the author.** Twelve `\leancheck`s drift (the splicer's laws
+  and `checkDoc_sound` among them): `Bundle` gained a field, which is in
+  their cone; their statements are as they were. They need
+  `imprimatur accept` after a re-reading, and until then `check` reports
+  12 errors and `imprimatur-verify` answers false of the paper for that
+  reason alone (the replay: 133 entries, 91 views, 0 differ, 0 missing;
+  the audit: nothing differs). The sentence "the verifier answers true,
+  in eleven seconds" is as it was and is to be measured again after the
+  accept. Figure 5 (`analytics/verified-diagram.py`) still draws `audit`
+  dashed, outside the theorems, which it remains.
