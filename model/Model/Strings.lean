@@ -118,11 +118,33 @@ theorem claims_of_replayOk (I : Inputs) (R : Record) {doc : Splice.Doc} {b : Fil
     Claims (worldTeX (metaOf I doc.cfg.allowedAxioms b) R I.width) doc b opts :=
   checkDoc_sound (true_of_replayOk I _ R b hr) hc
 
-/-- **A typeset block reads only as its key's statement.** Under the same
-hypotheses, a block or inline item that TeX typesets names a statement
-whose rendering in the item's view, `t`, the world gives, and `t` reads, in
-the notation's grammar at the view, only as that statement, formula by
-formula: the block's Pollack-consistency, of the files. -/
+/-- **A typeset block reads only as its key's statement.** If the bundle
+is true of the world a record presents, its renderings as \TeX{}, and
+`check` reports nothing of the document, a block or inline item that TeX
+typesets names a statement whose rendering in the item's view, `t`, the
+world gives, and `t` reads, in the notation's grammar at the view, only as
+that statement, formula by formula: the block's Pollack-consistency, of
+the files. -/
+theorem readsAs_of_true (E : Meta) (R : Record) (width : Nat) {doc : Splice.Doc} {b : FileBundle}
+    {opts : ApplyOpts} {extra : Array String} {diff : Bool}
+    (hb : b.True (worldTeX E R width) (Verdict.trusted doc.cfg.allowedAxioms))
+    (hc : checkDoc doc b opts extra diff = #[])
+    {f : SourceFile} {fi : Nat} (hf : (f, fi) ∈ doc.files.toList.zipIdx)
+    {it : Item} {ii : Nat} (hi : (it, ii) ∈ f.scan.items.toList.zipIdx)
+    (hk : it.kind = .block ∨ it.kind = .inline) (hl : it.live = true) :
+    ∃ t, (∃ S, (worldTeX E R width).stmt it.key = some S ∧
+        (worldTeX E R width).render (itemView doc.cfg it) S = some t) ∧
+      (Development.ofEnv E R width).ReadsAs
+        (Notation.ofRules R (Validator.ofRules R)) (itemView doc.cfg it) (gen t) it.key := by
+  obtain ⟨e, S, t, new, -, hS, -, hrend, -, -, hreads⟩ := checkDoc_block hb hc hf hi hk
+  refine ⟨t, ⟨S, hS, hrend⟩, ?_⟩
+  have hrend' : (world E R width).render (itemView doc.cfg it) S = some (gen t) := by
+    have hrend : ((world E R width).render (itemView doc.cfg it) S).bind unGen = some t := hrend
+    obtain ⟨r, hr', hu⟩ := Option.bind_eq_some_iff.mp hrend
+    rw [hr', eq_gen_of_unGen hu]
+  exact SpliceModel.Development.readsAs_of_render _ _ hS hrend' (hreads hl)
+
+/-- `readsAs_of_true`, of a bundle that passes the replay. -/
 theorem readsAs_of_replayOk (I : Inputs) (R : Record) {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
     {extra : Array String} {diff : Bool}
     (hr : replayOk I doc.cfg.allowedAxioms R b = true)
@@ -133,16 +155,8 @@ theorem readsAs_of_replayOk (I : Inputs) (R : Record) {doc : Splice.Doc} {b : Fi
     ∃ t, (∃ S, (worldTeX (metaOf I doc.cfg.allowedAxioms b) R I.width).stmt it.key = some S ∧
         (worldTeX (metaOf I doc.cfg.allowedAxioms b) R I.width).render (itemView doc.cfg it) S = some t) ∧
       (Development.ofEnv (metaOf I doc.cfg.allowedAxioms b) R I.width).ReadsAs
-        (Notation.ofRules R (Validator.ofRules R)) (itemView doc.cfg it) (gen t) it.key := by
-  obtain ⟨e, S, t, new, -, hS, -, hrend, -, -, hreads⟩ :=
-    checkDoc_block (true_of_replayOk I _ R b hr) hc hf hi hk
-  refine ⟨t, ⟨S, hS, hrend⟩, ?_⟩
-  have hrend' : (world (metaOf I doc.cfg.allowedAxioms b) R I.width).render (itemView doc.cfg it) S = some (gen t) := by
-    have hrend : ((world (metaOf I doc.cfg.allowedAxioms b) R I.width).render (itemView doc.cfg it) S).bind unGen
-        = some t := hrend
-    obtain ⟨r, hr', hu⟩ := Option.bind_eq_some_iff.mp hrend
-    rw [hr', eq_gen_of_unGen hu]
-  exact SpliceModel.Development.readsAs_of_render _ _ hS hrend' (hreads hl)
+        (Notation.ofRules R (Validator.ofRules R)) (itemView doc.cfg it) (gen t) it.key :=
+  readsAs_of_true _ R I.width (true_of_replayOk I _ R b hr) hc hf hi hk hl
 
 /-! ## The verifier -/
 
@@ -159,7 +173,7 @@ def recordIn (b : FileBundle) : Record :=
 
 /-- The world a bundle presents: its record's, with the keys' data read off
 its entries under the axioms the document's configuration permits, what
-each key states read off its environment, and its renderings as \TeX{}. -/
+each key states read off its environment, and its renderings as TeX. -/
 def worldOf (doc : Splice.Doc) (b : FileBundle) : Imprimatur.World TeX :=
   worldTeX (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width
 
@@ -279,14 +293,105 @@ def ItemReads (doc : Splice.Doc) (b : FileBundle) (it : Item)
     (S : (worldOf doc b).Stmt) (t : TeX) : Prop :=
   (worldOf doc b).stmt it.key = some S ∧
     (worldOf doc b).render (itemView doc.cfg it) S = some t ∧
-    (developmentOf doc b).ReadsAs (Notation.ofRules (recordIn b) (Validator.ofRules (recordIn b)))
-      (itemView doc.cfg it) (gen t) it.key
+    (developmentOf doc b).ReadsAs (notationIn b) (itemView doc.cfg it) (gen t) it.key
 
 /-- Every block and inline item of the files that TeX typesets reads only
 as its key's statement: Pollack-consistency, of the files. -/
 def Reads (doc : Splice.Doc) (b : FileBundle) : Prop :=
   ∀ f ∈ doc.files, ∀ it ∈ f.scan.items, it.kind = .block ∨ it.kind = .inline → it.live = true →
     ∃ S t, ItemReads doc b it S t
+
+/-! ### One document: the files', with the bundle as its file holds it
+
+The theorems above this section's are of a model's document, a list of
+pieces. These are of the document the loader scans from the files, and of
+the bundle as its file holds it, with no view of either between: they are
+the splicer's theorem of the code that runs (`checkDoc_sound`), at the
+world the bundle presents. -/
+
+theorem exists_zipIdx {α : Type} {xs : Array α} {x : α} (h : x ∈ xs) : ∃ i, (x, i) ∈ xs.toList.zipIdx := by
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem (Array.mem_toList_iff.mpr h)
+  exact ⟨i, List.mem_zipIdx_iff_getElem?.mpr (by simp)⟩
+
+/-- **A bundle that replays is true of its world.** If a bundle replays,
+under the axioms the document's configuration permits, it is true of the
+world it presents: each entry's key names what the entry says, the hashes
+and each rendering are of the statement the world gives the key, a
+rendering recorded clean reads back, and the verdict is the world's. -/
+theorem true_of_replayed (doc : Splice.Doc) (b : FileBundle)
+    (hr : replayed doc.cfg.allowedAxioms b = true) :
+    b.True (worldOf doc b) (Verdict.trusted doc.cfg.allowedAxioms) :=
+  true_of_replayOk (inputsOf b) _ (recordIn b) b hr
+
+/-- **Checking is sound.** If the bundle is true of the world it presents
+and `check` reports nothing of the document, warnings included, then every
+item of every file makes a claim true of that world, and every block or
+inline item that TeX typesets reads only as its key's statement. -/
+theorem checkDoc_sound_of_bundle {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
+    {extra : Array String}
+    (hb : b.True (worldOf doc b) (Verdict.trusted doc.cfg.allowedAxioms))
+    (hc : checkDoc doc b opts extra false = #[]) :
+    Claims (worldOf doc b) doc b opts ∧ Reads doc b := by
+  refine ⟨checkDoc_sound hb hc, fun f hf it hi hk hl => ?_⟩
+  obtain ⟨fi, hfi⟩ := exists_zipIdx hf
+  obtain ⟨ii, hii⟩ := exists_zipIdx hi
+  obtain ⟨t, ⟨S, hS, ht⟩, hreads⟩ := readsAs_of_true _ _ _ hb hc hfi hii hk hl
+  exact ⟨S, t, hS, ht, hreads⟩
+
+/-- **A paper that checks clean against a bundle that replays is true of
+the record, and reads only as Lean's.** `checkDoc_sound_of_bundle` by
+`true_of_replayed`. -/
+theorem paper_true_of_files {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
+    {extra : Array String}
+    (hr : replayed doc.cfg.allowedAxioms b = true)
+    (hc : checkDoc doc b opts extra false = #[]) :
+    Claims (worldOf doc b) doc b opts ∧ Reads doc b :=
+  checkDoc_sound_of_bundle (true_of_replayed doc b hr) hc
+
+/-- An item's region is the text `t` as the splicer sets it: the item is
+at its place in its file, its key has an entry, the entry and `t` render
+for the item (in its alias's template, with its label), and the region the
+file holds is, after normalisation, that rendering with the authors' text
+in its slots and the file's line endings. -/
+def ItemSet (doc : Splice.Doc) (b : FileBundle) (opts : ApplyOpts) (f : SourceFile) (it : Item)
+    (t : TeX) : Prop :=
+  ∃ fi ii e new, (f, fi) ∈ doc.files.toList.zipIdx ∧ (it, ii) ∈ f.scan.items.toList.zipIdx ∧
+    b.find? it.key = some e ∧
+    renderItem doc.cfg (blockLabels doc) opts (f.src.locString it.start) fi ii it e t = .ok new ∧
+    normalize (f.src.slice it.regionStart it.regionEnd) =
+      normalize (regionContent doc.cfg opts (f.src.locString it.start) (dominantEol f.src.chars) it new
+        (f.src.slice it.regionStart it.regionEnd)).content
+
+/-- **What a block of a clean paper shows.** Against a bundle that
+replays, a block or inline item of a document that checks clean names a
+statement of the world the bundle presents, one the world says is trusted;
+the world renders the statement in the item's view as a text `t`; the
+item's region in its file is `t` as the splicer sets it, the authors' text
+in the slots; and, if TeX typesets the item, `t` reads back as the
+statement, and reads only as the key's statement, formula by formula. -/
+theorem item_shows {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts} {extra : Array String}
+    (hr : replayed doc.cfg.allowedAxioms b = true)
+    (hc : checkDoc doc b opts extra false = #[])
+    {f : SourceFile} (hf : f ∈ doc.files) {it : Item} (hi : it ∈ f.scan.items)
+    (hk : it.kind = .block ∨ it.kind = .inline) :
+    ∃ (S : (worldOf doc b).Stmt) (t : TeX), (worldOf doc b).stmt it.key = some S ∧
+      (worldOf doc b).trusted it.key = true ∧
+      (worldOf doc b).render (itemView doc.cfg it) S = some t ∧
+      ItemSet doc b opts f it t ∧
+      (it.live = true → (worldOf doc b).Reads (itemView doc.cfg it) t S) ∧
+      (it.live = true → (developmentOf doc b).ReadsAs (notationIn b) (itemView doc.cfg it) (gen t) it.key) := by
+  have hb := true_of_replayed doc b hr
+  obtain ⟨fi, hfi⟩ := exists_zipIdx hf
+  obtain ⟨ii, hii⟩ := exists_zipIdx hi
+  obtain ⟨e, S, t, new, he, hS, htr, hrend, hren, hnorm, hreads⟩ := checkDoc_block hb hc hfi hii hk
+  refine ⟨S, t, hS, htr, hrend, ⟨fi, ii, e, new, hfi, hii, he, hren, hnorm⟩, hreads, fun hl => ?_⟩
+  have hrend' : (world (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width).render
+      (itemView doc.cfg it) S = some (gen t) := by
+    have hrend : ((world (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width).render
+        (itemView doc.cfg it) S).bind unGen = some t := hrend
+    obtain ⟨r, hr', hu⟩ := Option.bind_eq_some_iff.mp hrend
+    rw [hr', eq_gen_of_unGen hu]
+  exact SpliceModel.Development.readsAs_of_render _ _ hS hrend' (hreads hl)
 
 /-- **The verifier.** A function of strings and of nothing else: the
 configuration's text `c`, the paper's files by path, and the bundle's text
@@ -324,15 +429,8 @@ theorem verify_sound (opts : ApplyOpts) (extra : Array String) (c : String)
     obtain ⟨hc, hb⟩ := heq
     simp only [Bool.and_eq_true, Array.isEmpty_iff] at h
     obtain ⟨hrep, hchk⟩ := h
-    refine ⟨cfg, b, _, hc, hb, rfl, claims_of_replayOk (inputsOf b) _ hrep hchk, fun f hf it hi hk hl => ?_⟩
-    obtain ⟨fi, hfi⟩ : ∃ fi, (f, fi) ∈ (docOf cfg files).files.toList.zipIdx := by
-      obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem (Array.mem_toList_iff.mpr hf)
-      exact ⟨i, List.mem_zipIdx_iff_getElem?.mpr (by simp)⟩
-    obtain ⟨ii, hii⟩ : ∃ ii, (it, ii) ∈ f.scan.items.toList.zipIdx := by
-      obtain ⟨i, hi', rfl⟩ := List.getElem_of_mem (Array.mem_toList_iff.mpr hi)
-      exact ⟨i, List.mem_zipIdx_iff_getElem?.mpr (by simp)⟩
-    obtain ⟨t, ⟨S, hS, ht⟩, hreads⟩ := readsAs_of_replayOk (inputsOf b) _ hrep hchk hfi hii hk hl
-    exact ⟨S, t, hS, ht, hreads⟩
+    obtain ⟨hcl, hrd⟩ := paper_true_of_files (doc := docOf cfg files) (b := b) hrep hchk
+    exact ⟨cfg, b, _, hc, hb, rfl, hcl, hrd⟩
   · exact absurd h (by simp)
 
 /-! ## Of the file system

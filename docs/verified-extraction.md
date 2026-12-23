@@ -2699,3 +2699,20 @@ against this branch; the paper's pin is not moved.
   bundle, with no environment and no table of terms, which the view of a
   real file never equals. The replay stands where "is the extraction"
   stood.
+- **One document.** The model's document (`SpliceModel.Doc`, a list of
+  pieces) and the code's (`Splice.Doc`, the files as scanned) are not
+  related by a function and a refinement theorem, and this was not built:
+  the model's `check` compares a block's body with the bundle's rendering
+  for its key and view, where the code compares a region with the
+  rendering as set for that item (its alias's template, its label, its
+  place in its file), so a map from the code's document to the model's
+  that made the two checks agree would have to be given the bundle.
+  Instead the theorems of the record are stated of the code's document
+  and of the bundle as its file holds it, with no view of either:
+  `true_of_replayed`, `checkDoc_sound_of_bundle`, `paper_true_of_files`
+  and `item_shows`, with `ItemSet` for "the region is the text as the
+  splicer sets it". They are `checkDoc_sound` and `checkDoc_block` at the
+  world the bundle presents; `verify_sound` is now `paper_true_of_files`
+  with the parses. The model's forms stay (`paper_true_of_bundle`,
+  `block_shows_of_bundle`), and `build_settles_of_bundle` is still of the
+  model's document: nothing like it is proved of the code's build.
