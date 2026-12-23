@@ -255,28 +255,21 @@ theorem build_settles_of_bundle (ax : Array String) (b : FileBundle) (d : Splice
       (SpliceModel.check (modelOf ax b) d = [] → SpliceModel.apply (modelOf ax b) d = d) :=
   SpliceModel.build_settles (wf_modelOf ax b) d
 
-/-- **Extraction is true.** `extract_true`, of the one bundle a file holds:
-if the splicer's view of it is the extraction of a development in a
-notation, it is true of the world they present. -/
-theorem extract_true_of_bundle (ax : Array String) (b : FileBundle)
-    (L : SpliceModel.Development) (N : SpliceModel.Notations L.Part) {rs : List (Key × List View)}
-    (hb : modelOf ax b = L.extract N rs) : (modelOf ax b).True (L.world N) id :=
-  L.extract_true N hb
+/-- **A bundle that replays is true of its world.** `bundle_true`, of the
+one bundle a file holds: if it replays, the splicer's view of it is true
+of the world it presents. This is what `extract_true` says of the model's
+extraction, with the replay, a computation over the bundle, in the place
+of the assumption that the bundle is an extraction. -/
+theorem bundle_true_of_bundle (ax : Array String) (b : FileBundle) (hr : replayed ax b = true) :
+    (modelOf ax b).True (worldIn ax b) id :=
+  bundle_true _ _ _ (replays_of_replayOk (inputsOf b) ax (recordIn b) b hr)
 
-/-- **Checking is sound.** `check_sound`, of the one bundle a file holds. -/
-theorem check_sound_of_bundle (L : SpliceModel.Development) (N : SpliceModel.Notations L.Part)
-    (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc}
-    (hb : (modelOf ax b).True (L.world N) id) (hc : SpliceModel.check (modelOf ax b) d = []) :
-    d.True (L.world N) ∧ L.Pollack N d :=
-  L.check_sound N hb hc
-
-/-- **A paper that checks clean is true, and reads only as Lean's.**
-`paper_true`, of the one bundle a file holds. -/
-theorem paper_true_of_extraction (L : SpliceModel.Development) (N : SpliceModel.Notations L.Part)
-    (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc} {rs : List (Key × List View)}
-    (hb : modelOf ax b = L.extract N rs) (hc : SpliceModel.check (modelOf ax b) d = []) :
-    d.True (L.world N) ∧ L.Pollack N d :=
-  L.paper_true N hb hc
+/-- **Checking is sound.** `check_sound`, of the one bundle a file holds,
+at the development and the notation it presents. -/
+theorem check_sound_of_bundle (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc}
+    (hb : (modelOf ax b).True (worldIn ax b) id) (hc : SpliceModel.check (modelOf ax b) d = []) :
+    d.True (worldIn ax b) ∧ (developmentIn ax b).Pollack (notationIn b) d :=
+  (developmentIn ax b).check_sound _ hb hc
 
 /-- An item reads only as its key's statement `S`, by the text `t`: its
 key names `S`, the world renders `S` in the item's view as `t`, and `t`
