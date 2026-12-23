@@ -2979,3 +2979,61 @@ elaborator.
    kernel and no elaborator, so Lean4Lean's could stand in for it or
    beside it. Not planned here; its state and its fit with v4.35.0 were
    not looked at.
+
+### As built
+
+#### Step 1: the questions sorted, and the measurement (2026-12-23)
+
+- **The roles.** `Prog.Op.Role` (`extract/Imprimatur/Prog.lean`) and
+  `Op.role` give each of the 52 questions one of five roles:
+  - `reading`, 4: `denote`, `wellTyped`, `agrees`, `openHoles`, what a
+    formula's verdict is decided from. `openHoles` is the fourth: whether
+    the text leaves holes open is judged before `agrees` may fill them,
+    and the decision reads it.
+  - `lean`, 21: every other question of Lean or the development
+    (`instantiate`, `inferType`, `defEqR`, `print`, the matchers, a
+    constant's module, docstring and equations, and the rest).
+  - `scope`, 3: a local variable's name, type and binder.
+  - `cell`, 10: the renderer's own state.
+  - `host`, 14: the logs, the clocks, the settings, and `litEq`, which
+    compares syntax.
+- **Tied to the record.** `Replay.asked_isSome`: the record holds an
+  answer to a question exactly when its role is `reading` or `lean`
+  (`Op.Role.recorded`). By cases; so a question added later must be given
+  a role that agrees with whether it is written down.
+- **No change of behaviour.** Nothing reads a role yet. The extractor's
+  tests (348) and the model's pass on v4.35.0; the goldens are unchanged.
+  The other toolchains were not run.
+- **The measurement needed no code.** The validation log
+  (`imprimatur check --log`) already holds, for each formula, its
+  readings after the grammar and the sorts and which of them are well
+  typed. On the paper (imprimatur-paper at `a9a3069`, this repository at
+  `f9a0ea5`), 1,236 formulas:
+
+  | readings | well typed | verdict | formulas |
+  |---|---|---|---|
+  | 1 | 1 | validated | 1,222 |
+  | 2 | 1 | validated | 7 |
+  | 2 | 2 | ambiguous | 5 |
+  | 1 | 0 | misread | 2 |
+
+  So of 1,229 validated formulas, 7 have a rival reading that the
+  elaborator, and not the sorts, refused (`untypable`, in the design
+  above): two in `SpliceModel.Reads` (rules), two in "The text and its
+  atoms", and one each in "Printing prose", "Printing rules" and "The
+  production of a rule" (clauses). For the other 1,222 the proved parser
+  and sorts leave one reading, and the elaborator is asked only whether
+  that one denotes the part. The estimate above ("about a dozen") counted
+  the 12 formulas with two readings; 5 of them are not validated at all.
+- **Found on the way.** The 7 formulas that are not validated are in two
+  blocks of the paper's appendix: 5 ambiguous in `Imprimatur.World`
+  (`grammar|display`), where a variable named `Stmt` prints as the
+  constant `Stmt` does, and 2 misread in "The prose layout" (`clauses`).
+  `check` reports no warning for them, because the appendix is inside
+  `\iffull` and the switch is off in the file as checked: the items are
+  not live. A build of the full version typesets them. Whether `check`
+  is ever run with the switch on was not looked into.
+- **`scripts/test-all.sh --only extract` fails on this machine without
+  `--toolchain`**: `env[@]: unbound variable` at line 34, an empty array
+  under `set -u` in the system's bash 3.2. With `--toolchain v4.35.0` it
+  runs. Not changed.

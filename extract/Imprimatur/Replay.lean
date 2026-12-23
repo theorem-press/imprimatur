@@ -666,6 +666,12 @@ def Op.asked : (q : Prog.Op) → Option (Asked q.ans)
   | .notationConsts => some ⟨"notation-consts", #[], #[], decNames⟩
   | _ => none
 
+/-- The record holds an answer to a question exactly when its role says so
+(`Prog.Op.role`): the questions Lean is trusted for are the ones written
+down. -/
+theorem asked_isSome (q : Prog.Op) : (Op.asked q).isSome = q.role.recorded := by
+  cases q <;> rfl
+
 /-- An operation, as the question it is: the answer on record; an error for
 an operation that is no question. -/
 def askOp (q : Prog.Op) : ReplayM q.ans :=

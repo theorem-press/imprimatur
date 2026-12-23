@@ -209,6 +209,49 @@ abbrev Op.ans : Op → Type
   | .notationConsts => Array Name
   | .events => Array IndexEvent
 
+/-- What a question is to the trusted base (docs/verified-extraction.md,
+phase K, step 1). The record holds the answers to two of the five
+(`Op.Role.recorded`, and `Replay.asked_isSome`); those are what Lean is
+trusted for, and of them the first is what a formula's verdict rests on. -/
+inductive Op.Role where
+  /-- Lean's judgement of a reading, which a formula's verdict (validated,
+  misread, ambiguous) is decided from: what the reading denotes, whether
+  that is well typed, which holes the text leaves open, and whether it
+  agrees with the part rendered (`Render.read`, `Render.decide`). -/
+  | reading
+  /-- Any other question of Lean or of the development: what is printed
+  (a term instantiated, typed, compared, printed, a matcher taken apart)
+  and what is said of a constant (its module, docstring, equations). -/
+  | lean
+  /-- The scope a question is asked in: a local variable's name, type and
+  binder. The host's own; the record spells the scope out with each
+  question, and holds no answer for these. -/
+  | scope
+  /-- The renderer's cells: its own state, and no question of anything. -/
+  | cell
+  /-- The logs, the clocks and the run's settings, and a literal compared
+  as syntax: nothing a rendering or a verdict is read from in the record. -/
+  | host
+  deriving DecidableEq, Repr
+
+/-- Whether the record holds answers to the questions of a role. -/
+def Op.Role.recorded : Op.Role → Bool
+  | .reading | .lean => true
+  | _ => false
+
+/-- The role of a question. -/
+def Op.role : Op → Op.Role
+  | .denote .. | .wellTyped .. | .agrees .. | .openHoles .. => .reading
+  | .instantiate .. | .isProp .. | .inferType .. | .defEqR .. | .isProof .. | .typeKey ..
+  | .print .. | .matcher .. | .isMatcherApp .. | .moduleOf? .. | .signatureMismatch ..
+  | .applyEquation .. | .mvarType? .. | .docString? .. | .eqnTypes? .. | .auxiliary ..
+  | .delta? .. | .endsInProp .. | .signature .. | .typeCode .. | .notationConsts => .lean
+  | .localName? .. | .localType? .. | .localBinderInfo? .. => .scope
+  | .newAtoms | .getAtoms .. | .modifyAtoms .. | .newOpened | .getOpened .. | .modifyOpened ..
+  | .getUsed | .modifyUsed .. | .getProblems | .modifyProblems .. => .cell
+  | .litEq .. | .record .. | .event .. | .now | .heartbeats | .flag .. | .eprintln .. | .checking
+  | .note .. | .mark .. | .timing .. | .logging | .log .. | .events => .host
+
 /-- The cells a host keeps for the renderer, by slot: the atoms of a formula
 and the binders a matcher opens, a fresh slot each (`Host.atomsCell`,
 `Host.openedCell`), and the rules used and the problems found, which the
