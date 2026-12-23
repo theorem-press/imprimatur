@@ -2716,3 +2716,266 @@ against this branch; the paper's pin is not moved.
   with the parses. The model's forms stay (`paper_true_of_bundle`,
   `block_shows_of_bundle`), and `build_settles_of_bundle` is still of the
   model's document: nothing like it is proved of the code's build.
+
+## Phase K: a smaller trusted base for reading back
+
+Planned 2026-12-23. Not built. After phase J the trusted hypothesis is a
+computation, the audit, and Lean is the one thing trusted for it. But
+"Lean" there is wide. Of a formula's reading back, it is three coarse
+questions of the elaborator:
+
+- `denote` (`Denote.run`): the reading's term, by 990 lines of `MetaM`
+  that make metavariables, unify, insert coercions, postpone and default
+  instances;
+- `typed` (`Denote.wellTyped`): `Meta.check`, and the instances found,
+  under `approxDefEq`, of a term that may still hold metavariables;
+- `agrees` (`Denote.agrees`): `isDefEq` with reducible definitions and
+  instances unfolded, under `approxDefEq`, again of a term with holes, so
+  a unification problem and not a comparison.
+
+This phase keeps the elaborator to propose and asks it to decide almost
+nothing. What is trusted of a validated formula becomes a few checks of a
+closed term, the first of them the kernel's.
+
+### Where things stand
+
+- **The questions are explicit** (phase H): `Prog.Op`, answered by Lean in
+  `Oracle.ask`, one line each, and kept in the record. There are about
+  fifty. Nothing in the type says which bear on a verdict and which are
+  bookkeeping (the cells, the logs, the timings).
+- **The model's side is a parameter**: `Validator.typed` and
+  `Validator.denotes` (`SpliceModel/Validator.lean`), each
+  `Part → Reading → Bool`. That they are the oracle's `wellTyped` and
+  `agrees` is said in prose and by no theorem.
+- **The skeleton is there** (phase E): a pure function of the reading
+  gives the term with a hole wherever the text writes nothing, and
+  `Skeleton.refines` says a denotation is one of the skeletons with its
+  holes assigned, a coercion inserted where a type did not fit, and
+  nothing else. The bundle records the skeleton and the denotation, and
+  the audit checks the refinement again.
+- **The audit asks the elaborator again** (phase J, step 6): each view is
+  run again with Lean answering, and each answer compared with the
+  record's. So the audit of a reading back is the same three questions,
+  put a second time.
+- **The kernel is callable on a term**: `Lean.Kernel.check`,
+  `Lean.Kernel.isDefEq` and `Lean.Kernel.whnf` take an environment, a
+  local context and expressions, and return an `Except`; they are pure.
+  Seen in v4.35.0's `Lean/Environment.lean`; the other supported
+  toolchains were not looked at.
+
+### The design: a closed witness, checked four ways
+
+When the three questions succeed today, every hole of the denotation has
+been assigned, by the elaborator or, in `agrees`, by unifying with the
+part. Instantiate them. The result is a closed term `w`: the reading
+with all its holes filled. A formula whose `w` still holds a
+metavariable is not validated.
+
+Of `w`, four checks, and nothing else, give the verdict "this reading
+denotes the part":
+
+1. **`w` refines the skeleton** of the reading (`Skeleton.refines`).
+   Pure; it runs today.
+2. **`w` type-checks at the part's type**: `Kernel.check` gives its type,
+   and `Kernel.isDefEq` that type with the part's.
+3. **Each instance hole holds the instance Lean resolves**: for a hole
+   the skeleton marks as an instance argument, `synthInstance?` at its
+   class, compared with what `w` has there.
+4. **`w` is the part, with reducible definitions and instances
+   unfolded.** On closed terms nothing is assigned, so `approxDefEq`
+   goes, and the question is a conversion check.
+
+`Denote.run` is then a search. If it proposes a wrong `w`, a check
+fails; it cannot make a verdict true. The same holds of `wellTyped`'s
+`Meta.check` and of the unifier: they leave the trusted base of the
+positive claim.
+
+```lean
+/-- What stays of the elaborator. -/
+structure Oracle where
+  /-- the instance Lean resolves at a class -/
+  synthInstance : LocalContext → Expr → Option Expr
+  /-- equal, with reducible definitions and instances unfolded; of closed terms -/
+  defEqRI : LocalContext → Expr → Expr → Bool
+  /-- no assignment of a skeleton's holes type-checks -/
+  untypable : LocalContext → Expr → Expr → Bool
+
+/-- The reading whose skeleton is `skel` denotes `part`, by the witness `w`. -/
+def checkWitness (o : Oracle) (env : Environment) (lctx : LocalContext)
+    (skel w part ty : Expr) : Bool :=
+  !w.hasMVar
+  && Skeleton.refines coe skel w
+  && (match Kernel.check env lctx w with
+      | .ok t => (Kernel.isDefEq env lctx t ty).toOption == some true
+      | .error _ => false)
+  && instancesCanonical o lctx skel w
+  && o.defEqRI lctx w part
+```
+
+A sketch: the names and the arguments are to be settled in step 2.
+
+### Reading back, step by step
+
+Of one formula, say the part `a + b ≤ c` over `ℕ`, printed as
+`a + b \le c`.
+
+At the build, with Lean:
+
+1. **Print.** The notation prints the part as TeX. Not trusted: the rest
+   checks it.
+2. **Parse.** The TeX is tokenized and parsed in the notation's grammar,
+   which gives every reading, a tree such as `le[add[a, b], c]`. Proved:
+   the readings are exactly the grammar's derivations
+   (`readBack_complete`).
+3. **The sorts.** Readings whose sorts do not fit are dropped, such as
+   `add[a, le[b, c]]`. Proved.
+4. **The skeleton.** Pure: the reading as a term with a hole at each
+   implicit argument, instance and universe level.
+5. **A witness is proposed.** The elaborator fills the holes
+   (`Denote.run`, as now) and the result is instantiated to `w`. Not
+   trusted.
+6. **The witness is checked**: `checkWitness`.
+7. **Rivals are ruled out.** If the sorts left another reading, the
+   elaborator is asked to fill it, and must fail (`untypable`).
+8. **The verdict is recorded**, with the TeX, the reading, the skeleton
+   and `w`. The bundle holds the first three and the denotation today.
+
+At the check, without Lean:
+
+9. **Text is compared.** `imprimatur check` finds the paper's TeX to be
+   the TeX the bundle records as validated. Unchanged, and proved
+   (`checkDoc_sound`).
+
+At the audit:
+
+10. **The witness is checked again**, from the bundle: the TeX parsed,
+    the skeleton built, and `checkWitness` at the recorded `w`. The
+    elaborator proposes nothing here.
+
+### What stays trusted
+
+| Of | Rests on |
+|---|---|
+| the readings, the sorts (2, 3) | theorems |
+| the skeleton, the refinement (4, 6) | pure code, run again by the audit; no theorem yet |
+| typing (6) | the kernel |
+| instances (6) | instance resolution: that it returns the instance a reader means, a convention and not a matter of soundness |
+| equality (6) | `isDefEq`, reducible and instances, of closed terms; later a normaliser and the kernel (step 7) |
+| no other reading (7) | the elaborator's search, where the sorts do not decide |
+| text compared (9) | a theorem |
+
+**Uniqueness is the part that cannot be certified.** "Exactly one
+reading is well typed" says of the others that no assignment of their
+holes type-checks, and a search that fails proves nothing. Two things
+bound it. It fails safe for truth: if a rival is wrongly refused, the
+formula is ambiguous, but the reading checked still denotes the part.
+And it is rare where the sorts do their work: the paper's record
+(imprimatur-paper at `cd6b001`) holds 1,141 distinct `denote` questions
+against 1,129 `agrees`, so for all but about a dozen formulas the sorts
+leave one reading. That is a count of distinct recorded questions, not a
+measurement per formula; step 1 makes the measurement.
+
+So the claim of a validated formula comes in two parts, and the paper
+should state them apart: the part is a reading of the text (checked, by
+the table above), and it is the only one (by the sorts, or else by the
+elaborator, with the number of formulas where it was the elaborator).
+
+**What this phase does not touch.** The other questions of a view
+(`print`, `instantiate`, `type`, `holes`, `module`, `doc` and the rest)
+are asked and audited as now. Step 1 sorts them; narrowing them is not
+planned here. Nor is elaboration made a theorem: nothing proves that
+`w` is the term a reader takes the text for, beyond the refinement of
+the skeleton.
+
+### The trusted code, shown
+
+`checkWitness` is pure, because the kernel's entry points are, so it is a
+definition the paper can print as clauses, as it prints the verifier's.
+The three oracles are one line of `MetaM` each and are shown as Lean
+beside it. The reader then sees what is asked of the kernel (this term,
+in this context, at this type) and the whole of what is asked of the
+elaborator.
+
+- The block is rendered from the environment the extractor is built
+  from, so it is the code that ran; under a `\leancheck` a change to the
+  module makes `check` report drift until the prose beside it is read
+  again.
+- In the model, `Validator.denotes` becomes this definition with the
+  oracle its parameter, so the theorem's hypothesis and the code shown
+  are one object.
+- `Skeleton.refines` is about 500 lines with the skeleton's build: too
+  long to show. It is named and given by its specification, and is
+  trusted code until it has a theorem.
+- The kernel is C++ and is not shown.
+- The extractor prints its own trusted checks. The audit runs them again
+  from the bundle; the paper should say that this is what stands behind
+  the exhibit.
+
+### Steps
+
+1. **Sort the questions, and measure.** In `Prog.Op`, tell the questions
+   a verdict depends on from the bookkeeping, in the type. No change of
+   behaviour. Measure per formula: the readings after the sorts, and the
+   formulas where the elaborator ruled a rival out.
+2. **Close the witness.** After `agrees`, instantiate; refuse a formula
+   whose witness holds a metavariable; record `w`. Measure how many
+   formulas of the paper and the fixtures have no closed witness. The
+   nodes that denote no term in particular (a λ over a pattern, a
+   `case`: `Ctx.gaps`) are filled from the part as now, and stay
+   counted.
+3. **The checks, beside the old answers.** Add `checkWitness` and its
+   three oracles as questions. For one release keep `typed` and
+   `agrees` as well, and report every formula on which the two
+   disagree, over the paper and every fixture.
+4. **The verdict by the checks.** When step 3 reports none, or each
+   disagreement is understood, the verdict is `checkWitness`'s, and
+   `typed` and `agrees` go.
+5. **The model.** `Validator.denotes` and `Validator.typed` are defined
+   over the oracle; the theorems of reading back are restated with the
+   oracle as their parameter; what links `Oracle.ask` to the model is a
+   statement and not prose.
+6. **The audit.** Of the reading-back judgements the audit runs
+   `checkWitness` from the bundle and does not ask `denote`. The other
+   questions are asked again as in phase J.
+7. **The equality, without the elaborator** (only if step 3's numbers
+   allow). A pure normaliser that unfolds reducible constants and
+   instances, and syntactic comparison of the normal forms, with
+   `Kernel.isDefEq` of each term with its normal form. Soundness is then
+   the kernel's, and "nothing but reducible unfolding" holds by
+   construction; the paper can define "agrees" itself. It will be less
+   complete than `isDefEq`: measure before committing to it.
+8. **The paper.** The exhibit of `checkWitness`; the claim in its two
+   parts; the trusted base as a short list.
+
+### Risks
+
+- **The kernel and `Meta.check` differ.** A term the elaborator accepts
+  can fail in the kernel, on universe levels or where reducibility
+  matters. Step 3 shows whether it happens.
+- **A local context for the kernel.** The part sits under binders the
+  extractor has opened as free variables; `Kernel.check` needs them in
+  the `LocalContext` it is given. `Oracle.withScope` builds the same
+  scope for `MetaM`; that it serves the kernel is to be tried.
+- **The other toolchains.** The extractor supports four. The kernel's
+  entry points were seen in v4.35.0 only.
+- **Time.** A kernel check per formula. The paper builds in 11 s, 1,238
+  formulas.
+- **The schema.** Recording `w` and dropping two kinds of judgement
+  changes the bundle, the goldens, and what every `\leancheck` of the
+  paper attests: all drift, and are read again and accepted by key.
+- **Step 7 may refuse what agrees today**: literals and `OfNat`, the
+  eta of structures, projections of instances, unification hints.
+
+### Decisions needed
+
+1. **Whether to build it**, and whether steps 1 and 2 alone first: they
+   are small and say whether every formula has a closed witness.
+2. **The audit's change (step 6)** alters what `imprimatur audit` does,
+   which the working rules reserve.
+3. **Whether a formula with a rival the elaborator refused is validated
+   as now**, or validated with a mark the paper can show.
+4. **Step 7**, after step 3's measurements.
+5. **A second kernel.** With step 6 the reading-back audit needs a
+   kernel and no elaborator, so Lean4Lean's could stand in for it or
+   beside it. Not planned here; its state and its fit with v4.35.0 were
+   not looked at.
