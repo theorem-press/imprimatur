@@ -220,6 +220,64 @@ theorem block_shows_of_bundle (ax : Array String) (b : FileBundle) {d : SpliceMo
   block_shows (metaOf (inputsOf b) ax b) (recordIn b) (inputsOf b).width
     (replays_of_replayOk (inputsOf b) ax (recordIn b) b hr) hc hp
 
+/-! ### The splicer's laws and the model's soundness, at the splicer's view
+
+The laws of `SpliceModel` and the soundness theorems of an abstract
+development are of any bundle the splicer may hold. Here they are at the
+splicer's view of the bundle a file holds, `modelOf ax b`, so the bundle
+they speak of is the file's. That view gives each rendering as one
+generated segment: it has no slot, so it is well formed with nothing
+assumed, and the laws here say nothing of the authors' text in slots,
+which is the general forms' to say (`build_settles`, `slot_kept`) and the
+code's (`Splice.Core`). -/
+
+/-- The splicer's view of a file's bundle is well formed: none of its
+renderings has a slot, so none repeats one. -/
+theorem wf_modelOf (ax : Array String) (b : FileBundle) : SpliceModel.WF (modelOf ax b) := by
+  intro k v r h
+  unfold SpliceModel.rendering at h
+  rw [modelOf_find?] at h
+  cases he : b.find? k with
+  | none => simp [he] at h
+  | some e =>
+    simp only [he, Option.map_some, Option.bind_some, Entry.map, genImage, Image.view?,
+      Option.map_eq_some_iff] at h
+    obtain ⟨a, ha, rfl⟩ := h
+    obtain ⟨x, -, rfl⟩ := Array.mem_map.mp (Array.mem_of_find?_eq_some ha)
+    simp [gen, SpliceModel.ids]
+
+/-- **Building settles.** `build_settles`, of the one bundle a file holds:
+its splicer's view is well formed, so nothing is assumed. -/
+theorem build_settles_of_bundle (ax : Array String) (b : FileBundle) (d : SpliceModel.Doc) :
+    (SpliceModel.apply (modelOf ax b) d).map SpliceModel.outline = d.map SpliceModel.outline ∧
+      SpliceModel.check (modelOf ax b) (SpliceModel.apply (modelOf ax b) d) =
+        SpliceModel.unstale (SpliceModel.check (modelOf ax b) d) ∧
+      (SpliceModel.check (modelOf ax b) d = [] → SpliceModel.apply (modelOf ax b) d = d) :=
+  SpliceModel.build_settles (wf_modelOf ax b) d
+
+/-- **Extraction is true.** `extract_true`, of the one bundle a file holds:
+if the splicer's view of it is the extraction of a development in a
+notation, it is true of the world they present. -/
+theorem extract_true_of_bundle (ax : Array String) (b : FileBundle)
+    (L : SpliceModel.Development) (N : SpliceModel.Notations L.Part) {rs : List (Key × List View)}
+    (hb : modelOf ax b = L.extract N rs) : (modelOf ax b).True (L.world N) id :=
+  L.extract_true N hb
+
+/-- **Checking is sound.** `check_sound`, of the one bundle a file holds. -/
+theorem check_sound_of_bundle (L : SpliceModel.Development) (N : SpliceModel.Notations L.Part)
+    (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc}
+    (hb : (modelOf ax b).True (L.world N) id) (hc : SpliceModel.check (modelOf ax b) d = []) :
+    d.True (L.world N) ∧ L.Pollack N d :=
+  L.check_sound N hb hc
+
+/-- **A paper that checks clean is true, and reads only as Lean's.**
+`paper_true`, of the one bundle a file holds. -/
+theorem paper_true_of_extraction (L : SpliceModel.Development) (N : SpliceModel.Notations L.Part)
+    (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc} {rs : List (Key × List View)}
+    (hb : modelOf ax b = L.extract N rs) (hc : SpliceModel.check (modelOf ax b) d = []) :
+    d.True (L.world N) ∧ L.Pollack N d :=
+  L.paper_true N hb hc
+
 /-- An item reads only as its key's statement `S`, by the text `t`: its
 key names `S`, the world renders `S` in the item's view as `t`, and `t`
 reads, in the notation's grammar at the view, as the key's statement,

@@ -2684,3 +2684,15 @@ against this branch; the paper's pin is not moved.
   `ViewReplays` generalised from `r = [.gen t]`. And the documents: the
   model's `SpliceModel.Doc` and the code's `Splice.Doc` have no function
   or theorem between them.
+- **One bundle, in the laws and the model's soundness.** The splicer's
+  laws and the soundness theorems of an abstract development are of any
+  bundle the splicer may hold. `Model/Strings.lean` states them at the
+  splicer's view of a file's bundle: `build_settles_of_bundle`,
+  `extract_true_of_bundle`, `check_sound_of_bundle` and
+  `paper_true_of_extraction` are `build_settles`, `extract_true`,
+  `check_sound` and `paper_true` at `modelOf ax b`. The view has no slot,
+  so it is well formed (`wf_modelOf`) and `build_settles_of_bundle` has no
+  hypothesis; it also says nothing of the authors' text in slots, which
+  stays the general forms' to say (`build_settles`, `slot_kept`). The
+  development and the notation of these four are still the model's, given
+  apart from the bundle.
