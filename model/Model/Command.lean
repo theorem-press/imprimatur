@@ -8,12 +8,12 @@ import Splice
 /-!
 # The verifier's shell: its arguments, gathered
 
-`Imprimatur.Model.verify` is a function of strings
-(docs/verified-extraction.md, phases I and J). This module is the code
-between the files and that call, on which no theorem bears and which is
-read by eye: `verifyFiles` reads each argument, calls `verify`, and returns
-its answer. The strings are the files' own text, and `readFiles` is the
-paper's files as a function of their paths. Nothing here loads a Lean
+`Imprimatur.Model.verifyAt` is a function of a file system and three
+paths (docs/verified-extraction.md, phases I and J). This module is the
+code between the files and that call, on which no theorem bears and which
+is read by eye: `verifyFiles` reads the file system, as far as the
+verifier reads it (`readFileSystem`), calls `verifyAt`, and returns its
+answer. Nothing here loads a Lean
 development or runs any of Lean's elaborator: the verifier reads three
 files.
 -/
@@ -68,20 +68,24 @@ def configOf (c : String) : IO Splice.Config :=
   | .ok cfg => pure cfg
   | .error e => throw (IO.userError s!"the configuration: {e}")
 
-/-- **The paper's files, by path.** Each file the document loads, the
-configuration's main file and those it inputs, is read once, and the
-function returned answers from what was read: it is the verifier's `files`,
-and `docOf cfg` of it is the document the loader read. -/
-def readFiles (root : System.FilePath) (c : String) : IO (String → Option String) := do
+/-- **The file system, as far as the verifier reads it.** The
+configuration, the bundle, and each file the document loads (the
+configuration's main file and those it inputs) are read once, and the
+function returned answers from what was read, each text under the path it
+was read at: it is the verifier's `Φ`. A configuration or a bundle that is
+not there, or a configuration that does not parse, is an error here. -/
+def readFileSystem (p : Paths) : IO FileSystem := do
+  let c ← IO.FS.readFile (p.root / p.config)
+  let json ← IO.FS.readFile p.bundle
   let cfg ← configOf c
-  let table ← IO.mkRef (#[] : Array (String × Option String))
-  let _ ← Splice.Doc.load cfg fun p => do
-    let f := root / p
+  let table ← IO.mkRef #[((p.root / p.config).toString, some c), (p.bundle.toString, some json)]
+  let _ ← Splice.Doc.load cfg fun q => do
+    let f := p.root / q
     let text ← if (← f.pathExists) && !(← f.isDir) then some <$> IO.FS.readFile f else pure none
-    table.modify (·.push (p, text))
+    table.modify (·.push (f.toString, text))
     return text
   let read ← table.get
-  return fun p => (read.find? (·.1 == p)).bind (·.2)
+  return fun q => (read.find? (·.1 == q)).bind (·.2)
 
 /-- What differs, when the verifier answers `false`: the shell's report, of
 which no theorem is claimed. -/
@@ -98,27 +102,28 @@ def report (opts : Splice.ApplyOpts) (extra : Array String) (c : String)
     for d in Splice.checkDoc doc b opts extra false do IO.println d.render
   | .error e => IO.println s!"the bundle: {e}"
 
-/-- **The verifier, of the files.** Each argument of `verify` is read, and
-`verify` is called: the strings are the text of the configuration, of the
-paper's files and of the bundle, exported with its record and its
-environment; `opts` and `extra` are `check`'s defaults and the macros
-given. The answer is `verify`'s. -/
+/-- `report`, of the file system the verifier read. -/
+def reportAt (opts : Splice.ApplyOpts) (extra : Array String) (Φ : FileSystem) (p : Paths) : IO Unit := do
+  let under := Φ.under p.root.toString
+  if let (some c, some json) := (under p.config.toString, Φ p.bundle.toString) then
+    report opts extra c under json
+
+/-- **The verifier, of the files.** The file system is read, as far as
+the verifier reads it, and `verifyAt` is called at the paths given; `opts`
+and `extra` are `check`'s defaults and the macros given. The answer is
+`verifyAt`'s. -/
 def verifyFiles (p : Paths) (macros : Array String) (explaining : Bool) : IO Bool := do
-  -- c: the configuration's text, imprimatur.toml as the file has it
-  let c ← IO.FS.readFile (p.root / p.config)
-  -- files: the paper's TeX, the text at each path the configuration loads
-  let files ← readFiles p.root c
-  -- json: the bundle's text, bundle.json: the renderings, Lean's answers they
-  -- replay over, and the notation and constants they are renderings of
-  let json ← IO.FS.readFile p.bundle
+  -- Φ: the file system, as far as the verifier reads it: imprimatur.toml,
+  -- bundle.json, and each file of the paper's TeX the configuration loads
+  let Φ ← readFileSystem p
   -- opts: the options of check, at their defaults
   let opts : Splice.ApplyOpts := {}
   -- extra: the macros the paper's packages define, given on the command line
   let extra := macros
-  -- the verifier, of which the theorem is: a function of these five
-  let ok := verify opts extra c files json
+  -- the verifier, of which the theorem is: a function of Φ and three paths
+  let ok := verifyAt opts extra Φ p.root.toString p.config.toString p.bundle.toString
   -- diagnostic only: say what differs; the answer stays the verifier's
-  if explaining && !ok then report opts extra c files json
+  if explaining && !ok then reportAt opts extra Φ p
   return ok
 
 end Imprimatur.Model

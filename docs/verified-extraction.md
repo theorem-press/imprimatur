@@ -2641,3 +2641,78 @@ against this branch; the paper's pin is not moved.
   conclusion of its own, so the theorem has five.
 - **As it was.** Figure 5 (`analytics/verified-diagram.py`) still draws
   `audit` dashed, outside the theorems, which it remains.
+- **The theorem, of the files.** After the phase, the theorem a paper
+  shows is stated of a file system and three paths, not of three strings
+  (`Model/Strings.lean`). `FileSystem` is the text at each path;
+  `Φ.under root` is the files by their paths from a directory;
+  `HoldsConfig`, `HoldsBundle` and `HoldsDoc` say what a file holds, the
+  first two that its text parses to the object. `verifyAt opts extra Φ
+  root config bundle` is `verify` of the text at those paths, and
+  `verifyAt_sound` is `verify_sound` with each string named by the path
+  it is read at; `verify` and `verify_sound` are as they were. The
+  command reads the files into one `FileSystem` (`readFileSystem`, in
+  place of `readFiles` and two `IO.FS.readFile`s) and calls `verifyAt`,
+  so which files are read, and at which paths, is inside the theorem;
+  what is left to read by eye is that the map is the disk's. No clause
+  says that a directory holds a development: that is Lean's. Two things
+  met on the way, neither changed here. `FileSystem` is an `abbrev`: as a
+  `def` its value is not written to the bundle's environment
+  (`Environment.writesValue` writes the reducible definitions and those
+  the keys name), the views read it all the same, and the verifier's
+  replay then failed to read back every formula with a variable of that
+  type, where the extractor's replay, over Lean's own environment,
+  passed; the verifier answered false, as it should, but the two replays
+  differ there. And a display of `HoldsConfig` is refused as untrusted,
+  rightly: `Config.parse` rests on the TOML parser, which is `partial`.
+  The cone of `verify`'s own display reaches the same parser and is not
+  refused, because its walk gives up at 2,000 members (`Trust.maxCone`)
+  before it gets there, and `check` does not report a walk that gave up.
+- **One bundle.** The model's bundle and the file's are two instances of
+  one structure (`Imprimatur.Bundle σ π`), and `modelOf` takes the file's
+  to the model's; but the theorems of the record took a model's bundle
+  with a record `R` and the keys' data `E` given apart, so a paper showed
+  two kinds of bundle. `Model/Strings.lean` restates them of the one
+  bundle a file holds: `replayed ax b` is the replay over the bundle's own
+  record and environment, `worldIn`, `developmentIn` and `notationIn` are
+  what it presents, and `paper_true_of_bundle` and `block_shows_of_bundle`
+  are `paper_true_of_replays` and `block_shows` at those, their hypothesis
+  computed. The general forms stay. Two things are not unified. `modelOf`
+  holds a rendering as one generated segment, so in the model a block of a
+  bundle that replays has no slots, and `r = fill (slots r) r'` says
+  `r = r'`; the slots are the code's (`checkDoc_sound`). A view of the
+  bundle with the splicer's own slot parser (`Splice.body`) needs
+  `ViewReplays` generalised from `r = [.gen t]`. And the documents: the
+  model's `SpliceModel.Doc` and the code's `Splice.Doc` have no function
+  or theorem between them.
+- **One bundle, in the laws and the model's soundness.** The splicer's
+  laws and the soundness theorems of an abstract development are of any
+  bundle the splicer may hold. `Model/Strings.lean` states them of a
+  file's bundle. `build_settles_of_bundle` is `build_settles` at
+  `modelOf ax b`: the view has no slot, so it is well formed
+  (`wf_modelOf`) and the theorem has no hypothesis; it also says nothing
+  of the authors' text in slots, which stays the general forms' to say
+  (`build_settles`, `slot_kept`). `bundle_true_of_bundle` and
+  `check_sound_of_bundle` are `bundle_true` and `check_sound` with the
+  development and the notation read off the bundle too (`developmentIn`,
+  `notationIn`), and `paper_true_of_bundle` is the second by the first.
+  `extract_true` has no such form: the model's `extract` builds a bare
+  bundle, with no environment and no table of terms, which the view of a
+  real file never equals. The replay stands where "is the extraction"
+  stood.
+- **One document.** The model's document (`SpliceModel.Doc`, a list of
+  pieces) and the code's (`Splice.Doc`, the files as scanned) are not
+  related by a function and a refinement theorem, and this was not built:
+  the model's `check` compares a block's body with the bundle's rendering
+  for its key and view, where the code compares a region with the
+  rendering as set for that item (its alias's template, its label, its
+  place in its file), so a map from the code's document to the model's
+  that made the two checks agree would have to be given the bundle.
+  Instead the theorems of the record are stated of the code's document
+  and of the bundle as its file holds it, with no view of either:
+  `true_of_replayed`, `checkDoc_sound_of_bundle`, `paper_true_of_files`
+  and `item_shows`, with `ItemSet` for "the region is the text as the
+  splicer sets it". They are `checkDoc_sound` and `checkDoc_block` at the
+  world the bundle presents; `verify_sound` is now `paper_true_of_files`
+  with the parses. The model's forms stay (`paper_true_of_bundle`,
+  `block_shows_of_bundle`), and `build_settles_of_bundle` is still of the
+  model's document: nothing like it is proved of the code's build.
