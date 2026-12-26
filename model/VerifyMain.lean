@@ -36,14 +36,19 @@ def flags : List String → String → List String
 
 /-- The usage message. -/
 def usage : String :=
-  "usage: imprimatur-verify --bundle bundle.json [--root DIR] [--config FILE] [--macro NAME]... [--explain]"
+  "usage: imprimatur-verify [--root DIR] [--config FILE] [--bundle bundle.json] [--macro NAME]... [--explain]\n\
+   \x20      (DIR is . by default, FILE imprimatur.toml under it, and the bundle DIR/.imprimatur/bundle.json)"
 
 /-- Entry point: the flags, then `Imprimatur.Model.verifyFiles`. -/
 def main (args : List String) : IO UInt32 := do
-  let some bundle := flag args "--bundle" | IO.eprintln usage; return 2
+  if args.contains "--help" || args.contains "-h" then IO.println usage; return 0
+  let root : System.FilePath := (flag args "--root").getD "."
+  -- The bundle is where `imprimatur build` writes it, unless one is named.
+  let bundle : System.FilePath := match flag args "--bundle" with
+    | some b => b
+    | none => root / ".imprimatur" / "bundle.json"
   let paths : Paths :=
-    { root := (flag args "--root").getD ".", config := (flag args "--config").getD "imprimatur.toml",
-      bundle }
+    { root, config := (flag args "--config").getD "imprimatur.toml", bundle }
   try
     let ok ← verifyFiles paths (flags args "--macro").toArray (args.contains "--explain")
     IO.println s!"verify: {ok}"

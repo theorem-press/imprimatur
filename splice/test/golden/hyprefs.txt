@@ -1,4 +1,4 @@
-$ imprimatur-splice scan
+$ imprimatur scan
 {
   "schema": "imprimatur-requests/1",
   "config": {"imports": [], "open_scoped": [], "strip_namespaces": [],
@@ -14,7 +14,7 @@ $ imprimatur-splice scan
 }
 [exit 0]
 
-$ imprimatur-splice strip -o stripped
+$ imprimatur strip -o stripped
 strip: wrote 1 file to stripped
 [exit 0]
 

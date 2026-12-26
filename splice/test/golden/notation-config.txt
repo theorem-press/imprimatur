@@ -1,4 +1,4 @@
-$ imprimatur-splice scan
+$ imprimatur scan
 {
   "schema": "imprimatur-requests/1",
   "config": {"imports": [], "open_scoped": [], "strip_namespaces": [],
@@ -15,11 +15,11 @@ $ imprimatur-splice scan
 }
 [exit 0]
 
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 3 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice --config bad-pack.toml scan
+$ imprimatur --config bad-pack.toml scan
 error: bad-pack.toml: notation_packs: unknown pack "calculus"; the packs are core, logic, sets, order, mathlib, informath and informath-words
 [exit 2]
 

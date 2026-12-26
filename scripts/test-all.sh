@@ -74,6 +74,27 @@ if want model; then
   # extractor: its soundness and stability rest on the standard axioms only.
   (cd model && lake env lean --run ../scripts/check-axioms.lean Imprimatur \
     Imprimatur.Prog Imprimatur.ReplayLaws Imprimatur.Runs Imprimatur.Drive)
+  # The verifier as a command, and `imprimatur certify`, which runs it last
+  # (docs/blocks.md, Commands): on a copy of examples/minimal, the four steps
+  # pass; the verifier alone finds the bundle the build wrote; and the audit
+  # refuses that bundle with its transcript taken out.
+  step "certify, on examples/minimal"
+  (cd splice && lake build -q imprimatur)
+  # The verifier's executable is not a default target of the model's package.
+  (cd model && lake build -q imprimatur-verify)
+  work=e2e-out/certify-minimal
+  rm -rf "$work"; mkdir -p "$work"
+  (cd examples/minimal && tar --exclude=.lake --exclude=expected -cf - .) | (cd "$work" && tar -xf -)
+  (cd "$work" && "$ROOT/splice/.lake/build/bin/imprimatur" certify)
+  (cd "$work" && "$ROOT/model/.lake/build/bin/imprimatur-verify")
+  (cd "$work" && python3 -c 'import json
+b = json.load(open(".imprimatur/bundle.json"))
+assert "judgements" in b and "environment" in b, "the build wrote no transcript"
+del b["judgements"], b["environment"]
+json.dump(b, open("entries-only.json", "w"))')
+  if (cd "$work" && "$ROOT/splice/.lake/build/bin/imprimatur" audit --bundle entries-only.json); then
+    echo "FAIL: the audit accepted a bundle without its transcript" >&2; exit 1
+  fi
 fi
 if want lint; then
   step lint

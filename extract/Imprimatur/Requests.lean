@@ -8,7 +8,7 @@ import Imprimatur.Names
 /-!
 # Requests
 
-`imprimatur-splice scan` writes `requests.json`: the keys and views a document
+`imprimatur scan` writes `requests.json`: the keys and views a document
 asks for, and the settings the extractor needs from `imprimatur.toml`. The
 extractor reads only this file, so it needs no TOML parser.
 

@@ -1,8 +1,8 @@
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 4 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice strip -o stripped
+$ imprimatur strip -o stripped
 strip: wrote 1 file to stripped
 [exit 0]
 

@@ -10,7 +10,7 @@ import Testkit
 
 Each directory under `test/tex/` is a case: a small document, its
 configuration and bundles, and a `steps` file. Each line of `steps` is either
-the arguments of one `imprimatur-splice` command; `!in DIR ARGS…`, which runs
+the arguments of one of the splicer's commands; `!in DIR ARGS…`, which runs
 the command from a subdirectory; or `!replace FILE "FROM" "TO"`, which edits
 a file as an author would.
 
@@ -100,10 +100,10 @@ def transcript (name : String) : IO String := do
       | _ => out := out ++ s!"! replace in {file} FAILED: {a} not found\n\n"
     | "!in" :: dir :: args =>
       let (code, o) ← Splice.Cli.run args (work / dir)
-      out := out ++ s!"$ (in {dir}) imprimatur-splice {" ".intercalate args}\n{visible o}[exit {code}]\n\n"
+      out := out ++ s!"$ (in {dir}) imprimatur {" ".intercalate args}\n{visible o}[exit {code}]\n\n"
     | args =>
       let (code, o) ← Splice.Cli.run args work
-      out := out ++ s!"$ imprimatur-splice {line}\n{visible o}[exit {code}]\n\n"
+      out := out ++ s!"$ imprimatur {line}\n{visible o}[exit {code}]\n\n"
   for f in ← listFiles work do
     if f.endsWith ".tex" || f.endsWith "requests.json" then
       out := out ++ s!"== {f}\n{visible (← IO.FS.readFile (work / f))}\n"

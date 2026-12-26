@@ -1,4 +1,4 @@
-$ imprimatur-splice apply --bundle v1.bundle.json
+$ imprimatur apply --bundle v1.bundle.json
 apply: 1 item updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
@@ -6,11 +6,11 @@ apply: 1 item updated in 1 file; 0 errors, 0 warnings
 
 ! replace in main.tex: a scalar => a scalar constant
 
-$ imprimatur-splice check --bundle v1.bundle.json
+$ imprimatur check --bundle v1.bundle.json
 check: 0 stale, 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle v2.bundle.json --diff
+$ imprimatur check --bundle v2.bundle.json --diff
 main.tex:1:1: warning[slot-default]: default slot text of Core.Expr has changed, but its slots were edited, so all keep their text. These differ from their new defaults:
     Expr.lam
       kept:    a function, edited by its authors
@@ -33,7 +33,7 @@ main.tex:1:1: error[stale]: the generated content of Core.Expr is out of date
 check: 1 stale, 1 error, 3 warnings
 [exit 1]
 
-$ imprimatur-splice apply --bundle v2.bundle.json --rename-slot Expr.scalar=Expr.const
+$ imprimatur apply --bundle v2.bundle.json --rename-slot Expr.scalar=Expr.const
 main.tex:1:1: warning[slot-default]: default slot text of Core.Expr has changed, but its slots were edited, so all keep their text. These differ from their new defaults:
     Expr.lam
       kept:    a function, edited by its authors

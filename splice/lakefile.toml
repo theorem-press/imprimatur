@@ -3,7 +3,7 @@
 # imprimatur's own bundle package (DESIGN §4, constraint 6).
 name = "imprimatur-splice"
 version = "0.0.0"
-defaultTargets = ["Splice", "imprimatur-splice", "imprimatur"]
+defaultTargets = ["Splice", "imprimatur"]
 
 # The modules both shipped packages share (bundle/): the bundle's type
 # (`ImprimaturBundle.Bundle`), the views' layouts and the reader's grammar.
@@ -23,10 +23,6 @@ name = "Splice"
 # default target, so building the splicer doesn't build proofs; CI builds it.
 [[lean_lib]]
 name = "SpliceModel"
-
-[[lean_exe]]
-name = "imprimatur-splice"
-root = "Main"
 
 [[lean_exe]]
 name = "imprimatur"

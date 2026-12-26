@@ -1,4 +1,4 @@
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 2 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
@@ -6,7 +6,7 @@ apply: 2 items updated in 1 file; 0 errors, 0 warnings
 
 ! replace in main.tex: {Demo.c}{\LeanConst{Demo.c}} => {Demo.c}{\LeanConst{Demo.c} (edited)}
 
-$ imprimatur-splice check --bundle demo2.bundle.json
+$ imprimatur check --bundle demo2.bundle.json
 main.tex:1:1: error[hand-edit]: the generated content of Demo.nested was edited by hand, so it was not regenerated.
   Move the edit into Lean or into a slot, or rerun with --force Demo.nested to overwrite it.
 main.tex:5:1: error[hand-edit]: the generated content of Demo.c was edited by hand, so it was not regenerated.
@@ -14,7 +14,7 @@ main.tex:5:1: error[hand-edit]: the generated content of Demo.c was edited by ha
 check: 0 stale, 2 errors, 0 warnings
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo2.bundle.json
+$ imprimatur apply --bundle demo2.bundle.json
 main.tex:1:1: error[hand-edit]: the generated content of Demo.nested was edited by hand, so it was not regenerated.
   Move the edit into Lean or into a slot, or rerun with --force Demo.nested to overwrite it.
 main.tex:5:1: error[hand-edit]: the generated content of Demo.c was edited by hand, so it was not regenerated.
@@ -22,11 +22,11 @@ main.tex:5:1: error[hand-edit]: the generated content of Demo.c was edited by ha
 apply: nothing written; 2 errors, 0 warnings
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo2.bundle.json --force Demo.nested --force Demo.c
+$ imprimatur apply --bundle demo2.bundle.json --force Demo.nested --force Demo.c
 apply: 2 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle demo2.bundle.json
+$ imprimatur check --bundle demo2.bundle.json
 check: 0 stale, 0 errors, 0 warnings
 [exit 0]
 

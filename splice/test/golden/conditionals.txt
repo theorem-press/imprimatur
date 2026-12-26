@@ -1,4 +1,4 @@
-$ imprimatur-splice scan
+$ imprimatur scan
 main.tex:10:1: warning[missing-input]: missing-file.tex does not exist, so it was not scanned (it may be generated later)
 {
   "schema": "imprimatur-requests/1",

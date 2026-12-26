@@ -11,7 +11,7 @@ labels: bug
 **How to reproduce it** (the smallest `.tex` file, bundle or Lean project you can manage)
 
 **Versions**
-- `imprimatur-splice --version`:
+- `imprimatur --version`:
 - `imprimatur-export --version`:
 - the host project's `lean-toolchain`:
 - mode (external, sidecar, in-project):

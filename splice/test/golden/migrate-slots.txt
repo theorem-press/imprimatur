@@ -1,8 +1,8 @@
-$ imprimatur-splice migrate-slots --bundle demo.bundle.json
+$ imprimatur migrate-slots --bundle demo.bundle.json
 migrate-slots: 1 item updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle demo.bundle.json
+$ imprimatur check --bundle demo.bundle.json
 check: 0 stale, 0 errors, 0 warnings
 [exit 0]
 

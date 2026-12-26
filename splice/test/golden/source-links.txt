@@ -1,8 +1,8 @@
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 5 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice apply --bundle demo.bundle.json --profile camera-ready
+$ imprimatur apply --bundle demo.bundle.json --profile camera-ready
 main.tex:1:1: error[bad-ref]: the url profile needs a commit (--commit)
 main.tex:5:1: error[bad-ref]: the url profile needs a commit (--commit)
 main.tex:9:8: error[bad-ref]: the url profile needs a commit (--commit)
@@ -12,29 +12,29 @@ main.tex:13:1: error[bad-ref]: the url profile needs a commit (--commit)
 apply: nothing written; 6 errors, 0 warnings
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo.bundle.json --profile camera-ready --commit 0123abc
+$ imprimatur apply --bundle demo.bundle.json --profile camera-ready --commit 0123abc
 apply: 6 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle demo.bundle.json --profile camera-ready --commit 4567def
+$ imprimatur check --bundle demo.bundle.json --profile camera-ready --commit 4567def
 main.tex:10:56: error[stale]: the generated content of Demo.c is out of date
 check: 1 stale, 1 error, 0 warnings
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo.bundle.json --profile camera-ready --commit 4567def
+$ imprimatur apply --bundle demo.bundle.json --profile camera-ready --commit 4567def
 apply: 6 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle demo.bundle.json --profile camera-ready --commit 4567def
+$ imprimatur check --bundle demo.bundle.json --profile camera-ready --commit 4567def
 check: 0 stale, 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle demo.bundle.json
+$ imprimatur check --bundle demo.bundle.json
 main.tex:10:56: error[stale]: the generated content of Demo.c is out of date
 check: 1 stale, 1 error, 0 warnings
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 6 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 

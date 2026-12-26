@@ -2716,3 +2716,44 @@ against this branch; the paper's pin is not moved.
   with the parses. The model's forms stay (`paper_true_of_bundle`,
   `block_shows_of_bundle`), and `build_settles_of_bundle` is still of the
   model's document: nothing like it is proved of the code's build.
+
+#### After phase J: one bundle file, and `certify` (#211)
+
+Phase J left two files: `bundle.json`, of the entries alone, which `build`
+and `check` wrote, and `replay.json`, the same with its record and its
+environment, which `imprimatur replay` exported again. The theorems are of
+the second, and the commands' defaults were the first: `imprimatur-verify`
+answered false of `bundle.json`, and `imprimatur audit` with no `--bundle`
+judged its formulas again and nothing more, and exited clean.
+
+- **One file.** `build`, `check`, `accept` and `show` export with
+  `--judgements`, so `.imprimatur/bundle.json` is the bundle with its
+  record and its environment, and nothing writes `replay.json`. The cost
+  is the export's, measured above: the file three to four times the size,
+  and the export 11% to 15% longer.
+- **`replay` exports nothing.** It replays the last bundle, or the one
+  `--bundle` names: the report of what differs, view by view, as "What
+  becomes of the commands" has it.
+- **One audit.** `imprimatur audit` refuses a bundle that holds no
+  environment, with exit code 2. `imprimatur-export --audit` still does the
+  lesser audit of such a bundle (phase B), for the extractor's tests.
+- **`imprimatur-verify`** takes the bundle from `.imprimatur/bundle.json`
+  under `--root` when `--bundle` is not given. It stays the model's
+  executable (risk 2 stands).
+- **`imprimatur certify`**: `build`, the splicer's `check` against the
+  bundle just written, `audit` and `imprimatur-verify`, in order, stopping
+  at the first that fails. It is no check of its own: each step is the
+  command's code, and the last is the verifier's executable, found in
+  `model/` beside the sources or by `IMPRIMATUR_VERIFY`. Two things it
+  shows that the separate commands hid. The verifier accepts only a
+  document of which `check` reports nothing, a warning included, so
+  `certify` requires that of `check` and says so. And `check` reads the
+  macros the paper's own files define, where the verifier is given them
+  with `--macro`: `certify` passes on the ones it is given and does not
+  compute them, so that what a reader must supply stays visible.
+- **`imprimatur-splice` is gone.** It was a second entry to
+  `Splice.Cli.run`, which `imprimatur` calls for the same commands. The
+  Lake package keeps the name.
+
+These commands' messages say "transcript" for what the Lean calls the
+record; #210 renames the Lean.
