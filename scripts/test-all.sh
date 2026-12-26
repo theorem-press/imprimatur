@@ -80,6 +80,8 @@ if want model; then
   # refuses that bundle with its transcript taken out.
   step "certify, on examples/minimal"
   (cd splice && lake build -q imprimatur)
+  # The verifier's executable is not a default target of the model's package.
+  (cd model && lake build -q imprimatur-verify)
   work=e2e-out/certify-minimal
   rm -rf "$work"; mkdir -p "$work"
   (cd examples/minimal && tar --exclude=.lake --exclude=expected -cf - .) | (cd "$work" && tar -xf -)
