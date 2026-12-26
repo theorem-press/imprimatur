@@ -11,8 +11,8 @@ import SpliceModel.Theorem1
 `SpliceModel.Theorem1.checkDoc_sound` is of the `check` that runs, on the
 files as scanned, and assumes the bundle true of a world whose renderings
 are \TeX{}. `Model.bundle_true` gives the bundle true of the world the
-record presents, whose renderings are the model's bodies. This module joins
-them (docs/verified-extraction.md, phase I): the record's world with its
+transcript presents, whose renderings are the model's bodies. This module joins
+them (docs/verified-extraction.md, phase I): the transcript's world with its
 renderings as \TeX{} (`worldTeX`), of which a bundle that passes the replay
 is true (`true_of_replayOk`); so every item of the files makes its claim
 (`claims_of_replayOk`), and a typeset block reads only as its key's
@@ -71,19 +71,19 @@ theorem eq_gen_of_unGen {r : SpliceModel.Body} {t : TeX} (h : unGen r = some t) 
   · cases h; rfl
   · cases h
 
-/-- **The world the record presents, its renderings as \TeX{}.** The same
+/-- **The world the transcript presents, its renderings as \TeX{}.** The same
 statements, kinds, verdicts and hashes; a view's rendering is the text of
 the model's, which is generated text; and a text reads back as a statement
 when the model's body of it does. -/
-def worldTeX (E : Meta) (R : Record) (width : Nat) : Imprimatur.World TeX :=
+def worldTeX (E : Meta) (R : Transcript) (width : Nat) : Imprimatur.World TeX :=
   { Stmt := (world E R width).Stmt, kind := (world E R width).kind, stmt := (world E R width).stmt,
     trusted := (world E R width).trusted, hash := (world E R width).hash, sig := (world E R width).sig,
     render := fun v S => ((world E R width).render v S).bind unGen,
     Reads := fun v t S => (world E R width).Reads v (gen t) S }
 
-/-- A bundle whose model is true of the record's world is true of that
+/-- A bundle whose model is true of the transcript's world is true of that
 world with its renderings as \TeX{}. -/
-theorem true_of_model_true (E : Meta) (R : Record) (width : Nat) (permitted : Array String) (b : FileBundle)
+theorem true_of_model_true (E : Meta) (R : Transcript) (width : Nat) (permitted : Array String) (b : FileBundle)
     (h : (modelOf permitted b).True (world E R width) id) :
     b.True (worldTeX E R width) (Verdict.trusted permitted) := by
   intro k e he
@@ -100,18 +100,18 @@ theorem true_of_model_true (E : Meta) (R : Record) (width : Nat) (permitted : Ar
       Array.mem_map.mpr ⟨(v, t), hvt, rfl⟩
     exact hi.faithful v (gen t) hmem hp
 
-/-- **A bundle that passes the replay is true of the record's world**, its
+/-- **A bundle that passes the replay is true of the transcript's world**, its
 renderings as \TeX{}, under the permitted axioms. -/
-theorem true_of_replayOk (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle)
+theorem true_of_replayOk (I : Inputs) (permitted : Array String) (R : Transcript) (b : FileBundle)
     (h : replayOk I permitted R b = true) :
     b.True (worldTeX (metaOf I permitted b) R I.width) (Verdict.trusted permitted) :=
   true_of_model_true _ R I.width permitted b (bundle_true _ R I.width (replays_of_replayOk I permitted R b h))
 
 /-- **Every item of the files makes its claim.** If the bundle passes the
-replay over the record, and `check` reports nothing of the document,
+replay over the transcript, and `check` reports nothing of the document,
 warnings included, then every claim the \TeX{} source of the document makes
-is true of the world the record presents. -/
-theorem claims_of_replayOk (I : Inputs) (R : Record) {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
+is true of the world the transcript presents. -/
+theorem claims_of_replayOk (I : Inputs) (R : Transcript) {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
     {extra : Array String} {diff : Bool}
     (hr : replayOk I doc.cfg.allowedAxioms R b = true)
     (hc : checkDoc doc b opts extra diff = #[]) :
@@ -119,13 +119,13 @@ theorem claims_of_replayOk (I : Inputs) (R : Record) {doc : Splice.Doc} {b : Fil
   checkDoc_sound (true_of_replayOk I _ R b hr) hc
 
 /-- **A typeset block reads only as its key's statement.** If the bundle
-is true of the world a record presents, its renderings as \TeX{}, and
+is true of the world a transcript presents, its renderings as \TeX{}, and
 `check` reports nothing of the document, a block or inline item that TeX
 typesets names a statement whose rendering in the item's view, `t`, the
 world gives, and `t` reads, in the notation's grammar at the view, only as
 that statement, formula by formula: the block's Pollack-consistency, of
 the files. -/
-theorem readsAs_of_true (E : Meta) (R : Record) (width : Nat) {doc : Splice.Doc} {b : FileBundle}
+theorem readsAs_of_true (E : Meta) (R : Transcript) (width : Nat) {doc : Splice.Doc} {b : FileBundle}
     {opts : ApplyOpts} {extra : Array String} {diff : Bool}
     (hb : b.True (worldTeX E R width) (Verdict.trusted doc.cfg.allowedAxioms))
     (hc : checkDoc doc b opts extra diff = #[])
@@ -145,7 +145,7 @@ theorem readsAs_of_true (E : Meta) (R : Record) (width : Nat) {doc : Splice.Doc}
   exact SpliceModel.Development.readsAs_of_render _ _ hS hrend' (hreads hl)
 
 /-- `readsAs_of_true`, of a bundle that passes the replay. -/
-theorem readsAs_of_replayOk (I : Inputs) (R : Record) {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
+theorem readsAs_of_replayOk (I : Inputs) (R : Transcript) {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
     {extra : Array String} {diff : Bool}
     (hr : replayOk I doc.cfg.allowedAxioms R b = true)
     (hc : checkDoc doc b opts extra diff = #[])
@@ -166,53 +166,53 @@ function of their paths). -/
 def docOf (cfg : Config) (files : String → Option String) : Splice.Doc :=
   Doc.load (m := Id) cfg files
 
-/-- The record a bundle holds: its judgements over its table of terms, in
+/-- The transcript a bundle holds: its judgements over its table of terms, in
 the contexts its environment gives the views (`inputsOf`). -/
-def recordIn (b : FileBundle) : Record :=
-  recordOf (inputsOf b) b.terms b.judgements
+def transcriptIn (b : FileBundle) : Transcript :=
+  transcriptOf (inputsOf b) b.terms b.judgements
 
-/-- The world a bundle presents: its record's, with the keys' data read off
+/-- The world a bundle presents: its transcript's, with the keys' data read off
 its entries under the axioms the document's configuration permits, what
 each key states read off its environment, and its renderings as TeX. -/
 def worldOf (doc : Splice.Doc) (b : FileBundle) : Imprimatur.World TeX :=
-  worldTeX (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width
+  worldTeX (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (transcriptIn b) (inputsOf b).width
 
 /-- The development a bundle presents, which its world is of. -/
 def developmentOf (doc : Splice.Doc) (b : FileBundle) : SpliceModel.Development :=
-  Development.ofEnv (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width
+  Development.ofEnv (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (transcriptIn b) (inputsOf b).width
 
 /-! ## One bundle: the file's, and the splicer's view of it
 
 The model's theorems are of a bundle as the splicer holds it
-(`SpliceModel.Bundle`), a record and what the exporter says of the keys,
+(`SpliceModel.Bundle`), a transcript and what the exporter says of the keys,
 each given apart. A file's bundle holds all three: `modelOf` is the
-splicer's view of it, and its record and its keys' data are read off it.
+splicer's view of it, and its transcript and its keys' data are read off it.
 So the theorems are restated here of the one bundle a file holds, with
 their hypothesis computed. -/
 
-/-- A bundle replays: its entries replay over its own record, in the
+/-- A bundle replays: its entries replay over its own transcript, in the
 contexts its own environment gives the views, under the axioms permitted.
 A function of the bundle. -/
 def replayed (ax : Array String) (b : FileBundle) : Bool :=
-  replayOk (inputsOf b) ax (recordIn b) b
+  replayOk (inputsOf b) ax (transcriptIn b) b
 
 /-- The world a bundle presents under the axioms permitted, its renderings
-as bodies: the model's world, at the record the bundle holds. -/
+as bodies: the model's world, at the transcript the bundle holds. -/
 def worldIn (ax : Array String) (b : FileBundle) : SpliceModel.World :=
-  world (metaOf (inputsOf b) ax b) (recordIn b) (inputsOf b).width
+  world (metaOf (inputsOf b) ax b) (transcriptIn b) (inputsOf b).width
 
 /-- The development a bundle presents under the axioms permitted. -/
 def developmentIn (ax : Array String) (b : FileBundle) : SpliceModel.Development :=
-  Development.ofEnv (metaOf (inputsOf b) ax b) (recordIn b) (inputsOf b).width
+  Development.ofEnv (metaOf (inputsOf b) ax b) (transcriptIn b) (inputsOf b).width
 
-/-- The notation a bundle presents: its record's, read by the validator
-its record gives. -/
+/-- The notation a bundle presents: its transcript's, read by the validator
+its transcript gives. -/
 def notationIn (b : FileBundle) : SpliceModel.Notations Views.Part :=
-  Notation.ofRules (recordIn b) (Validator.ofRules (recordIn b))
+  Notation.ofRules (transcriptIn b) (Validator.ofRules (transcriptIn b))
 
 /-- **A paper that checks clean against a bundle that replays is true of
 the world the bundle presents.** `paper_true_of_replays`, of the one
-bundle a file holds: the record and the keys' data are the bundle's own,
+bundle a file holds: the transcript and the keys' data are the bundle's own,
 and the hypothesis is computed. If the bundle replays and `check` reports
 nothing of a document against the splicer's view of it, the document is
 true of the world the bundle presents, and each formula of each of its
@@ -220,7 +220,7 @@ blocks reads only as the part of the statement it was printed from. -/
 theorem paper_true_of_bundle (ax : Array String) (b : FileBundle) {d : SpliceModel.Doc}
     (hr : replayed ax b = true) (hc : SpliceModel.check (modelOf ax b) d = []) :
     d.True (worldIn ax b) ∧ (developmentIn ax b).Pollack (notationIn b) d :=
-  paper_true_of_replayOk (inputsOf b) ax (recordIn b) b hr hc
+  paper_true_of_replayOk (inputsOf b) ax (transcriptIn b) b hr hc
 
 /-- **What a block of a clean paper shows.** `block_shows`, of the one
 bundle a file holds. -/
@@ -231,8 +231,8 @@ theorem block_shows_of_bundle (ax : Array String) (b : FileBundle) {d : SpliceMo
       (worldIn ax b).trusted k = true ∧ (worldIn ax b).render v S = some r' ∧
       r = SpliceModel.fill (SpliceModel.slots r) r' ∧ (worldIn ax b).Reads v r' S ∧
       (developmentIn ax b).ReadsAs (notationIn b) v r k :=
-  block_shows (metaOf (inputsOf b) ax b) (recordIn b) (inputsOf b).width
-    (replays_of_replayOk (inputsOf b) ax (recordIn b) b hr) hc hp
+  block_shows (metaOf (inputsOf b) ax b) (transcriptIn b) (inputsOf b).width
+    (replays_of_replayOk (inputsOf b) ax (transcriptIn b) b hr) hc hp
 
 /-! ### The splicer's laws and the model's soundness, at the splicer's view
 
@@ -276,7 +276,7 @@ extraction, with the replay, a computation over the bundle, in the place
 of the assumption that the bundle is an extraction. -/
 theorem bundle_true_of_bundle (ax : Array String) (b : FileBundle) (hr : replayed ax b = true) :
     (modelOf ax b).True (worldIn ax b) id :=
-  bundle_true _ _ _ (replays_of_replayOk (inputsOf b) ax (recordIn b) b hr)
+  bundle_true _ _ _ (replays_of_replayOk (inputsOf b) ax (transcriptIn b) b hr)
 
 /-- **Checking is sound.** `check_sound`, of the one bundle a file holds,
 at the development and the notation it presents. -/
@@ -321,7 +321,7 @@ rendering recorded clean reads back, and the verdict is the world's. -/
 theorem true_of_replayed (doc : Splice.Doc) (b : FileBundle)
     (hr : replayed doc.cfg.allowedAxioms b = true) :
     b.True (worldOf doc b) (Verdict.trusted doc.cfg.allowedAxioms) :=
-  true_of_replayOk (inputsOf b) _ (recordIn b) b hr
+  true_of_replayOk (inputsOf b) _ (transcriptIn b) b hr
 
 /-- **Checking is sound.** If the bundle is true of the world it presents
 and `check` reports nothing of the document, warnings included, then every
@@ -339,7 +339,7 @@ theorem checkDoc_sound_of_bundle {doc : Splice.Doc} {b : FileBundle} {opts : App
   exact ⟨S, t, hS, ht, hreads⟩
 
 /-- **A paper that checks clean against a bundle that replays is true of
-the record, and reads only as Lean's.** `checkDoc_sound_of_bundle` by
+the transcript, and reads only as Lean's.** `checkDoc_sound_of_bundle` by
 `true_of_replayed`. -/
 theorem paper_true_of_files {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts}
     {extra : Array String}
@@ -385,9 +385,9 @@ theorem item_shows {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts} {extra
   obtain ⟨ii, hii⟩ := exists_zipIdx hi
   obtain ⟨e, S, t, new, he, hS, htr, hrend, hren, hnorm, hreads⟩ := checkDoc_block hb hc hfi hii hk
   refine ⟨S, t, hS, htr, hrend, ⟨fi, ii, e, new, hfi, hii, he, hren, hnorm⟩, hreads, fun hl => ?_⟩
-  have hrend' : (world (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width).render
+  have hrend' : (world (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (transcriptIn b) (inputsOf b).width).render
       (itemView doc.cfg it) S = some (gen t) := by
-    have hrend : ((world (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (recordIn b) (inputsOf b).width).render
+    have hrend : ((world (metaOf (inputsOf b) doc.cfg.allowedAxioms b) (transcriptIn b) (inputsOf b).width).render
         (itemView doc.cfg it) S).bind unGen = some t := hrend
     obtain ⟨r, hr', hu⟩ := Option.bind_eq_some_iff.mp hrend
     rw [hr', eq_gen_of_unGen hu]
@@ -395,10 +395,10 @@ theorem item_shows {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts} {extra
 
 /-- **The verifier.** A function of strings and of nothing else: the
 configuration's text `c`, the paper's files by path, and the bundle's text
-`json`, a bundle exported with its record (its table of terms and Lean's
+`json`, a bundle exported with its transcript (its table of terms and Lean's
 judgements) and its environment (the notation, and the constants its views
 read). It answers `true` exactly when the two parse, the bundle's entries
-replay over its own record, and `check` reports nothing, warnings
+replay over its own transcript, and `check` reports nothing, warnings
 included, of the document the files give. `opts` and `extra` are `check`'s
 own: its options, and the macros the paper's packages define. It asks Lean
 nothing: what it reads of the development is in the bundle (`inputsOf`). -/
@@ -406,7 +406,7 @@ def verify (opts : ApplyOpts) (extra : Array String) (c : String)
     (files : String → Option String) (json : String) : Bool :=
   match (Config.parse c, Bundle.parse json) with
   | (.ok cfg, .ok b) =>
-    replayOk (inputsOf b) (docOf cfg files).cfg.allowedAxioms (recordIn b) b &&
+    replayOk (inputsOf b) (docOf cfg files).cfg.allowedAxioms (transcriptIn b) b &&
       (checkDoc (docOf cfg files) b opts extra false).isEmpty
   | _ => false
 

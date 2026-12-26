@@ -8,15 +8,15 @@ import Imprimatur.Replay
 # Lean as the oracle of the questions
 
 The views' computations as syntax (`Imprimatur.Prog`) ask questions
-(`Prog.Op`); the pure host answers them from the record
+(`Prog.Op`); the pure host answers them from the transcript
 (`Replay.askOp`). This module is Lean's side of the same questions
 (docs/verified-extraction.md, phase H): `ask`, what Lean answers to a
 question, the act `instHostMetaM`'s method runs, one line each; `raw`, the
-answer written as the record keeps it (`Replay.Answer`); `holes`, the
+answer written as the transcript keeps it (`Replay.Answer`); `holes`, the
 holes an answer mentions with their types, which the pure host needs to
 intern later questions; and `withScope`, Lean's local context built from
 the pure host's locals, under which a question is asked, so that the scope
-the record spells is the scope Lean judged in. The driver
+the transcript spells is the scope Lean judged in. The driver
 (`Imprimatur.Drive`) runs a program with these as its oracle. What is
 trusted of the extractor afterwards is here: that `ask` is Lean's
 judgement of the question, under `withScope`.
@@ -27,7 +27,7 @@ namespace Imprimatur.Oracle
 open Lean Meta Render Replay Prog
 
 /-- Lean's answer to a question: the act `instHostMetaM`'s method runs.
-An operation that is no question of the record (the cells, the logs, the
+An operation that is no question of the transcript (the cells, the logs, the
 clocks) is an error: the driver answers those itself. -/
 def ask : (q : Op) → MetaM q.ans
   | .instantiate e => instantiateMVars e
@@ -64,7 +64,7 @@ def ask : (q : Op) → MetaM q.ans
     let ctx : Views.LeanCtx := { env := ← getEnv, openDecls, bound := Views.boundNames ty levelParams }
     return (Views.renderLines ctx line "" "", line)
   | .notationConsts => do return (← Compat.notationSources.get).map (·.1)
-  | _ => throwError "the operation is no question of the record"
+  | _ => throwError "the operation is no question of the transcript"
 
 /-- `none` as `null`. -/
 def rawOpt {α : Type} (f : α → Answer) : Option α → Answer
@@ -74,7 +74,7 @@ def rawOpt {α : Type} (f : α → Answer) : Option α → Answer
 /-- An array. -/
 def rawArr {α : Type} (f : α → Answer) (xs : Array α) : Answer := .arr (xs.map f)
 
-/-- A question's answer, raw: the record's form of it, which the pure host
+/-- A question's answer, raw: the transcript's form of it, which the pure host
 decodes with the question's decoder (`Replay.Op.asked`). -/
 def raw : (q : Op) → q.ans → Answer
   | .instantiate _, e => .expr e
@@ -136,7 +136,7 @@ def holes (a : Answer) : MetaM (Array (MVarId × Expr)) := do
   return out
 
 /-- Lean's local context from the pure host's locals: a question is asked
-under the scope the record spells, and under nothing else; the class
+under the scope the transcript spells, and under nothing else; the class
 instances among the locals are in force (`withNewLocalInstances`). -/
 def withScope {α : Type} (locals : Array Local) (k : MetaM α) : MetaM α := do
   let lctx := locals.foldl (fun lctx l => lctx.mkLocalDecl l.fvarId l.name l.type l.bi) LocalContext.empty
@@ -188,7 +188,7 @@ def judge (q : Op) (a : Replay.Asked q.ans) (locals : Array Local) : MetaM RawJu
         return { answer := .ok r, holes := ← holes r })
       (fun ex => do return { answer := .error (← ex.toMessageData.toString) })
 
-/-- What an operation that asks nothing of the record does in Lean beside
+/-- What an operation that asks nothing of the transcript does in Lean beside
 its answer, which is the pure host's: the debug output, the counts of the
 readings, the clock's marks, the timing and validation logs, all measured
 here, so that no reading of the clock reaches the program. -/

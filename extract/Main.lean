@@ -131,7 +131,7 @@ unsafe def main (args : List String) : IO UInt32 := do
   let load : IO Lean.Environment := Audit.development base settings
   let tLoad ← IO.monoMsNow
   -- `--replay`: render the bundle's entries again over the host that answers
-  -- from the record, and compare (`Imprimatur.Replay`).
+  -- from the transcript, and compare (`Imprimatur.Replay`).
   if let some bundlePath := replay then
     let env ← match ← load.toBaseIO with
       | .ok env => pure env
@@ -207,7 +207,7 @@ unsafe def main (args : List String) : IO UInt32 := do
       let tEntries ← IO.monoMsNow
       let (es, ws) ← exportEntries env root settings main (args.contains "--verbose")
       Timing.event "entries" ((← IO.monoMsNow) - tEntries) [("count", Lean.toJson main.size)]
-      -- With the record, what the views read of the development, for a
+      -- With the transcript, what the views read of the development, for a
       -- verifier that loads none (`Imprimatur.Environment`).
       let tEnv ← IO.monoMsNow
       let (environment, ews) ← exportEnvironment env settings (es.map (·.1))

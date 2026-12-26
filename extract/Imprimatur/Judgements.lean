@@ -16,7 +16,7 @@ records every answer here (`Imprimatur.Judgement`, in the bundle beside the
 terms), each with the local context it was asked in and its arguments
 interned as the formula records are (`Imprimatur.Record`), so that a hole
 or a variable is named the same in every run. A pure host answers the same
-questions from the record, and the bundle it writes must be the same: the
+questions from the transcript, and the bundle it writes must be the same: the
 replay of docs/verified-extraction.md, phase F, the concrete form of its
 decision 5.
 -/
@@ -37,7 +37,7 @@ its kind, its scope and its arguments, so the same question asked again
 type) adds nothing. -/
 initialize seenRef : IO.Ref (Std.HashSet String) ← IO.mkRef {}
 
-/-- Turn recording on or off, and start the record afresh. -/
+/-- Turn recording on or off, and start the transcript afresh. -/
 def set (b : Bool) : IO Unit := do
   onRef.set b
   logRef.set #[]
@@ -94,7 +94,7 @@ def record {α : Type} (kind : String) (args : Array Expr) (texts : Array String
     let scope ← Record.scope
     let args ← args.mapM Record.term
     -- The question, as the replay will ask it; asked before, the answer is
-    -- on record already.
+    -- in the transcript already.
     let key := s!"{kind}|{texts}|{args}|{scope.map fun b => (b.name, b.type, b.bi, b.value)}"
     if (← seenRef.get).contains key then return none
     seenRef.modify (·.insert key)

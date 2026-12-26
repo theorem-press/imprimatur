@@ -139,9 +139,9 @@ class Host (m : Type → Type) [Monad m] where
   atomsCell : m (Cell m (Array Atom))
   /-- A fresh cell for the binders a matcher opens. -/
   openedCell : m (Cell m (Array (FVarId × Name × Expr)))
-  /-- Run a computation on its own: in a pure host, in the record's own
+  /-- Run a computation on its own: in a pure host, in the transcript's own
   world from empty logs, its logs appended after, so that what it returns
-  is a function of the record and the computation alone; in Lean, the
+  is a function of the transcript and the computation alone; in Lean, the
   computation itself. -/
   isolated {α : Type} : m α → m α
   /-- Run a computation as one that keeps the problems: in Lean, the
@@ -231,7 +231,7 @@ class Host (m : Type → Type) [Monad m] where
   note : String → Bool → Bool → String → m Unit
   /-- Mark the time under a name, for the timing and validation logs: the
   host keeps the clock, so that no reading of it reaches the computation,
-  whose answer is then a function of the record alone (docs/verified-extraction.md,
+  whose answer is then a function of the transcript alone (docs/verified-extraction.md,
   phase H). -/
   mark : String → m Unit
   /-- A timing event, when timing is on (`Timing.event`): its time since the

@@ -13,6 +13,24 @@ first release.
 
 ## Unreleased
 
+- **The record is the transcript** (#210). What a bundle keeps of Lean's
+  answers, each question the extractor asked with the answer, is called
+  the transcript throughout: "record" could be any structure. *Upgrading:*
+  a paper that names these in its notation module or cites them must follow.
+  - In the model: `Model.Record` is `Model.Transcript` (and its file
+    `Model/Transcript.lean`), `recordIn` is `transcriptIn`, `recordOf` is
+    `transcriptOf`, `Validator.ofRecord` and `Notation.ofRecord` are
+    `ofTranscript`, and `viewOk_agrees_recordOf` is
+    `viewOk_agrees_transcriptOf`.
+  - In the audit: `Audit.record`, `RecordReport` and `runRecord` are
+    `Audit.transcript`, `TranscriptReport` and `runTranscript`, and the
+    report's line reads `audit: the transcript: ...`.
+  - Messages: `no judgement in the transcript for ...` for `no judgement
+    on record for ...`, and likewise elsewhere.
+  - Docstrings and the docs say "the transcript" for the noun. The verb
+    stays (the extractor records an answer), as do a formula's record in
+    the bundle and the extractor's `Imprimatur.Record`, which interns the
+    terms those records hold.
 - **One bundle file** (#211). *Upgrading:* `imprimatur-splice` is removed;
   write `imprimatur` in its place, with the same arguments. Nothing writes
   `.imprimatur/replay.json`; give `.imprimatur/bundle.json` where a script

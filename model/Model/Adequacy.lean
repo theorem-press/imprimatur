@@ -2,7 +2,7 @@
 Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Model.Record
+import Model.Transcript
 
 /-!
 # The extractor's views print what they say, over programs
@@ -166,7 +166,7 @@ theorem returns_Item_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → 
 /-! ## A part printed -/
 
 /-- A part's printing returns the model's print of it. -/
-theorem returns_printPart (R : Record) (p : Part) :
+theorem returns_printPart (R : Transcript) (p : Part) :
     Returns R.env (Prog.run ((printPart p).run R.ctx)) (print R p) := by
   unfold print eval printPart printRead
   simp only [ReaderT.run_map, Prog.run_map, run_renderIn_isolated]
@@ -178,8 +178,8 @@ theorem returns_printPart (R : Record) (p : Part) :
   | error e => simpa [hr, Except.toOption] using h
 
 /-- A part printed on one line returns the model's text of it. -/
-theorem returns_printText (R : Record) (V : SpliceModel.Validator Part) (p : Part) :
-    Returns R.env (Prog.run ((printText p).run R.ctx)) ((Notation.ofRecord R V).text p) := by
+theorem returns_printText (R : Transcript) (V : SpliceModel.Validator Part) (p : Part) :
+    Returns R.env (Prog.run ((printText p).run R.ctx)) ((Notation.ofTranscript R V).text p) := by
   unfold printText
   simp only [ReaderT.run_bind, Prog.run_bind]
   exact returns_bind R.env (returns_printPart R p) (returns_pure R.env _)
@@ -188,7 +188,7 @@ theorem returns_printText (R : Record) (V : SpliceModel.Validator Part) (p : Par
 
 /-- What the `math` view says returns the model's `math`, whatever `d` stands
 for a failure. -/
-theorem returns_mathPartsWith (R : Record) (c : ConstantInfo) (opts : Array (String × String)) (d : Layout.Math Part) :
+theorem returns_mathPartsWith (R : Transcript) (c : ConstantInfo) (opts : Array (String × String)) (d : Layout.Math Part) :
     Returns R.env (Prog.run ((mathPartsWith c opts).run R.ctx)) ((eval R (mathPartsWith c opts)).toOption.getD d) := by
   unfold eval mathPartsWith
   rw [run_renderIn_isolated, Model.run_isolated]
@@ -203,26 +203,26 @@ theorem Ctx.strip_eta (c : Ctx Prog) (h : c.strip = #[]) : { c with strip := #[]
 
 /-- The `math` view's change of context for `names=full` is the identity on
 the view's context, which strips nothing already. -/
-theorem viewCtx_full (R : Record) {v : View} (hv : (parseViewSpec v).base = "math") :
+theorem viewCtx_full (R : Transcript) {v : View} (hv : (parseViewSpec v).base = "math") :
     (if (parseViewSpec v).opts.any (· == ("names", "full")) = true then { (R.view v).ctx with strip := #[] }
       else (R.view v).ctx) = (R.view v).ctx := by
   by_cases h : (parseViewSpec v).opts.any (· == ("names", "full")) = true
   · simp only [h, ↓reduceIte]
-    exact Ctx.strip_eta _ (by simp [Record.view, viewCtx, h, hv])
+    exact Ctx.strip_eta _ (by simp [Transcript.view, viewCtx, h, hv])
   · simp only [h, Bool.false_eq_true, ↓reduceIte]
 
 /-- **The math view prints what it says.** Whatever the `math` view returns,
 run in the view's context, is the math layout of the parts the model's
 development says, each printed by the model's notation at the view, at the
 view's width. -/
-theorem mathViewWith_returns (R : Record) (E : Meta) (V : View → SpliceModel.Validator Part)
+theorem mathViewWith_returns (R : Transcript) (E : Meta) (V : View → SpliceModel.Validator Part)
     (c : ConstantInfo) (extra : Array (String × String)) (width : Nat) (v : View) (hv : (parseViewSpec v).base = "math") :
     Returns R.env (Prog.run ((mathViewWith c width (specOf v extra).opts).run (R.view v).ctx))
       (Layout.mathLayout ((((Development.ofEnv E R width).math v (.decl c extra)).getD default).map (Notation.ofRules R V v).print)
         width) := by
   unfold mathViewWith
   simp only [specOf_names]
-  simp only [Development.ofEnv, Notation.ofRules, Notation.ofRecord, mathOf]
+  simp only [Development.ofEnv, Notation.ofRules, Notation.ofTranscript, mathOf]
   have body : Returns R.env
       (Prog.run ((do return Layout.mathLayout (← (← mathPartsWith c (specOf v extra).opts).mapM printPart) width :
           RenderIn Prog String).run (R.view v).ctx))
@@ -245,7 +245,7 @@ theorem mathViewWith_returns (R : Record) (E : Meta) (V : View → SpliceModel.V
 /-- **The math view is adequate.** When the extractor's `math` view of a
 declaration answers `t`, from any state, in the view's context, the model's
 development rendered in the model's notation has `t` as that view. -/
-theorem math_adequate (R : Record) (E : Meta) (V : View → SpliceModel.Validator Part) {c : ConstantInfo} {extra : Array (String × String)}
+theorem math_adequate (R : Transcript) (E : Meta) (V : View → SpliceModel.Validator Part) {c : ConstantInfo} {extra : Array (String × String)}
     {width : Nat} {v : View} (hv : (parseViewSpec v).base = "math")
     {u : Layout.Math Part} (hu : (Development.ofEnv E R width).math v (.decl c extra) = some u)
     {s : State} {t : String} {s' : State}
@@ -260,16 +260,16 @@ theorem math_adequate (R : Record) (E : Meta) (V : View → SpliceModel.Validato
 
 /-- What the `prose` view says returns the model's `gather`, whatever `d`
 stands for a failure. -/
-theorem returns_proseParts (R : Record) (c : ConstantInfo) (listed unfold : Bool) (d : Layout.Prose Part (Layout.Math Part)) :
+theorem returns_proseParts (R : Transcript) (c : ConstantInfo) (listed unfold : Bool) (d : Layout.Prose Part (Layout.Math Part)) :
     Returns R.env (Prog.run ((proseParts c listed unfold).run R.ctx)) ((eval R (proseParts c listed unfold)).toOption.getD d) := by
   unfold eval proseParts
   rw [run_renderIn_isolated, Model.run_isolated]
   exact returns_isolated R.env _ d
 
 /-- What the `prose` view says, printed, returns the notation's prose of it. -/
-theorem gatherProse_returns (R : Record) (V : SpliceModel.Validator Part) (c : ConstantInfo) (listed unfold : Bool) :
+theorem gatherProse_returns (R : Transcript) (V : SpliceModel.Validator Part) (c : ConstantInfo) (listed unfold : Bool) :
     Returns R.env (Prog.run ((gatherProse c listed unfold).run R.ctx))
-      ((Notation.ofRecord R V).prose ((eval R (proseParts c listed unfold)).toOption.getD default)) := by
+      ((Notation.ofTranscript R V).prose ((eval R (proseParts c listed unfold)).toOption.getD default)) := by
   unfold gatherProse
   simp only [ReaderT.run_bind, Prog.run_bind]
   refine returns_bind R.env (returns_proseParts R c listed unfold default) ?_
@@ -281,10 +281,10 @@ theorem gatherProse_returns (R : Record) (V : SpliceModel.Validator Part) (c : C
 /-- **The prose view prints what it says.** Whatever the `prose` view
 returns is the prose layout of the parts the model's development says,
 each printed by the model's notation. -/
-theorem proseView_returns (R : Record) (V : SpliceModel.Validator Part) (c : ConstantInfo) (width : Nat)
+theorem proseView_returns (R : Transcript) (V : SpliceModel.Validator Part) (c : ConstantInfo) (width : Nat)
     (opts : Array (String × String)) :
     Returns R.env (Prog.run ((proseView c width opts).run R.ctx))
-      (Layout.proseLayout ((Notation.ofRecord R V).prose
+      (Layout.proseLayout ((Notation.ofTranscript R V).prose
         ((eval R (proseParts c (opts.any (· == ("items", "list"))) (opts.any (·.1 == "unfold")))).toOption.getD
           default))) := by
   unfold proseView
@@ -301,7 +301,7 @@ theorem proseView_returns (R : Record) (V : SpliceModel.Validator Part) (c : Con
 declaration, under a prose view's options, answers `t`, from any state, in
 the view's context, the model's development rendered in the model's
 notation has `t` as that view. -/
-theorem prose_adequate (R : Record) (E : Meta) (V : View → SpliceModel.Validator Part) {c : ConstantInfo} {extra : Array (String × String)}
+theorem prose_adequate (R : Transcript) (E : Meta) (V : View → SpliceModel.Validator Part) {c : ConstantInfo} {extra : Array (String × String)}
     {width : Nat} {v : View} (hv : (parseViewSpec v).base = "prose")
     {u : Layout.Prose Part (Layout.Math Part)} (hu : (Development.ofEnv E R width).gather v (.decl c extra) = some u)
     {s : State} {t : String} {s' : State}
@@ -319,7 +319,7 @@ theorem prose_adequate (R : Record) (E : Meta) (V : View → SpliceModel.Validat
 
 /-- What a `rules` figure shows returns its parts, whatever `d` stands for a
 failure. -/
-theorem returns_rulesParts (R : Record) (cs : Array Name) (d : List (Layout.Item Part)) :
+theorem returns_rulesParts (R : Transcript) (cs : Array Name) (d : List (Layout.Item Part)) :
     Returns R.env (Prog.run ((rulesParts cs).run R.ctx)) ((eval R (rulesParts cs)).toOption.getD d) := by
   unfold eval rulesParts
   rw [run_renderIn_isolated, Model.run_isolated]
@@ -327,9 +327,9 @@ theorem returns_rulesParts (R : Record) (cs : Array Name) (d : List (Layout.Item
 
 /-- What a `rules` figure shows, printed, returns its items with each
 formula the notation's text. -/
-theorem gatherRules_returns (R : Record) (V : SpliceModel.Validator Part) (cs : Array Name) :
+theorem gatherRules_returns (R : Transcript) (V : SpliceModel.Validator Part) (cs : Array Name) :
     Returns R.env (Prog.run ((gatherRules cs).run R.ctx))
-      (((eval R (rulesParts cs)).toOption.getD default).map (Layout.Item.map (Notation.ofRecord R V).text)) := by
+      (((eval R (rulesParts cs)).toOption.getD default).map (Layout.Item.map (Notation.ofTranscript R V).text)) := by
   unfold gatherRules
   simp only [ReaderT.run_bind, Prog.run_bind]
   refine returns_bind R.env (returns_rulesParts R cs default) ?_
@@ -352,11 +352,11 @@ theorem rulesOf_map {β : Type} (t : Part → β) :
 constructors returns, when every name is a constructor, is the figure
 layout of the rules the model's development says, each formula the model's
 notation's text. -/
-theorem rulesView_returns (R : Record) (V : SpliceModel.Validator Part) (cs : Array Name)
+theorem rulesView_returns (R : Transcript) (V : SpliceModel.Validator Part) (cs : Array Name)
     {items : List (Layout.Item Part)} (h0 : eval R (rulesParts cs) = .ok items)
     {qs : List (Layout.Rule Part)} (h1 : rulesOf items = some qs) :
     Returns R.env (Prog.run ((rulesView cs).run R.ctx))
-      (Layout.figureLayout (Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofRecord R V).text)))) := by
+      (Layout.figureLayout (Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofTranscript R V).text)))) := by
   unfold rulesView
   simp only [ReaderT.run_bind, Prog.run_bind, run_read, pure_bind]
   rw [← rulesOf_map _ items qs h1]
@@ -374,7 +374,7 @@ the constructors a rules view of a statement (a declaration, or a group of
 rules) selects answers `t`, from any state, in the view's context, and
 every name is a constructor, the model's development rendered in the
 model's notation has `t` as that view. -/
-theorem rules_adequate (R : Record) (E : Meta) (V : View → SpliceModel.Validator Part) {width : Nat}
+theorem rules_adequate (R : Transcript) (E : Meta) (V : View → SpliceModel.Validator Part) {width : Nat}
     {S : Stmt} {v : View} (hv : (parseViewSpec v).base = "rules") {cs : Array Name}
     (hcs : rulesCtors v S = some cs)
     {qs : List (Layout.Rule Part)} (hq : (Development.ofEnv E R width).ctors v S = some qs)

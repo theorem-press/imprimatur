@@ -12,7 +12,7 @@ import Imprimatur.Driven
 # Replaying a bundle
 
 `imprimatur-export --replay bundle.json` renders every entry of a bundle
-again over the pure host that answers from the record (`Imprimatur.Replay`),
+again over the pure host that answers from the transcript (`Imprimatur.Replay`),
 with the development's constants and the notation rules as the export had
 them, and requires each view's text, its verdicts and its formula records
 to come out as the bundle has them (docs/verified-extraction.md, phase F).
@@ -83,7 +83,7 @@ structure Report where
   skipped : Nat := 0
   /-- Views that came out otherwise than the bundle has them, each described. -/
   problems : Array String := #[]
-  /-- Questions asked and not on record. -/
+  /-- Questions asked and not in the transcript. -/
   missing : Array String := #[]
   /-- What failed under a formula's budget. -/
   failures : Array String := #[]
@@ -91,13 +91,13 @@ structure Report where
 /-- The report as the command prints it. -/
 def Report.render (r : Report) : String :=
   String.join (r.problems.toList.map (· ++ "\n")) ++
-  String.join (r.missing.toList.map fun q => s!"no judgement on record: {q}\n") ++
+  String.join (r.missing.toList.map fun q => s!"no judgement in the transcript: {q}\n") ++
   String.join (r.failures.toList.map fun f => s!"failed under a formula's budget: {f}\n") ++
   s!"replay: {r.entries} entries, {r.views} views rendered again, {r.skipped} not covered, \
      {r.problems.size} differ, {r.missing.size} judgements missing\n"
 
 /-- Replay a bundle: each entry's covered views rendered again over the
-record, against the bundle's text, verdicts and formula records. The
+transcript, against the bundle's text, verdicts and formula records. The
 contexts are Lean's per notation variant, for their data. -/
 def replayBundle (env : Environment) (b : Bundle (Image TeX) Verdict) (settings : Settings) : IO Report := do
   let coreCtx : Core.Context := { fileName := "<imprimatur-replay>", fileMap := default }

@@ -9,10 +9,10 @@ import Model.Document
 
 What the driver (`Imprimatur.Drive`) certifies of a view the export ran
 is what `Model.Bundle.Replays` asks of it (docs/verified-extraction.md,
-phase H): the view's program, run over the pure host from the record in
+phase H): the view's program, run over the pure host from the transcript in
 the view's context, answers the bundle's text (`Runs.run_prog`). A view
-driven against the raw record as the export had grown it by then replays
-against the record the export ends with (`Runs.mono`), and a view whose
+driven against the raw transcript as the export had grown it by then replays
+against the transcript the export ends with (`Runs.mono`), and a view whose
 problems the bundle records as none, after each once-said problem is said
 once (`Render.dedupOnce`), logged none (`dedupOnce_eq_empty`).
 -/
@@ -58,7 +58,7 @@ theorem mathView_run_strip (c : ConstantInfo) (w : Nat) (opts : Array (String ×
 
 /-- The model's context for a view runs the view's program as the export's
 context does. -/
-theorem viewRun_run_viewCtx (R : Record) (width : Nat) {v : View} {S : Stmt} {x : RenderIn Prog String}
+theorem viewRun_run_viewCtx (R : Transcript) (width : Nat) {v : View} {S : Stmt} {x : RenderIn Prog String}
     (hx : viewRun width v S = some x) : x.run (R.view v).ctx = x.run (R.ctxAt v) := by
   show x.run (viewCtx R v) = x.run (R.ctxAt v)
   unfold viewCtx
@@ -130,7 +130,7 @@ theorem viewAct_display (width : Nat) (ds : Array Name) (v : View) :
   simp [hc, hg]
 
 /-- A view whose certified run answers `t` replays as the body `t`. -/
-theorem viewReplays_of_runs (E : Meta) (R : Record) (width : Nat) {S : Stmt} {v : View} {x : RenderIn Prog String}
+theorem viewReplays_of_runs (E : Meta) (R : Transcript) (width : Nat) {S : Stmt} {v : View} {x : RenderIn Prog String}
     (hx : viewRun width v S = some x) {s s' : State} {t : String}
     (hr : Runs R.env s (x.run (R.view v).ctx) (.ok t) s') {clean : Prop}
     (hc : clean → s'.logs.problems.isEmpty = true)
@@ -138,13 +138,13 @@ theorem viewReplays_of_runs (E : Meta) (R : Record) (width : Nat) {S : Stmt} {v 
     ViewReplays E R width S clean v [.gen t] :=
   Or.inl ⟨x, t, s, s', hx, rfl, hr.run_prog, hc, hrules⟩
 
-/-- **A view the driver ran replays over the record the export ends with.**
-The drive was made against the raw record as it was (`E₀`); the record the
+/-- **A view the driver ran replays over the transcript the export ends with.**
+The drive was made against the raw transcript as it was (`E₀`); the transcript the
 export ends with has every raw judgement the drive's had (`RawExt`), and
 otherwise is `E₀`. When the drive answered `t`, and the bundle records the
 view's problems, once-said ones said once, as none only if it logged
 none, the view replays. -/
-theorem viewReplays_of_drove (E : Meta) (R : Record) (width : Nat) {S : Stmt} {v : View}
+theorem viewReplays_of_drove (E : Meta) (R : Transcript) (width : Nat) {S : Stmt} {v : View}
     {x : RenderIn Prog String} (hx : viewRun width v S = some x) {E₀ : Env} {s : State} {p : Prog String}
     (hp : x.run (R.view v).ctx = p)
     (d : Drove E₀ s p) (henv : R.env = E₀.withRaw R.env.raw) (hext : RawExt d.raw R.env.raw)
@@ -181,13 +181,13 @@ theorem exportAct_eq (width : Nat) (v : View) (S : Stmt) :
 
 /-- **A view the export drove replays.** The export ran the view's
 computation (`exportAct`) in the context it built for the view
-(`Record.ctxAt`) by the driver, against the raw record as it had grown it
-(`E₀`), and the drive answered `t`; the record the export ends with holds
+(`Record.ctxAt`) by the driver, against the raw transcript as it had grown it
+(`E₀`), and the drive answered `t`; the transcript the export ends with holds
 every raw judgement the drive's did and is otherwise `E₀`; the bundle
 records the view's problems as the drive logged them, each once-said
-problem once (`Render.dedupOnce`). Then the view replays over that record
+problem once (`Render.dedupOnce`). Then the view replays over that transcript
 as the bundle has it: H1 and H2, for the export's own run. -/
-theorem viewReplays_of_export (E : Meta) (R : Record) (width : Nat) {S : Stmt} {v : View}
+theorem viewReplays_of_export (E : Meta) (R : Transcript) (width : Nat) {S : Stmt} {v : View}
     {act : Ctx Prog → Prog String} (hact : exportAct width v S = some act) {E₀ : Env} {s : State}
     (d : Drove E₀ s (act (R.ctxAt v))) (henv : R.env = E₀.withRaw R.env.raw) (hext : RawExt d.raw R.env.raw)
     {t : String} (ht : d.out = .ok t) {recorded : Array String}

@@ -311,7 +311,7 @@ inductive Prog.Tree (α : Type) : Nat → Type where
   | op {n : Nat} : (q : Prog.Op) → (q.ans → Tree α n) → Tree α n
   /-- Fail with a message. -/
   | fail {n : Nat} : String → Tree α n
-  /-- `Host.isolated`: the body, in the record's own world. -/
+  /-- `Host.isolated`: the body, in the transcript's own world. -/
   | isolated {n : Nat} : Tree α (n + 1) → Tree α n
   /-- `Host.framed`: the body, as what keeps the problems. -/
   | framed {n : Nat} : Tree α (n + 1) → Tree α n

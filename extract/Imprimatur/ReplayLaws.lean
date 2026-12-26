@@ -89,7 +89,7 @@ theorem run_tryCatch {α : Type} (env : Env) (s : State) (x : ReplayM α) (h : S
   change StateT.run (ExceptT.tryCatch (x env) fun e => h e env) s = _
   cases r <;> simp [ExceptT.tryCatch, ExceptT.mk, StateT.run_bind, hr] <;> rfl
 
-/-- Running an isolated computation: the computation from the record's own
+/-- Running an isolated computation: the computation from the transcript's own
 world with nothing logged, its answer, the world as it was, and its logs
 appended. This is `isolated`'s definition. -/
 theorem run_isolated {α : Type} (env : Env) (s : State) (x : ReplayM α) :

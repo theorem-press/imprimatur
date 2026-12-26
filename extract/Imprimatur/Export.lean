@@ -121,7 +121,7 @@ def renderBundle (entries : Array (String × Entry (Image TeX) Verdict)) (projec
     judgements := ← Judgements.take, environment := environment.map fun json => { json } }
 
 /-- The bundle's environment (`Imprimatur.Environment`), for the entries
-rendered from `env`: written with the record, when the export records
+rendered from `env`: written with the transcript, when the export records
 Lean's judgements. An environment that cannot be written (a rule's literal
 that is no closed term, say) is left out, with a warning: a verifier then
 refuses the bundle. -/

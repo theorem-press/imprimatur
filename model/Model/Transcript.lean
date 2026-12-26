@@ -7,26 +7,26 @@ import Model.Host
 import SpliceModel.Summary
 
 /-!
-# The development and the notation, as the record gives them, over programs
+# The development and the notation, as the transcript gives them, over programs
 
 Over the views' computations as syntax (`Imprimatur.Prog`,
 docs/verified-extraction.md, phase H): a computation is a program run by
 the interpreter over the pure host (`Prog.run`), and the context each view
-runs in is the export's own, which the record holds as data (`ctxAt`), so
+runs in is the export's own, which the transcript holds as data (`ctxAt`), so
 that the model is of the run the driver makes.
 
 The splicer's model states what a bundle must be for a clean paper to be
 true, of a `Development` (what each statement shows, as parts) in a
 `Notation` (how a part is printed). This module reads both off the
 extractor's own functions, run over the pure host that answers from the
-record (`Imprimatur.Replay`): a part's printing is `Views.printPart` run
-from the record's own world, and what a view shows is its gatherer
+transcript (`Imprimatur.Replay`): a part's printing is `Views.printPart` run
+from the transcript's own world, and what a view shows is its gatherer
 (`proseParts`, `mathPartsWith`, `rulesParts`) run the same way. Each is a
-function of the record and its argument (`eval`), since the computations
+function of the transcript and its argument (`eval`), since the computations
 run isolated (`Render.Host.isolated`).
 
 `Development.ofEnv` and `Notation.ofRules` are the model's development and
-notation for a record; `Model.Adequacy` proves the extractor's views, run
+notation for a transcript; `Model.Adequacy` proves the extractor's views, run
 over the same host from any state, print what they say
 (docs/verified-extraction.md, phase F, step 4).
 -/
@@ -35,11 +35,11 @@ namespace Imprimatur.Model
 
 open Lean Render Views Replay Prog
 
-/-- What the model's functions are functions of: the record, and the
+/-- What the model's functions are functions of: the transcript, and the
 renderer's context (the notation rules, the notation module's data, the
 settings; its cells are the host's own logs). -/
-structure Record where
-  /-- The record: the judgements and the bundle's table of terms. -/
+structure Transcript where
+  /-- The transcript: the judgements and the bundle's table of terms. -/
   env : Replay.Env
   /-- The renderer's context. -/
   ctx : Render.Ctx Prog
@@ -57,49 +57,49 @@ structure Record where
     (ctxAt v).grammar = some (Validate.notationGrammar (ctxAt v).rules (ctxAt v).variant (ctxAt v).callVars
       (ctxAt v).subscriptVars (ctxAt v).casesMatch (ctxAt v).listLiterals)
 
-/-- A computation of the renderer, as a function of the record: its
-program run over the pure host from the record's own world with nothing
+/-- A computation of the renderer, as a function of the transcript: its
+program run over the pure host from the transcript's own world with nothing
 logged, its answer. -/
-def eval {α : Type} (R : Record) (x : RenderIn Prog α) : Except String α :=
+def eval {α : Type} (R : Transcript) (x : RenderIn Prog α) : Except String α :=
   (Replay.run R.env (Replay.initial R.env) (Prog.run (x.run R.ctx))).1
 
 /-- What a computation logs, run the same way. -/
-def logs {α : Type} (R : Record) (x : RenderIn Prog α) : Replay.Logs :=
+def logs {α : Type} (R : Transcript) (x : RenderIn Prog α) : Replay.Logs :=
   (Replay.run R.env (Replay.initial R.env) (Prog.run (x.run R.ctx))).2.logs
 
 /-- The renderer's context for a view: the export's, and, for a math view
 with `names=full`, no namespace stripped (as `Views.mathViewWith` sets it
 for its run, which is then the identity on this context). -/
-def viewCtx (R : Record) (v : View) : Render.Ctx Prog :=
+def viewCtx (R : Transcript) (v : View) : Render.Ctx Prog :=
   let c := R.ctxAt v
   { c with strip := if (parseViewSpec v).base == "math" && (parseViewSpec v).opts.any (· == ("names", "full")) then #[]
       else c.strip }
 
-/-- The record at a view: the same judgements, in the view's context. -/
-def Record.view (R : Record) (v : View) : Record := { R with ctx := viewCtx R v }
+/-- The transcript at a view: the same judgements, in the view's context. -/
+def Transcript.view (R : Transcript) (v : View) : Transcript := { R with ctx := viewCtx R v }
 
-theorem view_env (R : Record) (v : View) : (R.view v).env = R.env := rfl
+theorem view_env (R : Transcript) (v : View) : (R.view v).env = R.env := rfl
 
-theorem view_problems (R : Record) (v : View) : (R.view v).ctx.problems = some Prog.problemsCell :=
+theorem view_problems (R : Transcript) (v : View) : (R.view v).ctx.problems = some Prog.problemsCell :=
   R.ctxAt_problems v
 
-theorem view_atoms (R : Record) (v : View) : (R.view v).ctx.atoms = none := R.ctxAt_atoms v
+theorem view_atoms (R : Transcript) (v : View) : (R.view v).ctx.atoms = none := R.ctxAt_atoms v
 
-/-- A part printed, as a function of the record; the empty document when
+/-- A part printed, as a function of the transcript; the empty document when
 the printing fails (the view then fails, and the model has no rendering
 to be true of). -/
-def print (R : Record) (p : Part) : Layout.Doc :=
+def print (R : Transcript) (p : Part) : Layout.Doc :=
   (eval R (printPart p)).toOption.getD default
 
-/-- The notation a record gives: the validator as the notation module
-states it, and each part printed by the renderer in the record's context. -/
-def Notation.ofRecord (R : Record) (V : SpliceModel.Validator Part) : SpliceModel.Notation Part :=
+/-- The notation a transcript gives: the validator as the notation module
+states it, and each part printed by the renderer in the transcript's context. -/
+def Notation.ofTranscript (R : Transcript) (V : SpliceModel.Validator Part) : SpliceModel.Notation Part :=
   { V with print := print R }
 
-/-- The notation the record gives at each view: the validator at the view,
+/-- The notation the transcript gives at each view: the validator at the view,
 and each part printed by the renderer in the view's context. -/
-def Notation.ofRules (R : Record) (V : View → SpliceModel.Validator Part) : View → SpliceModel.Notation Part :=
-  fun v => Notation.ofRecord (R.view v) (V v)
+def Notation.ofRules (R : Transcript) (V : View → SpliceModel.Validator Part) : View → SpliceModel.Notation Part :=
+  fun v => Notation.ofTranscript (R.view v) (V v)
 
 /-- What a key states: a declaration, by its constant; a group of rules
 (`latex_group`), by the constructors it collects under its title; or a
@@ -201,7 +201,7 @@ def rulesCtors (v : View) : Stmt → Option (Array Name)
   | .display _ => none
 
 /-- The computation the extractor runs for a view outside the model's
-anatomy that the record answers (`Driven.viewAct`): the `clauses` view of
+anatomy that the transcript answers (`Driven.viewAct`): the `clauses` view of
 a declaration or of a display, and the `grammar` view of a declaration (of
 its type, or with `display` of the declaration as a display's member) or
 of a display. Each runs isolated (`Host.isolated`), so its answer is a
@@ -223,19 +223,19 @@ def otherRun (v : View) : Stmt → Option (RenderIn Prog String)
     | _ => none
   | .group _ => none
 
-/-- The bases of the views the model computes over the record: the three the
+/-- The bases of the views the model computes over the transcript: the three the
 anatomy reads, and the two `otherRun` renders. -/
 def modelled : List String := ["math", "prose", "rules", "clauses", "grammar"]
 
-/-- The development the record gives: the statements are Lean's constants,
+/-- The development the transcript gives: the statements are Lean's constants,
 and the titles' groups and displays, and what each view says of one is the
-extractor's gatherer run over the record in the view's context, under the
+extractor's gatherer run over the transcript in the view's context, under the
 view's options: the prose and math views say nothing of a title, the rules
 view shows a group's constructors. A view outside the anatomy renders as
-the extractor's own view run over the record (`otherRun`: `clauses`,
+the extractor's own view run over the transcript (`otherRun`: `clauses`,
 `grammar`), or, for the views the model does not compute, as the exporter
 wrote it (`Meta.others`). -/
-def Development.ofEnv (E : Meta) (R : Record) (width : Nat) : SpliceModel.Development :=
+def Development.ofEnv (E : Meta) (R : Transcript) (width : Nat) : SpliceModel.Development :=
   { Stmt := Stmt, kind := E.kind, stmt := E.stmt, trusted := E.trusted, hash := E.hash, sig := E.sig,
     Part := Part,
     gather := fun v S => match S with

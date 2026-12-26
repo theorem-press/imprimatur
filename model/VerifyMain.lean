@@ -9,7 +9,7 @@ import Model
 
 The shell of `Imprimatur.Model.verify` (docs/verified-extraction.md,
 phases I and J): it reads the configuration, the paper's files and the
-bundle, exported with its record and its environment, calls `verify`, and
+bundle, exported with its transcript and its environment, calls `verify`, and
 exits 0 exactly when it answers `true`. The theorem is
 `Imprimatur.Model.verify_sound`; what is read by eye is
 `Imprimatur.Model.verifyFiles` (`Model/Command.lean`), which reads the
