@@ -13,6 +13,31 @@ first release.
 
 ## Unreleased
 
+- **One bundle file** (#211). *Upgrading:* `imprimatur-splice` is removed;
+  write `imprimatur` in its place, with the same arguments. Nothing writes
+  `.imprimatur/replay.json`; give `.imprimatur/bundle.json` where a script
+  named it, or nothing at all.
+  - `imprimatur build`, `check`, `accept` and `show` export the bundle with
+    its transcript of Lean's answers and its environment, as `imprimatur
+    replay` did to a second file. `.imprimatur/bundle.json` is now the
+    bundle `audit`, `replay` and `imprimatur-verify` read. It is three to
+    four times the size, and the export takes 11% to 15% longer.
+  - `imprimatur replay` exports nothing: it replays the last bundle, or
+    the one `--bundle` names, and is for finding what differs.
+  - `imprimatur audit` refuses a bundle without its transcript (exit code
+    2). Of such a bundle it used to judge the formulas again, skip the
+    rest of the audit, and exit clean.
+  - `imprimatur-verify` needs no `--bundle`: it takes
+    `.imprimatur/bundle.json` under `--root`.
+  - `imprimatur certify [--no-build] [--recheck] [--macro NAME]...` runs
+    `build`, `check`, `audit` and `imprimatur-verify` in order, stops at
+    the first that fails, and gives one verdict; for a release. The
+    verifier is found in `model/` beside imprimatur's sources, or by
+    `IMPRIMATUR_VERIFY`.
+  - The `imprimatur-splice` executable is removed: `imprimatur` runs the
+    same commands (`scan`, `apply`, `check`, `strip`, `migrate-slots`,
+    `accept`, each on a bundle given), and `imprimatur --help` lists them.
+    The Lake package is still `imprimatur-splice`.
 - The `informath` packs are generated from mathlib-informath at d088057,
   which has 30 corrections suggested from imprimatur's use of the lexicon
   ([mathlib-informath#1](https://github.com/GrammaticalFramework/mathlib-informath/pull/1)):

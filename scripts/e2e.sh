@@ -178,17 +178,17 @@ for dir in examples/*/; do
   # so that a verdict that changes is seen.
   (cd "$work" && "$IMPRIMATUR" check > check.txt 2>&1) || true
   compare "$work/check.txt" "$dir/expected/check.txt" "check output"
-  # The audit (docs/verified-extraction.md, phase B): what the bundle records
-  # of Lean's verdicts on each formula, judged again in the development, must
-  # agree with the bundle, for every example.
+  # The audit (docs/verified-extraction.md, phases B and J): the bundle the
+  # build wrote, with its transcript and its environment, put to Lean again in
+  # the development, must agree with it, for every example.
   if (cd "$work" && "$IMPRIMATUR" audit > audit.txt 2>&1); then
     tail -1 "$work/audit.txt" | sed 's/^/  /'
   else
     echo "  FAIL: audit"; sed 's/^/    /' "$work/audit.txt" | tail -20; status=1
   fi
-  # The replay (docs/verified-extraction.md, phase F): the bundle exported
-  # with the judgements recorded, rendered again over a host that answers
-  # only from the record, must come out the same, for every example.
+  # The replay (docs/verified-extraction.md, phase F): that bundle, rendered
+  # again over a host that answers only from its transcript, must come out
+  # the same, for every example.
   if (cd "$work" && "$IMPRIMATUR" replay > replay.txt 2>&1); then
     tail -1 "$work/replay.txt" | sed 's/^/  /'
   else

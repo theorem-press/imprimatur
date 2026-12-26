@@ -147,7 +147,8 @@ makes between prover drivers and rendering.
 - **`imprimatur` (the extractor)** is a Lean library and the `imprimatur-export`
   executable. It depends on Lean core only (constraint 6). It must compile
   under every supported toolchain.
-- **`imprimatur-splice` (the splicer)** is a Lean executable with no dependence
+- **The splicer** is a Lean library (`Splice`), run by the `imprimatur`
+  executable, with no dependence
   on Lean internals, built from source with its own pinned toolchain (every
   user has elan, since they are writing about a Lean development; prebuilt
   binaries are a convenience that may follow, #34). It scans TeX for
@@ -932,7 +933,7 @@ overwrites the text inside it.
   the slot. `imprimatur migrate-slots` rewrites such blocks into the
   `\leanslot` form once a project is ready.
 
-## 10. The splicer (`imprimatur-splice`)
+## 10. The splicer
 
 The splicer's state machine and command-line conventions follow Cog, adapted
 to TeX environments.
@@ -1121,10 +1122,13 @@ repository URL.
 | `imprimatur check [--profile p] [--diff] [--check-fail-msg m] [--keep-stale] [--no-checker] [--no-install]` | the checks in §10.3 |
 | `imprimatur accept <key>… \| --all` | record the current statement hash in `\leancheck` |
 | `imprimatur show <key> [--view v]…` | print one key's renderings and their validation problems, writing nothing; for working on notation |
-| `imprimatur audit [--no-install]` | judge again, in the development, what the last bundle records of Lean's verdicts on each formula read back, and that each recorded statement is its constant's type (§18.4); print what disagrees; exit 1 if anything does |
+| `imprimatur audit [--bundle b.json] [--recheck] [--no-install]` | ask Lean again, in the development, what the last bundle holds of it: its environment, its transcript's questions, its verdicts, and Lean's verdicts on each formula read back (§18.4); print what disagrees; exit 1 if anything does; a bundle without its transcript is refused |
+| `imprimatur replay [--bundle b.json]` | render the last bundle's views again from its transcript, and say what differs; exports nothing |
+| `imprimatur certify [--no-build] [--recheck] [--macro name]…` | `build`, `check`, `audit` and `imprimatur-verify`, in order, with one verdict; for a release |
+| `imprimatur-verify [--root dir] [--config f] [--bundle b.json] [--macro name]… [--explain]` | the verifier (docs/verified-extraction.md, phases I and J): no Lean; the bundle is `.imprimatur/bundle.json` under `dir` by default |
 | `imprimatur strip -o dir` | write a copy with the markers removed |
 | `imprimatur migrate-slots` | rewrite slots declared by position into `\leanslot` form (§9.5) |
-| `imprimatur-splice scan\|apply\|check\|strip\|migrate-slots\|accept` | the splicer on its own |
+| `imprimatur scan\|apply\|check\|strip\|migrate-slots\|accept --bundle b.json` | the splicer on its own, on a bundle given: no extractor runs |
 | `imprimatur-export --requests r.json --out b.json` | the extractor on its own |
 | `imprimatur-export --requests r.json --audit b.json` | the audit on its own |
 
@@ -1280,7 +1284,7 @@ imprimatur/
     Splice/Diag.lean  Splice/Scan.lean  Splice/Doc.lean
     Splice/Slots.lean  Splice/Apply.lean  Splice/Check.lean  Splice/Strip.lean
     Splice/Manifests.lean  Splice/Cli.lean  Splice/Wrapper.lean  Splice/Version.lean
-    Main.lean  SpliceWrapper.lean imprimatur-splice, and the imprimatur wrapper
+    SpliceWrapper.lean            imprimatur: the wrapper, and the splicer's commands
     SpliceModel/                  the model, its laws and Theorem 1 (§18.2)
     test/
   model/                          Lake package "imprimatur-model", not shipped: the model of the extractor
