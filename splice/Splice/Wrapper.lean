@@ -66,7 +66,8 @@ def usage : String :=
        imprimatur [--config FILE] certify [--no-build] [--recheck] [--macro NAME]... [--no-checker] [--no-install]
                                                          (build, check, audit and imprimatur-verify, in order: one verdict)
        imprimatur toolchain install VERSION   (external mode; build does it when none is cached)
-       imprimatur [--config FILE] scan|apply|check|strip|migrate-slots ...  (see imprimatur-splice --help)"
+       imprimatur [--config FILE | --main FILE.tex] scan|apply|check|strip|migrate-slots|accept ...
+                                                         (the splicer's commands, on a bundle given)"
 
 /-- Run `lake` in `dir`, with `env` added to the environment; on failure,
 return its output as an error. -/
@@ -580,7 +581,8 @@ where
 /-- Run `imprimatur` with arguments `args` in directory `root`. -/
 def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) := do
   match args with
-  | ["--help"] | ["-h"] | [] => return (0, usage ++ "\n")
+  | ["--help"] | ["-h"] | [] =>
+    return (0, usage ++ "\n\nThe splicer's commands, which run no extractor:\n\n" ++ Cli.usage ++ "\n")
   | ["--version"] => return (0, s!"imprimatur {version} (supports Lean {Toolchain.supportedText})\n")
   | ["toolchain", "install", v] =>
     match ← (installToolchain v).run with

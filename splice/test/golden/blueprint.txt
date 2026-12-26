@@ -1,4 +1,4 @@
-$ imprimatur-splice scan
+$ imprimatur scan
 {
   "schema": "imprimatur-requests/1",
   "config": {"imports": [], "open_scoped": [], "strip_namespaces": [],
@@ -17,13 +17,13 @@ $ imprimatur-splice scan
 }
 [exit 0]
 
-$ imprimatur-splice check --bundle demo.bundle.json
+$ imprimatur check --bundle demo.bundle.json
 main.tex:6:34: error[leanok-untrusted]: this node is marked \leanok, but Bp.unfinished is not trusted: Bp.unfinished depends on sorry
 main.tex:14:3: error[broken-ref]: Bp.missing has no entry in the bundle
 check: 0 stale, 2 errors, 0 warnings
 [exit 1]
 
-$ imprimatur-splice strip -o stripped
+$ imprimatur strip -o stripped
 strip: wrote 1 file to stripped
 [exit 0]
 

@@ -1,4 +1,4 @@
-$ imprimatur-splice scan
+$ imprimatur scan
 {
   "schema": "imprimatur-requests/1",
   "config": {"imports": [], "open_scoped": [], "strip_namespaces": [],
@@ -19,15 +19,15 @@ $ imprimatur-splice scan
 }
 [exit 0]
 
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 6 items updated in 3 files; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle demo.bundle.json
+$ imprimatur check --bundle demo.bundle.json
 check: 0 stale, 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 0 items updated in 0 files; 0 errors, 0 warnings
 [exit 0]
 

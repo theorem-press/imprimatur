@@ -1,4 +1,4 @@
-$ imprimatur-splice check --bundle demo.bundle.json --check-fail-msg "Run make imprimatur to fix this."
+$ imprimatur check --bundle demo.bundle.json --check-fail-msg "Run make imprimatur to fix this."
 main.tex:1:1: error[missing-key]: no entry for No.such.key in the bundle (is the name right, and was the extractor asked for it?)
 main.tex:3:1: error[missing-view]: the bundle has no prose view for Demo.thm
 main.tex:5:1: error[missing-view]: the math view of Bad.render failed to render: no notation for Foo.bar
@@ -16,7 +16,7 @@ Run make imprimatur to fix this.
 check: 3 stale, 12 errors, 1 warning
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 main.tex:1:1: error[missing-key]: no entry for No.such.key in the bundle (is the name right, and was the extractor asked for it?)
 main.tex:3:1: error[missing-view]: the bundle has no prose view for Demo.thm
 main.tex:5:1: error[missing-view]: the math view of Bad.render failed to render: no notation for Foo.bar
@@ -26,7 +26,7 @@ main.tex:14:1: warning[missing-input]: does/not/exist.tex does not exist, so it 
 apply: nothing written; 5 errors, 1 warning
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo.bundle.json --keep-stale
+$ imprimatur apply --bundle demo.bundle.json --keep-stale
 main.tex:1:1: warning[missing-key]: no entry for No.such.key in the bundle; keeping the old content
 main.tex:3:1: error[missing-view]: the bundle has no prose view for Demo.thm
 main.tex:5:1: error[missing-view]: the math view of Bad.render failed to render: no notation for Foo.bar

@@ -6,7 +6,10 @@ import Splice.Strip
 import Splice.Version
 
 /-!
-# The command line of `imprimatur-splice`
+# The splicer's command line
+
+The commands of `imprimatur` that take a bundle as given and run no
+extractor: `Splice.Wrapper` hands them here.
 
 `Cli.run` takes the arguments and the project directory, and returns the
 exit code and everything it would print, so tests can compare the output
@@ -21,7 +24,7 @@ open Imprimatur
 
 /-- The usage message. -/
 def usage : String :=
-  "usage: imprimatur-splice [--config FILE | --main FILE.tex] COMMAND [OPTIONS]
+  "usage: imprimatur [--config FILE | --main FILE.tex] COMMAND [OPTIONS]
 
 commands:
   scan [-o requests.json]      list the keys and views the document asks for
@@ -298,7 +301,7 @@ def runIn (root : System.FilePath) (a : Args) : ExceptT String CliM UInt32 := do
 the output. -/
 def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) := do
   match args with
-  | ["--version"] => return (0, s!"imprimatur-splice {version}\n")
+  | ["--version"] => return (0, s!"imprimatur {version}\n")
   | ["--help"] | ["-h"] => return (0, usage ++ "\n")
   | _ =>
   match parseArgs args with

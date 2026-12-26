@@ -1,4 +1,4 @@
-$ imprimatur-splice check --bundle demo.bundle.json
+$ imprimatur check --bundle demo.bundle.json
 main.tex:9:1: warning[claim]: Claimed.result is stated as a claim: its proof is sorry
 main.tex:9:1: error[stale]: the generated content of Claimed.result is out of date
 main.tex:11:1: error[untrusted]: Claimed.result depends on sorry
@@ -10,11 +10,11 @@ main.tex:16:1: error[untrusted]: Claimed.weak has untrusted constants in its dep
 check: 2 stale, 5 errors, 3 warnings
 [exit 1]
 
-$ imprimatur-splice apply --bundle demo.bundle.json
+$ imprimatur apply --bundle demo.bundle.json
 apply: 2 items updated in 1 file; 0 errors, 0 warnings
 [exit 0]
 
-$ imprimatur-splice check --bundle demo.bundle.json
+$ imprimatur check --bundle demo.bundle.json
 main.tex:9:1: warning[claim]: Claimed.result is stated as a claim: its proof is sorry
 main.tex:12:1: error[untrusted]: Claimed.result depends on sorry
 main.tex:15:23: warning[claim]: Claimed.result is stated as a claim: its proof is sorry
