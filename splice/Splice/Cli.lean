@@ -85,6 +85,12 @@ structure Args where
   /-- `--no-install`: in external mode, fail when no extractor is cached for
   the host's toolchain, instead of building one (DESIGN §6.3 A). -/
   noInstall : Bool := false
+  /-- `--no-build` (`certify`): leave the document and the bundle as they
+  are, and certify them. -/
+  noBuild : Bool := false
+  /-- `--macro` (`certify`): macros the paper's packages define, for the
+  verifier. -/
+  macros : Array String := #[]
 
 /-- Parse the arguments. -/
 partial def parseArgs (args : List String) (a : Args := {}) : Except String Args :=
@@ -111,6 +117,8 @@ partial def parseArgs (args : List String) (a : Args := {}) : Except String Args
   | "--log" :: rest => parseArgs rest { a with log := true }
   | "--no-checker" :: rest => parseArgs rest { a with noChecker := true }
   | "--no-install" :: rest => parseArgs rest { a with noInstall := true }
+  | "--no-build" :: rest => parseArgs rest { a with noBuild := true }
+  | "--macro" :: v :: rest => parseArgs rest { a with macros := a.macros.push v }
   | arg :: rest =>
     if arg.startsWith "-" then .error s!"unknown or incomplete option {arg}"
     else if a.command.isEmpty then parseArgs rest { a with command := arg }

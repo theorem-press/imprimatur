@@ -16,10 +16,13 @@ import ImprimaturBundle.Toolchain
 extractor, then `apply`. `imprimatur check` and `imprimatur accept` do the
 same with `check` or `accept` instead of `apply`. `imprimatur show KEY`
 runs the extractor for one key and prints its renderings, writing nothing.
-`imprimatur audit` runs the extractor on the last bundle in audit mode,
-which judges again, in the development, what the bundle records of Lean's
-verdicts on each formula (DESIGN §18.4, docs/verified-extraction.md), and
-writes nothing. Every other command is the splicer's.
+The bundle a build writes, `.imprimatur/bundle.json`, holds its transcript
+of Lean's answers and its environment, and is the one bundle the other
+commands read. `imprimatur audit` runs the extractor on it in audit mode,
+which asks Lean again, in the development, what the bundle holds of it
+(DESIGN §18.4, docs/verified-extraction.md), and writes nothing.
+`imprimatur replay` renders its views again from the transcript and says
+what differs. Every other command is the splicer's.
 
 With `[trust].checker` set, the verified checker runs alongside the
 extractor, on the same modules, and its verdict is written into the bundle
@@ -57,8 +60,11 @@ def usage : String :=
        imprimatur [--config FILE] accept KEY... | --all
        imprimatur [--config FILE] show KEY [--view VIEW]... [--timing] [--log] [--no-checker] [--no-install]
        imprimatur [--config FILE] audit [--bundle B.json] [--recheck] [--no-install]
-                                                         (judge again what the bundle records, .imprimatur/bundle.json by default)
-       imprimatur [--config FILE] replay [--no-install]  (render again over the judgements recorded, and compare)
+                                                         (ask Lean again what the bundle holds of it, .imprimatur/bundle.json by default)
+       imprimatur [--config FILE] replay [--bundle B.json] [--no-install]
+                                                         (render again from the bundle's transcript, and say what differs)
+       imprimatur [--config FILE] certify [--no-build] [--recheck] [--macro NAME]... [--no-checker] [--no-install]
+                                                         (build, check, audit and imprimatur-verify, in order: one verdict)
        imprimatur toolchain install VERSION   (external mode; build does it when none is cached)
        imprimatur [--config FILE] scan|apply|check|strip|migrate-slots ...  (see imprimatur-splice --help)"
 
@@ -256,15 +262,41 @@ def externalExtractor (cfg : Config) (leanDir : System.FilePath) (a : Args) :
       IO.eprint (← installToolchain version)
   return some exe
 
+/-- The bundle a command reads: the one `--bundle` names, or the last one
+built, `.imprimatur/bundle.json`; with whether it holds its transcript and
+environment, which a bundle from an earlier imprimatur, or from the
+extractor run without `--judgements`, does not. -/
+def bundleToRead (root : System.FilePath) (a : Args) : ExceptT String IO (System.FilePath × Bool) := do
+  let work := root / ".imprimatur"
+  IO.FS.createDirAll work
+  let shown := a.bundle.getD ".imprimatur/bundle.json"
+  let file := match a.bundle with
+    | some f => root / f
+    | none => work / "bundle.json"
+  unless ← file.pathExists do
+    throw s!"no bundle at {shown}: run imprimatur build first"
+  let text ← (IO.FS.readFile file : IO String)
+  match Bundle.parse text with
+  | .ok b => return (← IO.FS.realPath file, b.environment.isSome)
+  | .error e => throw s!"{shown}: {e}"
+
+/-- What a command that needs the transcript says of a bundle without one. -/
+def noTranscript (a : Args) (what : String) : String :=
+  s!"{a.bundle.getD ".imprimatur/bundle.json"} holds no transcript of Lean's answers, so {what}: \
+    run imprimatur build, which writes the bundle with it"
+
 /-- `imprimatur audit`: run the extractor in audit mode on the last bundle,
-`.imprimatur/bundle.json`, or on the one `--bundle` names, which judges again in the development what the
-bundle records of Lean's verdicts on each formula and, when the bundle
-holds its environment, compares that with the Lean, asks the record again
-and computes the verdicts again (phase J); with `--recheck`, the
-development's constants go through Lean's kernel again; and prints what
-disagrees (DESIGN §18.4, docs/verified-extraction.md, phase B). Nothing is
-written but the requests, which carry the settings. The exit code is the
-extractor's: 1 when anything disagrees. -/
+`.imprimatur/bundle.json`, or on the one `--bundle` names: in the
+development, it compares the bundle's environment with the Lean, asks the
+transcript's questions again, computes the verdicts again, and judges again
+what the bundle records of Lean's verdicts on each formula (phases B and
+J); with `--recheck`, the development's constants go through Lean's kernel
+again; and prints what disagrees (DESIGN §18.4,
+docs/verified-extraction.md). A bundle without its transcript is refused:
+the extractor would judge its formulas again and nothing more, and a clean
+exit would pass for the whole audit. Nothing is written but the requests,
+which carry the settings. The exit code is the extractor's: 1 when anything
+disagrees. -/
 def runAudit (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × String) := do
   let cfgFile := a.config.getD "imprimatur.toml"
   let cfgText ← (IO.FS.readFile (root / cfgFile) : IO String)
@@ -276,14 +308,9 @@ def runAudit (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × 
     throw s!"{cfgFile}: set imports, the Lean modules to read declarations from"
   if hasErrors doc.diags then
     return (1, "\n".intercalate (doc.diags.map (·.render)).toList ++ "\n")
-  let work := root / ".imprimatur"
-  IO.FS.createDirAll work
-  let workAbs ← IO.FS.realPath work
-  let bundle ← match a.bundle with
-    | some f => (IO.FS.realPath (root / f) : IO System.FilePath)
-    | none => pure (workAbs / "bundle.json")
-  unless ← bundle.pathExists do
-    throw s!"no bundle to audit at {a.bundle.getD ".imprimatur/bundle.json"}: run imprimatur build or check first"
+  let (bundle, whole) ← bundleToRead root a
+  unless whole do throw (noTranscript a "the audit would be of its formulas alone")
+  let workAbs ← IO.FS.realPath (root / ".imprimatur")
   let reqs := workAbs / "requests.json"
   writeAtomic reqs (requests doc none)
   let leanDir := root / cfg.leanProject
@@ -298,11 +325,13 @@ def runAudit (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × 
   let code : UInt32 := if out.exitCode == 0 then 0 else if out.exitCode == 1 then 1 else 2
   return (code, out.stdout ++ (if out.stderr.isEmpty then "" else out.stderr))
 
-/-- `imprimatur replay`: export the document's bundle again with every
-judgement Lean answers recorded (`imprimatur-export --judgements`, to
-`.imprimatur/replay.json`), then render every entry's views again over a
-host that answers only from that record and compare (`--replay`;
-docs/verified-extraction.md, phase F). Prints what differs and one line of
+/-- `imprimatur replay`: render every entry's views of the last bundle,
+`.imprimatur/bundle.json`, or of the one `--bundle` names, again over a host
+that answers only from the bundle's transcript, and compare
+(`imprimatur-export --replay`; docs/verified-extraction.md, phase F). For
+finding what differs, view by view: the verifier runs the same replay, and
+the audit runs the views again with Lean answering. Nothing is exported, and
+nothing written but the requests. Prints what differs and one line of
 counts; the exit code is the extractor's: 1 when anything differs or a
 judgement is missing. -/
 def runReplay (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × String) := do
@@ -316,25 +345,20 @@ def runReplay (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 ×
     throw s!"{cfgFile}: set imports, the Lean modules to read declarations from"
   if hasErrors doc.diags then
     return (1, "\n".intercalate (doc.diags.map (·.render)).toList ++ "\n")
-  let work := root / ".imprimatur"
-  IO.FS.createDirAll work
-  let workAbs ← IO.FS.realPath work
-  let bundle := workAbs / "replay.json"
+  let (bundle, whole) ← bundleToRead root a
+  unless whole do throw (noTranscript a "there is nothing to replay from")
+  let workAbs ← IO.FS.realPath (root / ".imprimatur")
   let reqs := workAbs / "requests.json"
   writeAtomic reqs (requests doc none)
   let leanDir := root / cfg.leanProject
   unless ← leanDir.pathExists do throw s!"lean_project {cfg.leanProject} does not exist"
   let external ← externalExtractor cfg leanDir a
   let base := (← IO.FS.realPath root).toString
-  let runExtractor (args : Array String) : IO IO.Process.Output := do
-    let lakeArgs := match external with
-      | some exe => #["env", exe.toString] ++ args
-      | none => #["exe", "imprimatur-export"] ++ args
-    IO.Process.output { cmd := "lake", args := lakeArgs, cwd := leanDir }
-  let out ← runExtractor #["--requests", reqs.toString, "--out", bundle.toString, "--base", base, "--judgements"]
-  if out.exitCode != 0 then
-    return (2, s!"the export with the judgements recorded failed:\n{out.stdout}{out.stderr}")
-  let out ← runExtractor #["--requests", reqs.toString, "--replay", bundle.toString, "--base", base]
+  let args := #["--requests", reqs.toString, "--replay", bundle.toString, "--base", base]
+  let lakeArgs := match external with
+    | some exe => #["env", exe.toString] ++ args
+    | none => #["exe", "imprimatur-export"] ++ args
+  let out ← IO.Process.output { cmd := "lake", args := lakeArgs, cwd := leanDir }
   let code : UInt32 := if out.exitCode == 0 then 0 else if out.exitCode == 1 then 1 else 2
   return (code, out.stdout ++ (if out.stderr.isEmpty then "" else out.stderr))
 
@@ -381,8 +405,10 @@ def runExport (root : System.FilePath) (a : Args) (only : Option (String × Arra
   -- Before the export phase is timed, so that a first run's build does not
   -- count as export.
   let external ← externalExtractor cfg leanDir a
+  -- With the transcript and the environment (`--judgements`): the bundle a
+  -- build writes is the one the audit and the verifier take.
   let exportArgs := #["--requests", reqs.toString, "--out", bundle.toString,
-    "--base", (← IO.FS.realPath root).toString]
+    "--base", (← IO.FS.realPath root).toString, "--judgements"]
   let tExport ← IO.monoMsNow
   -- The verified checker (DESIGN §7.8) reads the modules the extractor
   -- imports, alongside it, once they are built: the export phase is the
@@ -496,6 +522,61 @@ def «show» (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × 
       out ++ s!"show: {n} view{if n == 1 then "" else "s"}, {problems} problem{if problems == 1 then "" else "s"}\n" ++
         (← timingSummary root a) ++ (← logSummary root a))
 
+/-- The verifier's executable: `IMPRIMATUR_VERIFY`, or `imprimatur-verify`
+as built in `model/` of the repository this program was built in. It is a
+program of its own, in the package that holds its theorem, so that a reader
+can run it with nothing else of imprimatur. -/
+def verifierExe : IO System.FilePath := do
+  if let some f := ← IO.getEnv "IMPRIMATUR_VERIFY" then return f
+  return (← IO.appDir) / ".." / ".." / ".." / ".." / "model" / ".lake" / "build" / "bin" / "imprimatur-verify"
+
+/-- `imprimatur certify`: the four steps that close the chain before a
+release, in order, stopping at the first that fails: `build` (left out
+under `--no-build`); the splicer's `check` of the document against the
+bundle just built, which must report nothing, a warning included, as the
+verifier requires; `audit`, of that bundle in the development (with
+`--recheck` if given); and `imprimatur-verify`, on the files. It is a
+wrapper and no check of its own: each step is the command's own code, and
+the last is the verifier's executable, the function its theorem is of
+(`Imprimatur.Model.verifyAt_sound`). Each step's report is printed under
+its name, then one verdict. The exit code is 0 exactly when all four pass;
+otherwise the failing step's, and 2 when the verifier is not built. -/
+def certify (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × String) := do
+  let bundle := ".imprimatur/bundle.json"
+  let cfgArgs := match a.config with | some c => ["--config", c] | none => []
+  let mut out := ""
+  let failed (out : String) (step : String) (code : UInt32) : UInt32 × String :=
+    (if code == 0 then 1 else code, out ++ s!"certify: failed at {step}\n")
+  -- Found before anything runs, so that a missing verifier costs no build.
+  let verifier ← verifierExe
+  unless ← verifier.pathExists do
+    throw s!"the verifier is not built at {verifier}: run `lake build imprimatur-verify` in model/ of \
+      imprimatur's sources, or set IMPRIMATUR_VERIFY to the executable"
+  unless a.noBuild do
+    let (code, o) ← flow root { a with command := "build", bundle := none }
+    out := out ++ "== build\n" ++ o
+    if code != 0 then return failed out "build" code
+  let (code, o) ← (Cli.run (cliArgs cfgArgs bundle) root : IO _)
+  out := out ++ "== check\n" ++ o
+  if code != 0 then return failed out "check" code
+  unless (o.splitOn "\n").contains "check: 0 stale, 0 errors, 0 warnings" do
+    return failed out "check: the verifier accepts a document of which check reports nothing" 1
+  let (code, o) ← runAudit root { a with bundle := none }
+  out := out ++ "== audit\n" ++ o
+  if code != 0 then return failed out "audit" code
+  let args := #["--root", (← IO.FS.realPath root).toString, "--bundle", (← IO.FS.realPath (root / bundle)).toString,
+      "--explain"] ++
+    (match a.config with | some c => #["--config", c] | none => #[]) ++
+    a.macros.flatMap (#["--macro", ·])
+  let v ← IO.Process.output { cmd := verifier.toString, args }
+  out := out ++ "== verify\n" ++ v.stdout ++ v.stderr
+  if v.exitCode != 0 then return failed out "verify" (if v.exitCode == 1 then 1 else 2)
+  return (0, out ++ s!"certify: {if a.noBuild then "" else "build, "}check, audit and verify passed\n")
+where
+  /-- The splicer's `check` of the document against the bundle. -/
+  cliArgs (cfgArgs : List String) (bundle : String) : List String :=
+    cfgArgs ++ ["check", "--bundle", bundle] ++ (if a.noChecker then ["--no-checker"] else [])
+
 /-- Run `imprimatur` with arguments `args` in directory `root`. -/
 def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) := do
   match args with
@@ -524,6 +605,12 @@ def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) :=
     else if a.command == "audit" then
       try
         match ← (runAudit root a).run with
+        | .ok r => return r
+        | .error e => return (2, s!"error: {e}\n")
+      catch e => return (2, s!"error: {e}\n")
+    else if a.command == "certify" then
+      try
+        match ← (certify root a).run with
         | .ok r => return r
         | .error e => return (2, s!"error: {e}\n")
       catch e => return (2, s!"error: {e}\n")
