@@ -194,6 +194,17 @@ for dir in examples/*/; do
   else
     echo "  FAIL: replay"; sed 's/^/    /' "$work/replay.txt" | tail -20; status=1
   fi
+  # The verifier (docs/verified-extraction.md, phases I and J), by `certify`,
+  # which runs check, the audit and it on what the steps left: where the
+  # verifier is built (`lake build imprimatur-verify` in model/; the model's
+  # tests build it, this script does not).
+  if [ -x "$ROOT/model/.lake/build/bin/imprimatur-verify" ]; then
+    if (cd "$work" && "$IMPRIMATUR" certify --no-build > certify.txt 2>&1); then
+      tail -1 "$work/certify.txt" | sed 's/^/  /'
+    else
+      echo "  FAIL: certify"; sed 's/^/    /' "$work/certify.txt" | tail -20; status=1
+    fi
+  fi
   # The validation log of the steps (`--log`): every line a formula with a
   # verdict; the semantics example validates formulas, so some say so.
   if [ -f "$work/.imprimatur/validation.jsonl" ] && grep -qv '"verdict":"' "$work/.imprimatur/validation.jsonl"; then
