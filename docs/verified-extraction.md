@@ -2755,5 +2755,6 @@ judged its formulas again and nothing more, and exited clean.
   `Splice.Cli.run`, which `imprimatur` calls for the same commands. The
   Lake package keeps the name.
 
-These commands' messages say "transcript" for what the Lean calls the
-transcript; #210 renames the Lean.
+What this document's phases called "the record" is the transcript (#210).
+The Lean and its messages say so, and this document's text was changed with
+them, so that the names it cites are the ones the code has.
