@@ -37,7 +37,7 @@
     {"key": "Riemann.LFunction_eq_zero_re", "env": "leanclaim", "view": "prose", "label": "claim:Riemann.LFunction_eq_zero_re", "order": 42},
     {"key": "Riemann.LFunction_eq_zero_re_of_isPrimitive", "env": "leanclaim", "view": "prose", "label": "claim:Riemann.LFunction_eq_zero_re_of_isPrimitive", "order": 44},
     {"key": "Provenance", "env": "leanprovenance", "view": "provenance", "order": 45},
-    {"key": "Notation", "env": "leannotation", "view": "vocabulary|scope=all", "order": 46}],
+    {"key": "Notation", "env": "leannotation", "view": "vocabulary|scope=all|packs=true", "order": 46}],
     "labels": [
     ]},
   "requests": {
@@ -66,7 +66,7 @@
     "HurwitzZeta.oddKernel_def": {"views": ["math"]},
     "HurwitzZeta.sinKernel_def": {"views": ["math"]},
     "MulChar": {"views": []},
-    "Notation": {"views": ["vocabulary|scope=all"]},
+    "Notation": {"views": ["vocabulary|scope=all|packs=true"]},
     "Provenance": {"views": ["provenance"]},
     "Riemann.LFunction_eq_zero_re": {"views": ["prose"]},
     "Riemann.LFunction_eq_zero_re_of_isPrimitive": {"views": ["prose"]},

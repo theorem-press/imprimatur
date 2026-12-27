@@ -76,9 +76,10 @@ latex_notation Complex.exp z => r"e^{#z}"
 latex_notation Real.exp x => r"\exp(#x)"
 -- A real number as a point of the circle: the cast is invisible.
 latex_notation ((a : ℝ) : UnitAddCircle) => r"#a"
--- π as a complex number is written as π: a synonym, so that the reading is
--- tried only where the real π makes no sense, as the base of a complex power.
-latex_notation (Real.pi : ℂ) => r"\pi" synonym
+-- There is no rule for π as a complex number. The pack writes the real π, and
+-- the cast is `Complex.ofReal`'s, below, so that it is shown, `(π : ℂ)`, where
+-- the formula would be misread without it. A rule for the two together would
+-- hide the cast everywhere.
 -- A natural number cast to ℂ and raised to a complex power.
 latex_notation ((N : ℕ) : ℂ) ^ (-s) => r"#N^{-#s}" prec := 75
 latex_notation Complex.ofReal x => r"#x"
@@ -88,6 +89,8 @@ latex_notation (if c then a else b : ℂ) => r"(#a \text{ if } #c\text{, else } 
 -- product of numbers, which a complex number times a complex number also is.
 latex_notation a • b => r"#a \bullet #b" prec := 70 assoc := none
 latex_notation UnitAddCircle => r"\mathbb{R}/\mathbb{Z}"
+-- The same type unfolded, as the type of a real number taken to the circle.
+latex_notation ℝ ⧸ AddSubgroup.zmultiples (1 : ℝ) => r"\mathbb{R}/\mathbb{Z}" synonym
 
 -- ## The definitions behind L(χ, s)
 
