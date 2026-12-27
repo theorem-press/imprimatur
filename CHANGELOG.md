@@ -685,7 +685,7 @@ Toolchains: v4.28.0-rc1 to v4.35.0
   \in \mathit{Val}` for a predicate `IsValue v` is what the synonym says,
   not a membership no instance types. `scripts/e2e.sh` now compares what
   `check` says of each example with `expected/check.txt`, so a verdict that
-  changes is seen. On the LLMbda paper (345
+  changes is seen. On the project C paper (345
   formulas) denotation takes 3.8 s in all, 6 ms a formula at the median,
   and reports four formulas: three where the text hides both `EvalResult.ok`
   and `LabelledValue.toExpr` around one variable, whose type a reader cannot
@@ -925,7 +925,7 @@ Toolchains: v4.28.0-rc1 to v4.35.0
   whole export, not once per entry: a cone's members are memoised as nodes
   (their canonical text and what the walk follows from them, trusted
   constants left out), a group's cones are united by a set, and the axioms
-  a constant depends on are kept across entries. LLMbda's paper exports in
+  a constant depends on are kept across entries. Project C's paper exports in
   21 s instead of 112 s, with the same bundle. The axioms are now walked by
   imprimatur rather than by Lean's `collectAxioms`, whose per-module table
   can hold a partial answer for a constant in a cycle (an inductive type
