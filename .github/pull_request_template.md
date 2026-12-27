@@ -12,5 +12,5 @@
 - [ ] `docs/TESTING.md` traceability matrix updated
 - [ ] DESIGN.md updated if behaviour differs from it
 - [ ] Golden file changes reviewed line by line
-- [ ] `CHANGELOG.md` entry for anything a user would notice
+- [ ] An entry in `changes/` for anything a user would notice (changes/README.md)
 - [ ] `scripts/test-all.sh` passes locally

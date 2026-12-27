@@ -70,7 +70,9 @@ The definition of done:
 - **Golden files.** Review every changed line. Never commit the output of
   `UPDATE_GOLDEN=1` unread.
 - **CI** is green on every toolchain in the matrix.
-- **Changelog.** Add a `CHANGELOG.md` entry for anything a user would notice.
+- **Changelog.** For anything a user would notice, add an entry as a file of
+  its own in `changes/` ([changes/README.md](changes/README.md)), not to
+  `CHANGELOG.md`: two pull requests' entries then do not conflict.
 
 ## Conventions
 
@@ -119,6 +121,11 @@ accepted adds themselves there in it.
 ## Branches and releases
 
 `main` is protected. Every change arrives as a pull request with green CI.
+The maintainer's pull requests are set to merge themselves, squashed, once
+CI is green (`gh pr merge --auto --squash`), so nobody waits on a run to
+press the button. A pull request carries a whole piece of work, not one
+step of it: where a paper built with imprimatur shows the change, the
+branch is tried against that paper before the pull request is opened.
 Releases are annotated tags `vX.Y.Z` on `main` following semantic
 versioning, each a GitHub release whose notes are the version's section of
 `CHANGELOG.md`. DESIGN §13 says what counts as a breaking change and how

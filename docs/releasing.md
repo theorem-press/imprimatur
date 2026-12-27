@@ -10,9 +10,13 @@ have merged, and the release itself is one more pull request plus a tag.
    rendering changes by design, a toolchain leaving the range, and, before
    1.0, a breaking change.
 
-2. **Write the changelog section.** In `CHANGELOG.md`, rename
-   `## Unreleased` to `## [X.Y.Z] - YYYY-MM-DD` and open a new, empty
-   `## Unreleased` above it. At the head of the section:
+2. **Write the changelog section.** `python3 scripts/changelog.py
+   --release X.Y.Z` renames `## Unreleased` in `CHANGELOG.md` to
+   `## [X.Y.Z] - YYYY-MM-DD`, puts the entries of `changes/` at its head,
+   newest first, deletes those files, and opens a new, empty
+   `## Unreleased` above it ([changes/README.md](../changes/README.md);
+   `--preview` prints the entries first). Read the section through. Then,
+   by hand, at its head:
    - an *Upgrading* paragraph if any change is breaking, saying what a user
      does (for a change to the hash or the checksum normalisation: re-read
      the drifted prose, then `imprimatur accept`);

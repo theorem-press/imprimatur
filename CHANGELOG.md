@@ -13,6 +13,8 @@ first release.
 
 ## Unreleased
 
+<!-- Entries are written in changes/, one file to a pull request (changes/README.md). -->
+
 - **Fixed: `imprimatur toolchain install` built the extractor from nothing
   each time.** Since the shared modules became a package (#189), clearing
   an install's old sources also removed its two build directories, so every
