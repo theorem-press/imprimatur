@@ -6725,7 +6725,7 @@
   "producer": {
     "lean": "v4.x",
     "tool": "imprimatur-export",
-    "version": "0.0.0"
+    "version": "0.5.0"
   },
   "schema": "imprimatur-bundle/1",
   "terms": [

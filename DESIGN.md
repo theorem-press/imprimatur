@@ -1390,13 +1390,15 @@ imprimatur/
 | 0.2 | Dependency cones, `stmtHash`/`sigHash`, `\leancheck`, `imprimatur accept`. Comparator and blueprint manifests. External mode with `toolchain install`. | done, untagged |
 | 0.3 | `Doc` IR, notation DSL (`width`, `variant`, `flatten`), delaborator fallback, `math` and `prose` views, notation packs. | done, untagged |
 | 0.4 | `rules` and `grammar` views ported from project A, premise conventions, `include`/`exclude`, theorem modifiers, rule labels, custom views, `migrate-slots`. Migrate project A, gated by the parity test (§16). | done, untagged |
-| 0.5 | `\leanindex` (the `provenance` table over every key the document cites), `check --anonymous`, undefined-macro warnings, `init`, `show`, the toolchain range documented and enforced, the tag, and the listing on Reservoir (#54). Release binaries are a convenience that may follow (#34); `lint` and `--blueprint-compat` are later (#29, #30). | M6, not started: the [v0.5.0 milestone](https://github.com/theorem-press/imprimatur/milestone/1) |
+| 0.5 | Undefined-macro warnings, `show`, `validate = "error"`, the toolchain range documented and enforced (#33), the versioning policy (§13), and the first tag, which the listing on Reservoir follows (#54). Release binaries are a convenience that may follow (#34). | the first release (`CHANGELOG.md`) |
+| 0.6 | `\leanindex` (the `provenance` table over every key the document cites, #25), `check --anonymous` (#26) and `init` (#31), planned for 0.5 and moved; `lint` and `--blueprint-compat` are later (#29, #30). | the [v0.6.0 milestone](https://github.com/theorem-press/imprimatur/milestone/2) |
 
 The milestones M0 to M6, named in `CHANGELOG.md` and in comments in the
 code, built these versions: M0 the foundations (layout, harness, CI, spikes
 S1 and S2), M1 and M2 version 0.1 (the splicer, then the extractor), M3 0.2,
-M4 0.3, M5 0.4, and M6 0.5. Each was merged as a pull request (M0 to M5 as
-#2 to #7). Work since is tracked as issues.
+M4 0.3, M5 0.4, and M6 0.5. M0 to M5 were each merged as a pull request (#2
+to #7). Work since is tracked as issues; what is marked M6 above with #25,
+#26 or #31 is now version 0.6.
 
 The trust features moved earlier than in revision 1. They are where the
 survey found the clearest gap, and they don't depend on the notation work.
