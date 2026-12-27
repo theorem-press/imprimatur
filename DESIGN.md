@@ -1292,6 +1292,8 @@ imprimatur/
   testkit/                        test-only package: harness, golden files, seeded generator
   test/                           fixtures/ (Lean projects), tex/ (documents), bundles/
   scripts/                        test-all.sh, lint.sh, e2e.sh, and the lint checks
+  changes/                        the changelog's entries since the last release, one file to a
+                                  pull request (lint/changelog)
   schema/bundle.schema.json
   tex/imprimatur.sty
   docs/                           blocks.md notation.md views.md trust.md TESTING.md spikes/
