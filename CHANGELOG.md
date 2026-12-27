@@ -13,6 +13,13 @@ first release.
 
 ## Unreleased
 
+- **Fixed: `imprimatur toolchain install` built the extractor from nothing
+  each time.** Since the shared modules became a package (#189), clearing
+  an install's old sources also removed its two build directories, so every
+  install was a full build, half a minute to some minutes, where it should
+  have been incremental. The build directories now stay: an install whose
+  sources have not changed takes a fraction of a second.
+
 - **One bundle file** (#211). *Upgrading:* `imprimatur-splice` is removed;
   write `imprimatur` in its place, with the same arguments. Nothing writes
   `.imprimatur/replay.json`; give `.imprimatur/bundle.json` where a script
