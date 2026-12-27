@@ -246,7 +246,7 @@ theorem passes_printRead (env : Env) (c : Ctx Prog) (q : Part) (hp : c.problems 
 /-! ## The part -/
 
 /-- **A part printed with no problem is a decision that found none.** -/
-theorem decided_of_clean (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell)
+theorem decided_of_clean (R : Transcript) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell)
     (ha : R.ctx.atoms = none) {d : Layout.Doc} {r : Read} (h : eval R (printRead q) = .ok (d, some r))
     (hc : (logs R (printRead q)).problems.isEmpty = true) :
     (Render.decide r).problem = none ∧ (Render.decide r).verdict = .done := by
@@ -258,11 +258,11 @@ theorem decided_of_clean (R : Record) (q : Part) (hp : R.ctx.problems = some Pro
   subst h
   exact ((passes_printRead R.env R.ctx q hp ha) _ _ _ hr hc).2 _ rfl r rfl
 
-/-- **A part printed with no problem, the record's validator accepts.** -/
-theorem accepts_of_clean (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell)
+/-- **A part printed with no problem, the transcript's validator accepts.** -/
+theorem accepts_of_clean (R : Transcript) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell)
     (ha : R.ctx.atoms = none) {d : Layout.Doc} {r : Read} (h : eval R (printRead q) = .ok (d, some r))
     (hc : (logs R (printRead q)).problems.isEmpty = true) :
-    (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q :=
+    (Validator.ofTranscript R).Accepts ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q :=
   let ⟨hn, hd⟩ := decided_of_clean R q hp ha h hc
   accepts_of_decide R q h hd hn
 

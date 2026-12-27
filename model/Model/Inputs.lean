@@ -8,7 +8,7 @@ import Imprimatur.Environment
 /-!
 # What the verifier reads of the development, from the bundle
 
-`Model.Inputs` is what the replay reads beside the record: where the math
+`Model.Inputs` is what the replay reads beside the transcript: where the math
 view breaks a line, what each key states, and the renderer's context at
 each view. Phase I's verifier loaded them from the development as built.
 Here they are a function of the bundle (`inputsOf`,

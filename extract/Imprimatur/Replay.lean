@@ -6,7 +6,7 @@ import Imprimatur.Render
 import Imprimatur.Prog
 
 /-!
-# A host that answers from the record
+# A host that answers from the transcript
 
 The renderer and the views are written over a host
 (`Imprimatur.Render.Host`, docs/verified-extraction.md, phase D). Lean's
@@ -16,16 +16,16 @@ nothing else: it opens locals of its own, keeps the logs in its state, and
 when asked a judgement looks the question up, as Lean's host wrote it,
 under the local context and the arguments interned in the bundle's own
 table of terms, so that the question is spelt the same in both runs. A
-question not on record is an error, reported.
+question not in the transcript is an error, reported.
 
 The host is pure: `ReplayM := ReaderT Env (ExceptT String (StateM State))`,
 with no `IO` anywhere, the state kept through a caught failure as Lean's
 is, and running it a function (`Replay.run`). Its state is a *world* (the
 locals, the fresh names, the holes' types, the table) and *logs* (what the
 renderer writes: the rules used, the problems, a formula's atoms, the
-records, the index's events); `isolated` runs a computation in the record's
+records, the index's events); `isolated` runs a computation in the transcript's
 own world from empty logs and appends what it logged, so that a part's
-printing and a view's gathering are functions of the record and the part
+printing and a view's gathering are functions of the transcript and the part
 alone, which the model of the extractor (`model/`, phase F) takes them as
 and proves things of by unfolding.
 
@@ -54,7 +54,7 @@ structure Local where
   deriving Inhabited
 
 /-- The world a computation runs in: Lean's state, as far as the host keeps
-one. `isolated` resets it to the record's own. -/
+one. `isolated` resets it to the transcript's own. -/
 structure World where
   /-- The local context, outermost first. -/
   locals : Array Local := #[]
@@ -108,7 +108,7 @@ structure Logs where
   rawFormulas : Array RawFormula := #[]
   /-- The events for the views that index the document. -/
   events : Array IndexEvent := #[]
-  /-- The questions asked and not on record, each once. -/
+  /-- The questions asked and not in the transcript, each once. -/
   missing : Array String := #[]
   /-- What failed under a formula's budget (`Host.guard`), each once: the
   replay has no budget, so a failure there is a defect of the replay. -/
@@ -163,7 +163,7 @@ structure RawJudgement where
 arguments, and the local context, the terms as they are, so that two
 questions are the same only when they are literally the same (`beq`): a
 question that mentions other holes than another, with the same spelling in
-the record, is another question. -/
+the transcript, is another question. -/
 structure RawKey where
   /-- The kind. -/
   kind : String
@@ -198,7 +198,7 @@ def RawKey.hash (k : RawKey) : UInt64 :=
 searched in the order its questions were added. -/
 abbrev RawTable := Std.HashMap UInt64 (Array (RawKey × RawJudgement))
 
-/-- The judgement on record for a question: the first in its bucket that
+/-- The judgement in the transcript for a question: the first in its bucket that
 is the same question. -/
 def RawTable.find? (t : RawTable) (k : RawKey) : Option RawJudgement :=
   ((t[k.hash]?.getD #[]).find? (·.1.beq k)).map (·.2)
@@ -207,29 +207,29 @@ def RawTable.find? (t : RawTable) (k : RawKey) : Option RawJudgement :=
 def RawTable.insert (t : RawTable) (k : RawKey) (j : RawJudgement) : RawTable :=
   Std.HashMap.insert t k.hash ((t[k.hash]?.getD #[]).push (k, j))
 
-/-- What the replay reads: the record, and the world a computation is
+/-- What the replay reads: the transcript, and the world a computation is
 isolated in. -/
 structure Env where
   /-- The judgements, by the question as `Judgements.record` spelt it. -/
   judgements : Std.HashMap String Judgement
   /-- The bundle's table of terms, which the judgements' terms index. -/
   terms : Array Node
-  /-- The record's own world: no locals, the bundle's table. -/
+  /-- The transcript's own world: no locals, the bundle's table. -/
   world₀ : World
-  /-- The judgements raw, by the same key, as the run that wrote the record
+  /-- The judgements raw, by the same key, as the run that wrote the transcript
   had them (phase H): consulted before the encoded ones; empty when the
   replay reads a bundle. -/
   raw : RawTable := {}
   /-- The debug variables set (`Host.flag`): a constant of the run, which
-  the record keeps so that a replay answers as the run did. -/
+  the transcript keeps so that a replay answers as the run did. -/
   flags : String → Bool := fun _ => false
   /-- Whether the readings are compared with the judgements (`Host.checking`). -/
   checking : Bool := false
   /-- Whether the validation log is on (`Host.logging`). -/
   logging : Bool := false
 
-/-- The record without its raw judgements: what the decoders and the
-operations that ask nothing of the record read, so that what they answer
+/-- The transcript without its raw judgements: what the decoders and the
+operations that ask nothing of the transcript read, so that what they answer
 is, by definition, the same for every raw table
 (docs/verified-extraction.md, phase H). -/
 def Env.withoutRaw (env : Env) : Env := { env with raw := {} }
@@ -254,7 +254,7 @@ def freshName (pre : String) : ReplayM Name := do
   modify fun s => { s with world.fresh := n + 1 }
   return Name.num (Name.mkSimple pre) n
 
-/-- The world alone, for interning terms: what the record module needs of
+/-- The world alone, for interning terms: what the transcript module needs of
 the host (`Record.Host`), over the world and failure, with no logs in
 reach. A computation on it is run by `onWorld`, which leaves the logs as
 they are, by its definition. -/
@@ -284,7 +284,7 @@ def onWorld {α : Type} (x : WorldM α) : ReplayM α := fun _ s =>
   let (r, w) := x.run.run s.world
   (r, { s with world := w })
 
-/-! ## The record, decoded -/
+/-! ## The transcript, decoded -/
 
 /-- A decoding's scope: the variables of the judgement's scope, and the holes
 named so far. -/
@@ -360,7 +360,7 @@ def answerScope (g : Judgement) (l : Record.Local) : ReplayM Scope := do
       sc := { sc with holes := sc.holes.insert n (mkMVar v) }
   return sc
 
-/-- The question, spelt as the record spells it . -/
+/-- The question, spelt as the transcript spells it . -/
 def question (kind : String) (args : Array Expr) (texts : Array String) :
     ReplayM (String × Record.Local) := do
   let act : Record.InternM WorldM String := do
@@ -388,24 +388,24 @@ def readRaw {α : Type} (j : RawJudgement) (dec : Scope → Answer → ReplayM �
   | .error msg => fail msg
   | .ok a => withReader Env.withoutRaw (dec {} a)
 
-/-- The record without its encoded judgements: what an answer's decoding
+/-- The transcript without its encoded judgements: what an answer's decoding
 reads, so that what it answers is, by definition, the same whatever else
-the record holds (docs/verified-extraction.md, phase J). -/
+the transcript holds (docs/verified-extraction.md, phase J). -/
 def Env.withoutJudgements (env : Env) : Env := { env with judgements := {} }
 
-/-- Run the decoding of an answer found on record: with the judgements out
+/-- Run the decoding of an answer found in the transcript: with the judgements out
 of reach, and the questions missed left as they were. A decoder reads the
 table of terms and asks nothing, so this changes nothing it computes; it is
 written on the monad's representation, as `isolated` and `framed` are, so
 that two facts hold of every decoder by this definition and need no proof
 of each: a decoding reads no other judgement, and logs no question as
-missed. The model's theorem that a host agreeing with the record prints
+missed. The model's theorem that a host agreeing with the transcript prints
 what the replay printed (`Model.run_agrees`) rests on both. -/
 def decoding {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
   let (r, s') := x env.withoutJudgements s
   (r, { s' with logs.missing := s.logs.missing })
 
-/-- The answer on record to a question: the raw judgement when the record
+/-- The answer in the transcript to a question: the raw judgement when the transcript
 has the question, raw (`readRaw`); else the encoded one, decoded by `dec`
 in the answer's scope (`decoding`); an error when there is none. -/
 def ask {α : Type} (kind : String) (args : Array Expr) (texts : Array String)
@@ -418,7 +418,7 @@ def ask {α : Type} (kind : String) (args : Array Expr) (texts : Array String)
   | some g => decoding do dec (← answerScope g l) (.enc g.answer)
   | none =>
     modify fun s => { s with logs.missing := appendOnce s.logs.missing #[key] }
-    fail s!"no judgement on record for {kind} {texts}"
+    fail s!"no judgement in the transcript for {kind} {texts}"
 
 /-- A term, from its index, or raw. -/
 def decTerm (sc : Scope) : Answer → ReplayM Expr
@@ -550,10 +550,10 @@ def openedCell : ReplayM (Cell ReplayM (Array (FVarId × Name × Expr))) := do
   return { get := do return ((← get).logs.opened[i]?).getD #[],
            modify := fun f => modify fun s => { s with logs.opened := s.logs.opened.modify i f } }
 
-/-- Run `x` in the record's own world from empty logs; then the world is as
+/-- Run `x` in the transcript's own world from empty logs; then the world is as
 it was and the logs are the earlier ones with `x`'s after them. What `x`
-returns and logs is a function of the record and `x` alone. Written on the
-monad's representation (the record, a state, the answer and the state
+returns and logs is a function of the transcript and `x` alone. Written on the
+monad's representation (the transcript, a state, the answer and the state
 left), so that the model's lemma about it is its definition. -/
 def isolated {α : Type} (x : ReplayM α) : ReplayM α := fun env s =>
   let (r, s') := x env { world := env.world₀ }
@@ -617,7 +617,7 @@ instance : Prog.Cells ReplayM where
   getProblems := problemsCell.get
   modifyProblems := problemsCell.modify
 
-/-- A question the record holds, as `ask` asks it: its kind, its term and
+/-- A question the transcript holds, as `ask` asks it: its kind, its term and
 string arguments, and its answer's decoder. -/
 structure Asked (α : Type) where
   /-- The kind. -/
@@ -629,7 +629,7 @@ structure Asked (α : Type) where
   /-- The answer's decoder. -/
   dec : Scope → Answer → ReplayM α
 
-/-- The questions the record holds, by operation (`Prog.Op`, phase H): the
+/-- The questions the transcript holds, by operation (`Prog.Op`, phase H): the
 judgements and the development's metadata, each with its key's parts and
 its decoder; `none` for the cells, the logs and the clocks, which are the
 host's own. The host's methods are these, so that an operation runs as
@@ -666,12 +666,12 @@ def Op.asked : (q : Prog.Op) → Option (Asked q.ans)
   | .notationConsts => some ⟨"notation-consts", #[], #[], decNames⟩
   | _ => none
 
-/-- An operation, as the question it is: the answer on record; an error for
+/-- An operation, as the question it is: the answer in the transcript; an error for
 an operation that is no question. -/
 def askOp (q : Prog.Op) : ReplayM q.ans :=
   match Op.asked q with
   | some a => ask a.kind a.args a.texts a.dec
-  | none => fail "the operation is no question of the record"
+  | none => fail "the operation is no question of the transcript"
 
 /-- The replay, as the renderer's host: every judgement a lookup, the
 question as `Op.asked` spells it (`Replay.op_run_asked` checks the two
@@ -742,7 +742,7 @@ instance : Host ReplayM where
   events := do return (← get).logs.events
   fail := fail
 
-/-- The synonym equations of a notation variant, from the record . -/
+/-- The synonym equations of a notation variant, from the transcript . -/
 def synonyms (rules : Array NotationRule) (variant : Option String) :
     ReplayM (Array (NotationRule × AbstractMVarsResult)) :=
   ask "synonyms" #[] #[variant.getD ""] fun sc j => do
@@ -763,23 +763,23 @@ def takeFormulas : ReplayM (Array Formula) :=
 def startView : ReplayM Unit :=
   modify fun s => { s with logs.used := #[], logs.problems := #[], logs.formulas := #[], logs.rawFormulas := #[] }
 
-/-- The record's own world: no locals, the bundle's table of terms. -/
+/-- The transcript's own world: no locals, the bundle's table of terms. -/
 def worldOf (terms : Array Node) : World := Id.run do
   let mut table : Record.Table := {}
   for n in terms do table := (table.add n).1
   return { table }
 
-/-- The record as the replay reads it. -/
+/-- The transcript as the replay reads it. -/
 def envOf (terms : Array Node) (judgements : Array Judgement) : Env := Id.run do
   let mut byKey : Std.HashMap String Judgement := {}
   for g in judgements do
     byKey := byKey.insert (s!"{g.kind}|{g.texts}|{g.args}|{g.scope.map fun b => (b.name, b.type, b.bi, b.value)}") g
   return { judgements := byKey, terms, world₀ := worldOf terms }
 
-/-- The state the replay starts from: the record's own world, nothing logged. -/
+/-- The state the replay starts from: the transcript's own world, nothing logged. -/
 def initial (env : Env) : State := { world := env.world₀ }
 
-/-- Run the replay over a record: a function of the record, the state and
+/-- Run the replay over a transcript: a function of the transcript, the state and
 the computation, with the state it ends in. -/
 def run {α : Type} (env : Env) (s : State) (x : ReplayM α) : Except String α × State :=
   (x.run env).run.run s

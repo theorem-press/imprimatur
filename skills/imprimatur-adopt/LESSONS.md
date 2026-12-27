@@ -150,7 +150,7 @@ instruction: what to do, when, and why. Lessons that changed SKILL.md say so.
 23. **After every build, grep the blocks for `\LeanMathConst`.** A type
     constructor with no rule (`Prod`, `Option`) prints as a bare constant in
     a `grammar|display` of a structure, and `validate = "error"` does not
-    say so: grammar and clauses displays are computed over the record and
+    say so: grammar and clauses displays are computed over the transcript and
     never read back. Give each constructor a rule (`Prod α β => "#α \times
     #β" prec := 35`, `Option α => "#α^{?}"`), as `List α => "#α^{*}"`
     already has one. *Why:* run 3's `State` display shipped `Prod` and

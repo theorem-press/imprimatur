@@ -745,12 +745,12 @@ unsafe def auditTest : TestM Unit := do
   check "extract/audit/no-terms" (rep₀.problems.size == 1 && (rep₀.problems[0]!.startsWith "the bundle records no terms"))
 
 /-- The bundle's environment (`Imprimatur.Environment`,
-docs/verified-extraction.md, phase J): exported with the record, it
+docs/verified-extraction.md, phase J): exported with the transcript, it
 survives the file round trip and reads back with no Lean at hand, each
 key's declaration among its constants; the audit, which writes it again
 from the development, finds it as written; and a constant given another's
 type, a rule's template changed, and a key said to state another's
-declaration are each reported. The record asked again (`Audit.record`)
+declaration are each reported. The transcript asked again (`Audit.transcript`)
 agrees; a judgement's answer changed, a judgement left out and a view's
 text changed are each reported. The verdicts computed again
 (`Audit.verdicts`) agree; a `sorry` denied or claimed, and an axiom added
@@ -852,32 +852,32 @@ unsafe def environmentTest : TestM Unit := do
     check "extract/environment/recheck-agrees"
       (rk.constants == 0 && rk.problems.size == 1 && rk.problems.all (·.startsWith "the kernel was not asked again"))
       s!"{rk.constants} constants, {rk.problems}"
-  -- The record, asked again (the audit's check 3): the views the replay
-  -- computes are run with Lean answering, and each answer is the record's.
-  let rr ← Audit.record env b d.json
-  check "extract/environment/record-agrees" (rr.problems.isEmpty && rr.views > 0 && rr.asked > 0)
+  -- The transcript, asked again (the audit's check 3): the views the replay
+  -- computes are run with Lean answering, and each answer is the transcript's.
+  let rr ← Audit.transcript env b d.json
+  check "extract/environment/transcript-agrees" (rr.problems.isEmpty && rr.views > 0 && rr.asked > 0)
     s!"{rr.views} views, {rr.asked} asked, {rr.problems}"
   -- Tampered: a recorded sort of a type is another.
   match b.judgements.findIdx? (·.kind == "sortkey") with
   | none => fail "extract/environment/tampered-judgement" "no sortkey judgement recorded"
   | some i =>
     let g := b.judgements[i]!
-    let rr ← Audit.record env { b with judgements := b.judgements.set! i { g with answer := .str "Forged" } } d.json
+    let rr ← Audit.transcript env { b with judgements := b.judgements.set! i { g with answer := .str "Forged" } } d.json
     check "extract/environment/tampered-judgement"
-      (rr.problems.size == 1 && rr.problems.all (·.startsWith "Lean answers otherwise than the record: sortkey"))
+      (rr.problems.size == 1 && rr.problems.all (·.startsWith "Lean answers otherwise than the transcript: sortkey"))
       (toString rr.problems)
   -- Tampered: a recorded judgement is left out, so Lean is asked what the
-  -- record does not hold.
-  let rr ← Audit.record env { b with judgements := b.judgements.filter (·.kind != "sortkey") } d.json
+  -- transcript does not hold.
+  let rr ← Audit.transcript env { b with judgements := b.judgements.filter (·.kind != "sortkey") } d.json
   check "extract/environment/missing-judgement"
-    (!rr.problems.isEmpty && rr.problems.all (·.startsWith "Lean was asked a question the record does not hold"))
+    (!rr.problems.isEmpty && rr.problems.all (·.startsWith "Lean was asked a question the transcript does not hold"))
     (toString (rr.problems.extract 0 2))
   -- Tampered: the text of a view the replay computes.
   let isMath (v : String) : Bool := (parseViewSpec v).base == "math"
   let bump (vt : String × String) : String × String := bif isMath vt.1 then (vt.1, vt.2 ++ "!") else vt
   let forged := b.entries.map fun (k, e) =>
     (k, { e with statement := { e.statement with views := e.statement.views.map bump } })
-  let rr ← Audit.record env { b with entries := forged } d.json
+  let rr ← Audit.transcript env { b with entries := forged } d.json
   let maths := (b.entries.flatMap fun (_, e) => e.statement.views.filter (isMath ·.1)).size
   check "extract/environment/tampered-text"
     (maths > 0 && rr.problems.size == maths && rr.problems.all fun p => (p.splitOn "the view prints otherwise").length > 1)

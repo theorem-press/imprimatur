@@ -93,7 +93,7 @@ instance : BEq Pat := ⟨Pat.beq⟩
 mutual
 /-- A pattern printed as `deriving Repr` prints it (the constructor's full
 name, its fields, arrays filled), written out so that it is total; the
-record keys its judgements by this text (`Replay`), so the format is the
+transcript keys its judgements by this text (`Replay`), so the format is the
 derived one to the character. -/
 def Pat.fmt : Pat → Nat → Std.Format
   | .var n, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)

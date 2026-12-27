@@ -5,20 +5,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Imprimatur.ReplayLaws
 
 /-!
-# A program's run over the record, as a certificate
+# A program's run over the transcript, as a certificate
 
 `Runs E s p out s'` says that the program `p` (`Imprimatur.Prog`), run over
-the pure host from the record `E` and the state `s`, ends with `out` in
-the state `s'`, node by node: a question that the record holds raw is
+the pure host from the transcript `E` and the state `s`, ends with `out` in
+the state `s'`, node by node: a question that the transcript holds raw is
 answered by its raw judgement (`Replay.readRaw`), an operation that asks
-nothing of the record by the pure host's own, and a scope as the pure host
+nothing of the transcript by the pure host's own, and a scope as the pure host
 runs it. It is the certificate the driver (`Imprimatur.Drive`) builds as
 it runs a program with Lean as the oracle (docs/verified-extraction.md,
 phase H). Two theorems make it one:
 
 - *Soundness* (`Runs.run`): a run is the pure host's run of the program,
   `Replay.run E s (Prog.run p) = (out, s')`.
-- *Stability* (`Runs.mono`): a run over a record is a run over any record
+- *Stability* (`Runs.mono`): a run over a transcript is a run over any transcript
   with more raw judgements (`RawExt`), since a question found stays found
   and nothing else reads the raw judgements.
 
@@ -58,7 +58,7 @@ abbrev isolatedState (s s₁ : State) : State := { world := s.world, logs := s.l
 abbrev failedState (s : State) (e : String) : State :=
   { s with logs.failures := appendOnce s.logs.failures #[e] }
 
-/-- A program's run over the record, node by node. -/
+/-- A program's run over the transcript, node by node. -/
 inductive Runs (E : Env) {α : Type} : {n : Nat} → State → Tree α n → Except String (Out α n) → State → Prop where
   /-- The answer. -/
   | done {s : State} (a : α) : Runs E s (.done a) (.ok a) s
@@ -66,12 +66,12 @@ inductive Runs (E : Env) {α : Type} : {n : Nat} → State → Tree α n → Exc
   | exit {n : Nat} {s : State} (r : Tree α n) : Runs E s (.exit r) (.ok r) s
   /-- A failure. -/
   | fail {n : Nat} {s : State} (e : String) : Runs E s (.fail e : Tree α n) (.error e) s
-  /-- An operation that asks nothing of the record: the pure host's, with
+  /-- An operation that asks nothing of the transcript: the pure host's, with
   the raw judgements out of reach. -/
   | opOk {n : Nat} {s s₁ s' : State} {q : Op} {c : q.ans → Tree α n} {b : q.ans} {out : Except String (Out α n)}
       (hq : Op.asked q = none) (h : Replay.run E.withoutRaw s (Op.run q) = (.ok b, s₁))
       (hc : Runs E s₁ (c b) out s') : Runs E s (.op q c) out s'
-  /-- An operation that asks nothing of the record, failing. -/
+  /-- An operation that asks nothing of the transcript, failing. -/
   | opErr {n : Nat} {s s₁ : State} {q : Op} {c : q.ans → Tree α n} {e : String}
       (hq : Op.asked q = none) (h : Replay.run E.withoutRaw s (Op.run q) = (.error e, s₁)) :
       Runs E s (.op q c) (.error e) s₁
@@ -85,7 +85,7 @@ inductive Runs (E : Env) {α : Type} : {n : Nat} → State → Tree α n → Exc
   | askErr {n : Nat} {s s₁ : State} {q : Op} {c : q.ans → Tree α n} {a : Asked q.ans} {j : RawJudgement} {e : String}
       (hq : Op.asked q = some a) (hf : E.raw.find? (rawKey s a.kind a.args a.texts) = some j)
       (h : Replay.run E s (readRaw j a.dec) = (.error e, s₁)) : Runs E s (.op q c) (.error e) s₁
-  /-- An isolated body, from the record's own world, then the rest. -/
+  /-- An isolated body, from the transcript's own world, then the rest. -/
   | isolatedOk {n : Nat} {s s₁ s' : State} {b : Tree α (n + 1)} {k : Tree α n} {out : Except String (Out α n)}
       (hb : Runs E (initial E) b (.ok k) s₁) (hk : Runs E (isolatedState s s₁) k out s') :
       Runs E s (.isolated b) out s'
@@ -134,7 +134,7 @@ inductive Runs (E : Env) {α : Type} : {n : Nat} → State → Tree α n → Exc
 
 /-! ## Soundness -/
 
-/-- An operation that asks nothing of the record runs the same with the raw
+/-- An operation that asks nothing of the transcript runs the same with the raw
 judgements out of reach: it does not read them. -/
 theorem run_op_withoutRaw (E : Env) (s : State) (q : Op) (hq : Op.asked q = none) :
     Replay.run E s (Op.run q) = Replay.run E.withoutRaw s (Op.run q) := by
@@ -145,7 +145,7 @@ theorem op_run_asked (q : Op) {a : Asked q.ans} (hq : Op.asked q = some a) :
     (Op.run q : ReplayM q.ans) = ask a.kind a.args a.texts a.dec := by
   cases q <;> (cases hq <;> rfl)
 
-/-- A question the record holds raw runs as its raw judgement. -/
+/-- A question the transcript holds raw runs as its raw judgement. -/
 theorem run_ask_raw {α : Type} (E : Env) (s : State) (kind : String) (args : Array Expr) (texts : Array String)
     (dec : Scope → Answer → ReplayM α) {j : RawJudgement} (hf : E.raw.find? (rawKey s kind args texts) = some j) :
     Replay.run E s (ask kind args texts dec) = Replay.run E s (readRaw j dec) := by
@@ -249,7 +249,7 @@ theorem Runs.run {E : Env} {α : Type} {n : Nat} {s s' : State} {p : Tree α n} 
       rw [run_tryCatch, run_map, ihb]; rfl
     rw [Prog.run_guard', run_bind_ok _ h1]; exact ihh
 
-/-- H1, for a program: a run over the record is the pure host's answer. -/
+/-- H1, for a program: a run over the transcript is the pure host's answer. -/
 theorem Runs.run_prog {E : Env} {α : Type} {s s' : State} {p : Prog α} {out : Except String α}
     (h : Runs E s p out s') : Replay.run E s (Prog.run p) = (out, s') := by
   rw [h.run]
@@ -285,10 +285,10 @@ theorem RawExt.insert (t : RawTable) (k : RawKey) (j : RawJudgement) : RawExt t 
       exact h
   · exact h
 
-/-- The record with other raw judgements. -/
+/-- The transcript with other raw judgements. -/
 abbrev Env.withRaw (E : Env) (t : RawTable) : Env := { E with raw := t }
 
-/-- A raw table's own record, without the raw judgements, is the record's. -/
+/-- A raw table's own transcript, without the raw judgements, is the transcript's. -/
 theorem Env.withRaw_withoutRaw (E : Env) (t : RawTable) : (E.withRaw t).withoutRaw = E.withoutRaw := rfl
 
 /-- What runs without the raw judgements runs the same over any table. -/
@@ -305,7 +305,7 @@ theorem run_readRaw_withRaw {α : Type} (E : Env) (t : RawTable) (s : State) (j 
   · rfl
   · rfl
 
-/-- Stability: a run over a record is a run over the record with more raw
+/-- Stability: a run over a transcript is a run over the transcript with more raw
 judgements. -/
 theorem Runs.mono {E : Env} {α : Type} {n : Nat} {s s' : State} {p : Tree α n} {out : Except String (Out α n)}
     (h : Runs E s p out s') {t : RawTable} (ht : RawExt E.raw t) : Runs (E.withRaw t) s p out s' := by

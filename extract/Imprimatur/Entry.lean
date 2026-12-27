@@ -285,7 +285,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let genv ← Render.gatherEnv
   let coeTable := Skeleton.coercionTable env (projectRules env ++ packs)
   let coe := Skeleton.coercions coeTable
-  -- With the record, each name the views look up is noted, for the bundle's
+  -- With the transcript, each name the views look up is noted, for the bundle's
   -- environment (`Imprimatur.Looked`, docs/verified-extraction.md, phase J).
   let noting ← Judgements.on
   let genv := if noting then Looked.env genv else genv

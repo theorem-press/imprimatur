@@ -403,9 +403,9 @@ def EnvironmentReport.render (r : EnvironmentReport) : String :=
   s!"audit: the environment: {r.statements} statements, {r.constants} constants, {r.rules} rules compared, \
      {r.problems.size} differ\n"
 
-/-- What asking the record again found. -/
-structure RecordReport where
-  /-- Where Lean answers otherwise than the record, or prints otherwise
+/-- What asking the transcript again found. -/
+structure TranscriptReport where
+  /-- Where Lean answers otherwise than the transcript, or prints otherwise
   than the bundle. -/
   problems : Array String := #[]
   /-- Views run again with Lean answering. -/
@@ -428,19 +428,19 @@ def synonymsAgain (rules : Array NotationRule) (variant : Option String) (g : Va
       return Json.mkObj [("rule", .str (Synonyms.ruleKey r)), ("term", ← Judgements.encTerm ab.expr),
         ("mvars", toJson ab.numMVars), ("params", toJson (ab.paramNames.map (·.toString)))])
 
-/-- **The record, asked again** (docs/verified-extraction.md, phase J, the
+/-- **The transcript, asked again** (docs/verified-extraction.md, phase J, the
 audit's check 3). Each view the verifier replays is run again, as the same
 program in the same context (the bundle's environment, read as the
 verifier reads it: `Environment.read`), by the driver with Lean answering
 (`Imprimatur.Drive`), from the bundle's own table of terms. Every question
 Lean is asked is recorded as the export records it, and compared with the
-bundle's judgement of that question: Lean must be asked nothing the record
+bundle's judgement of that question: Lean must be asked nothing the transcript
 does not hold, and must answer as recorded; and the view must print the
 bundle's text.
 
 A recorded judgement that no view asks for when run again is counted and
 not compared: it is one no replay of these views reads. -/
-def record (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO RecordReport := do
+def transcript (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO TranscriptReport := do
   let s ← match Environment.readSettings j with
     | .ok s => pure s
     | .error e => return { problems := #[s!"the bundle's environment does not read: {e}"] }
@@ -453,7 +453,7 @@ def record (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO 
   let options := Lean.maxHeartbeats.set ({} : Options) s.maxHeartbeats
   let coreCtx : Core.Context :=
     { fileName := "<imprimatur-audit>", fileMap := default, maxHeartbeats := s.maxHeartbeats * 1000, options }
-  let mut rep : RecordReport := {}
+  let mut rep : TranscriptReport := {}
   let mut raw : Replay.RawTable := {}
   -- The grammar, the synonyms' templates and Lean's equations, per variant.
   let mut notations : Array (Option String × Validate.Grammar × Array (NotationRule × Validate.Reading) ×
@@ -509,7 +509,7 @@ def record (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO 
             unless text' == text do
               let msg := s!"{at_}: with Lean answering, the view prints otherwise\n  bundle: {text}\n  Lean:   {text'}"
               rep := { rep with problems := rep.problems.push msg }
-  -- Lean's answers, against the record's.
+  -- Lean's answers, against the transcript's.
   let again ← Judgements.take
   Judgements.set wasOn
   let recorded := (Replay.envOf b.terms b.judgements).judgements
@@ -520,13 +520,13 @@ def record (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO 
     let k := keyOf g
     match recorded[k]? with
     | none =>
-      let msg := s!"Lean was asked a question the record does not hold: {g.kind} {g.texts} {g.args}"
+      let msg := s!"Lean was asked a question the transcript does not hold: {g.kind} {g.texts} {g.args}"
       rep := { rep with problems := rep.problems.push msg }
     | some g₀ =>
       met := met.insert k
       unless g₀.answer.compress == g.answer.compress && g₀.holes == g.holes && g₀.levelHoles == g.levelHoles do
-        let msg := s!"Lean answers otherwise than the record: {g.kind} {g.texts} {g.args}\n  \
-          record: {g₀.answer.compress}\n  Lean:   {g.answer.compress}"
+        let msg := s!"Lean answers otherwise than the transcript: {g.kind} {g.texts} {g.args}\n  \
+          transcript: {g₀.answer.compress}\n  Lean:       {g.answer.compress}"
         rep := { rep with problems := rep.problems.push msg }
   let mut kinds : Array (String × Nat) := #[]
   for (k, g) in recorded.toArray do
@@ -537,17 +537,17 @@ def record (env : Environment) (b : Bundle (Image TeX) Verdict) (j : Json) : IO 
   return { rep with asked := again.size, unasked := recorded.size - met.size,
                     unaskedKinds := kinds.qsort (·.1 < ·.1) }
 
-/-- The audit of a bundle's record, run in `env`; nothing for a bundle that
+/-- The audit of a bundle's transcript, run in `env`; nothing for a bundle that
 holds no environment. -/
-def runRecord (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option RecordReport) := do
+def runTranscript (env : Environment) (b : Bundle (Image TeX) Verdict) : IO (Option TranscriptReport) := do
   let some d := b.environment | return none
-  return some (← record env b d.json)
+  return some (← transcript env b d.json)
 
-/-- The report of the record's audit: each problem, then one line of
+/-- The report of the transcript's audit: each problem, then one line of
 counts. -/
-def RecordReport.render (r : RecordReport) : String :=
+def TranscriptReport.render (r : TranscriptReport) : String :=
   String.join (r.problems.toList.map (· ++ "\n")) ++
-  s!"audit: the record: {r.views} views run again with Lean answering, {r.skipped} not covered, \
+  s!"audit: the transcript: {r.views} views run again with Lean answering, {r.skipped} not covered, \
      {r.asked} questions asked, {r.problems.size} differ; {r.unasked} recorded judgements not asked for\
      {if r.unaskedKinds.isEmpty then "" else " (" ++ ", ".intercalate (r.unaskedKinds.toList.map fun (k, n) => s!"{k} {n}") ++ ")"}\n"
 
@@ -750,8 +750,8 @@ unsafe def auditFile (bundle base : System.FilePath) (rechecking : Bool) : IO Bo
   let E ← development base s
   -- the environment: written again from E, and compared with d
   let e ← compareEnvironment E b d.json
-  -- the record: each view run again with Lean answering in E, each answer compared
-  let r ← record E b d.json
+  -- the transcript: each view run again with Lean answering in E, each answer compared
+  let r ← transcript E b d.json
   -- the verdicts: the axioms under each key's proof, found again in E
   let v ← verdicts E b d.json
   -- the readings: each formula read again by the notation, and judged again in E

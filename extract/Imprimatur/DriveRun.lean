@@ -15,7 +15,7 @@ view's computation as syntax (`Imprimatur.Prog`), run by the driver
 verdicts and the formula records with the bundle's, as `--replay` does for
 the pure host over the record. It is the differential test of the driver
 against the export it is to replace; the driver's own theorem (`Drove.replays`)
-says that what it renders is what the pure host renders over the record
+says that what it renders is what the pure host renders over the transcript
 the drive grew.
 -/
 
@@ -28,7 +28,7 @@ Lean's host answers them. -/
 def flagNames : Array String :=
   #["IMPRIMATUR_VALIDATE_DEBUG", "IMPRIMATUR_VALIDATE_READINGS", "IMPRIMATUR_VALIDATE_STATS"]
 
-/-- The record a drive starts from: no judgements, the bundle's table of
+/-- The transcript a drive starts from: no judgements, the bundle's table of
 terms, the debug variables and switches as Lean's host has them. -/
 def startEnv (terms : Array Node) : MetaM Env := do
   let mut set : Array String := #[]
