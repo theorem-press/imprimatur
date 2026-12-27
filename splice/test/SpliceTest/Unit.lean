@@ -313,6 +313,22 @@ def testToolchain : TestM Unit := group "toolchain" do
   let r ← (Wrapper.installToolchain "v4.99.0").run
   checkError "splice/toolchain/install-refused" r "outside the toolchains imprimatur supports"
   checkError "splice/toolchain/install-refused-names-override" r Toolchain.anyToolchainVar
+  -- Clearing an install for a rebuild keeps each package's build directory
+  -- and removes its sources, and the sources of the older layout at the top.
+  let kept ← IO.FS.withTempDir fun dst => do
+    for d in ["extract/.lake/build", "extract/Imprimatur", "bundle/.lake/build", "OldLayout"] do
+      IO.FS.createDirAll (dst / d)
+    for f in ["extract/.lake/build/built", "extract/Imprimatur/A.lean", "extract/lakefile.toml",
+        "bundle/.lake/build/built", "bundle/lakefile.toml", "OldLayout/A.lean", "Main.lean",
+        "sources.sha256"] do
+      IO.FS.writeFile (dst / f) "x"
+    Wrapper.clearInstall dst
+    let mut left := #[]
+    for f in ["extract/.lake/build/built", "bundle/.lake/build/built", "extract/Imprimatur",
+        "extract/lakefile.toml", "bundle/lakefile.toml", "OldLayout", "Main.lean", "sources.sha256"] do
+      if ← (dst / f).pathExists then left := left.push f
+    pure left
+  checkEq "splice/toolchain/clear-keeps-builds" kept #["extract/.lake/build/built", "bundle/.lake/build/built"]
 
 /-- All unit tests. -/
 def tests : TestM Unit := do

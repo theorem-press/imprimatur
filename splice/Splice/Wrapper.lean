@@ -153,12 +153,22 @@ from, beside its `lean-toolchain`. -/
 def stampFile (version : String) : IO System.FilePath := do
   return (← cacheDir) / "toolchains" / version / "sources.sha256"
 
-/-- Clear a copied package's sources, keeping its build directory. -/
-def clearSources (dst : System.FilePath) : IO Unit := do
+/-- Clear a directory of all but `.lake` and the entries named in `keep`. -/
+def clearSources (dst : System.FilePath) (keep : List String := []) : IO Unit := do
   unless ← dst.pathExists do return
   for e in ← dst.readDir do
-    if e.fileName == ".lake" then continue
+    if e.fileName == ".lake" || keep.contains e.fileName then continue
     if ← e.path.isDir then IO.FS.removeDirAll e.path else IO.FS.removeFile e.path
+
+/-- Clear a toolchain's install at `dst` of its copied sources, keeping the
+build directories of its two packages, `extract/.lake` and `bundle/.lake`,
+so that the build after it is incremental. A cache of the layout before the
+bundle package had the extractor's sources at the top: those go too, but
+not the two packages' directories, whose build directories are inside them. -/
+def clearInstall (dst : System.FilePath) : IO Unit := do
+  clearSources dst ["extract", "bundle"]
+  clearSources (dst / "extract")
+  clearSources (dst / "bundle")
 
 /-- `imprimatur toolchain install VERSION`: build the extractor for a
 toolchain into the cache (DESIGN §6.3 A), if the toolchain is one imprimatur
@@ -177,11 +187,7 @@ def installToolchain (version : String) : ExceptT String IO String := do
     throw s!"the extractor's sources are not at {src}, with the bundle package beside them; \
       set IMPRIMATUR_SOURCE to imprimatur's extract/ directory"
   let dst := (← (cacheDir : IO _)) / "toolchains" / version
-  -- A cache of the layout before the bundle package (the extractor's sources
-  -- at the top) is cleared the same way; its build directory is left.
-  clearSources dst
-  clearSources (dst / "extract")
-  clearSources (dst / "bundle")
+  clearInstall dst
   let digest ← (sourcesDigest src bundleSrc : IO _)
   copySources src (dst / "extract")
   copySources bundleSrc (dst / "bundle")

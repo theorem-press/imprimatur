@@ -13,6 +13,13 @@ first release.
 
 ## Unreleased
 
+- **Fixed: `imprimatur toolchain install` built the extractor from nothing
+  each time.** Since the shared modules became a package (#189), clearing
+  an install's old sources also removed its two build directories, so every
+  install was a full build, half a minute to some minutes, where it should
+  have been incremental. The build directories now stay: an install whose
+  sources have not changed takes a fraction of a second.
+
 - **The record is the transcript** (#210). What a bundle keeps of Lean's
   answers, each question the extractor asked with the answer, is called
   the transcript throughout: "record" could be any structure. *Upgrading:*
