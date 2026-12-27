@@ -66,7 +66,7 @@ imprimatur makes from it, and both compile in an editor (their
 | check | `\leancheck{Key1, Key2}` | generates nothing; `check` reports missing keys and untrusted results |
 | source link | `[src=https://…]` on any of the above but `\leanref`; `[srcbase=https://…]` on a block whose rows link | written under the `url` profile (below); typeset as hyperlinks when the document loads hyperref |
 | hypothesis reference | `\leanhypref{Key}{h}` | prints `(h)`, and makes the prose view of `Key` label its hypothesis `h` |
-| index | `\leanindex` | recognised; generated from M6 |
+| index | `\leanindex` | recognised; not yet generated (#25) |
 | slot | `\leanslot{id}{text}` | inside generated content: text that belongs to the authors |
 
 **Write new inline items and references with an empty second argument**, as

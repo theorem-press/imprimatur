@@ -217,7 +217,7 @@ repository is the extractor's package at its root, so the last two need no
 [[require]]
 name = "imprimatur"
 git = "https://github.com/theorem-press/imprimatur"
-rev = "main"   # pin a commit
+rev = "v0.5.0"
 ```
 
 A paper is a directory with an `imprimatur.toml` naming the main `.tex`
@@ -255,15 +255,16 @@ generated, and a paper about imprimatur itself (in preparation), whose
 theorems about the splicer, and about the extractor's layouts, are proved
 in Lean (`splice/SpliceModel`).
 
-There is no tagged release yet, so pin a commit if you depend on it.
-Releases will be tags `vX.Y.Z` on `main`, which Lake and Reservoir both
-read, under the policy of DESIGN §13: before 1.0 a minor release may break
-compatibility and a patch release may not, and the changelog section of
-each release says what to do ([docs/releasing.md](docs/releasing.md)). The
-first release, v0.5.0, adds an index of every result a paper cites,
-`check --anonymous` for double-blind submission and `init`, and lists
-imprimatur on [Reservoir](https://reservoir.lean-lang.org): see the
-[v0.5.0 milestone](https://github.com/theorem-press/imprimatur/milestone/1).
+The first release is
+[v0.5.0](https://github.com/theorem-press/imprimatur/releases/tag/v0.5.0):
+pin it, or a later one, if you depend on imprimatur. Releases are tags
+`vX.Y.Z` on `main`, which Lake and Reservoir both read, under the policy of
+DESIGN §13: before 1.0 a minor release may break compatibility and a patch
+release may not, and the [changelog](CHANGELOG.md) section of each release
+says what to do ([docs/releasing.md](docs/releasing.md)). Planned for v0.6.0
+are an index of every result a paper cites, `check --anonymous` for
+double-blind submission and `init`: see the
+[v0.6.0 milestone](https://github.com/theorem-press/imprimatur/milestone/2).
 Other planned work is in the
 [issues](https://github.com/theorem-press/imprimatur/issues).
 

@@ -15,6 +15,18 @@ first release.
 
 <!-- Entries are written in changes/, one file to a pull request (changes/README.md). -->
 
+## [0.5.0] - 2026-12-27
+
+The first tagged release. It holds every change since the repository began,
+newest first.
+
+*Upgrading:* there is no earlier release to upgrade from. A paper that
+pinned a commit of `main` should read the entries marked *Upgrading* below:
+the record is now called the transcript (#210), and `imprimatur-splice` is
+removed, with one bundle file in place of two (#211).
+
+Toolchains: v4.28.0-rc1 to v4.35.0
+
 - **Fixed: `imprimatur toolchain install` built the extractor from nothing
   each time.** Since the shared modules became a package (#189), clearing
   an install's old sources also removed its two build directories, so every
