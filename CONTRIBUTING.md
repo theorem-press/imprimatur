@@ -54,7 +54,8 @@ milestones.*
 | `bundle/` | the Lake package both shipped packages require by path (`imprimatur-bundle`, no dependencies of its own): the bundle's type, the views' layouts, and the parser that reads formulas back |
 | `schema/` | the bundle's JSON schema |
 | `scripts/` | `test-all.sh`, `lint.sh`, `e2e.sh` and the lint checks |
-| `docs/` | documentation; `docs/spikes/` holds spike write-ups |
+| `docs/` | documentation; `docs/spikes/` holds spike write-ups, `docs/SECURITY.md` the threat model |
+| `.claude/skills/` | skills for agents working on this repository; `verify` says how a change is checked (`skills/` holds those for its users) |
 
 ## Before a pull request is opened
 
