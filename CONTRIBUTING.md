@@ -121,6 +121,11 @@ accepted adds themselves there in it.
 ## Branches and releases
 
 `main` is protected. Every change arrives as a pull request with green CI.
+The maintainer's pull requests are set to merge themselves, squashed, once
+CI is green (`gh pr merge --auto --squash`), so nobody waits on a run to
+press the button. A pull request carries a whole piece of work, not one
+step of it: where a paper built with imprimatur shows the change, the
+branch is tried against that paper before the pull request is opened.
 Releases are annotated tags `vX.Y.Z` on `main` following semantic
 versioning, each a GitHub release whose notes are the version's section of
 `CHANGELOG.md`. DESIGN §13 says what counts as a breaking change and how
