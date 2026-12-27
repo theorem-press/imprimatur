@@ -35,11 +35,13 @@ What the note shows:
   modulus; where Mathlib makes a definition irreducible (the kernels, `Γ`),
   the lemma that characterises it is shown as a fact instead;
 - notation for a definition written point-free (`riemannZeta` beside
-  `riemannZeta s`), a `synonym` rule for `π` as a complex number, so that the
-  reading is tried only where the real `π` is ill typed, and rules for the
-  bundled homomorphisms `ZMod.toAddCircle` and `changeLevel` themselves,
-  since a pattern cannot write their application (the coercion to a function
-  carries a λ in an implicit argument);
+  `riemannZeta s`), a `synonym` rule for the circle `ℝ/ℤ` written out as a
+  quotient, and rules for the bundled homomorphisms `ZMod.toAddCircle` and
+  `changeLevel` themselves, since a pattern cannot write their application
+  (the coercion to a function carries a λ in an implicit argument);
+- a cast written out, `(π : ℂ)`, in the formulas that would be read as other
+  terms without it, such as `2 · π · i`, whose `2 · π` is otherwise a real
+  product;
 - a theorem whose statement is a named proposition, Mathlib's
   `RiemannHypothesis`, rendered with the definition unfolded (`[unfold]`);
 - an instance binder, `[NeZero N]`, stated as a hypothesis because the

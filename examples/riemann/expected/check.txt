@@ -1,10 +1,10 @@
-paper.tex:296:1: warning[claim]: Riemann.riemannHypothesis is stated as a claim: its proof is sorry
-paper.tex:306:13: warning[claim]: Riemann.riemannHypothesis is stated as a claim: its proof is sorry
-paper.tex:310:1: warning[claim]: Riemann.riemannZeta_eq_zero_re is stated as a claim: its proof is sorry
-paper.tex:324:26: warning[claim]: Riemann.LFunction_ne_zero_of_half_lt_re is stated as a claim: its proof is sorry
-paper.tex:326:1: warning[claim]: Riemann.LFunction_ne_zero_of_half_lt_re is stated as a claim: its proof is sorry
-paper.tex:336:1: warning[claim]: Riemann.LFunction_eq_zero_re is stated as a claim: its proof is sorry
-paper.tex:346:1: warning[claim]: Riemann.LFunction_eq_zero_re_of_isPrimitive is stated as a claim: its proof is sorry
-paper.tex:346:1: warning[claim]: Riemann.LFunction_eq_zero_re is stated as a claim: its proof is sorry
-paper.tex:348:1: warning[claim]: Riemann.LFunction_eq_zero_re_of_isPrimitive is stated as a claim: its proof is sorry
+paper.tex:299:1: warning[claim]: Riemann.riemannHypothesis is stated as a claim: its proof is sorry
+paper.tex:309:13: warning[claim]: Riemann.riemannHypothesis is stated as a claim: its proof is sorry
+paper.tex:313:1: warning[claim]: Riemann.riemannZeta_eq_zero_re is stated as a claim: its proof is sorry
+paper.tex:327:26: warning[claim]: Riemann.LFunction_ne_zero_of_half_lt_re is stated as a claim: its proof is sorry
+paper.tex:329:1: warning[claim]: Riemann.LFunction_ne_zero_of_half_lt_re is stated as a claim: its proof is sorry
+paper.tex:339:1: warning[claim]: Riemann.LFunction_eq_zero_re is stated as a claim: its proof is sorry
+paper.tex:349:1: warning[claim]: Riemann.LFunction_eq_zero_re_of_isPrimitive is stated as a claim: its proof is sorry
+paper.tex:349:1: warning[claim]: Riemann.LFunction_eq_zero_re is stated as a claim: its proof is sorry
+paper.tex:351:1: warning[claim]: Riemann.LFunction_eq_zero_re_of_isPrimitive is stated as a claim: its proof is sorry
 check: 0 stale, 0 errors, 9 warnings
