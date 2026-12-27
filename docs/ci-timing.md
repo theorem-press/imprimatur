@@ -12,9 +12,9 @@ append-only log that a chart and a sentence are computed from.
 ## The question
 
 imprimatur has been slow three times, and each time someone noticed by hand,
-after the fact: the LLMbda paper took 112 s until the cone and axiom memo
+after the fact: the project C paper took 112 s until the cone and axiom memo
 brought it to 21 s (29 October); the about paper went from 40 s to 107 s
-under route B's chain bound, and LLMbda under the same bound did not finish
+under route B's chain bound, and project C under the same bound did not finish
 in an hour (#87). A chart of the run time of a few papers, one point per
 night, would have shown each as a step on the day it happened.
 
@@ -50,7 +50,7 @@ own time, which is seconds, is invisible in that.
   19 entries) and `papers/con-leche` (23 entries, the verified checker on).
   The about paper is in `imprimatur-paper`, whose own CI runs `refresh.sh`
   on every push and is where its time is measured (104 entries, 846 formulas:
-  the largest paper a workflow can build). The LLMbda papers are private and
+  the largest paper a workflow can build). The project C papers are private and
   need their Lean project built (`deep/`, v4.28.0-rc1), so they come last.
 
 ## The design
@@ -157,7 +157,7 @@ are per process, and a build is what is measured). If the scatter still hides a 
 of less than a factor of two, the fallback is a fixed reference build
 (`minimal`) whose time divides the others.
 
-## The about paper, and LLMbda
+## The about paper, and project C
 
 `imprimatur-paper`'s CI runs `refresh.sh`, which calls `imprimatur build` and
 `check`; the same `--timing`, fold and append apply there, to a `timing`
@@ -165,7 +165,7 @@ branch of that repository, with the same scripts vendored by the pin. Its
 chart is the one to watch for route-B-sized regressions, as it is the
 paper that showed them.
 
-The LLMbda papers need a checkout of a private repository (a deploy key) and
+The project C papers need a checkout of a private repository (a deploy key) and
 a Lake build of `deep/` that is cached across nights; a weekly job rather
 than a nightly. They are where the 112 s was found and are worth the
 trouble, but after the four parts above are in.
@@ -178,7 +178,7 @@ trouble, but after the four parts above are in.
 | 2 | The `timing` branch; the nightly appends; `concurrency`; `contents: write` on the e2e job in the schedule only. | Two nights, two points per paper on the branch. |
 | 3 | The job summary with the table and the Mermaid chart; `scripts/timing-chart.py`; `docs/timing.md`. | The chart on the site shows the points so far. |
 | 4 | The threshold and the window; the nightly fails on a step. | A deliberate slowdown (an `IMPRIMATUR_SLEEP_MS` in a test build, or a reverted memo) fails the next nightly and the summary names the phase. |
-| 5 | The same in `imprimatur-paper`; then LLMbda weekly. | |
+| 5 | The same in `imprimatur-paper`; then project C weekly. | |
 
 ## Open questions
 

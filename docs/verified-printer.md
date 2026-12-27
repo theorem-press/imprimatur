@@ -252,7 +252,7 @@ paper byte-identical unless it says otherwise.
 |---|---|---|
 | 0 | **Validate what is printed.** `validate` reads the text at the view's width. | The goldens change only where a broken line's tokens differed. List those, if any |
 | 1 | **Print from the production.** `Sym.text`; `ofRule` in the shared module; `Form`, `Form.toDoc`, `Form.reading`; the renderer builds forms, and `fillTemplate` and `Expect` go. | Goldens byte-identical. The bundle's readings are spelled as now |
-| 2 | **`Form.check`,** run before printing, with messages for each failed condition (a seam, a precedence, a chain). | Goldens byte-identical: no form in the fixtures, the about paper or LLMbda fails |
+| 2 | **`Form.check`,** run before printing, with messages for each failed condition (a seam, a precedence, a chain). | Goldens byte-identical: no form in the fixtures, the about paper or project C fails |
 | 3 | **Theorem P,** with the token, parentheses and group lemmas. | `parsable` proved of the module that runs, for any algebra |
 | 4 | **Theorems R and W;** `Accepts` without `matches`; the model's `expect` and `print` from `form`; `Prints` reduced. | `#41` closed for every form with a production; the paper's §10, trusted base and contributions restated |
 | 5 | **Optional: check the meaning.** `Form.denote` rebuilds an `Expr` from a reading by the rules' patterns, and the renderer checks `isDefEq` with the source, up to what the notation hides. | The meaning of a reading checked per formula, as the reading is now |

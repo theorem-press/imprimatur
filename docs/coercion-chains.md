@@ -2,7 +2,7 @@
 
 Status: route A taken (27 October 2026, issue #87), after route B
 (chosen 25 October; phases B0–B2 merged) proved too slow on deep grammars:
-its depth cap let the LLMbda paper's chains grow six levels, and extracting
+its depth cap let the project C paper's chains grow six levels, and extracting
 that paper did not finish in an hour. Route A's phases are below; route B
 is kept for the record. Follows
 docs/pollack-consistency.md (PR #83), whose theorem
@@ -230,7 +230,7 @@ in A0.
 
 ## Route B: prove that long chains add nothing (withdrawn)
 
-Withdrawn on 27 October 2026 (issue #87). On the LLMbda paper the
+Withdrawn on 27 October 2026 (issue #87). On the project C paper the
 grammar's depth is 5, set by one production's sort, so chains could stack
 six growing coercions in every combination, under every span: a 7-token
 formula asked the parser 144,481 questions, and extraction did not finish
