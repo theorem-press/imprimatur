@@ -6,7 +6,7 @@ import Model.Basic
 import Model.Host
 import Model.Prog
 import Model.ProgReplay
-import Model.Record
+import Model.Transcript
 import Model.Adequacy
 import Model.Verdict
 import Model.Keep

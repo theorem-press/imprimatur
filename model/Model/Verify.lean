@@ -8,12 +8,12 @@ import Model.Document
 # The replay, decided
 
 `Model.Bundle.Replays` is the hypothesis of `paper_true_of_replays`: each
-view of each entry, run over the pure host from the record, answers the
+view of each entry, run over the pure host from the transcript, answers the
 bundle's text. This module decides it (docs/verified-extraction.md,
 phase I). `replayOk` is a function of what the verifier reads of the
-environment (`Inputs`), a record and a bundle as their files parse, and
+environment (`Inputs`), a transcript and a bundle as their files parse, and
 `replays_of_replayOk` says that when it answers `true` the bundle replays
-over the record: the hypothesis is then a computation on the files, and
+over the transcript: the hypothesis is then a computation on the files, and
 nothing is assumed of the export that wrote them.
 -/
 
@@ -33,14 +33,14 @@ structure Inputs where
   its grammar and its synonyms -/
   base : View → Render.Ctx Prog
 
-/-- The synonym equations of a view's variant, as the record has them. -/
+/-- The synonym equations of a view's variant, as the transcript has them. -/
 def synonymsOf (env : Replay.Env) (c : Render.Ctx Prog) :
     Except String (Array (NotationRule × Lean.Meta.AbstractMVarsResult)) :=
   (Replay.run env (Replay.initial env) (Replay.synonyms c.rules c.variant)).1
 
 /-- The context a view is replayed in: the base context, with the syntax's
 problems cell, no atoms, the notation grammar of its rules at its variant,
-and the synonym equations the record holds (`Replay.runView`). -/
+and the synonym equations the transcript holds (`Replay.runView`). -/
 def ctxFor (I : Inputs) (env : Replay.Env) (v : View) : Render.Ctx Prog :=
   let c := I.base v
   let g := Validate.notationGrammar c.rules c.variant c.callVars c.subscriptVars c.casesMatch c.listLiterals
@@ -48,9 +48,9 @@ def ctxFor (I : Inputs) (env : Replay.Env) (v : View) : Render.Ctx Prog :=
            synonyms := (synonymsOf env c).toOption.getD #[],
            synonymTemplates := Synonyms.synonymTemplates c.rules c.variant g }
 
-/-- The record a file gives: its judgements over its table of terms, and
+/-- The transcript a file gives: its judgements over its table of terms, and
 each view's context. -/
-def recordOf (I : Inputs) (terms : Array Node) (judgements : Array Judgement) : Record :=
+def transcriptOf (I : Inputs) (terms : Array Node) (judgements : Array Judgement) : Transcript :=
   let env := Replay.envOf terms judgements
   { env, ctx := ctxFor I env "", ctxAt := ctxFor I env,
     ctxAt_problems := fun _ => rfl, ctxAt_atoms := fun _ => rfl, ctxAt_grammar := fun _ => Or.inr rfl }
@@ -98,13 +98,13 @@ def metaOf (I : Inputs) (permitted : Array String) (b : FileBundle) : Meta where
   others := fun v S => (lookup I b S (·.view? v)).map gen
 
 /-- Whether a view of a statement replays as the text `t`: its program, run
-over the pure host from the record in the view's context, answers `t`, logs
+over the pure host from the transcript in the view's context, answers `t`, logs
 no problem when the bundle records none (`clean`), found every answer it
-asked for on the record (no question missed, which a failure caught would
+asked for on the transcript (no question missed, which a failure caught would
 otherwise hide: `Model.viewOk_agrees` needs it), and, for a rules view,
 names constructors; or the model does not compute the view, and `t` is what
 the bundle holds for the statement. -/
-def viewOk (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (clean : Bool) (v : View) (t : TeX) : Bool :=
+def viewOk (I : Inputs) (R : Transcript) (E : Meta) (S : Stmt) (clean : Bool) (v : View) (t : TeX) : Bool :=
   match viewRun I.width v S with
   | some x =>
     match Replay.run R.env (Replay.initial R.env) (Prog.run (x.run (R.view v).ctx)) with
@@ -116,7 +116,7 @@ def viewOk (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (clean : Bool) (v : V
 
 /-- Whether an entry replays: its key states something, its hashes are what
 the bundle says of that statement, and each of its views replays. -/
-def entryOk (I : Inputs) (R : Record) (E : Meta) (k : Key) (e : Entry (Image TeX) Verdict) : Bool :=
+def entryOk (I : Inputs) (R : Transcript) (E : Meta) (k : Key) (e : Entry (Image TeX) Verdict) : Bool :=
   match I.stmt k with
   | none => false
   | some S =>
@@ -126,7 +126,7 @@ def entryOk (I : Inputs) (R : Record) (E : Meta) (k : Key) (e : Entry (Image TeX
 
 /-- **The replay, decided.** Whether every entry of the bundle replays over
 the record. -/
-def replayOk (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle) : Bool :=
+def replayOk (I : Inputs) (permitted : Array String) (R : Transcript) (b : FileBundle) : Bool :=
   b.entries.all fun (k, e) => entryOk I R (metaOf I permitted b) k e
 
 /-! ## It decides the hypothesis -/
@@ -151,7 +151,7 @@ theorem mem_of_find? {b : FileBundle} {k : Key} {e : Entry (Image TeX) Verdict} 
   exact Array.mem_of_find?_eq_some hf
 
 /-- A view that passes replays. -/
-theorem viewReplays_of_viewOk (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (clean : Prop) [Decidable clean]
+theorem viewReplays_of_viewOk (I : Inputs) (R : Transcript) (E : Meta) (S : Stmt) (clean : Prop) [Decidable clean]
     (v : View) (t : TeX) (h : viewOk I R E S (decide clean) v t = true) :
     ViewReplays E R I.width S clean v (gen t) := by
   unfold viewOk at h
@@ -174,7 +174,7 @@ theorem viewReplays_of_viewOk (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (c
     exact Or.inr h
 
 /-- An entry that passes replays. -/
-theorem entryReplays_of_entryOk (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle)
+theorem entryReplays_of_entryOk (I : Inputs) (permitted : Array String) (R : Transcript) (b : FileBundle)
     {k : Key} {e : Entry (Image TeX) Verdict} (hf : b.find? k = some e)
     (h : entryOk I R (metaOf I permitted b) k e = true) :
     Entry.Replays (metaOf I permitted b) R I.width k (e.map genImage (Verdict.trusted permitted)) := by
@@ -204,9 +204,9 @@ theorem entryReplays_of_entryOk (I : Inputs) (permitted : Array String) (R : Rec
       rw [hf]; rfl
 
 /-- **A bundle that passes the replay replays.** If `replayOk` answers
-`true`, the bundle, as the model holds it, replays over the record, with
+`true`, the bundle, as the model holds it, replays over the transcript, with
 the keys' data read off the bundle. -/
-theorem replays_of_replayOk (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle)
+theorem replays_of_replayOk (I : Inputs) (permitted : Array String) (R : Transcript) (b : FileBundle)
     (h : replayOk I permitted R b = true) :
     Bundle.Replays (metaOf I permitted b) R I.width (modelOf permitted b) := by
   intro k e' he'
@@ -217,10 +217,10 @@ theorem replays_of_replayOk (I : Inputs) (permitted : Array String) (R : Record)
   exact entryReplays_of_entryOk I permitted R b hf (h (k, e) (mem_of_find? hf))
 
 /-- **A paper that checks clean against a bundle that passes the replay is
-true of the record's world**, and each formula of its blocks reads only as
+true of the transcript's world**, and each formula of its blocks reads only as
 the part of the statement it was printed from: `paper_true_of_replays`,
 its hypothesis decided. -/
-theorem paper_true_of_replayOk (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle)
+theorem paper_true_of_replayOk (I : Inputs) (permitted : Array String) (R : Transcript) (b : FileBundle)
     {d : SpliceModel.Doc} (h : replayOk I permitted R b = true)
     (hc : SpliceModel.check (modelOf permitted b) d = []) :
     d.True (world (metaOf I permitted b) R I.width) ∧

@@ -9,14 +9,14 @@ import Imprimatur.Oracle
 # The driver: a program run with Lean as the oracle, and its certificate
 
 `drive E s p` runs the program `p` (`Imprimatur.Prog`) as the pure host
-would from the record `E` and the state `s`, node by node, with one
-difference: a question the record does not hold raw is put to Lean
+would from the transcript `E` and the state `s`, node by node, with one
+difference: a question the transcript does not hold raw is put to Lean
 (`Oracle.judge`, under the scope the pure host spells), and its judgement
-is added to the raw record before the pure host reads it. What it returns
-(`Drove`) is the run's end, the record grown, and the certificate that the
-run is the pure host's over the record grown (`Runs`), which the type
+is added to the raw transcript before the pure host reads it. What it returns
+(`Drove`) is the run's end, the transcript grown, and the certificate that the
+run is the pure host's over the transcript grown (`Runs`), which the type
 checker has checked of this code: so the run the export makes *is* the
-replay's over its own record, by `Runs.run` (docs/verified-extraction.md,
+replay's over its own transcript, by `Runs.run` (docs/verified-extraction.md,
 phase H, H1 and H2).
 
 Outside the certificate, the driver does in Lean what the pure host does
@@ -30,27 +30,27 @@ namespace Imprimatur.Drive
 
 open Lean Meta Render Prog Replay
 
-/-- What a program's drive ends with: the raw record grown, the end and the
-state, and the certificate that the run is the pure host's over the record
+/-- What a program's drive ends with: the raw transcript grown, the end and the
+state, and the certificate that the run is the pure host's over the transcript
 grown. -/
 structure Drove (E : Env) {α : Type} {n : Nat} (s : Replay.State) (p : Tree α n) where
-  /-- The raw record, grown. -/
+  /-- The raw transcript, grown. -/
   raw : RawTable
-  /-- It holds what the record held. -/
+  /-- It holds what the transcript held. -/
   ext : RawExt E.raw raw
   /-- The end. -/
   out : Except String (Out α n)
   /-- The state at the end. -/
   final : Replay.State
-  /-- The run, over the record grown. -/
+  /-- The run, over the transcript grown. -/
   runs : Runs (E.withRaw raw) s p out final
 
-/-- A drive that ends where it starts, over the record as it is. -/
+/-- A drive that ends where it starts, over the transcript as it is. -/
 def Drove.here {E : Env} {α : Type} {n : Nat} {s : Replay.State} {p : Tree α n} {out : Except String (Out α n)}
     (h : Runs (E.withRaw E.raw) s p out s) : Drove E s p :=
   ⟨E.raw, .refl _, out, s, h⟩
 
-/-- A question's judgement, in the raw record: found, or put to Lean and
+/-- A question's judgement, in the raw transcript: found, or put to Lean and
 added. -/
 def obtain (E : Env) (s : Replay.State) (q : Op) (a : Asked q.ans) :
     MetaM (Σ' (t : RawTable) (j : RawJudgement), RawExt E.raw t ∧ t.find? (rawKey s a.kind a.args a.texts) = some j) := do
@@ -64,7 +64,7 @@ def obtain (E : Env) (s : Replay.State) (q : Op) (a : Asked q.ans) :
     | some j' => return ⟨t, j', .insert _ _ _, hf'⟩
     | none => throwError "imprimatur: a question was not found where it was recorded"
 
-/-- Drive a program from a record and a state. -/
+/-- Drive a program from a transcript and a state. -/
 partial def drive (E : Env) (s : Replay.State) {α : Type} : {n : Nat} → (p : Tree α n) → MetaM (Drove E s p)
   | _, .done a => return .here (.done a)
   | _, .exit r => return .here (.exit r)
@@ -135,7 +135,7 @@ partial def drive (E : Env) (s : Replay.State) {α : Type} : {n : Nat} → (p : 
       return ⟨d₂.raw, d.ext.trans d₂.ext, d₂.out, d₂.final, .guardErr ((hd ▸ d.runs).mono d₂.ext) d₂.runs⟩
 
 /-- H1 and H2, for the run the driver made: the pure host, run over the
-record the drive grew, answers what the drive answered and ends where it
+transcript the drive grew, answers what the drive answered and ends where it
 ended. -/
 theorem Drove.replays {E : Env} {α : Type} {s : Replay.State} {p : Prog α} (d : Drove E s p) :
     Replay.run (E.withRaw d.raw) s (Prog.run p) = (d.out, d.final) :=

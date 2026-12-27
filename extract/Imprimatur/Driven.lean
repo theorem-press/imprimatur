@@ -16,7 +16,7 @@ The views the theorem covers (`math`, `prose`, `rules`, `clauses`,
 them over the pure host (`Imprimatur.ReplayRun`), the driver over syntax.
 `runView` is the export's run of such a view under phase H
 (docs/verified-extraction.md): the view's program driven with Lean as the
-oracle (`Imprimatur.Drive`), from the raw record the export has grown so
+oracle (`Imprimatur.Drive`), from the raw transcript the export has grown so
 far, which it grows; then what the pure host logged goes where Lean's host
 puts it: the rules used, the index's events, and the formula records,
 interned into the export's table by Lean's recorder (`Record.record`) in
@@ -68,14 +68,14 @@ under `IMPRIMATUR_DRIVE=0`, which runs them in Lean's host as before
 phase H, for comparison. -/
 def on : IO Bool := return (← IO.getEnv "IMPRIMATUR_DRIVE") != some "0"
 
-/-- The raw record the export has grown, across its views. -/
+/-- The raw transcript the export has grown, across its views. -/
 initialize rawRef : IO.Ref RawTable ← IO.mkRef {}
 
 /-- The debug variables the renderer asks of its host (`Host.flag`). -/
 def flagNames : Array String :=
   #["IMPRIMATUR_VALIDATE_DEBUG", "IMPRIMATUR_VALIDATE_READINGS", "IMPRIMATUR_VALIDATE_STATS"]
 
-/-- The record a drive starts from: the raw record so far, no encoded
+/-- The transcript a drive starts from: the raw transcript so far, no encoded
 judgements, the debug variables and switches as Lean's host has them. -/
 def startEnv (terms : Array Node) (raw : RawTable) : MetaM Env := do
   let mut set : Array String := #[]

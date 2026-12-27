@@ -5,26 +5,26 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Model.Verify
 
 /-!
-# A host that agrees with the record prints what the replay printed
+# A host that agrees with the transcript prints what the replay printed
 
-The replay answers a view's questions from the record a bundle holds
+The replay answers a view's questions from the transcript a bundle holds
 (`Imprimatur.Replay`). This module says what a replay that succeeds shows
 of any other host (docs/verified-extraction.md, phase J, step 10). A host
-is taken as a table of answers by question, as the record is one: the
-record with other judgements (`hostOf`). It *agrees* with the record when
-it answers every question the record answers, the same (`Agrees`); it may
+is taken as a table of answers by question, as the transcript is one: the
+transcript with other judgements (`hostOf`). It *agrees* with the transcript when
+it answers every question the transcript answers, the same (`Agrees`); it may
 answer more. Then a program whose replay missed no question runs over the
-host as it ran over the record: the same answer and the same state at the
+host as it ran over the transcript: the same answer and the same state at the
 end, so the same questions asked and the same things logged
 (`run_agrees`). A replay that missed nothing found every answer it asked
-for, so agreement on the record is enough. For a view the verifier
+for, so agreement on the transcript is enough. For a view the verifier
 accepted, the host prints the bundle's text (`viewOk_agrees`).
 
 No model of Lean is needed: the theorem is of every table. That Lean's
-answers, written as the record writes them, are such a table is what the
-audit's check of the record computes, and is not proved.
+answers, written as the transcript writes them, are such a table is what the
+audit's check of the transcript computes, and is not proved.
 
-`Model.viewReplays_of_export` is the like statement of the raw record, the
+`Model.viewReplays_of_export` is the like statement of the raw transcript, the
 terms as the export had them in memory (`Runs.mono` over `RawExt`); this
 one is of the judgements a file holds.
 -/
@@ -33,23 +33,23 @@ namespace Imprimatur.Model
 
 open Lean Render Views Replay Prog
 
-/-- A host, as a table of answers: the record with other judgements, its
+/-- A host, as a table of answers: the transcript with other judgements, its
 table of terms and its own world as they are. -/
 abbrev hostOf (E : Env) (J : Std.HashMap String Judgement) : Env := { E with judgements := J }
 
-/-- A table of answers agrees with the record: every question the record
+/-- A table of answers agrees with the transcript: every question the transcript
 answers, it answers the same. -/
 def Agrees (E : Env) (J : Std.HashMap String Judgement) : Prop :=
   ∀ (k : String) (g : Judgement), E.judgements[k]? = some g → J[k]? = some g
 
-/-- A record agrees with itself. -/
+/-- A transcript agrees with itself. -/
 theorem Agrees.refl (E : Env) : Agrees E E.judgements := fun _ _ h => h
 
 /-- No raw judgement is in an empty table. -/
 theorem find?_empty (k : RawKey) : RawTable.find? {} k = none := by
   simp [RawTable.find?]
 
-/-- The record a file gives holds no raw judgement. -/
+/-- The transcript a file gives holds no raw judgement. -/
 theorem envOf_raw (terms : Array Node) (judgements : Array Judgement) (k : RawKey) :
     (Replay.envOf terms judgements).raw.find? k = none :=
   find?_empty k
@@ -96,21 +96,21 @@ section
 
 variable (E : Env) (J : Std.HashMap String Judgement)
 
-/-- A computation runs over the host as over the record, when its run over
-the record missed no question: then none was missed before it either, and
+/-- A computation runs over the host as over the transcript, when its run over
+the transcript missed no question: then none was missed before it either, and
 the host's run answers the same and ends in the same state. -/
 def Same {β : Type} (x : ReplayM β) : Prop :=
   ∀ s out s', Replay.run E s x = (out, s') → s'.logs.missing = #[] →
     s.logs.missing = #[] ∧ Replay.run (hostOf E J) s x = (out, s')
 
-/-- What a computation answers over the record, when it answers, has a
+/-- What a computation answers over the transcript, when it answers, has a
 property. -/
 def Good {β : Type} (P : β → Prop) (x : ReplayM β) : Prop :=
   ∀ s b s', Replay.run E s x = (.ok b, s') → P b
 
 /-- What a program at a depth leaves is good: at depth 0 an answer, of
 which nothing is asked; further in, the computation to run once the scope
-is left, which runs over the host as over the record and leaves what is
+is left, which runs over the host as over the transcript and leaves what is
 good. -/
 def Post {α : Type} : (n : Nat) → Rest ReplayM n α → Prop
   | 0, _ => True
@@ -170,7 +170,7 @@ theorem good_bind {β γ : Type} {P : β → Prop} {Q : γ → Prop} {x : Replay
   | error e => cases h
   | ok b => exact hk b (hg s b s₁ hr) s₁ c s' h
 
-/-- An isolated computation runs the same when it does: the record's own
+/-- An isolated computation runs the same when it does: the transcript's own
 world is the host's, and the questions missed are appended. -/
 theorem same_isolated {β : Type} {x : ReplayM β} (hx : Same E J x) : Same E J (Replay.isolated x) := by
   intro s out s' h hm
@@ -312,7 +312,7 @@ theorem good_map {β γ : Type} {P : β → Prop} {Q : γ → Prop} (f : β → 
 
 /-! ## The operations -/
 
-/-- An operation that asks nothing of the record reads no judgement. -/
+/-- An operation that asks nothing of the transcript reads no judgement. -/
 theorem run_op_host (s : State) (q : Op) (hq : Op.asked q = none) :
     Replay.run (hostOf E J) s (Op.run q) = Replay.run E s (Op.run q) := by
   cases q <;> first | rfl | cases hq
@@ -334,7 +334,7 @@ theorem run_record_missing (s : State) (tex : String) (explicit : Nat) (verdict 
   simp only at h
   cases r <;> exact (congrArg Logs.missing h : s₁.logs.missing = s.logs.missing)
 
-/-- An operation that asks nothing of the record misses no question. -/
+/-- An operation that asks nothing of the transcript misses no question. -/
 theorem run_op_missing (s : State) (q : Op) (hq : Op.asked q = none) :
     (Replay.run E s (Op.run q)).2.logs.missing = s.logs.missing := by
   cases q
@@ -371,10 +371,10 @@ theorem run_decoding {β : Type} (E : Env) (s : State) (x : ReplayM β) :
       ((Replay.run E.withoutJudgements s x).1,
        { (Replay.run E.withoutJudgements s x).2 with logs.missing := s.logs.missing }) := rfl
 
-/-- **A question on record is answered the same by a host that agrees.**
-Over a record with no raw judgement, a question whose answer the record
+/-- **A question in the transcript is answered the same by a host that agrees.**
+Over a transcript with no raw judgement, a question whose answer the transcript
 holds is decoded with no other judgement in reach, and the host holds the
-same answer; a question the record lacks is logged as missed. -/
+same answer; a question the transcript lacks is logged as missed. -/
 theorem same_ask {β : Type} (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E J) (kind : String)
     (args : Array Expr) (texts : Array String) (dec : Scope → Answer → ReplayM β) :
     Same E J (Replay.ask kind args texts dec) := by
@@ -386,7 +386,7 @@ theorem same_ask {β : Type} (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E
         | (.ok a, s₁) =>
           match E'.judgements[a.1]? with
           | some g => Replay.run E' s₁ (decoding do dec (← answerScope g a.2) (.enc g.answer))
-          | none => (.error s!"no judgement on record for {kind} {texts}",
+          | none => (.error s!"no judgement in the transcript for {kind} {texts}",
               { s₁ with logs.missing := appendOnce s₁.logs.missing #[a.1] })
         | (.error e, s₁) => (.error e, s₁) := by
     intro E' hr
@@ -425,7 +425,7 @@ theorem same_ask {β : Type} (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E
       rw [hJ key g hg]
       rfl
 
-/-- **An operation runs over a host that agrees as over the record**, when
+/-- **An operation runs over a host that agrees as over the transcript**, when
 it missed no question. -/
 theorem same_op (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E J) (q : Op) :
     Same E J (Op.run q : ReplayM q.ans) := by
@@ -441,8 +441,8 @@ theorem same_op (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E J) (q : Op) 
 
 /-! ## Programs -/
 
-/-- **A program runs over a host that agrees as over the record**, node by
-node: its run over the record, when it missed no question, is its run over
+/-- **A program runs over a host that agrees as over the transcript**, node by
+node: its run over the transcript, when it missed no question, is its run over
 the host, and what it leaves at a scope's end is a computation of which
 the same holds. -/
 theorem same_run (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E J) {α : Type} :
@@ -508,8 +508,8 @@ theorem same_run (hraw : ∀ k, E.raw.find? k = none) (hJ : Agrees E J) {α : Ty
 
 end
 
-/-- **A host that agrees with the record prints what the replay printed.**
-Let `H` be a record with no raw judgement, as a bundle's is, and `J` a
+/-- **A host that agrees with the transcript prints what the replay printed.**
+Let `H` be a transcript with no raw judgement, as a bundle's is, and `J` a
 table of answers that agrees with it. If a program's replay over `H` from
 a state ends with no question missed, its run over the host from that
 state has the same end and the same state: the same questions asked, the
@@ -525,10 +525,10 @@ theorem run_agrees {H : Env} {J : Std.HashMap String Judgement} (hraw : ∀ q, H
 /-- **A view the verifier accepted prints the bundle's text over any host
 that agrees with the record.** For a view the model computes (`viewRun`),
 of a statement, that passed the verifier's check against the text `t`, and
-any table of answers that agrees with the record's: the view's program,
-run over that host from the record's own world in the view's context,
+any table of answers that agrees with the transcript's: the view's program,
+run over that host from the transcript's own world in the view's context,
 answers `t`. -/
-theorem viewOk_agrees (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (clean : Bool) (v : View) (t : TeX)
+theorem viewOk_agrees (I : Inputs) (R : Transcript) (E : Meta) (S : Stmt) (clean : Bool) (v : View) (t : TeX)
     {x : RenderIn Prog String} (hx : viewRun I.width v S = some x) (h : viewOk I R E S clean v t = true)
     (hraw : ∀ k, R.env.raw.find? k = none) {J : Std.HashMap String Judgement} (hJ : Agrees R.env J) :
     ∃ s', Replay.run (hostOf R.env J) (Replay.initial (hostOf R.env J)) (Prog.run (x.run (R.view v).ctx)) = (.ok t, s') := by
@@ -542,14 +542,14 @@ theorem viewOk_agrees (I : Inputs) (R : Record) (E : Meta) (S : Stmt) (clean : B
     exact ⟨s', run_agrees hraw hJ _ hrun hmiss⟩
   · exact absurd h (by simp)
 
-/-- The same, of the record a bundle's file gives (`recordOf`), which
+/-- The same, of the transcript a bundle's file gives (`transcriptOf`), which
 holds no raw judgement. -/
-theorem viewOk_agrees_recordOf (I : Inputs) (terms : Array Node) (judgements : Array Judgement) (E : Meta) (S : Stmt)
+theorem viewOk_agrees_transcriptOf (I : Inputs) (terms : Array Node) (judgements : Array Judgement) (E : Meta) (S : Stmt)
     (clean : Bool) (v : View) (t : TeX) {x : RenderIn Prog String} (hx : viewRun I.width v S = some x)
-    (h : viewOk I (recordOf I terms judgements) E S clean v t = true)
-    {J : Std.HashMap String Judgement} (hJ : Agrees (recordOf I terms judgements).env J) :
-    ∃ s', Replay.run (hostOf (recordOf I terms judgements).env J) (Replay.initial (recordOf I terms judgements).env)
-      (Prog.run (x.run ((recordOf I terms judgements).view v).ctx)) = (.ok t, s') :=
+    (h : viewOk I (transcriptOf I terms judgements) E S clean v t = true)
+    {J : Std.HashMap String Judgement} (hJ : Agrees (transcriptOf I terms judgements).env J) :
+    ∃ s', Replay.run (hostOf (transcriptOf I terms judgements).env J) (Replay.initial (transcriptOf I terms judgements).env)
+      (Prog.run (x.run ((transcriptOf I terms judgements).view v).ctx)) = (.ok t, s') :=
   viewOk_agrees I _ E S clean v t hx h (envOf_raw terms judgements) hJ
 
 end Imprimatur.Model

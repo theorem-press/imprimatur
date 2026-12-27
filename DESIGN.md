@@ -1637,14 +1637,14 @@ lemmas, whether a definition is recursive, a head unfolded once, whether
 a type ends in `Prop`, a rule's signature, a type as Lean prints it, the
 constants a notation file declares, the index's events), and a view's
 error is the host's `fail`. The `lean` view, which is Lean's own text, is
-`MetaM`. The host that answers from the record (`Imprimatur.Replay`, the
-replay's and the model's) is pure, a reader of the record over a state
+`MetaM`. The host that answers from the transcript (`Imprimatur.Replay`, the
+replay's and the model's) is pure, a reader of the transcript over a state
 monad with failure: its state is a world (locals, fresh names, the holes'
 types, the table) and logs (the cells' contents, the records, the events),
 and running it is a function. One operation of the host, `isolated`, runs
-a computation on its own, in the record's own world from empty logs, its
+a computation on its own, in the transcript's own world from empty logs, its
 logs appended after; a part's printing and a view's gathering run
-isolated, so that over the pure host each is a function of the record and
+isolated, so that over the pure host each is a function of the transcript and
 its argument, which the model of the extractor takes them as. Another,
 `framed`, runs a computation as one that keeps the problems reported: the
 problems after it are those before, then what it added, which is what the
@@ -1839,7 +1839,7 @@ less the proof that the extractor's bundle is the model's.
   back as its part in the notation's grammar with the atoms too
   (`SpliceModel.GrammarPruning`, `Validator.accepts_readsPart_unpruned`).
   The extractor's validation is sound for this
-  validator read off its record (`model/`, `accepts_of_decide`): what it
+  validator read off its transcript (`model/`, `accepts_of_decide`): what it
   read back is data (`Render.Read`), its verdict a pure function of it
   (`Render.decide`), and a part whose verdict names no problem is
 accepted; a view that reports no problem has every part it shows accepted
@@ -1868,8 +1868,8 @@ extractor's two inputs
   other view, Theorem 1 says it is the statement's rendering, and no
   more); the top-level theorems
   (`Development.check_sound`, `paper_true`) assume nothing of the
-  extractor beyond the model itself; and for the world the record
-  presents, a bundle each of whose views replays over the record is true
+  extractor beyond the model itself; and for the world the transcript
+  presents, a bundle each of whose views replays over the transcript is true
   (`Model.bundle_true`), so a paper that checks clean against it is true
   of that world and Pollack-consistent (`Model.paper_true_of_replays`,
   docs/verified-extraction.md, phase F, step 5). Trusted still: the denotation

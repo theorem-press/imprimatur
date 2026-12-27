@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Model.Clean
 
 /-!
-# A clean view, the record's validator accepts, over programs
+# A clean view, the transcript's validator accepts, over programs
 
 Over the views' computations as syntax (docs/verified-extraction.md,
 phase H): each view, clean, has every part
@@ -228,13 +228,13 @@ theorem passes_Item_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → R
 
 /-- A part is checked: its printing under validation succeeds, with what was
 read, and logs no problem. Both are functions of the record. -/
-def Checked (R : Record) (q : Part) : Prop :=
+def Checked (R : Transcript) (q : Part) : Prop :=
   (∃ d r, eval R (printRead q) = .ok (d, some r)) ∧ (logs R (printRead q)).problems.isEmpty = true
 
-/-- A part checked, the record's validator accepts. -/
-theorem accepts_of_checked (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none)
+/-- A part checked, the transcript's validator accepts. -/
+theorem accepts_of_checked (R : Transcript) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none)
     (hc : Checked R q) :
-    (Validator.ofRecord R).Accepts ((Notation.ofRecord R (Validator.ofRecord R)).text q) q := by
+    (Validator.ofTranscript R).Accepts ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q := by
   obtain ⟨⟨d, r, h⟩, hl⟩ := hc
   exact accepts_of_clean R q hp ha h hl
 
@@ -282,7 +282,7 @@ theorem withPart_inv' {α : Type} (env : Env) (c : Ctx Prog) (p : Part) {k : Exp
 
 /-- A part printed, under the host's problems cell with no atoms yet,
 passes as checked. -/
-theorem passes_printPart (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+theorem passes_printPart (R : Transcript) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
     Passes R.env (Prog.run ((printPart q).run R.ctx)) fun _ => Checked R q := by
   unfold printPart
   simp only [ReaderT.run_map, Prog.run_map]
@@ -301,7 +301,7 @@ theorem passes_printPart (R : Record) (q : Part) (hp : R.ctx.problems = some Pro
   | some r => exact ⟨d, r, he⟩
 
 /-- A part printed on one line passes as checked. -/
-theorem passes_printText (R : Record) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+theorem passes_printText (R : Transcript) (q : Part) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
     Passes R.env (Prog.run ((printText q).run R.ctx)) fun _ => Checked R q := by
   unfold printText
   simp only [ReaderT.run_bind, Prog.run_bind]
@@ -309,8 +309,8 @@ theorem passes_printText (R : Record) (q : Part) (hp : R.ctx.problems = some Pro
 
 /-! ## The math view -/
 
-/-- What the `math` view says passes as what the record says. -/
-theorem passes_mathPartsWith (R : Record) (c : ConstantInfo) (opts : Array (String × String)) {u : Layout.Math Part}
+/-- What the `math` view says passes as what the transcript says. -/
+theorem passes_mathPartsWith (R : Transcript) (c : ConstantInfo) (opts : Array (String × String)) {u : Layout.Math Part}
     (hu : eval R (mathPartsWith c opts) = .ok u) :
     Passes R.env (Prog.run ((mathPartsWith c opts).run R.ctx)) fun u' => u' = u := by
   have hk : Keeps R.env (Prog.run ((mathPartsWith c opts).run R.ctx)) := by
@@ -326,8 +326,8 @@ theorem keeps_noteShown (env : Env) (c : Ctx Prog) (n : Name) : Keeps env (Prog.
   keeps_run env _
 
 /-- The `math` view, clean, in the view's context, has every part the
-record says checked. -/
-theorem passes_mathViewWith (R : Record) (E : Meta) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat) (v : View)
+transcript says checked. -/
+theorem passes_mathViewWith (R : Transcript) (E : Meta) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat) (v : View)
     (hv : (parseViewSpec v).base = "math") {u : Layout.Math Part} (hu : (Development.ofEnv E R width).math v (.decl c extra) = some u) :
     Passes R.env (Prog.run ((mathViewWith c width (specOf v extra).opts).run (R.view v).ctx)) fun _ =>
       ∀ q ∈ u.parts, Checked (R.view v) q := by
@@ -353,13 +353,13 @@ theorem passes_mathViewWith (R : Record) (E : Meta) (c : ConstantInfo) (extra : 
   · simp only [run_withReader, viewCtx_full R hv]
     exact body
 
-/-- **A clean `math` view, the record's validator accepts.** When the
+/-- **A clean `math` view, the transcript's validator accepts.** When the
 extractor's `math` view of a declaration answers, from any state, in the
 view's context, with no problem logged, every part the model's development
-says the view shows is accepted by the record's validator at the view as
+says the view shows is accepted by the transcript's validator at the view as
 the text the model's notation at the view prints. This
 is the splicer's `AcceptsView` for a math view, for the view run. -/
-theorem math_accepts (R : Record) (E : Meta) {c : ConstantInfo} {extra : Array (String × String)} {width : Nat} {v : View}
+theorem math_accepts (R : Transcript) (E : Meta) {c : ConstantInfo} {extra : Array (String × String)} {width : Nat} {v : View}
     (hv : (parseViewSpec v).base = "math") {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s (Prog.run ((mathViewWith c width (specOf v extra).opts).run (R.view v).ctx)) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
@@ -372,13 +372,13 @@ theorem math_accepts (R : Record) (E : Meta) {c : ConstantInfo} {extra : Array (
 /-! ## The prose view -/
 
 /-- What the `prose` view says, printed, passes as the notation's prose of
-what the record says, with every part checked. -/
-theorem passes_gatherProse (R : Record) (V : SpliceModel.Validator Part) (c : ConstantInfo) (listed unfold : Bool)
+what the transcript says, with every part checked. -/
+theorem passes_gatherProse (R : Transcript) (V : SpliceModel.Validator Part) (c : ConstantInfo) (listed unfold : Bool)
     {u : Layout.Prose Part (Layout.Math Part)} (hu : eval R (proseParts c listed unfold) = .ok u)
     (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
     Passes R.env (Prog.run ((gatherProse c listed unfold).run R.ctx)) fun pr =>
-      pr = (Notation.ofRecord R V).prose u ∧ ∀ q ∈ Layout.Prose.parts u, Checked R q := by
-  have hs : Satisfies R.env (Prog.run ((gatherProse c listed unfold).run R.ctx)) fun pr => pr = (Notation.ofRecord R V).prose u := by
+      pr = (Notation.ofTranscript R V).prose u ∧ ∀ q ∈ Layout.Prose.parts u, Checked R q := by
+  have hs : Satisfies R.env (Prog.run ((gatherProse c listed unfold).run R.ctx)) fun pr => pr = (Notation.ofTranscript R V).prose u := by
     refine (satisfies_of_returns R.env (gatherProse_returns R V c listed unfold)).mono fun pr h => ?_
     rw [h, hu]
     rfl
@@ -399,13 +399,13 @@ theorem passes_gatherProse (R : Record) (V : SpliceModel.Validator Part) (c : Co
   · rw [hu', hu] at hq
     exact hq
 
-/-- The `prose` view, clean, has a plain sentence and every part the record
+/-- The `prose` view, clean, has a plain sentence and every part the transcript
 says checked. -/
-theorem passes_proseView (R : Record) (V : SpliceModel.Validator Part) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat)
+theorem passes_proseView (R : Transcript) (V : SpliceModel.Validator Part) (c : ConstantInfo) (extra : Array (String × String)) (width : Nat)
     (v : View) (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none)
     {u : Layout.Prose Part (Layout.Math Part)} (hu : (eval R (proseOf v c extra)).toOption = some u) :
     Passes R.env (Prog.run ((proseView c width (specOf v extra).opts).run R.ctx)) fun _ =>
-      ((Notation.ofRecord R V).prose u).Plain ∧ ∀ q ∈ Layout.Prose.parts u, Checked R q := by
+      ((Notation.ofTranscript R V).prose u).Plain ∧ ∀ q ∈ Layout.Prose.parts u, Checked R q := by
   have hu'' : eval R (proseOf v c extra) = .ok u := Except.toOption_eq_some hu
   unfold proseOf at hu''
   unfold proseView
@@ -416,14 +416,14 @@ theorem passes_proseView (R : Record) (V : SpliceModel.Validator Part) (c : Cons
   · simp only [ReaderT.run_bind, run_liftM]
     exact ppasses_of_pmarks R.env (pmarks_bind_left R.env (pmarks_of_pgrows R.env (pgrows_problemsPush R.env _)))
 
-/-- **A clean `prose` view, the record's validator accepts.** When the
+/-- **A clean `prose` view, the transcript's validator accepts.** When the
 extractor's `prose` view of a declaration, under a view's options, answers,
 from any state, in the view's context, with no problem logged, the sentence
 the model's notation at the view prints of what the development says in
-that view is plain, and every part of it is accepted by the record's
+that view is plain, and every part of it is accepted by the transcript's
 validator at the view as the text the notation prints.
 This is the splicer's `AcceptsView` for a prose view. -/
-theorem prose_accepts (R : Record) (E : Meta) {c : ConstantInfo} {extra : Array (String × String)} {width : Nat} {v : View}
+theorem prose_accepts (R : Transcript) (E : Meta) {c : ConstantInfo} {extra : Array (String × String)} {width : Nat} {v : View}
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s (Prog.run ((proseView c width (specOf v extra).opts).run (R.view v).ctx)) = (.ok t, s'))
     (hc : s'.logs.problems.isEmpty = true) :
@@ -433,7 +433,7 @@ theorem prose_accepts (R : Record) (E : Meta) {c : ConstantInfo} {extra : Array 
   intro u hu
   have hu' : (eval (R.view v) (proseOf v c extra)).toOption = some u := hu
   obtain ⟨hpl, hq⟩ :=
-    (passes_proseView (R.view v) (Validator.ofRecord (R.view v)) c extra width v (view_problems R v) (view_atoms R v) hu' s _ s' ht hc).2 t rfl
+    (passes_proseView (R.view v) (Validator.ofTranscript (R.view v)) c extra width v (view_problems R v) (view_atoms R v) hu' s _ s' ht hc).2 t rfl
   exact ⟨hpl, fun q hq' => accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) (hq q hq')⟩
 
 /-! ## The rules view -/
@@ -452,15 +452,15 @@ theorem rulesOf_eq : ∀ (items : List (Layout.Item Part)) (qs : List (Layout.Ru
 
 /-- What a `rules` figure shows, printed, passes as its items with each
 formula the notation's text, and every part of every rule checked. -/
-theorem passes_gatherRules (R : Record) (V : SpliceModel.Validator Part) (cs : Array Name)
+theorem passes_gatherRules (R : Transcript) (V : SpliceModel.Validator Part) (cs : Array Name)
     {items : List (Layout.Item Part)} (h0 : eval R (rulesParts cs) = .ok items)
     {qs : List (Layout.Rule Part)} (h1 : rulesOf items = some qs)
     (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
     Passes R.env (Prog.run ((gatherRules cs).run R.ctx)) fun its =>
-      its = Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofRecord R V).text)) ∧
+      its = Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofTranscript R V).text)) ∧
         ∀ ru ∈ qs, ∀ q ∈ Layout.Rule.parts ru, Checked R q := by
   have hs : Satisfies R.env (Prog.run ((gatherRules cs).run R.ctx)) fun its =>
-      its = Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofRecord R V).text)) := by
+      its = Layout.ruleItems (qs.map (Layout.Rule.map (Notation.ofTranscript R V).text)) := by
     refine (satisfies_of_returns R.env (gatherRules_returns R V cs)).mono fun its h => ?_
     rw [h, h0, ← rulesOf_map _ items qs h1]
     rfl
@@ -479,14 +479,14 @@ theorem passes_gatherRules (R : Record) (V : SpliceModel.Validator Part) (cs : A
   rw [hi, h0] at hq
   exact hq (.rule ru) (by rw [show items = Layout.ruleItems qs from rulesOf_eq items qs h1]; exact List.mem_map_of_mem hru) ru rfl
 
-/-- The `rules` view, clean, has every rule the record says plain, and every
+/-- The `rules` view, clean, has every rule the transcript says plain, and every
 part of it checked. -/
-theorem passes_rulesView (R : Record) (V : SpliceModel.Validator Part) (cs : Array Name)
+theorem passes_rulesView (R : Transcript) (V : SpliceModel.Validator Part) (cs : Array Name)
     {items : List (Layout.Item Part)} (h0 : eval R (rulesParts cs) = .ok items)
     {qs : List (Layout.Rule Part)} (h1 : rulesOf items = some qs)
     (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
     Passes R.env (Prog.run ((rulesView cs).run R.ctx)) fun _ =>
-      ∀ ru ∈ qs, (ru.map (Notation.ofRecord R V).text).Plain ∧ ∀ q ∈ Layout.Rule.parts ru, Checked R q := by
+      ∀ ru ∈ qs, (ru.map (Notation.ofTranscript R V).text).Plain ∧ ∀ q ∈ Layout.Rule.parts ru, Checked R q := by
   unfold rulesView
   simp only [ReaderT.run_bind, Prog.run_bind, run_read, pure_bind, hp]
   refine passes_bind R.env (passes_gatherRules R V cs h0 h1 hp ha) fun its => ?_
@@ -506,15 +506,15 @@ theorem passes_rulesView (R : Record) (V : SpliceModel.Validator Part) (cs : Arr
     rw [hits]
     exact List.mem_map_of_mem (List.mem_map_of_mem hru)
 
-/-- **A clean `rules` view, the record's validator accepts.** When the
+/-- **A clean `rules` view, the transcript's validator accepts.** When the
 extractor's `rules` view of the constructors a rules view of a statement (a
 declaration, or a group of rules) selects answers, from any state, in the
 view's context, with no problem logged, every rule the model's development
 says the figure shows is plain as the model's notation at the view prints
-it, and every part of it is accepted by the record's validator at the view
+it, and every part of it is accepted by the transcript's validator at the view
 as the text the notation prints. This is the splicer's
 `AcceptsView` for a rules view. -/
-theorem rules_accepts (R : Record) (E : Meta) {width : Nat} {S : Stmt} {v : View} {cs : Array Name}
+theorem rules_accepts (R : Transcript) (E : Meta) {width : Nat} {S : Stmt} {v : View} {cs : Array Name}
     (hcs : rulesCtors v S = some cs)
     {s : State} {t : String} {s' : State}
     (ht : Replay.run R.env s (Prog.run ((rulesView cs).run (R.view v).ctx)) = (.ok t, s'))
@@ -527,7 +527,7 @@ theorem rules_accepts (R : Record) (E : Meta) {width : Nat} {S : Stmt} {v : View
   rw [hcs] at hq₀
   have hq' : (eval (R.view v) (rulesParts cs)).toOption.bind rulesOf = some qs := hq₀
   obtain ⟨items, h0, h1⟩ := Option.bind_eq_some_iff.mp hq'
-  obtain ⟨hpl, hc'⟩ := (passes_rulesView (R.view v) (Validator.ofRecord (R.view v)) _ (Except.toOption_eq_some h0) h1
+  obtain ⟨hpl, hc'⟩ := (passes_rulesView (R.view v) (Validator.ofTranscript (R.view v)) _ (Except.toOption_eq_some h0) h1
     (view_problems R v) (view_atoms R v) s _ s' ht hc).2 t rfl ru hru
   exact ⟨hpl, fun q hq'' => accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) (hc' q hq'')⟩
 

@@ -140,7 +140,7 @@ inductive Reading where
 
 mutual
 /-- A reading printed as `deriving Repr` prints it, written out so that it
-is total (the derived instance is `partial`); the record keys its judgements
+is total (the derived instance is `partial`); the transcript keys its judgements
 by this text, so the format is the derived one to the character. -/
 def Reading.fmt : Reading → Nat → Std.Format
   | .node n ks, prec => Repr.addAppParen (.group (.nest (if prec >= max_prec then 1 else 2)

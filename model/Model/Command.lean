@@ -24,7 +24,7 @@ open Lean Meta
 
 /-- Why the replay refuses a bundle, entry by entry and view by view: the
 shell's report, of which no theorem is claimed. -/
-def explain (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle) : Array String := Id.run do
+def explain (I : Inputs) (permitted : Array String) (R : Transcript) (b : FileBundle) : Array String := Id.run do
   let E := metaOf I permitted b
   let mut out : Array String := #[]
   for (k, e) in b.entries do
@@ -43,13 +43,13 @@ def explain (I : Inputs) (permitted : Array String) (R : Record) (b : FileBundle
         | none => out := out.push s!"{k} ({v}): not a view the model computes, nor the bundle's for the statement"
         | some x =>
           match Replay.run R.env (Replay.initial R.env) (Prog.run (x.run (R.view v).ctx)) with
-          | (.error msg, s') => out := out.push s!"{k} ({v}): the replay failed: {msg}{String.join (s'.logs.missing.toList.map fun q => s!"\n  no judgement on record: {q}")}"
+          | (.error msg, s') => out := out.push s!"{k} ({v}): the replay failed: {msg}{String.join (s'.logs.missing.toList.map fun q => s!"\n  no judgement in the transcript: {q}")}"
           | (.ok t', s') =>
             if t' != t then out := out.push s!"{k} ({v}): the text differs\n  bundle: {t}\n  replay: {t'}"
             else if clean && !s'.logs.problems.isEmpty then
               out := out.push s!"{k} ({v}): the bundle records no problem, the replay logs {s'.logs.problems}"
             else if !s'.logs.missing.isEmpty then
-              out := out.push s!"{k} ({v}): a question was not on record{String.join (s'.logs.missing.toList.map fun q => s!"\n  no judgement on record: {q}")}"
+              out := out.push s!"{k} ({v}): a question was not in the transcript{String.join (s'.logs.missing.toList.map fun q => s!"\n  no judgement in the transcript: {q}")}"
             else out := out.push s!"{k} ({v}): a rules view that names what is no constructor"
   return out
 
@@ -59,7 +59,7 @@ structure Paths where
   root : System.FilePath
   /-- the configuration, under `root` -/
   config : System.FilePath
-  /-- the bundle, exported with its record and its environment (`--judgements`) -/
+  /-- the bundle, exported with its transcript and its environment (`--judgements`) -/
   bundle : System.FilePath
 
 /-- The configuration a text parses to, or an error that names the file. -/
@@ -95,10 +95,10 @@ def report (opts : Splice.ApplyOpts) (extra : Array String) (c : String)
   match Bundle.parse json with
   | .ok b =>
     match b.environment with
-    | none => IO.println "the bundle holds no environment: export it with its record (--judgements)"
+    | none => IO.println "the bundle holds no transcript and no environment: run imprimatur build, which writes them"
     | some d =>
       if let .error e := Environment.read b.terms d.json then IO.println s!"the bundle's environment: {e}"
-    for l in explain (inputsOf b) doc.cfg.allowedAxioms (recordIn b) b do IO.println l
+    for l in explain (inputsOf b) doc.cfg.allowedAxioms (transcriptIn b) b do IO.println l
     for d in Splice.checkDoc doc b opts extra false do IO.println d.render
   | .error e => IO.println s!"the bundle: {e}"
 

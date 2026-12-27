@@ -12,7 +12,7 @@ What the model reasons with of a computation of the pure host
 (`Imprimatur.Replay`): what it returns (`Returns`), satisfies
 (`Satisfies`), keeps of the problems (`Keeps`, `Grows`, `Marks`) and passes
 clean (`Passes`), with a law for each of the host's forms and operations,
-the decoders of the record and the scoped operations, and the decisions on
+the decoders of the transcript and the scoped operations, and the decisions on
 a read (`Render.decide`). The model of the extractor over programs
 (`Model.Adequacy` and after, docs/verified-extraction.md, phase H) lifts
 them to the views' programs run by the interpreter.
@@ -43,7 +43,7 @@ theorem run_map {α β : Type} (env : Env) (s : State) (f : α → β) (x : Repl
 theorem run_pure {α : Type} (env : Env) (s : State) (a : α) :
     Replay.run env s (pure a : ReplayM α) = (.ok a, s) := rfl
 
-/-- Running an isolated computation: the computation from the record's own
+/-- Running an isolated computation: the computation from the transcript's own
 world with nothing logged, its answer, the world as it was, and its logs
 appended. This is `isolated`'s definition. -/
 theorem run_isolated {α : Type} (env : Env) (s : State) (x : ReplayM α) :
@@ -94,7 +94,7 @@ theorem returns_unit (env : Env) (x : ReplayM Unit) : Returns env x () := by
   intro _ b' _ _
   cases b'; rfl
 
-/-- An isolated computation returns what it answers from the record's own
+/-- An isolated computation returns what it answers from the transcript's own
 world, whatever `d` stands for a failure. -/
 theorem returns_isolated {α : Type} (env : Env) (x : ReplayM α) (d : α) :
     Returns env (Replay.isolated x) ((Replay.run env (initial env) x).1.toOption.getD d) := by
@@ -916,7 +916,7 @@ theorem passes_tryCatch {α : Type} (env : Env) {x : ReplayM α} {h : String →
     obtain ⟨h1, hp⟩ := hh e s₁ r s' hr he
     exact ⟨(hx s _ s₁ hx' h1).1, hp⟩
 
-/-- An isolated computation passes as it does from the record's own world:
+/-- An isolated computation passes as it does from the transcript's own world:
 it ends clean exactly when nothing was logged before and it logged nothing. -/
 theorem passes_isolated {α : Type} (env : Env) {x : ReplayM α} {P : α → Prop} (hx : Passes env x P) :
     Passes env (Replay.isolated x) P := by
@@ -1036,7 +1036,7 @@ theorem passes_forIn {α : Type} (env : Env) (f : α → Unit → ReplayM (ForIn
         · exact ha
         · exact hl x hx
 
-/-- An isolated computation, clean, logged no problem from the record's own world. -/
+/-- An isolated computation, clean, logged no problem from the transcript's own world. -/
 theorem passes_isolated_clean {α : Type} (env : Env) (x : ReplayM α) :
     Passes env (Replay.isolated x) fun _ =>
       (Replay.run env (initial env) (Replay.isolated x)).2.logs.problems.isEmpty = true := by
@@ -1052,7 +1052,7 @@ theorem passes_isolated_clean {α : Type} (env : Env) (x : ReplayM α) :
   rw [Array.isEmpty_iff_size_eq_zero, Array.size_append]
   omega
 
-/-- An isolated computation answers what it answers from the record's own world. -/
+/-- An isolated computation answers what it answers from the transcript's own world. -/
 theorem satisfies_isolated_eval {α : Type} (env : Env) (x : ReplayM α) :
     Satisfies env (Replay.isolated x) fun b => (Replay.run env (initial env) (Replay.isolated x)).1 = .ok b := by
   intro s b s' h
@@ -1073,7 +1073,7 @@ theorem ok_bind {α β : Type} (env : Env) (s : State) (x : ReplayM α) (k : α 
   | ok a => exact ⟨a, s₁, rfl, h⟩
   | error e => simp at h
 
-/-- An isolated computation that answers answers as the record's own. -/
+/-- An isolated computation that answers answers as the transcript's own. -/
 theorem ok_isolated {α : Type} (env : Env) (s : State) (x : ReplayM α) {a : α} {s' : State}
     (h : Replay.run env s (Replay.isolated x) = (.ok a, s')) : (Replay.run env (initial env) x).1 = .ok a := by
   rw [run_isolated] at h
