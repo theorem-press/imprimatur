@@ -1002,7 +1002,7 @@ to TeX environments.
   silences it;
 - **drift**: a `\leancheck[stmt=…]` whose hash differs from `stmtHash`. The
   statement, or something in the project it depends on, has changed since a
-  person last checked the prose against it. `imprimatur accept <key>` records
+  person or an agent last checked the prose against it. `imprimatur accept <key>` records
   the new hash after re-reading the prose. A change in `sigHash` alone is a
   warning;
 - **undefined macros**: macros used by generated content that nothing
@@ -1419,7 +1419,7 @@ names a constant of the Lean environment `E` with type `T_k`:
 - **Generated claims.** A block or `\leaninline` of view `v` on `k` shows
   `render_N(v, T_k)`, where `N` is the notation module.
 - **Attested claims.** A `\leancheck[stmt=h]{k}` attached to hand-written prose
-  records that a person checked the prose against the statement whose hash is
+  records that a person or an agent checked the prose against the statement whose hash is
   `h`. Prose has no formal meaning; it is only attested.
 
 The meaning `⟦D⟧` is the set of propositions `T_k`, each asserted as proved.
@@ -1923,7 +1923,7 @@ bundle and writes what `apply` returns; the scanner's reading of TeX, which
 the theorems take as the specification of where markup is; collision
 resistance of SHA-256; the notation module as the paper's dictionary (Lean
 checks its names, not its choice of symbols); TeX, since the theorems stop
-at TeX source; and, for attested claims, the person who checked the prose.
+at TeX source; and, for attested claims, whoever checked the prose.
 
 **References.** R. Pollack, "How to believe a machine-checked proof", in
 *Twenty-Five Years of Constructive Type Theory*, OUP, 1998. F. Wiedijk,
