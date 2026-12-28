@@ -49,8 +49,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The three motivating projects' toolchains, plus the latest stable.
-        toolchain: [v4.28.0-rc1, v4.31.0, v4.34.1, v4.35.0]
+        # The three motivating projects' toolchains, the pinned one
+        # and the newest supported.
+        toolchain: [v4.28.0-rc1, v4.31.0, v4.34.1, v4.35.0, v4.37.1]
     steps:
       - uses: actions/checkout@v4
       - name: Install elan

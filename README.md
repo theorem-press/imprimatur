@@ -247,7 +247,7 @@ states what the Lean archive claiming the Riemann Hypothesis claims.
 ## Status
 
 Usable now from source: build it from `main`, as in Getting started above.
-It works on Lean v4.28.0-rc1 to v4.35.0, and refuses another toolchain,
+It works on Lean v4.28.0-rc1 to v4.37.1, and refuses another toolchain,
 naming that range (`IMPRIMATUR_ANY_TOOLCHAIN=1` tries one anyway). It
 builds the papers of two
 programming-language projects, whose grammars, rules and results are

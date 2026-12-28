@@ -119,12 +119,12 @@ fi
 echo "== e2e/unsupported-toolchain"
 if out=$(IMPRIMATUR_CACHE="$ROOT/e2e-out/unsupported-cache" "$IMPRIMATUR" toolchain install v4.99.0 2>&1); then
   echo "  FAIL: toolchain install v4.99.0 succeeded"; status=1
-elif ! grep -q 'outside the toolchains imprimatur supports, v4.28.0-rc1 to v4.35.0' <<< "$out" \
+elif ! grep -q 'outside the toolchains imprimatur supports, v4.28.0-rc1 to v4.37.1' <<< "$out" \
     || ! grep -q 'IMPRIMATUR_ANY_TOOLCHAIN=1' <<< "$out"; then
   echo "  FAIL: toolchain install v4.99.0: unexpected message:"; sed 's/^/    /' <<< "$out"; status=1
 fi
 [ -e "$ROOT/e2e-out/unsupported-cache" ] && { echo "  FAIL: the refused install touched the cache"; status=1; }
-if out=$("$IMPRIMATUR" --version 2>&1) && grep -q 'supports Lean v4.28.0-rc1 to v4.35.0' <<< "$out"; then :; else
+if out=$("$IMPRIMATUR" --version 2>&1) && grep -q 'supports Lean v4.28.0-rc1 to v4.37.1' <<< "$out"; then :; else
   echo "  FAIL: --version does not name the supported toolchains:"; sed 's/^/    /' <<< "$out"; status=1
 fi
 echo "== installing the extractor for external mode"

@@ -632,7 +632,11 @@ For every entry, the extractor imports the environment at `private` level
   - The environment is imported with `loadExts := true`. Without it,
     equation lemmas can't be generated for imported definitions.
   - imprimatur writes its own serialisation and does not use Lean's
-    `Expr.hash`, so the hash stays the same across toolchain upgrades.
+    `Expr.hash`, so the hash of a term stays the same across toolchain
+    upgrades. The term itself can change, though: from v4.36, Lean
+    elaborates some definitions in this repository to other terms (on
+    v4.37.1 it finds the equality test of `String` and `Char` through
+    another instance), and their hashes change with them.
   - The hash changes when the statement, or anything in the project that the
     statement depends on, changes in meaning. It does not change when a proof
     changes.
@@ -1153,9 +1157,9 @@ imprimatur:
 ## 13. Toolchain compatibility and versioning
 
 - **Supported range.** Each extractor release states the range of toolchains
-  it supports (at the time of writing, v4.28.0-rc1 to v4.35.0), in its
+  it supports (at the time of writing, v4.28.0-rc1 to v4.37.1), in its
   section of `CHANGELOG.md`. CI builds and runs the golden tests on
-  v4.28.0-rc1, v4.31.0, v4.34.1 and v4.35.0. The range is declared once,
+  v4.28.0-rc1, v4.31.0, v4.34.1, v4.35.0 and v4.37.1. The range is declared once,
   in `ImprimaturBundle.Toolchain` (`supported`), and enforced (#33):
   `imprimatur toolchain install` refuses to build an extractor for a
   toolchain outside it, and `imprimatur-export` refuses to run on one
@@ -1179,8 +1183,14 @@ imprimatur:
   suffix such as `v0.3.0-lean4.28` is a pre-release to semantic versioning,
   which Lake and Reservoir rank below `v0.3.0`.
 - **Statement hashes** are independent of the toolchain by construction
-  (§7.7). A golden test checks that the same declaration gets the same hash
-  on every supported toolchain.
+  (§7.7), for the same elaborated term. Lean may elaborate the same source
+  to another term on a newer toolchain; the hash then changes, and a paper
+  that moves to that toolchain re-reads the drifted statements and runs
+  `imprimatur accept`. That is a change in Lean, not to the compatibility
+  surface below, so such a toolchain still joins in a patch release. Golden
+  tests check the hashes on every toolchain of the CI matrix: one file for
+  all, and a file of its own (`extract/test/golden/<toolchain>/`) for a
+  fixture that a toolchain elaborates differently.
 - **The splicer** pins its own toolchain and is built from source under it
   (`cd splice && lake build`). Release binaries for Linux, macOS and Windows
   are a convenience that may follow the first release (#34), not part of it:

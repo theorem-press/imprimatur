@@ -18,7 +18,7 @@ def version : String := "0.5.0"
 `lean-toolchain` file's version part (`v4.31.0`, `v4.28.0-rc1`). -/
 def leanVersion : String := "v" ++ Lean.versionString
 
-/-- The toolchains this extractor supports, `v4.28.0-rc1 to v4.35.0`
+/-- The toolchains this extractor supports, `v4.28.0-rc1 to v4.37.1`
 (`Imprimatur.Toolchain.supported`, DESIGN §13). -/
 def supportedToolchains : String := Toolchain.supportedText
 

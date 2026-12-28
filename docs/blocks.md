@@ -40,7 +40,7 @@ The Lean project is reached in one of three ways:
   VERSION` does it ahead of time; `--no-install` fails instead). One built
   from other sources than the running imprimatur is rebuilt the same way
   (`--no-install` warns instead). A toolchain outside the supported range
-  (v4.28.0-rc1 to v4.35.0) is refused, with the range named;
+  (v4.28.0-rc1 to v4.37.1) is refused, with the range named;
   `IMPRIMATUR_ANY_TOOLCHAIN=1` tries it anyway.
 
 `examples/minimal`, `examples/sidecar` and `examples/external` show all

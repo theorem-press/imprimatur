@@ -137,8 +137,12 @@ trust.
   other by its body;
 - binders, but not their names, and universes, but not their names.
 
-So it is the same on every supported Lean toolchain. With several keys,
-`stmt=` covers all of them together.
+So it depends on the terms Lean elaborates, not on how a toolchain compiles
+them. A newer Lean may elaborate the same source to another term, for example
+by finding another instance; `check` then reports drift after the upgrade,
+though the paper and the Lean source have not changed. Re-read those
+statements and run `accept`. With several keys, `stmt=` covers all of them
+together.
 
 ## Comparator manifests
 

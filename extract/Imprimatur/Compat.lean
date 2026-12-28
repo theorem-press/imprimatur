@@ -9,7 +9,7 @@ import Lean.Replay
 # Differences between toolchains
 
 Everything that depends on the Lean version lives here (DESIGN §13). The
-supported range, v4.28.0-rc1 to v4.35.0, is declared once, in
+supported range, v4.28.0-rc1 to v4.37.1, is declared once, in
 `ImprimaturBundle.Toolchain`, which `imprimatur toolchain install` and
 `imprimatur-export` enforce. Spikes S1 and S2 found these differences, all
 handled below:
