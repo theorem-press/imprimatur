@@ -53,8 +53,7 @@ its theorems over Mathlib with `sorry` for every proof. Mark such an item
 `untrusted`. Everything else is checked as for a proved result: the axioms,
 and the dependency cone, so a claim whose hypotheses rest on a sorried
 definition is still untrusted. The `provenance` view writes **sorry** in the
-axioms column of a claim, so the reader sees it too. `examples/riemann` is a
-note made of claims.
+axioms column of a claim, so the reader sees it too.
 
 ## A verified checker
 

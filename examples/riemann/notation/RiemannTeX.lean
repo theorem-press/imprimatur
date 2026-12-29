@@ -51,6 +51,9 @@ latex_notation WeakFEPair.g₀ P => r"g^{0}_{#P}"
 latex_notation mellin f s => r"\mathcal{M}(#f)(#s)"
 latex_notation mellin f => r"\mathcal{M}(#f)"
 latex_notation ∫ t in S, f => r"\int_{#S} #f \,\mathrm{d}#t" prec := 67
+-- Since Mathlib v4.37 a set is a structure, not a predicate, and the mathlib
+-- pack's rule for the set-builder has the sort it had before.
+latex_notation Set.ofPred (fun x => p) => r"\{#x \mid #p\}"
 latex_notation Set.Ioi a => r"(#a, \infty)"
 latex_notation Set.Ioo a b => r"(#a, #b)"
 latex_notation Set.indicator S f => r"\mathbf{1}_{#S}\,#f" prec := 70

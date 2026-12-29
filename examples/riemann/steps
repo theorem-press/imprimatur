@@ -1,7 +1,8 @@
 # needs: mathlib
-# The host imports Mathlib, so this example runs only with E2E_MATHLIB=1
-# (scripts/e2e.sh): the host's owners build it, with Mathlib's cache.
-!(cd host && lake exe cache get && lake build -q)
+# The host rests on the Lean community's proof, over Mathlib, so this example
+# runs only with E2E_MATHLIB=1 (scripts/e2e.sh): the host's owners fetch the
+# proof with its cache, and build the statements.
+!(cd host && ./fetch.sh && lake build -q)
 build
 accept --all
 check
