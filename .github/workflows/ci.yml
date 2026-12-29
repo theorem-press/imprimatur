@@ -10,8 +10,10 @@ on:
     - cron: "17 3 * * *"
   workflow_dispatch:
 
+# A newer push replaces an older run of its branch. The nightly has a group of
+# its own, so that a merge to main does not cancel it part of the way through.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}${{ github.event_name == 'schedule' && '-nightly' || '' }}
   cancel-in-progress: true
 
 env:
