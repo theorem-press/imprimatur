@@ -76,8 +76,9 @@ latexmk -pdf paper.tex
 
 The host is on Lean `v4.37.0`, the last version imprimatur supports that the
 community's proof was on: its `main` has since moved to `v4.38.0-rc2`. The
-download is about 14 GB unpacked. The build takes about 70 seconds, of which 48 are Lean
-finding the axioms of the proof, and under 5 GB of memory; with the 7 GB
+download is about 14 GB unpacked. The build takes one to two minutes, most of it Lean
+finding the axioms of the proof, and up to four when the files are not yet
+cached, and under 5 GB of memory; with the 7 GB
 container it was tried in, that was enough. Lean maps each module's files into
 memory, and the proof has more of them than Linux's older default allows: if
 `fetch.sh` says so, run `sudo sysctl vm.max_map_count=1048576`. The
