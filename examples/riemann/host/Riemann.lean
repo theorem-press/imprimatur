@@ -1,1 +1,3 @@
-import Riemann.Statements
+module
+
+public import Riemann.Statements

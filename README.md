@@ -67,20 +67,20 @@ downloads Lean v4.35.0.
 
 ## A note written by an AI, checked by imprimatur
 
-[What the archive claims](https://theorem-press.github.io/imprimatur/examples/riemann/paper.pdf)
-is an eleven-page note on the Lean archive released on 20 November 2026 as a
+[What the Lean proof of the Riemann Hypothesis proves](https://theorem-press.github.io/imprimatur/examples/riemann/paper.pdf)
+is a fifteen-page note on the Lean archive released on 20 November 2026 as a
 proof of the Riemann Hypothesis. It was written by Claude, in a session with
 imprimatur's author, and every mathematical statement in it was generated
-by imprimatur from Lean: the five theorems the archive claims, stated with
-`sorry` for every proof so that the file says what is claimed and proves
-nothing, and before them the definitions behind those theorems, pulled in
+by imprimatur from Lean: the archive's five theorems, each proved from the
+[Lean community's version](https://github.com/leanprover-community/riemann-hypothesis)
+of the proof and resting on Lean's three standard axioms, and before them the definitions behind those theorems, pulled in
 from Mathlib from Jacobi's theta function up to the zeta function and the
 Dirichlet $L$-functions, so that the note is self-contained down to real and
 complex arithmetic. The prose between the statements is the AI's; the
 statements are not, and `imprimatur check` reports that each one reads
 back as the Lean it was rendered from. Every statement, definition and row
-of the index links to its line in Lean, in the archive's challenge file or
-in Mathlib at the revision it pins. The source is
+of the index links to its line in Lean, in the file that states the five or in
+Mathlib at the revision it pins. The source is
 [examples/riemann](examples/riemann/README.md).
 
 ## What it looks like
@@ -242,7 +242,7 @@ by another checkout say, is rebuilt the same way.
 
 [examples/](examples/README.md) has five working papers: one for each mode, the
 longer one on a λ-calculus built above, and a note on a Mathlib host that
-states what the Lean archive claiming the Riemann Hypothesis claims.
+states what the Lean proof of the Riemann Hypothesis proves.
 
 ## Status
 
