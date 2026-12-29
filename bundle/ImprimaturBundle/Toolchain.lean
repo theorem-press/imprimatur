@@ -71,13 +71,13 @@ def Version.le (a b : Version) : Bool :=
     | some m, some n => m ≤ n
 
 /-- The supported range, inclusive at both ends: the oldest toolchain of
-the motivating projects, and the latest stable. CI tests both ends and two
-toolchains between (`.github/workflows/ci.yml`). -/
+the motivating projects, and the newest one tested. CI tests both ends and
+three toolchains between (`.github/workflows/ci.yml`). -/
 def supported : Version × Version :=
   ({ major := 4, minor := 28, patch := 0, rc := some 1 },
-   { major := 4, minor := 35, patch := 0, rc := none })
+   { major := 4, minor := 37, patch := 1, rc := none })
 
-/-- The range as the documents state it: `v4.28.0-rc1 to v4.35.0`. -/
+/-- The range as the documents state it: `v4.28.0-rc1 to v4.37.1`. -/
 def supportedText : String :=
   s!"{supported.1} to {supported.2}"
 

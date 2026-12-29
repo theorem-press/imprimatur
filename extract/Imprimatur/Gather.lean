@@ -91,7 +91,7 @@ def unLet? (e : Expr) : Option Expr :=
   match e with
   | .letE _ _ v b _ => some (b.instantiate1 v)
   | .mdata _ e => some e
-  | .app (.app (.app (.app (.const ``letFun _) _) _) v) f =>
+  | .app (.app (.app (.app (.const `letFun _) _) _) v) f =>
     some (match f with | .lam _ _ b _ => b.instantiate1 v | _ => .app f v)
   | _ => none
 

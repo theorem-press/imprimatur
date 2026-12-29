@@ -15,7 +15,7 @@ them, and keeps the traceability matrix.*
 | **Golden: splicer** | pairs of TeX files before and after `apply`, `check` reports, `strip` output | `lake test` in `splice/` | seconds |
 | **Trust (negative)** | each trust failure ([CONTRIBUTING.md](../CONTRIBUTING.md), principle 5) on purpose-built fixtures | runs with the extractor golden tests | about a minute |
 | **End-to-end** | the `imprimatur build` command line on the example projects in all three modes, then `latexmk` with pdflatex and lualatex: no LaTeX errors, `check`'s warnings and errors match golden text, and `pdftotext` output matches golden text | `scripts/e2e.sh`, in CI | a few minutes |
-| **Cross-toolchain** | the same fixture gives byte-identical bundles, apart from the `producer` field, and identical `stmtHash` values, on every supported toolchain | CI matrix job comparing bundles | a few minutes |
+| **Cross-toolchain** | the same fixture gives byte-identical bundles, apart from the `producer` field, and identical `stmtHash` values, on every supported toolchain, but for the fixtures a toolchain has golden files of its own for | CI matrix job comparing bundles | a few minutes |
 
 ### Fixtures
 
@@ -98,7 +98,7 @@ for every block, which made scanning quadratic.
 | Job | Matrix | Contents |
 |---|---|---|
 | `splice` | one toolchain | build with warnings as errors; unit, property and golden tests |
-| `extract` | v4.28.0-rc1, v4.31.0, v4.34.1 (the three motivating projects), plus the latest stable | build the fixtures; unit, golden and trust tests |
+| `extract` | v4.28.0-rc1, v4.31.0, v4.34.1 (the three motivating projects), v4.35.0 (the pinned one) and v4.37.1 (the newest supported) | build the fixtures; unit, golden and trust tests |
 | `cross-toolchain` | needs `extract` | compare bundles and `stmtHash` values across the matrix |
 | `e2e` | one toolchain, with TeX Live (`pdflatex` and `lualatex`) | `scripts/e2e.sh` on `examples/` in all three modes |
 | `lint` | — | markdown links, JSON schema validation of golden bundles, the traceability matrix has no orphan entries |
@@ -155,8 +155,13 @@ string literal in a test source. Checks done by scripts are named
 
 **Golden bundles of the extractor.** `extract/test/golden/<fixture>.bundle.json`
 holds the bundle of each fixture under `test/fixtures/`, with the toolchain in
-`producer.lean` masked as `v4.x`. The same golden files must hold on every
-toolchain in the CI matrix.
+`producer.lean` masked as `v4.x`. The same golden files hold on every
+toolchain in the CI matrix, unless Lean elaborates a fixture differently on
+one: that toolchain then has its own file for the fixture,
+`extract/test/golden/<toolchain>/<fixture>.bundle.json`. To add one, copy the
+shared file there, run the tests on that toolchain with `UPDATE_GOLDEN=1`,
+and review the difference between the two. v4.37.1 has three: `Classical.choice`
+is a new axiom of four results, through core's proofs, and two hashes change.
 
 **Golden tests of the splicer.** Each directory under `test/tex/` is a case:
 a document, its configuration and bundles, and a `steps` file of commands.
@@ -267,7 +272,7 @@ does not list; `scripts/gen-std-macros.py` regenerates the list.
 | D§7.7 | `sigHash` change alone is a warning | `extract/trust/weakened-hypothesis-same-signature`, `extract/trust/different-sig-renamed`, `splice/golden/drift` | M3 |
 | D§7.8 | `[trust].checker`: off unless set, only `con-leche`; the bundle's `checker` verdict is read and survives parse and render; `check` reports `unchecked` on a declined, rejected or missing verdict, once, and not with `--no-checker` | `splice/config/checker-off`, `splice/config/checker`, `splice/config/checker-unknown`, `splice/bundle/checker`, `splice/bundle/checker-accepted`, `splice/bundle/checker-round-trip`, `splice/bundle/checker-verdict`, `splice/golden/checker` | M6 |
 | D§7.8 | `build` runs `leanexport` and `con-leche` alongside the extractor and records the acceptance; `check` reads the kept verdict when the development is unchanged; `--no-checker` leaves the bundle without one | `e2e/checker` | M6 |
-| D§8 | bundles are deterministic: sorted keys, no timestamps; the same on every toolchain | `extract/json/sorted`, `extract/golden/Basic`, `extract/golden/ModuleSys`, `extract/golden/Trust` | M2 |
+| D§8 | bundles are deterministic: sorted keys, no timestamps; the same on every toolchain, but for the golden files a toolchain has of its own | `extract/json/sorted`, `extract/golden/Basic`, `extract/golden/ModuleSys`, `extract/golden/Trust` | M2 |
 | D§8 | bundles contain no absolute paths, user names, URLs or commit hashes | `extract/golden/Basic`, `splice/bundle/absolute-path` | M2 |
 | D§8 | bundles are read and checked against the rules of `schema/bundle.schema.json`; golden bundles validate against the schema | `splice/bundle/parses`, `splice/bundle/schema-version`, `splice/bundle/absolute-path`, `splice/bundle/missing-views`, `splice/golden/bundle-errors`, `lint/bundle-schema` | M1 |
 | D§8 | a view that fails to render is recorded in `errors`, and is an error only if requested | `extract/golden/Basic`, `splice/golden/failures` | M2 |
@@ -316,8 +321,8 @@ does not list; `scripts/gen-std-macros.py` regenerates the list.
 | D§13 | the supported toolchain range is declared once and enforced: versions parse and order as `lean-toolchain` writes them, the range is inclusive at both ends, `toolchain install` refuses a toolchain outside it before it copies or builds, naming the range and `IMPRIMATUR_ANY_TOOLCHAIN=1`, and `--version` names the range; the extractor is built with a toolchain in the range on every toolchain of the CI matrix | `splice/toolchain/parse`, `splice/toolchain/parse-plain`, `splice/toolchain/parse-prefixed`, `splice/toolchain/parse-nightly`, `splice/toolchain/to-string`, `splice/toolchain/order-rc-before-release`, `splice/toolchain/order-rc-numbers`, `splice/toolchain/order-numbers`, `splice/toolchain/supported-text`, `splice/toolchain/supported-ends`, `splice/toolchain/supported-inside`, `splice/toolchain/unsupported-below`, `splice/toolchain/unsupported-above`, `splice/toolchain/refused`, `splice/toolchain/refused-nightly`, `splice/toolchain/accepted`, `splice/toolchain/install-refused`, `splice/toolchain/install-refused-names-override`, `extract/version/supported`, `extract/version/supported-text`, `e2e/unsupported-toolchain` | M6 |
 | D§13 | every place the code states its version names one version, and a release tag must match it | `lint/version` | M6 (lint) |
 | D§13 | a change's changelog entry is a file of its own in `changes/`, a list item and what is indented under it, and `CHANGELOG.md` has one `Unreleased` section for a release to fold them into | `lint/changelog` | M6 (lint) |
-| D§13 | the same fixture gives the same bundle on every toolchain, apart from `producer` | `extract/golden/Basic`, `extract/golden/ModuleSys`, `extract/golden/Trust` | M2 |
-| D§13 | the same declaration has the same `stmtHash` on every toolchain | `extract/golden/Trust`, `extract/golden/Basic`, `extract/golden/Manifests` | M3 |
+| D§13 | the same fixture gives the same bundle on every toolchain, apart from `producer` and the golden files a toolchain has of its own | `extract/golden/Basic`, `extract/golden/ModuleSys`, `extract/golden/Trust` | M2 |
+| D§13 | the same declaration has the same `stmtHash` on every toolchain that elaborates it to the same term | `extract/golden/Trust`, `extract/golden/Basic`, `extract/golden/Manifests` | M3 |
 | D§13 | the splicer accepts the current and previous bundle schema | `splice/version/schema`, `splice/bundle/schema-version` | M1 |
 | D§14 | testing (this file) | — | n/a |
 | D§14 | the run time of every e2e build, and of papers/con-leche, folded to one line per paper, logged nightly and charted (docs/ci-timing.md) | `e2e/con-leche` | M6 |

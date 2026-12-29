@@ -12,8 +12,10 @@ Each fixture under `test/fixtures/` is built with the current toolchain
 (`scripts/test-all.sh` does this first). The test imports it at the `private`
 level, exports a bundle for a fixed list of keys, and compares it with
 `golden/<fixture>.bundle.json`. The toolchain in `producer.lean` is masked as `v4.x`, so
-one golden file must hold on every toolchain: this is the cross-toolchain
-requirement (docs/TESTING.md, Layers), checked directly. The unmasked bundle is also
+one golden file holds on every toolchain: this is the cross-toolchain
+requirement (docs/TESTING.md, Layers), checked directly. Where Lean itself
+elaborates a fixture differently on a toolchain, that toolchain has a golden
+file of its own, `golden/<toolchain>/<fixture>.bundle.json`. The unmasked bundle is also
 written to `out/`, for CI's cross-toolchain job.
 -/
 
@@ -385,6 +387,13 @@ unsafe def plainTest : TestM Unit := group "plain" do
   let strict ← run `Categories.Strict
   checkEq "extract/plain/clean" (problems strict "Cats.lower_eq" "prose") #[]
 
+/-- The golden file of a fixture on this toolchain: its own where there is
+one (`golden/v4.37.1/`), and otherwise the one every toolchain shares. -/
+def goldenPath (dir : String) : IO System.FilePath := do
+  let file := s!"{dir}.bundle.json"
+  let own : System.FilePath := "golden" / Imprimatur.leanVersion / file
+  return if ← own.pathExists then own else "golden" / file
+
 /-- The golden bundle of one fixture, and the checks on it. -/
 unsafe def goldenTest (f : Fixture) : TestM Unit := do
   IO.FS.createDirAll "out"
@@ -401,7 +410,7 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     s!"{f.dir}: {(stats.toArray.filter fun (_, _, _, x) => x != 0).map (·.1)} decided against Lean"
   ReadCheck.set false
   IO.FS.writeFile ("out" / s!"{f.dir}.bundle.json") r.bundle
-  golden s!"extract/golden/{f.dir}" ("golden" / s!"{f.dir}.bundle.json") (maskToolchain r.bundle)
+  golden s!"extract/golden/{f.dir}" (← goldenPath f.dir) (maskToolchain r.bundle)
   match f.dir with
   | "Basic" =>
     checkEq "extract/keys/unknown-is-warning" r.warnings

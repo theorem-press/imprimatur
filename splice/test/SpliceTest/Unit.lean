@@ -301,14 +301,14 @@ def testToolchain : TestM Unit := group "toolchain" do
   check "splice/toolchain/order-rc-before-release" ((v 4 28 0 (some 1)).le (v 4 28 0) && !(v 4 28 0).le (v 4 28 0 (some 1)))
   check "splice/toolchain/order-rc-numbers" ((v 4 28 0 (some 1)).le (v 4 28 0 (some 2)) && !(v 4 28 0 (some 2)).le (v 4 28 0 (some 1)))
   check "splice/toolchain/order-numbers" ((v 4 28 0).le (v 4 31 0) && (v 4 31 0).le (v 4 31 1) && !(v 4 35 0).le (v 4 34 1))
-  checkEq "splice/toolchain/supported-text" Toolchain.supportedText "v4.28.0-rc1 to v4.35.0"
-  check "splice/toolchain/supported-ends" (Toolchain.supports (v 4 28 0 (some 1)) && Toolchain.supports (v 4 35 0))
-  check "splice/toolchain/supported-inside" (Toolchain.supports (v 4 31 0) && Toolchain.supports (v 4 34 1))
+  checkEq "splice/toolchain/supported-text" Toolchain.supportedText "v4.28.0-rc1 to v4.37.1"
+  check "splice/toolchain/supported-ends" (Toolchain.supports (v 4 28 0 (some 1)) && Toolchain.supports (v 4 37 1))
+  check "splice/toolchain/supported-inside" (Toolchain.supports (v 4 31 0) && Toolchain.supports (v 4 35 0))
   check "splice/toolchain/unsupported-below" (!Toolchain.supports (v 4 27 0) && !Toolchain.supports (v 4 28 0 (some 0)))
-  check "splice/toolchain/unsupported-above" (!Toolchain.supports (v 4 35 1) && !Toolchain.supports (v 4 36 0 (some 1)))
-  checkError "splice/toolchain/refused" (Toolchain.check "v4.99.0") "outside the toolchains imprimatur supports, v4.28.0-rc1 to v4.35.0"
+  check "splice/toolchain/unsupported-above" (!Toolchain.supports (v 4 37 2) && !Toolchain.supports (v 4 38 0 (some 1)))
+  checkError "splice/toolchain/refused" (Toolchain.check "v4.99.0") "outside the toolchains imprimatur supports, v4.28.0-rc1 to v4.37.1"
   checkError "splice/toolchain/refused-nightly" (Toolchain.check "nightly-2026-12-01") "not a release or release candidate"
-  check "splice/toolchain/accepted" (isOk (Toolchain.check "leanprover/lean4:v4.35.0"))
+  check "splice/toolchain/accepted" (isOk (Toolchain.check "leanprover/lean4:v4.37.1"))
   -- The install refuses before it looks for sources, so this needs none.
   let r ← (Wrapper.installToolchain "v4.99.0").run
   checkError "splice/toolchain/install-refused" r "outside the toolchains imprimatur supports"
