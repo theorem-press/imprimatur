@@ -12,7 +12,7 @@ import ImprimaturBundle.Toolchain
 namespace Imprimatur
 
 /-- The version of the extractor. -/
-def version : String := "0.5.0"
+def version : String := "0.5.1"
 
 /-- The Lean toolchain this extractor was compiled with, as in a
 `lean-toolchain` file's version part (`v4.31.0`, `v4.28.0-rc1`). -/
