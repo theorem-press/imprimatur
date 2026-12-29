@@ -5,7 +5,7 @@
 # splicer's model (SpliceModel, in splice/), which share the bundle package
 # (bundle/). Not shipped; CI builds it.
 name = "imprimatur-model"
-version = "0.5.0"
+version = "0.5.1"
 defaultTargets = ["Model"]
 
 [leanOptions]

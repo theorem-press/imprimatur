@@ -4,7 +4,7 @@
 # but not here, so that users on a newer toolchain are not broken by a new
 # deprecation.
 name = "imprimatur"
-version = "0.5.0"
+version = "0.5.1"
 defaultTargets = ["Imprimatur", "imprimatur-export"]
 
 # The modules both shipped packages share (bundle/): the bundle's type, the

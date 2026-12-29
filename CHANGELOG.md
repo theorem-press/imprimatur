@@ -15,6 +15,30 @@ first release.
 
 <!-- Entries are written in changes/, one file to a pull request (changes/README.md). -->
 
+## [0.5.1] - 2026-12-29
+
+A patch release: newer Lean toolchains join the supported range.
+
+*Upgrading:* nothing to do on the toolchain you have. A paper that moves to
+Lean v4.36 or v4.37 may see `check` report drift: the first entry says why,
+and what to do.
+
+Toolchains: v4.28.0-rc1 to v4.37.1
+
+- **Lean v4.36 and v4.37 are supported**, up to v4.37.1 (#219). CI tests
+  v4.37.1. A newer Lean can elaborate the same source to another term, so a
+  paper that moves to one of these toolchains may see `check` report drift
+  though nothing in it has changed: re-read those statements, then run
+  `imprimatur accept`. Hashes on the toolchains supported before are
+  unchanged. The axioms listed for a result can change too, since Lean's own
+  proofs do.
+
+- **Fixed: `examples/riemann` failed its own `check`.** Six formulas with π in
+  them did not read back: the notation module wrote the complex π by a
+  `synonym` rule, which hid the cast at every level, so that `2 · π · i` was
+  read as a cast of the real `2 · π`. The rule is gone, and the cast is shown,
+  `(π : ℂ)`, where a formula needs it.
+
 ## [0.5.0] - 2026-12-27
 
 The first tagged release. It holds every change since the repository began,

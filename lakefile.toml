@@ -6,7 +6,7 @@
 # (lint/root-package); only the metadata below and `srcDir` are its own.
 # The splicer stays in splice/ (`subDir = "splice"`), with its own toolchain.
 name = "imprimatur"
-version = "0.5.0"
+version = "0.5.1"
 description = "Keep a paper's LaTeX in step with a Lean 4 development: render declarations into .tex and check prose against Lean"
 keywords = ["latex", "documentation", "papers", "verification", "notation"]
 homepage = "https://theorem-press.github.io/imprimatur/"

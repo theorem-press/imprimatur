@@ -217,7 +217,7 @@ repository is the extractor's package at its root, so the last two need no
 [[require]]
 name = "imprimatur"
 git = "https://github.com/theorem-press/imprimatur"
-rev = "v0.5.0"
+rev = "v0.5.1"
 ```
 
 A paper is a directory with an `imprimatur.toml` naming the main `.tex`
@@ -255,8 +255,8 @@ generated, and a paper about imprimatur itself (in preparation), whose
 theorems about the splicer, and about the extractor's layouts, are proved
 in Lean (`splice/SpliceModel`).
 
-The first release is
-[v0.5.0](https://github.com/theorem-press/imprimatur/releases/tag/v0.5.0):
+The latest release is
+[v0.5.1](https://github.com/theorem-press/imprimatur/releases/tag/v0.5.1):
 pin it, or a later one, if you depend on imprimatur. Releases are tags
 `vX.Y.Z` on `main`, which Lake and Reservoir both read, under the policy of
 DESIGN §13: before 1.0 a minor release may break compatibility and a patch
