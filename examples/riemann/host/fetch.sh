@@ -14,8 +14,8 @@ if [ "$(git -C .lake/rh rev-parse HEAD 2>/dev/null || true)" != "$REV" ]; then
 fi
 (cd .lake/rh && lake exe cache get)
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
-# The proof is some nine thousand modules with Mathlib, and Lean maps up to
-# three files for each.
+# The proof is some eighteen thousand modules with Mathlib and Lean, and Lean
+# maps up to three files for each.
 if [ -r /proc/sys/vm/max_map_count ] && [ "$(cat /proc/sys/vm/max_map_count)" -lt 262144 ]; then
   echo "fetch.sh: imprimatur will not be able to load the proof: run" >&2
   echo "  sudo sysctl vm.max_map_count=1048576" >&2
