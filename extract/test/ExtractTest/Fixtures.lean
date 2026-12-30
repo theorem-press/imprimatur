@@ -283,6 +283,26 @@ unsafe def indexTest : TestM Unit := group "index" do
   golden "extract/index/golden" ("golden" / "Index.tex")
     (s!"% conventions\n{conv}% vocabulary\n{vocab}% provenance\n{prov}")
 
+/-- `latex_style series_comma` (#231), on the `Categories` fixture: the setting
+reaches the prose view from the notation module, its default leaves the
+sentence as it was, and the formulas read back either way. -/
+unsafe def seriesCommaTest : TestM Unit := group "series-comma" do
+  let dir := fixturesDir / "Categories"
+  initSearchPath (← findSysroot) [dir / ".lake" / "build" / "lib" / "lean"]
+  let prose (m : Name) : IO (String × Array String) := do
+    let env ← Compat.importPrivate #[m]
+    let settings : Settings := { imports := #[m], stripNamespaces := #[`Cats] }
+    let (entries, _) ← exportEntries env dir settings #[{ key := "Cats.three", views := #["prose"] }]
+    let e := entry? (← renderBundle entries none) "Cats.three"
+    return ((e.bind fun e => (e.getObjVal? "views" >>= (·.getObjValAs? String "prose")).toOption).getD "",
+      (e.bind fun e => (e.getObjVal? "validation" >>= (·.getObjValAs? (Array String) "prose")).toOption).getD #["none"])
+  let count (s sep : String) : Nat := (s.splitOn sep).length - 1
+  let (on, onProblems) ← prose `Categories.Series
+  check "extract/categories/series-comma-on" (count on "$, and " == 3 && count on "$ and " == 0) on
+  checkEq "extract/categories/series-comma-reads" onProblems #[]
+  let (off, _) ← prose `Categories.Overline
+  check "extract/categories/series-comma-default" (count off "$, and " == 0 && count off "$ and " == 3) off
+
 /-- `latex_style categories := strict`, on the `Categories` fixture. Its two
 notation modules give `Prog` the metavariable $P$, and `Rep` either its own
 ($\overline{P}$, in `Strict`) or $P$ too (`Clash`). The style is the project's,
@@ -898,7 +918,7 @@ runs each part in a process of its own (`--part NAME`). -/
 unsafe def parts : Array (String × TestM Unit) :=
   #[("drift", driftTest), ("index", indexTest), ("signature", signatureTest),
     ("signature-check", signatureCheckTest),
-    ("categories", categoriesTest), ("plain", plainTest),
+    ("categories", categoriesTest), ("series-comma", seriesCommaTest), ("plain", plainTest),
     ("challenges", challengeTest), ("audit", auditTest), ("environment", environmentTest)] ++ fixtures.map fun f => (f.dir, goldenTest f)
 
 /-- Every fixture test, in this process. -/

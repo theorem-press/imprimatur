@@ -453,7 +453,8 @@ a formula, no comma-space in a name, no `\in` among a group's names, no
 closing brace in a label), so a sentence that is not plain is reported as
 not validated (DESIGN §18.4), where the formulas are. `items=list` sets a
 conjunction's parts as a list (docs/prose-items.md); `unfold` unfolds the
-statement's head first. -/
+statement's head first. The series comma is the context's
+(`latex_style series_comma`). -/
 def proseView (c : ConstantInfo) (width : Nat) (opts : Array (String × String) := #[]) : RenderIn m String := do
   let _ := width
   let pr ← gatherProse c (opts.any (· == ("items", "list"))) (opts.any (·.1 == "unfold"))
@@ -466,6 +467,6 @@ def proseView (c : ConstantInfo) (width : Nat) (opts : Array (String × String) 
           "a name holds a comma-space or a group's names \\in, a group has no name, a conjunction no conjunct, or a label a closing brace"
         else s!"{", ".intercalate (dollars.map fun f => s!"${f}$")} {if dollars.length == 1 then "holds" else "hold"} a dollar"
       problems.modify (·.push s!"not plain: {what}, so the sentence does not come apart into its formulas")
-  return Layout.proseLayout pr
+  return Layout.proseLayout (← read).seriesComma pr
 
 end Imprimatur.Views

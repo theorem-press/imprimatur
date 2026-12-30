@@ -97,6 +97,9 @@ structure Anatomy (W : World) where
   math : View → W.Stmt → Option (Layout.Math Part)
   /-- the width the math view breaks its formulas at -/
   width : Nat
+  /-- whether a list of three or more in the prose view has a comma before its
+  *and* (`latex_style series_comma`) -/
+  series : Bool
 
 section
 variable {W : World} (A : Anatomy W)
@@ -198,7 +201,7 @@ inductive Anatomy.ReadsRules : List (Layout.Rule (List Char)) → List (Layout.R
 the statement, each part printed by the notation, and the formulas set out
 as the sentence by the extractor's layout. -/
 def Anatomy.PrintsProse (v : View) (S : W.Stmt) (r : Body) : Prop :=
-  ∃ u, A.gather v S = some u ∧ r = [.gen (proseLayout (A.printProse u))]
+  ∃ u, A.gather v S = some u ∧ r = [.gen (proseLayout A.series (A.printProse u))]
 
 /-- The notation is faithful on a statement: each part the prose view shows,
 printed, reads back as itself. -/
@@ -376,7 +379,7 @@ theorem Anatomy.Sound.proseShows {W : World} {A : View → Anatomy W} (hA : Anat
   obtain ⟨u, hu, rfl⟩ := hA.prose v S r hv hr
   refine ⟨(A v).printProse u, u, ?_, hu, (A v).readsProse_map (hF u hu)⟩
   rw [Body.text_gen, proseLayout, String.toList_ofList]
-  exact proseSentence_proseChars (hpl u hu)
+  exact proseSentence_proseChars _ (hpl u hu)
 
 /-- A rules rendering has no slots. -/
 theorem Anatomy.Sound.rulesIds {W : World} {A : View → Anatomy W} (hA : Anatomy.Sound A) {v : View} {S : W.Stmt} {r : Body}

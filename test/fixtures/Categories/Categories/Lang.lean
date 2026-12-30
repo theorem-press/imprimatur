@@ -33,6 +33,11 @@ theorem symm (a b : Prog) (h : a = b) : b = a := h.symm
 /-- Two programs, as a list the notation writes in braces. -/
 def two : List Prog := [.mk 1, .mk 2]
 
+/-- A sentence whose variables, hypotheses and conjuncts are three or more
+each: where the series comma shows. -/
+theorem three (a b c : Prog) (r : Rep) (n : Nat) (h₁ : a = b) (h₂ : b = c) (h₃ : lower c = r) :
+    b = a ∧ c = b ∧ (n = n → lower c = r) := ⟨h₁.symm, h₂.symm, fun _ => h₃⟩
+
 /-- One program, as a list the notation writes as its element. -/
 def one : List Prog := [.mk 1]
 

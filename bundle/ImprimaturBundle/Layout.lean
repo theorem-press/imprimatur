@@ -461,6 +461,8 @@ inductive Kw where
   | comma
   /-- ` and ` -/
   | andK
+  /-- `and `, after a comma: the series comma's *and* -/
+  | andWord
   /-- ` be a type` -/
   | beAType
   /-- ` be types` -/
@@ -496,6 +498,7 @@ def kwText : Kw → List Char
   | .thenK => "Then ".toList
   | .comma => ", ".toList
   | .andK => " and ".toList
+  | .andWord => "and ".toList
   | .beAType => " be a type".toList
   | .beTypes => " be types".toList
   | .beAProp => " be a proposition".toList
@@ -512,8 +515,8 @@ def kwText : Kw → List Char
 /-- The keywords, in the order the lexer tries them. No keyword is a prefix
 of another, so the order does not matter. -/
 def kws : List Kw :=
-  [.prose, .weDefine, .letK, .assumeK, .thenK, .comma, .andK, .beAType, .beTypes, .beAProp,
-   .beProps, .dotSpace, .endK, .thereIs, .thereAre, .suchThat, .iffK, .itemsOpen, .itemsClose]
+  [.prose, .weDefine, .letK, .assumeK, .thenK, .comma, .andK, .andWord, .beAType, .beTypes,
+   .beAProp, .beProps, .dotSpace, .endK, .thereIs, .thereAre, .suchThat, .iffK, .itemsOpen, .itemsClose]
 
 /-- A token of a sentence. -/
 inductive Tok where
@@ -559,17 +562,25 @@ def decimalGo : Nat → Nat → List Char → List Char
 /-- The decimal digits of a number. -/
 def decimal (n : Nat) : List Char := decimalGo (n + 1) n []
 
-/-- `x`, `x and y`, `x, y and z`: the items after the first, each with its
-separator before it. -/
-def andRestToks : List (List Tok) → List Tok
-  | [] => []
-  | [y] => .kw .andK :: y
-  | y :: z :: zs => .kw .comma :: y ++ andRestToks (z :: zs)
+/-- What stands before the last item, given the items after the first:
+` and `, or, `series`, when there are two or more of them (three items in
+all), `, and `, with the series comma. -/
+def lastSep (series : Bool) : List (List Tok) → List Tok
+  | _ :: _ :: _ => if series then [.kw .comma, .kw .andWord] else [.kw .andK]
+  | _ => [.kw .andK]
 
-/-- `x`, `x and y`, `x, y and z`. -/
-def andToks : List (List Tok) → List Tok
+/-- The items after the first, each with its separator before it: a comma,
+and `last` before the last. -/
+def andRestToks (last : List Tok) : List (List Tok) → List Tok
   | [] => []
-  | y :: ys => y ++ andRestToks ys
+  | [y] => last ++ y
+  | y :: z :: zs => .kw .comma :: y ++ andRestToks last (z :: zs)
+
+/-- `x`, `x and y`, `x, y and z`, or, `series`, `x, y, and z`
+(`latex_style series_comma`). -/
+def andToks (series : Bool) : List (List Tok) → List Tok
+  | [] => []
+  | y :: ys => y ++ andRestToks (lastSep series ys) ys
 
 /-- `, ` -/
 def commaSep : List Char := ", ".toList
@@ -611,26 +622,26 @@ def numbered (listed : Bool) (i : Nat) : List (List Char) → List (List Tok)
 /-- A conclusion with no witness, in words. Listed conjuncts are in a
 `LeanItems` list, with the separators of the sentence, so the list reads as
 the sentence does, one part to a line. -/
-def plainToks : Concl (List Char) → List Tok
+def plainToks (series : Bool) : Concl (List Char) → List Tok
   | .formula f => [.formula f]
-  | .conjuncts fs false => andToks (numbered false 1 fs)
-  | .conjuncts fs true => .kw .itemsOpen :: (andToks (numbered true 1 fs) ++ [.kw .itemsClose])
+  | .conjuncts fs false => andToks series (numbered false 1 fs)
+  | .conjuncts fs true => .kw .itemsOpen :: (andToks series (numbered true 1 fs) ++ [.kw .itemsClose])
   | .iff lhs rhs => [.formula lhs, .kw .iffK, .formula rhs]
   | .exists_ _ _ => []
 
 /-- What follows the witnesses already said: the further witnesses, each
 after a comma, then *such that* and the rest. -/
-def moreToks : Concl (List Char) → List Tok
-  | .exists_ w body => .kw .comma :: .formula w :: moreToks body
-  | c => .kw .suchThat :: plainToks c
+def moreToks (series : Bool) : Concl (List Char) → List Tok
+  | .exists_ w body => .kw .comma :: .formula w :: moreToks series body
+  | c => .kw .suchThat :: plainToks series c
 
 /-- A conclusion, in words: *there is w such that …* for one witness,
 *there are w, w', … such that …* for several, said together. -/
-def conclToks : Concl (List Char) → List Tok
+def conclToks (series : Bool) : Concl (List Char) → List Tok
   | .exists_ w (.exists_ w' body) =>
-    .kw .thereAre :: .formula w :: .kw .comma :: .formula w' :: moreToks body
-  | .exists_ w body => .kw .thereIs :: .formula w :: .kw .suchThat :: plainToks body
-  | c => plainToks c
+    .kw .thereAre :: .formula w :: .kw .comma :: .formula w' :: moreToks series body
+  | .exists_ w body => .kw .thereIs :: .formula w :: .kw .suchThat :: plainToks series body
+  | c => plainToks series c
 
 /-- Sentences, each ending with a full stop, separated by a space. -/
 def sentencesToks : List (List Tok) → List Tok
@@ -639,14 +650,14 @@ def sentencesToks : List (List Tok) → List Tok
   | s :: t :: ts => s ++ .kw .dotSpace :: sentencesToks (t :: ts)
 
 /-- The *Let* sentence, if there are variables. -/
-def letToks : List (VarGroup (List Char)) → List (List Tok)
+def letToks (series : Bool) : List (VarGroup (List Char)) → List (List Tok)
   | [] => []
-  | g :: gs => [.kw .letK :: andToks ((g :: gs).map groupToks)]
+  | g :: gs => [.kw .letK :: andToks series ((g :: gs).map groupToks)]
 
 /-- The *Assume* sentence, if there are hypotheses. -/
-def assumeToks : List (Hyp (List Char)) → List (List Tok)
+def assumeToks (series : Bool) : List (Hyp (List Char)) → List (List Tok)
   | [] => []
-  | hy :: hs => [.kw .assumeK :: andToks ((hy :: hs).map hypToks)]
+  | hy :: hs => [.kw .assumeK :: andToks series ((hy :: hs).map hypToks)]
 
 /-- *Then*, after another sentence. -/
 def thenKw : List (List Tok) → List Tok
@@ -654,25 +665,28 @@ def thenKw : List (List Tok) → List Tok
   | _ :: _ => [.kw .thenK]
 
 /-- The *Then* sentence. -/
-def thenToks (before : List (List Tok)) (c : Concl (List Char)) : List Tok :=
-  thenKw before ++ conclToks c
+def thenToks (series : Bool) (before : List (List Tok)) (c : Concl (List Char)) : List Tok :=
+  thenKw before ++ conclToks series c
 
 /-- The tokens of a theorem's sentence, after `\LeanProse{`: its sentences,
 and the end. -/
-def statementToks (s : Statement (List Char)) : List Tok :=
-  sentencesToks (letToks s.vars ++ assumeToks s.hyps ++
-    [thenToks (letToks s.vars ++ assumeToks s.hyps) s.concl]) ++ [.kw .endK]
+def statementToks (series : Bool) (s : Statement (List Char)) : List Tok :=
+  sentencesToks (letToks series s.vars ++ assumeToks series s.hyps ++
+    [thenToks series (letToks series s.vars ++ assumeToks series s.hyps) s.concl]) ++ [.kw .endK]
 
 /-- The tokens of the prose view. -/
-def proseToks : Prose (List Char) (List Char) → List Tok
+def proseToks (series : Bool) : Prose (List Char) (List Char) → List Tok
   | .define f => [.kw .prose, .kw .weDefine, .formula f, .kw .endK]
-  | .statement s => .kw .prose :: statementToks s
+  | .statement s => .kw .prose :: statementToks series s
 
-/-- **The prose layout:** the text of the prose view. -/
-def proseChars (pr : Prose (List Char) (List Char)) : List Char := printToks (proseToks pr)
+/-- **The prose layout:** the text of the prose view, with the series comma
+or without it. -/
+def proseChars (series : Bool) (pr : Prose (List Char) (List Char)) : List Char :=
+  printToks (proseToks series pr)
 
 /-- The prose layout, as a string. -/
-def proseLayout (pr : Prose (List Char) (List Char)) : String := String.ofList (proseChars pr)
+def proseLayout (series : Bool) (pr : Prose (List Char) (List Char)) : String :=
+  String.ofList (proseChars series pr)
 
 /-! ## The lexer -/
 
@@ -767,6 +781,7 @@ def ofTypeGroup (acc : List (VarGroup (List Char))) (ts : List Tok) :
 /-- After a group: another, or the end of the sentence. -/
 def afterGroup (g : VarGroup (List Char)) (acc : List (VarGroup (List Char))) : List Tok →
     Option (List (VarGroup (List Char)) × List Tok)
+  | .kw .comma :: .kw .andWord :: ts => parseGroups (g :: acc) ts
   | .kw .comma :: ts => parseGroups (g :: acc) ts
   | .kw .andK :: ts => parseGroups (g :: acc) ts
   | .kw .dotSpace :: ts => some ((g :: acc).reverse, ts)
@@ -777,10 +792,12 @@ end
 each labelled or not, then what follows it; the sentence ends before
 *Then*. -/
 def parseHyps (acc : List (Hyp (List Char))) : List Tok → Option (List (Hyp (List Char)) × List Tok)
+  | .label n :: .formula f :: .kw .comma :: .kw .andWord :: ts => parseHyps (⟨some n, f⟩ :: acc) ts
   | .label n :: .formula f :: .kw .comma :: ts => parseHyps (⟨some n, f⟩ :: acc) ts
   | .label n :: .formula f :: .kw .andK :: ts => parseHyps (⟨some n, f⟩ :: acc) ts
   | .label n :: .formula f :: .kw .dotSpace :: .kw .thenK :: ts =>
     some ((⟨some n, f⟩ :: acc).reverse, ts)
+  | .formula f :: .kw .comma :: .kw .andWord :: ts => parseHyps (⟨none, f⟩ :: acc) ts
   | .formula f :: .kw .comma :: ts => parseHyps (⟨none, f⟩ :: acc) ts
   | .formula f :: .kw .andK :: ts => parseHyps (⟨none, f⟩ :: acc) ts
   | .formula f :: .kw .dotSpace :: .kw .thenK :: ts => some ((⟨none, f⟩ :: acc).reverse, ts)
@@ -790,8 +807,10 @@ def parseHyps (acc : List (Hyp (List Char))) : List Tok → Option (List (Hyp (L
 its separator and its number, in the sentence or in a list. -/
 def parseItems (acc : List (List Char)) : List Tok → List (List Char) × List Tok
   | .kw .comma :: .item _ :: .formula f :: ts => parseItems (f :: acc) ts
+  | .kw .comma :: .kw .andWord :: .item _ :: .formula f :: ts => parseItems (f :: acc) ts
   | .kw .andK :: .item _ :: .formula f :: ts => parseItems (f :: acc) ts
   | .kw .comma :: .listItem _ :: .formula f :: ts => parseItems (f :: acc) ts
+  | .kw .comma :: .kw .andWord :: .listItem _ :: .formula f :: ts => parseItems (f :: acc) ts
   | .kw .andK :: .listItem _ :: .formula f :: ts => parseItems (f :: acc) ts
   | ts => (acc.reverse, ts)
 

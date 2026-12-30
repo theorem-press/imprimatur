@@ -84,12 +84,32 @@ def testSource : TestM Unit := group "source" do
 def testLayout : TestM Unit := group "layout" do
   let pr : Layout.Prose (List Char) (List Char) := .statement
     { vars := [], hyps := [], concl := .conjuncts ["a".toList, "b".toList, "c".toList] true }
-  checkEq "extract/layout/items-list" (Layout.proseLayout pr)
+  checkEq "extract/layout/items-list" (Layout.proseLayout false pr)
     "\\LeanProse{\\begin{LeanItems}\\item[(1)] $a$, \\item[(2)] $b$ and \\item[(3)] $c$\\end{LeanItems}.}"
-  checkEq "extract/layout/items-list-round-trip" (Layout.proseSentence (Layout.proseChars pr)) (some pr)
+  checkEq "extract/layout/items-list-round-trip" (Layout.proseSentence (Layout.proseChars false pr)) (some pr)
   let inline : Layout.Prose (List Char) (List Char) := .statement
     { vars := [], hyps := [], concl := .conjuncts ["a".toList, "b".toList] false }
-  checkEq "extract/layout/items-inline" (Layout.proseLayout inline) "\\LeanProse{(1)~$a$ and (2)~$b$.}"
+  checkEq "extract/layout/items-inline" (Layout.proseLayout false inline) "\\LeanProse{(1)~$a$ and (2)~$b$.}"
+  -- `latex_style series_comma := on` (#231): a comma before the last of three
+  -- or more, in each list a sentence has, and none between two.
+  checkEq "extract/layout/series-comma-list" (Layout.proseLayout true pr)
+    "\\LeanProse{\\begin{LeanItems}\\item[(1)] $a$, \\item[(2)] $b$, and \\item[(3)] $c$\\end{LeanItems}.}"
+  checkEq "extract/layout/series-comma-two" (Layout.proseLayout true inline) (Layout.proseLayout false inline)
+  let group (n t : String) : Layout.VarGroup (List Char) := { names := [n.toList], kind := .ofType t.toList }
+  let hyp (l : Option String) (f : String) : Layout.Hyp (List Char) := { label := l.map (·.toList), formula := f.toList }
+  let sentence (k : Nat) : Layout.Prose (List Char) (List Char) := .statement
+    { vars := [group "x" "A", group "y" "B", { names := ["z".toList], kind := .type }].take k,
+      hyps := [hyp none "p", hyp (some "h") "q", hyp none "r"].take k,
+      concl := .conjuncts (["a".toList, "b".toList, "c".toList].take k) false }
+  checkEq "extract/layout/series-comma-three" (Layout.proseLayout true (sentence 3))
+    "\\LeanProse{Let $x \\in A$, $y \\in B$, and $z$ be a type. Assume $p$, \\LeanHyp{h} $q$, and $r$. Then (1)~$a$, (2)~$b$, and (3)~$c$.}"
+  checkEq "extract/layout/series-comma-off" (Layout.proseLayout false (sentence 3))
+    "\\LeanProse{Let $x \\in A$, $y \\in B$ and $z$ be a type. Assume $p$, \\LeanHyp{h} $q$ and $r$. Then (1)~$a$, (2)~$b$ and (3)~$c$.}"
+  checkEq "extract/layout/series-comma-two-each" (Layout.proseLayout true (sentence 2)) (Layout.proseLayout false (sentence 2))
+  checkEq "extract/layout/series-comma-round-trip"
+    ([1, 2, 3].map fun k => [false, true].map fun series =>
+      Layout.proseSentence (Layout.proseChars series (sentence k)) == some (sentence k))
+    [[true, true], [true, true], [true, true]]
 
 /-- All unit tests. -/
 def tests : TestM Unit := do

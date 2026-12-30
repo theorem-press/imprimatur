@@ -31,7 +31,8 @@ start; the synonym equations come from the record. -/
 def ctxOf (c : Ctx MetaM) : Ctx ReplayM :=
   { rules := c.rules, metavars := c.metavars, variant := c.variant, strip := c.strip, used := usedCell,
     rawVars := c.rawVars, callVars := c.callVars, subscriptVars := c.subscriptVars, casesMatch := c.casesMatch,
-    listLiterals := c.listLiterals, grammarLists := c.grammarLists, links := c.links,
+    listLiterals := c.listLiterals, grammarLists := c.grammarLists,
+    seriesComma := c.seriesComma, links := c.links,
     variableTypes := c.variableTypes, packLinks := c.packLinks, document := c.document, key := c.key,
     view := c.view, root := c.root, imports := c.imports, checkSignatures := c.checkSignatures, env := c.env,
     coe := c.coe, categories := c.categories, categoriesStyle := c.categoriesStyle,

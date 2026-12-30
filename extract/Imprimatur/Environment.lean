@@ -127,12 +127,15 @@ def encNotation {m : Type → Type} (ctx : Render.Ctx m) (width : Nat) : MetaM (
     ("width", toJson width),
     ("strip", jnames ctx.strip),
     ("imports", jnames ctx.imports),
-    ("styles", Json.mkObj [
+    -- `seriesComma` is written only when it is on, so that a bundle whose
+    -- notation does not set it is as it was before the setting.
+    ("styles", Json.mkObj <| [
       ("rawVars", .bool ctx.rawVars), ("callVars", .bool ctx.callVars), ("subscriptVars", .bool ctx.subscriptVars),
       ("casesMatch", .bool ctx.casesMatch), ("listLiterals", .bool ctx.listLiterals),
       ("grammarLists", .str ctx.grammarLists), ("links", .bool ctx.links),
       ("variableTypes", .bool ctx.variableTypes), ("packLinks", .bool ctx.packLinks),
-      ("checkSignatures", .bool ctx.checkSignatures), ("categories", .str ctx.categoriesStyle)]),
+      ("checkSignatures", .bool ctx.checkSignatures), ("categories", .str ctx.categoriesStyle)] ++
+      unless_ (!ctx.seriesComma) "seriesComma" (.bool true)),
     ("rules", .arr (← ctx.rules.mapM encRule)),
     ("metavars", .arr (ctx.metavars.map fun r =>
       Json.mkObj ([("name", jname r.name), ("tex", .str r.tex)] ++ unless_ (!r.decorated) "decorated" (.bool true)))),
@@ -481,6 +484,7 @@ def read (nodes : Array Node) (j : Json) : Except String Read := do
     rawVars := ← flag "rawVars", callVars := ← flag "callVars", subscriptVars := ← flag "subscriptVars",
     casesMatch := ← flag "casesMatch", listLiterals := ← flag "listLiterals",
     grammarLists := ← str "styles.grammarLists" (← field "styles" st "grammarLists"),
+    seriesComma := ← optD st "seriesComma" (bool "styles.seriesComma") false,
     links := ← flag "links", variableTypes := ← flag "variableTypes", packLinks := ← flag "packLinks",
     checkSignatures := ← flag "checkSignatures",
     categoriesStyle := ← str "styles.categories" (← field "styles" st "categories"),

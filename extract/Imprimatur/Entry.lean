@@ -263,6 +263,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let casesMatch := style "pattern_matching" "cases"
   let listLiterals := style "lists" "literal"
   let grammarLists := ((projectStyles env).find? (·.1 == "grammar_lists")).map (·.2) |>.getD "dots"
+  let seriesComma := style "series_comma" "on"
   let links := !style "links" "off"
   let variableTypes := links && !style "variable_types" "off"
   -- A pack rule's symbols link when an index of the document lists the packs.
@@ -292,7 +293,7 @@ def renderCtx (s : Settings) (variant : Option String) (used : IO.Ref (Array Str
   let coe := if noting then Looked.coe coe else coe
   return { rules := Validate.canonSorts (projectRules env ++ packs), checkSignatures, packLinks, variableTypes, env := genv, coe,
            metavars := projectMetavars env, variant, strip := s.stripNamespaces, used := Render.Cell.ofRef used,
-           rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, links,
+           rawVars, callVars, subscriptVars, casesMatch, listLiterals, grammarLists, seriesComma, links,
            document := s.document, key, root, imports := s.imports,
            categories := projectCategories env, categoriesStyle, conventions := projectConventions env,
            rulesStyles := projectRulesStyles env, ruleLabels := projectRuleLabels env,

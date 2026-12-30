@@ -304,6 +304,9 @@ structure Ctx (m : Type → Type) where
   argument that is a list of a category: `dots` (`rd_1, \dots, rd_n`),
   `overline` (`\overline{rd}`) or `names` (the binder's name). -/
   grammarLists : String := "dots"
+  /-- `latex_style series_comma := on`: a sentence's list of three or more has
+  a comma before its last item, `x, y, and z`. -/
+  seriesComma : Bool := false
   /-- Rendering a `case`'s patterns: a constructor a rule writes as its bare
   argument (`Sum.inl i` as `i`) is shown, since it is what the case tests. -/
   inPattern : Bool := false

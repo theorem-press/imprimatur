@@ -92,9 +92,10 @@ def print (R : Transcript) (p : Part) : Layout.Doc :=
   (eval R (printPart p)).toOption.getD default
 
 /-- The notation a transcript gives: the validator as the notation module
-states it, and each part printed by the renderer in the transcript's context. -/
+states it, each part printed by the renderer in the transcript's context, and the series
+comma as the context has it. -/
 def Notation.ofTranscript (R : Transcript) (V : SpliceModel.Validator Part) : SpliceModel.Notation Part :=
-  { V with print := print R }
+  { V with print := print R, series := R.ctx.seriesComma }
 
 /-- The notation the transcript gives at each view: the validator at the view,
 and each part printed by the renderer in the view's context. -/
