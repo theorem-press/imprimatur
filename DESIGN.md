@@ -1855,16 +1855,18 @@ less the proof that the extractor's bundle is the model's.
   rendering, and the theorems are about the renderer's grammar, not a
   narrowing of it (docs/coercion-chains.md, route A). A validated formula
   (its readings returned with no flag, exactly one of them well typed, and
-  that one denoting the formula) has in the grammar no well-typed reading
-  but that one (`Validator.accepts_readsPart`); which readings are well
+  that one denoting the formula) has in the grammar that well-typed reading
+  and no other, by the parser's soundness and its completeness
+  (`Validator.accepts_readsPart`); which readings are well
   typed and which denote the part are Lean's judgement of the denotation,
   and the model's parameters, as the sorts are; the grammar a part's
   formula is read in is the notation's productions with the part's atoms,
   a grammar of the part; the extractor keeps of the notation only the
   productions whose tokens all occur in the formula
   (`Validate.formulaGrammar`), and a formula accepted in that grammar reads
-  back as its part in the notation's grammar with the atoms too
-  (`SpliceModel.GrammarPruning`, `Validator.accepts_readsPart_unpruned`).
+  only as its part in the notation's grammar with the atoms too
+  (`SpliceModel.GrammarPruning`, `Validator.accepts_readsOnly_unpruned`);
+  that the one reading is in that larger grammar is not proved.
   The extractor's validation is sound for this
   validator read off its transcript (`model/`, `accepts_of_decide`): what it
   read back is data (`Render.Read`), its verdict a pure function of it

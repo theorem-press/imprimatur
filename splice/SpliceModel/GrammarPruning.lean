@@ -13,10 +13,12 @@ whose tokens all occur in the formula, then the formula's atoms, compiled
 afresh. Compiling afresh renumbers the productions and their lists, which the
 reading relation names by index (`Reads`: the production an operand of a
 chain may not be made by, the list a tail continues). Here is the proof that
-nothing is lost: every reading of the formula in the notation's grammar with
+no reading is lost: every reading of the formula in the notation's grammar with
 the atoms (`Grammar.of (ps ++ atoms)`) is a reading in the formula's grammar
-(`Exp.prune`), so that a formula the validator accepts reads back as its part
-in the notation's grammar too (`Validator.accepts_readsPart_unpruned`).
+(`Exp.prune`), so that a formula the validator accepts reads only as its part
+in the notation's grammar too (`Validator.accepts_readsOnly_unpruned`). That
+the reading accepted is one in the notation's grammar, the converse, is not
+proved here.
 
 The proof is in three parts: what compiling a production's symbols does, as
 a function of the grammar so far (`compileSyms_reloc`: the compilation onto
@@ -994,11 +996,11 @@ theorem Exp.prune_formulaGrammar {A : SortAlgebra} (ps as : Array Validate.Prod)
   obtain ⟨φ, ψ, Kp, K, hP⟩ := prunes_formulaGrammar ps as ts hvar hco
   exact Exp.prune hP h
 
-/-- **A formula the validator accepts reads back as its part in the
+/-- **A formula the validator accepts reads only as its part in the
 notation's grammar.** The validator reads in the formula's grammar, of the
 notation's productions `ps` and the formula's atoms; every reading in
 `Grammar.of (ps ++ atoms)`, well typed as the part, denotes it. -/
-theorem Validator.accepts_readsPart_unpruned {Part : Type} (V : Validator Part) {t : List Char} {q : Part}
+theorem Validator.accepts_readsOnly_unpruned {Part : Type} (V : Validator Part) {t : List Char} {q : Part}
     (ps as : Array Validate.Prod) (hg : V.grammar q = formulaGrammar ps as (Validator.tokens t))
     (hvar : ∀ p ∈ ps, p.isVar = false)
     (hco : ∀ p ∈ ps, p.coercion = true → present (Validator.tokens t) p = true)
@@ -1009,7 +1011,7 @@ theorem Validator.accepts_readsPart_unpruned {Part : Type} (V : Validator Part) 
   intro rd σ hexp hty
   have := Exp.prune_formulaGrammar ps as (Validator.tokens t) hvar hco hexp
   rw [← hg] at this
-  exact V.accepts_readsPart h rd σ this hty
+  exact (V.accepts_readsPart h).only rd ⟨σ, this⟩ hty
 
 /-! ## The notation's grammar with the atoms
 

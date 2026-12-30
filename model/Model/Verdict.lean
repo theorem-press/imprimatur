@@ -371,8 +371,8 @@ The transcript's validator reads a part's formula in the formula's grammar
 (`Validate.formulaGrammar`): the notation's productions whose tokens all
 occur in it, and its atoms. `SpliceModel.GrammarPruning` shows a reading in
 the notation's grammar with the atoms is one in the formula's, so a formula
-the transcript's validator accepts reads back as its part in the unpruned
-grammar (`readsPart_unpruned`), for a notation whose productions are
+the transcript's validator accepts reads only as its part in the unpruned
+grammar (`readsOnly_unpruned`), for a notation whose productions are
 `Prunable`. -/
 
 /-- What the pruning asks of the notation's productions: none names a
@@ -403,11 +403,11 @@ theorem unprunedGrammar_eq_extend (R : Transcript) (q : Part) (qs : Array Valida
   unfold unprunedGrammar baseProds
   rw [h, Option.getD_some, SpliceModel.of_prods_fst, SpliceModel.of_append]
 
-/-- **A formula the transcript's validator accepts reads back as its part in
+/-- **A formula the transcript's validator accepts reads only as its part in
 the notation's grammar with the atoms.** -/
-theorem readsPart_unpruned (R : Transcript) (q : Part) (hpr : Prunable (baseProds R.ctx))
+theorem readsOnly_unpruned (R : Transcript) (q : Part) (hpr : Prunable (baseProds R.ctx))
     (h : (Validator.ofTranscript R).Accepts ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q) :
-    (Validator.unpruned R).ReadsPart ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q := by
+    (Validator.unpruned R).ReadsOnly ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q := by
   cases hro : readOf R q with
   | none =>
     exfalso
@@ -439,9 +439,9 @@ theorem readsPart_unpruned (R : Transcript) (q : Part) (hpr : Prunable (baseProd
       exact hg
     have hu : unprunedGrammar R q = Validate.Grammar.of (baseProds R.ctx ++ Render.leaves r.atoms) := by
       simp [unprunedGrammar, hro]
-    intro rd σ hexp hty
+    rintro rd ⟨σ, hexp⟩ hty
     show _ = true
-    refine SpliceModel.Validator.accepts_readsPart_unpruned (Validator.ofTranscript R) (baseProds R.ctx)
+    refine SpliceModel.Validator.accepts_readsOnly_unpruned (Validator.ofTranscript R) (baseProds R.ctx)
       (Render.leaves r.atoms) hg' (fun p hp => (hpr p hp).1) (fun p hp hc => ?_) h rd σ ?_ hty
     · obtain ⟨s, pr, hs⟩ := (hpr p hp).2 hc
       exact present_of_hole hs
@@ -505,21 +505,21 @@ theorem prunable_baseProds (c : Ctx Prog)
   · exact prunable_notationGrammar _ _ _ _ _ _
   · exact prunable_notationGrammar _ _ _ _ _ _
 
-/-- `readsPart_unpruned` for a transcript whose context validates in the
+/-- `readsOnly_unpruned` for a transcript whose context validates in the
 notation grammar of its rules, as the replay's does. -/
-theorem readsPart_unpruned_of_ctx (R : Transcript) (q : Part)
+theorem readsOnly_unpruned_of_ctx (R : Transcript) (q : Part)
     (hc : R.ctx.grammar = none ∨ R.ctx.grammar = some (Validate.notationGrammar R.ctx.rules R.ctx.variant
       R.ctx.callVars R.ctx.subscriptVars R.ctx.casesMatch R.ctx.listLiterals))
     (h : (Validator.ofTranscript R).Accepts ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q) :
-    (Validator.unpruned R).ReadsPart ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q :=
-  readsPart_unpruned R q (prunable_baseProds R.ctx hc) h
+    (Validator.unpruned R).ReadsOnly ((Notation.ofTranscript R (Validator.ofTranscript R)).text q) q :=
+  readsOnly_unpruned R q (prunable_baseProds R.ctx hc) h
 
-/-- `readsPart_unpruned` at a view: the view's context validates in the
+/-- `readsOnly_unpruned` at a view: the view's context validates in the
 notation grammar of its rules at the view's variant, or not at all
 (`Record.ctxAt_grammar`). -/
-theorem readsPart_unpruned_view (R : Transcript) (v : View) (q : Part)
+theorem readsOnly_unpruned_view (R : Transcript) (v : View) (q : Part)
     (h : (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q) :
-    (Validator.unpruned (R.view v)).ReadsPart ((Notation.ofRules R (Validator.ofRules R) v).text q) q :=
-  readsPart_unpruned_of_ctx (R.view v) q (R.ctxAt_grammar v) h
+    (Validator.unpruned (R.view v)).ReadsOnly ((Notation.ofRules R (Validator.ofRules R) v).text q) q :=
+  readsOnly_unpruned_of_ctx (R.view v) q (R.ctxAt_grammar v) h
 
 end Imprimatur.Model

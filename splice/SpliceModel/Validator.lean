@@ -19,9 +19,9 @@ of the rules, with the view's options) prints of it in that view
 well typed, with no flag set, and that one denotes the part it was printed
 from (`Denote`: its term, up to what the notation leaves implicit, is the
 part's), and the sentence or figure is plain, so that the parser undoes its
-layout. By `readBack_complete`
-(`SpliceModel.ReadBackComplete`), an accepted formula then has, in the
-grammar, no well-typed reading but that one, and the two reading-back
+layout. By `readBack_sound` and `readBack_complete`
+(`SpliceModel.ReadBackSound`, `SpliceModel.ReadBackComplete`), an accepted
+formula then has, in the grammar, that well-typed reading and no other, and the two reading-back
 assumptions of `Anatomy.Sound` (`SpliceModel.Views`)
 are theorems, as are its layout clauses, since the world prints by
 definition as the anatomy says: `Development.sound`, with no hypothesis.
@@ -51,7 +51,7 @@ structure Validator (Part : Type) where
   notation) as productions of their own; the extractor keeps of the
   notation only the productions whose tokens all occur in the formula
   (`Imprimatur.Validate.formulaGrammar`), which read the same
-  (`SpliceModel.GrammarPruning`, `Validator.accepts_readsPart_unpruned`) -/
+  (`SpliceModel.GrammarPruning`, `Validator.accepts_readsOnly_unpruned`) -/
   grammar : Part → Grammar
   /-- the sort a part is read at -/
   sort : Part → String
@@ -67,11 +67,28 @@ variable {Part : Type} (V : Validator Part)
 /-- The tokens of a formula. -/
 def tokens (t : List Char) : Array String := tokenize (String.ofList t)
 
-/-- A formula reads back as a part: every reading of it in the grammar, as
-an expression of the part's sort, that is well typed denotes the part. -/
+/-- A reading of a formula as a part: a derivation of its tokens in the
+part's grammar, as an expression of the part's sort. -/
+def IsReading (t : List Char) (q : Part) (rd : Validate.Reading) : Prop :=
+  ∃ σ, Exp V.A (V.grammar q) (tokens t) (V.sort q) 0 none (V.grammar q).chain0 0 (tokens t).size rd σ
+
+/-- A formula reads back as a part: it has exactly one reading that is well
+typed, and that one denotes the part. -/
 def ReadsPart (t : List Char) (q : Part) : Prop :=
-  ∀ rd σ, Exp V.A (V.grammar q) (tokens t) (V.sort q) 0 none (V.grammar q).chain0 0 (tokens t).size rd σ →
-    V.typed q rd = true → V.denotes q rd = true
+  ∃ rd, V.IsReading t q rd ∧ V.typed q rd = true ∧ V.denotes q rd = true ∧
+    ∀ rd', V.IsReading t q rd' → V.typed q rd' = true → rd' = rd
+
+/-- A formula reads only as a part: every reading of it that is well typed
+denotes the part. It is half of `ReadsPart`, and does not say that there is a
+reading. -/
+def ReadsOnly (t : List Char) (q : Part) : Prop :=
+  ∀ rd, V.IsReading t q rd → V.typed q rd = true → V.denotes q rd = true
+
+theorem ReadsPart.only {V : Validator Part} {t : List Char} {q : Part} (h : V.ReadsPart t q) : V.ReadsOnly t q := by
+  obtain ⟨rd, -, -, hd, hu⟩ := h
+  intro rd' hr hty
+  rw [hu rd' hr hty]
+  exact hd
 
 /-- The validator accepts a formula as a part: the parser returns its
 readings with no flag set, exactly one of them is well typed, and that one
@@ -81,20 +98,23 @@ def Accepts (t : List Char) (q : Part) : Prop :=
   ∃ rd, ((readBackWith V.A (V.grammar q) (tokens t) (V.sort q)).1.filter (V.typed q)).toList = [rd] ∧
     (readBackWith V.A (V.grammar q) (tokens t) (V.sort q)).2.any = false ∧ V.denotes q rd = true
 
-/-- **A formula the validator accepts reads back as its part.** Every
-reading in the grammar is among those the parser returned
-(`readBack_complete`); a well-typed one is then the one accepted. -/
+/-- **A formula the validator accepts reads back as its part.** The reading
+it accepted is one in the grammar, since the parser invents none
+(`readBack_sound`); and any other in the grammar is among those the parser
+returned, since it misses none (`readBack_complete`), so that a well-typed one
+is the one accepted. -/
 theorem accepts_readsPart {t : List Char} {q : Part} (h : V.Accepts t q) : V.ReadsPart t q := by
   obtain ⟨rd, h1, h2, h3⟩ := h
-  intro rd' σ hexp hty
-  have hmem := readBack_complete (V.sort q) h2 hexp
+  have hrd : rd ∈ ((readBackWith V.A (V.grammar q) (tokens t) (V.sort q)).1.filter (V.typed q)).toList := by
+    rw [h1]; simp
+  rw [Array.mem_toList_iff, Array.mem_filter] at hrd
+  refine ⟨rd, readBack_sound (V.sort q) hrd.1, hrd.2, h3, ?_⟩
+  rintro rd' ⟨σ, hexp⟩ hty
   have : rd' ∈ ((readBackWith V.A (V.grammar q) (tokens t) (V.sort q)).1.filter (V.typed q)).toList := by
     rw [Array.mem_toList_iff, Array.mem_filter]
-    exact ⟨hmem, hty⟩
+    exact ⟨readBack_complete (V.sort q) h2 hexp, hty⟩
   rw [h1] at this
-  simp at this
-  subst this
-  exact h3
+  simpa using this
 
 end Validator
 

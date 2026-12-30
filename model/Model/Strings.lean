@@ -295,8 +295,13 @@ def ItemReads (doc : Splice.Doc) (b : FileBundle) (it : Item)
     (worldOf doc b).render (itemView doc.cfg it) S = some t ∧
     (developmentOf doc b).ReadsAs (notationIn b) (itemView doc.cfg it) (gen t) it.key
 
-/-- Every block and inline item of the files that TeX typesets reads only
-as its key's statement: Pollack-consistency, of the files. -/
+/-- Every block and inline item of the files that TeX typesets reads as its
+key's statement: Pollack-consistency, of the files. Of an item in a prose,
+rules or math view, each formula has exactly one well-typed reading in the
+notation's grammar, and that one denotes the part it was printed from; of an
+item in any other view (`grammar`, `clauses`, `lean`, a project's own) it
+says that the text is the world's rendering, and nothing of reading
+(`ReadsAsBase`). -/
 def Reads (doc : Splice.Doc) (b : FileBundle) : Prop :=
   ∀ f ∈ doc.files, ∀ it ∈ f.scan.items, it.kind = .block ∨ it.kind = .inline → it.live = true →
     ∃ S t, ItemReads doc b it S t
