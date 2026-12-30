@@ -6,4 +6,5 @@ import Imprimatur
 
 open Minimal
 
-latex_notation double n => r"2#n" prec := 70
+-- With the dot: `2#n` would print `double 0` as `20`, which reads as twenty.
+latex_notation double n => r"2 \cdot #n" prec := 70

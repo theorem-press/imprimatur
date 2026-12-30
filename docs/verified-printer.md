@@ -214,7 +214,8 @@ and that the paper does not say.
   into aligned rows (`equationRow`), both in `Views/Math.lean`. A broken line differs from the unbroken
   one by `\LeanBreak` and spaces, which the tokenizer drops, and by
   `trimLine`, which drops a control space (`\ `) at the end of a line. The
-  tokenizer keeps `\ ` as a token, so the two token sequences can differ.
+  tokenizer kept `\ ` as a token when this was written, so the two token
+  sequences could differ; since #43 it drops all spacing, and they should not.
   Either validate the text as printed (one line in `validate`, recommended),
   or prove `tokenize (render w d) = tokenize (render ∞ d)` with control
   spaces at breaks removed, and require that no production has a `\ `

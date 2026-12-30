@@ -954,9 +954,20 @@ def run (rules : Array NotationRule) (atoms : Array Atom) (r : Reading) (τ : Op
     restoreState s
     return .error msg
 
+/-- Whether an instance's type is known as far as finding the instance goes:
+nothing is open in it but what its class gives out (`outParam`: the domain and
+codomain of `DFunLike F α β`). When there is no instance then, there is none
+whatever the open parts are. -/
+def instanceKnown (t : Expr) : MetaM Bool := do
+  if !t.hasExprMVar then return true
+  let some c := t.getAppFn.constName? | return false
+  let some outs := getOutParamPositions? (← getEnv) c | return false
+  return t.getAppArgs.zipIdx.all fun (a, i) => outs.contains i || !a.hasExprMVar
+
 /-- Whether a denotation is well typed at `τ`: it type-checks, its type
-unifies with `τ`, and each instance whose type is known is found. The
-assignments this makes are kept when it is. -/
+unifies with `τ`, and each instance whose type is known (`instanceKnown`) is
+found, so that what is no function is not applied, even where the type of
+the result is open. The assignments this makes are kept when it is. -/
 def wellTyped (e : Expr) (insts : Array MVarId) (τ : Option Expr) : MetaM Bool := do
   let r ← observing? <| withDepth <| approxDefEq do
     check e
@@ -970,7 +981,7 @@ def wellTyped (e : Expr) (insts : Array MVarId) (τ : Option Expr) : MetaM Bool 
       match ← observing? (synthInstance? t) with
       | some (some v) =>
         unless ← isDefEq (mkMVar m) v do throwError "another instance"
-      | _ => if !t.hasMVar then throwError "no instance"
+      | _ => if ← instanceKnown t then throwError "no instance"
   return r.isSome
 
 /-- Whether the expression rendered and a denotation agree: definitionally

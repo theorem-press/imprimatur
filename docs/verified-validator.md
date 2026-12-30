@@ -71,7 +71,9 @@ once two readings were known, and a coercion of the sort asked for read a
 snapshot of the question's own readings. The first is now noted
 (`pruned`), and the extractor reports an ambiguity before any flag; the
 guard on parentheses is gone; and coercions chain through the question's
-record of them. The goldens and the paper are unchanged by all of it.
+record of them. The goldens and the paper are unchanged by all of it. Since
+space stopped being a token (#43), more texts have readings that only Lean's
+types refuse, and the parser keeps up to `readingCap` of them, 64, not two.
 
 ## Goal
 

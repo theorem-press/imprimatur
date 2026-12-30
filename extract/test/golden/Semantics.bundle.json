@@ -735,10 +735,10 @@
         "math|def=": [
           {
             "agrees": true,
-            "denotation": 669,
-            "normalised": 664,
-            "part": 664,
-            "skeleton": 674,
+            "denotation": 705,
+            "normalised": 700,
+            "part": 700,
+            "skeleton": 710,
             "tex": "\\forall \\LeanVar{Tm}{e_{1}} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{1}'} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{2}} : \\LeanMathConst{Tm},\\ (\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}) \\implies \\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}} \\implies (\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}})",
             "verdict": "validated"
           }
@@ -746,10 +746,10 @@
         "math|forall=": [
           {
             "agrees": true,
-            "denotation": 669,
-            "normalised": 664,
-            "part": 664,
-            "skeleton": 674,
+            "denotation": 705,
+            "normalised": 700,
+            "part": 700,
+            "skeleton": 710,
             "tex": "\\forall \\LeanVar{Tm}{e_{1}} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{1}'} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{2}} : \\LeanMathConst{Tm},\\ (\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}) \\implies \\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}} \\implies (\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}})",
             "verdict": "validated"
           }
@@ -757,10 +757,10 @@
         "math|names=full": [
           {
             "agrees": true,
-            "denotation": 669,
-            "normalised": 664,
-            "part": 664,
-            "skeleton": 674,
+            "denotation": 705,
+            "normalised": 700,
+            "part": 700,
+            "skeleton": 710,
             "tex": "\\forall \\LeanVar{Stlc.Tm}{e_{1}} : \\LeanMathConst{Stlc.Tm},\\ \\forall \\LeanVar{Stlc.Tm}{e_{1}'} : \\LeanMathConst{Stlc.Tm},\\ \\forall \\LeanVar{Stlc.Tm}{e_{2}} : \\LeanMathConst{Stlc.Tm},\\ (\\LeanVar{Stlc.Tm}{e_{1}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}) \\implies \\LeanMathConst{Stlc.IsValue}\\,\\LeanVar{Stlc.Tm}{e_{2}} \\implies (\\LeanVar{Stlc.Tm}{e_{1}}\\; \\LeanVar{Stlc.Tm}{e_{2}} \\LeanRef{Stlc.Step}{\\longrightarrow} \\LeanVar{Stlc.Tm}{e_{1}'}\\; \\LeanVar{Stlc.Tm}{e_{2}})",
             "verdict": "validated"
           }
@@ -808,7 +808,7 @@
         "line": 72,
         "path": "Semantics/Lang.lean"
       },
-      "stmt": 664,
+      "stmt": 700,
       "stmtHash": "a89b1dbdcec418d3aed4cb5fa598881a30819d69a4bd5e0006f63648a3dec5d2",
       "validation": {
         "clauses": [],
@@ -4432,10 +4432,10 @@
         "math|forall=": [
           {
             "agrees": true,
-            "denotation": 646,
-            "normalised": 645,
-            "part": 645,
-            "skeleton": 647,
+            "denotation": 682,
+            "normalised": 681,
+            "part": 681,
+            "skeleton": 683,
             "tex": "\\LeanMathConst{Tm} \\to \\mathbb{N}",
             "verdict": "validated"
           }
@@ -4443,10 +4443,10 @@
         "math|names=full": [
           {
             "agrees": true,
-            "denotation": 646,
-            "normalised": 645,
-            "part": 645,
-            "skeleton": 647,
+            "denotation": 682,
+            "normalised": 681,
+            "part": 681,
+            "skeleton": 683,
             "tex": "\\LeanMathConst{Stlc.Tm} \\to \\mathbb{N}",
             "verdict": "validated"
           }
@@ -4454,10 +4454,10 @@
         "math|rule=": [
           {
             "agrees": true,
-            "denotation": 646,
-            "normalised": 645,
-            "part": 645,
-            "skeleton": 647,
+            "denotation": 682,
+            "normalised": 681,
+            "part": 681,
+            "skeleton": 683,
             "tex": "\\LeanMathConst{Tm} \\to \\mathbb{N}",
             "verdict": "validated"
           }
@@ -4471,7 +4471,7 @@
         "line": 65,
         "path": "Semantics/Lang.lean"
       },
-      "stmt": 645,
+      "stmt": 681,
       "stmtHash": "1023a99e325d3da1e08812cdb3962a3e3e4f6cf68660997333e3a8967a0d3b63",
       "validation": {
         "clauses": [],
@@ -4541,31 +4541,31 @@
         "math|def=": [
           {
             "agrees": true,
-            "denotation": 677,
+            "denotation": 713,
             "level_holes": ["?u0"],
-            "normalised": 677,
-            "part": 677,
+            "normalised": 713,
+            "part": 713,
             "scope": [
               ["e", 41, "d"],
               ["τ", 1, "d"],
-              ["h", 677, "d"]
+              ["h", 713, "d"]
             ],
-            "skeleton": 679,
+            "skeleton": 715,
             "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 681,
+            "denotation": 717,
             "level_holes": ["?u0", "?u1"],
-            "normalised": 681,
-            "part": 681,
+            "normalised": 717,
+            "part": 717,
             "scope": [
               ["e", 41, "d"],
               ["τ", 1, "d"],
-              ["h", 677, "d"]
+              ["h", 713, "d"]
             ],
-            "skeleton": 690,
+            "skeleton": 726,
             "tex": "0 < \\LeanVar{Nat}{\\tau}",
             "verdict": "validated"
           }
@@ -4573,11 +4573,11 @@
         "math|forall=": [
           {
             "agrees": true,
-            "denotation": 700,
+            "denotation": 736,
             "level_holes": ["?u0", "?u1", "?u2"],
-            "normalised": 697,
-            "part": 697,
-            "skeleton": 712,
+            "normalised": 733,
+            "part": 733,
+            "skeleton": 748,
             "tex": "\\forall \\LeanVar{Tm}{e} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Nat}{\\tau} : \\mathbb{N},\\ \\LeanVar{Nat}{\\tau} = \\LeanMathConst{size}\\,\\LeanVar{Tm}{e} \\implies 0 < \\LeanVar{Nat}{\\tau}",
             "verdict": "validated"
           }
@@ -4585,31 +4585,31 @@
         "math|names=full": [
           {
             "agrees": true,
-            "denotation": 677,
+            "denotation": 713,
             "level_holes": ["?u0"],
-            "normalised": 677,
-            "part": 677,
+            "normalised": 713,
+            "part": 713,
             "scope": [
               ["e", 41, "d"],
               ["τ", 1, "d"],
-              ["h", 677, "d"]
+              ["h", 713, "d"]
             ],
-            "skeleton": 679,
+            "skeleton": 715,
             "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{Stlc.size}\\,\\LeanVar{Stlc.Tm}{e}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 681,
+            "denotation": 717,
             "level_holes": ["?u0", "?u1"],
-            "normalised": 681,
-            "part": 681,
+            "normalised": 717,
+            "part": 717,
             "scope": [
               ["e", 41, "d"],
               ["τ", 1, "d"],
-              ["h", 677, "d"]
+              ["h", 713, "d"]
             ],
-            "skeleton": 690,
+            "skeleton": 726,
             "tex": "0 < \\LeanVar{Nat}{\\tau}",
             "verdict": "validated"
           }
@@ -4617,31 +4617,31 @@
         "math|rule=": [
           {
             "agrees": true,
-            "denotation": 677,
+            "denotation": 713,
             "level_holes": ["?u0"],
-            "normalised": 677,
-            "part": 677,
+            "normalised": 713,
+            "part": 713,
             "scope": [
               ["e", 41, "d"],
               ["τ", 1, "d"],
-              ["h", 677, "d"]
+              ["h", 713, "d"]
             ],
-            "skeleton": 679,
+            "skeleton": 715,
             "tex": "\\LeanVar{Nat}{\\tau} = \\LeanMathConst{size}\\,\\LeanVar{Tm}{e}",
             "verdict": "validated"
           },
           {
             "agrees": true,
-            "denotation": 681,
+            "denotation": 717,
             "level_holes": ["?u0", "?u1"],
-            "normalised": 681,
-            "part": 681,
+            "normalised": 717,
+            "part": 717,
             "scope": [
               ["e", 41, "d"],
               ["τ", 1, "d"],
-              ["h", 677, "d"]
+              ["h", 713, "d"]
             ],
-            "skeleton": 690,
+            "skeleton": 726,
             "tex": "0 < \\LeanVar{Nat}{\\tau}",
             "verdict": "validated"
           }
@@ -4655,7 +4655,7 @@
         "line": 78,
         "path": "Semantics/Lang.lean"
       },
-      "stmt": 697,
+      "stmt": 733,
       "stmtHash": "d0a319c63731ab4a768538cb0ec931fbfc204910d44cfe74bf7bf6518b79433d",
       "validation": {
         "clauses": [],
@@ -4770,10 +4770,10 @@
         "math|forall=": [
           {
             "agrees": true,
-            "denotation": 669,
-            "normalised": 664,
-            "part": 664,
-            "skeleton": 674,
+            "denotation": 705,
+            "normalised": 700,
+            "part": 700,
+            "skeleton": 710,
             "tex": "\\forall \\LeanVar{Tm}{e_{1}} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{1}'} : \\LeanMathConst{Tm},\\ \\forall \\LeanVar{Tm}{e_{2}} : \\LeanMathConst{Tm},\\ (\\LeanVar{Tm}{e_{1}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}) \\implies \\LeanMathConst{IsValue}\\,\\LeanVar{Tm}{e_{2}} \\implies (\\LeanVar{Tm}{e_{1}}\\; \\LeanVar{Tm}{e_{2}} \\LeanRef{Step}{\\longrightarrow} \\LeanVar{Tm}{e_{1}'}\\; \\LeanVar{Tm}{e_{2}})",
             "verdict": "validated"
           }
@@ -4871,7 +4871,7 @@
         "line": 72,
         "path": "Semantics/Lang.lean"
       },
-      "stmt": 664,
+      "stmt": 700,
       "stmtHash": "a89b1dbdcec418d3aed4cb5fa598881a30819d69a4bd5e0006f63648a3dec5d2",
       "validation": {
         "clauses": [],
@@ -5778,7 +5778,7 @@
       "axioms": ["Classical.choice", "Quot.sound", "propext"],
       "cone": {
         "reasons": {},
-        "size": 41,
+        "size": 45,
         "untrusted": []
       },
       "decl": "stepGrammar",
@@ -5967,7 +5967,7 @@
         "path": "Semantics/Paper.lean"
       },
       "stmt": 604,
-      "stmtHash": "bc80699891d52807f8bcf755dbf276981812bec9c9a48ef8f6ea03b1d314ec2e",
+      "stmtHash": "04b8b09ff025a1afa6c478fbb164c2bfc87d6247103c1dbd2769ecce03162cfe",
       "validation": {
         "clauses": [],
         "clauses|exclude=var,unit": [],
@@ -6003,11 +6003,11 @@
       "axioms": ["Classical.choice", "Quot.sound", "propext"],
       "cone": {
         "reasons": {},
-        "size": 43,
+        "size": 50,
         "untrusted": []
       },
       "decl": "stepGrammar_eq",
-      "doc": "The validator's grammar for the step is the rule and the two atoms: of\nthe twelve rules of `Stlc` and the built-in forms, one has all its tokens\nin the formula.",
+      "doc": "The validator's grammar for the step is the rule, the two applications,\nand the two atoms: of the rules of `Stlc` and the built-in forms, one has\nall its tokens in the formula, and an application has none to look for.",
       "errors": {
         "clauses": "stepGrammar_eq has no equations: the clauses view shows definitions",
         "clauses|exclude=var,unit": "stepGrammar_eq has no equations: the clauses view shows definitions",
@@ -6036,62 +6036,62 @@
         "math|def=": [
           {
             "agrees": true,
-            "denotation": 624,
-            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5"],
-            "normalised": 624,
-            "part": 624,
-            "skeleton": 644,
-            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "denotation": 633,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6", "?u7", "?u8", "?u9", "?u10", "?u11", "?u12", "?u13", "?u14"],
+            "normalised": 633,
+            "part": 633,
+            "skeleton": 680,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))",
             "verdict": "validated"
           }
         ],
         "math|forall=": [
           {
             "agrees": true,
-            "denotation": 624,
-            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5"],
-            "normalised": 624,
-            "part": 624,
-            "skeleton": 644,
-            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "denotation": 633,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6", "?u7", "?u8", "?u9", "?u10", "?u11", "?u12", "?u13", "?u14"],
+            "normalised": 633,
+            "part": 633,
+            "skeleton": 680,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))",
             "verdict": "validated"
           }
         ],
         "math|names=full": [
           {
             "agrees": true,
-            "denotation": 624,
-            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5"],
-            "normalised": 624,
-            "part": 624,
-            "skeleton": 644,
-            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "denotation": 633,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6", "?u7", "?u8", "?u9", "?u10", "?u11", "?u12", "?u13", "?u14"],
+            "normalised": 633,
+            "part": 633,
+            "skeleton": 680,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))",
             "verdict": "validated"
           }
         ],
         "math|rule=": [
           {
             "agrees": true,
-            "denotation": 624,
-            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5"],
-            "normalised": 624,
-            "part": 624,
-            "skeleton": 644,
-            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))",
+            "denotation": 633,
+            "level_holes": ["?u0", "?u1", "?u2", "?u3", "?u4", "?u5", "?u6", "?u7", "?u8", "?u9", "?u10", "?u11", "?u12", "?u13", "?u14"],
+            "normalised": 633,
+            "part": 633,
+            "skeleton": 680,
+            "tex": "\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))",
             "verdict": "validated"
           }
         ]
       },
       "kind": "theorem",
       "macros": ["\\LeanBreak", "\\LeanCode", "\\LeanCodeInline", "\\LeanConst", "\\LeanIndent", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanNewline", "\\LeanSorryFree", "\\LeanString", "\\inferrule", "\\leanmetasource", "\\mathrm", "\\text", "\\textbackslash", "\\textsf"],
-      "sigHash": "303121c6ba1bd45d9a6d29e14c172fddfc842032a0fa8a61c96f7b511516b4bc",
+      "sigHash": "a3df4febd8a85a14984db39cb73ec772a9327c18a8515cbff6c412da3f262ef2",
       "sorry": false,
       "source": {
-        "line": 106,
+        "line": 113,
         "path": "Semantics/Paper.lean"
       },
-      "stmt": 624,
-      "stmtHash": "cd40d53f60d9911466d807602b13285ba3dd4dc5e182a9c65660894fe4d84a47",
+      "stmt": 633,
+      "stmtHash": "7001c718421ef811d268145c5d7eef9c452d2c10f832beba797935c603d4b5d1",
       "validation": {
         "clauses": [],
         "clauses|exclude=var,unit": [],
@@ -6110,12 +6110,12 @@
       },
       "views": {
         "fixture.rulelist": "\\textsf{stepGrammar_eq}",
-        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{stepGrammar\\_eq} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{stepGrammar} =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Imprimatur.Validate.Grammar.of}\\LeanNewline\n\\LeanIndent{6}\\#[\\LeanConst{stepProd}, \\LeanConst{Imprimatur.Validate.atomProd} \\LeanString{\"\\textbackslash{}\\textbackslash{}val\"} \\LeanString{\"Stlc.Tm\"},\\LeanNewline\n\\LeanIndent{8}\\LeanConst{Imprimatur.Validate.atomProd} \\LeanString{\"e\"} \\LeanString{\"Stlc.Tm\"}]}",
-        "math|def=": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}",
-        "math|forall=": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}",
-        "math|names=full": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}",
-        "math|rule=": "\\LeanMath{\\inferrule{}{\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{stepProd}))}}",
-        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The validator's grammar for the step is the rule and the two atoms: of\nthe twelve rules of \\LeanCodeInline{Stlc} and the built-in forms, one has all its tokens\nin the formula.}"
+        "lean": "\\LeanCode{%\n\\LeanKeyword{theorem} \\LeanConst{stepGrammar\\_eq} :\\LeanNewline\n\\LeanIndent{2}\\LeanConst{stepGrammar} =\\LeanNewline\n\\LeanIndent{4}\\LeanConst{Imprimatur.Validate.Grammar.of}\\LeanNewline\n\\LeanIndent{6}(\\#[\\LeanConst{stepProd}, \\LeanConst{appProd}] ++ \\LeanConst{applyForm} ++\\LeanNewline\n\\LeanIndent{8}\\#[\\LeanConst{Imprimatur.Validate.atomProd} \\LeanString{\"\\textbackslash{}\\textbackslash{}val\"} \\LeanString{\"Stlc.Tm\"},\\LeanNewline\n\\LeanIndent{10}\\LeanConst{Imprimatur.Validate.atomProd} \\LeanString{\"e\"} \\LeanString{\"Stlc.Tm\"}])}",
+        "math|def=": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))}",
+        "math|forall=": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))}",
+        "math|names=full": "\\LeanMath{\\LeanMathConst{stepGrammar} \\LeanBreak = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))}",
+        "math|rule=": "\\LeanMath{\\inferrule{}{\\LeanMathConst{stepGrammar} = \\LeanMathConst{Imprimatur.Validate.Grammar.of}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{HAppend.hAppend}\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{appProd}, \\LeanMathConst{stepProd}))\\,\\LeanMathConst{applyForm})\\,(\\LeanMathConst{List.toArray}\\,(\\LeanMathConst{List.nil}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``e''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false}, \\LeanMathConst{Imprimatur.Validate.atomProd}\\,\\text{``\\textbackslash{}val''}\\,\\text{``Stlc.Tm''}\\,\\mathrm{false})))}}",
+        "meta": "\\LeanMeta{\\leanmetasource{}}{Classical.choice, Quot.sound, propext}{\\LeanSorryFree}{The validator's grammar for the step is the rule, the two applications,\nand the two atoms: of the rules of \\LeanCodeInline{Stlc} and the built-in forms, one has\nall its tokens in the formula, and an application has none to look for.}"
       }
     },
     "stepProd": {
@@ -7179,108 +7179,144 @@
     ["a", 606, 605],
     ["c", "Imprimatur.Validate.Grammar.of"],
     ["a", 484, 480],
+    ["c", "appProd"],
+    ["a", 484, 610],
+    ["a", 611, 517],
+    ["a", 609, 612],
+    ["a", 483, 613],
+    ["a", 584, 614],
+    ["c", "applyForm"],
+    ["a", 615, 616],
+    ["a", 584, 617],
     ["c", "Imprimatur.Validate.atomProd"],
-    ["a", 610, 485],
-    ["a", 611, 363],
-    ["a", 612, 383],
-    ["a", 484, 613],
-    ["a", 610, 504],
-    ["a", 615, 363],
-    ["a", 616, 383],
-    ["a", 484, 617],
-    ["a", 618, 517],
-    ["a", 614, 619],
-    ["a", 609, 620],
-    ["a", 483, 621],
-    ["a", 608, 622],
-    ["a", 607, 623],
-    ["?", "h.11"],
-    ["a", 23, 625],
-    ["a", 626, 605],
-    ["c", "List.toArray", 27],
-    ["a", 628, 24],
-    ["c", "List.cons", 250],
-    ["a", 630, 291],
-    ["a", 631, 480],
-    ["a", 416, 256],
-    ["a", 633, 613],
-    ["a", 419, 147],
-    ["a", 635, 617],
-    ["c", "List.nil", 315],
+    ["a", 619, 485],
+    ["a", 620, 363],
+    ["a", 621, 383],
+    ["a", 484, 622],
+    ["a", 619, 504],
+    ["a", 624, 363],
+    ["a", 625, 383],
+    ["a", 484, 626],
+    ["a", 627, 517],
+    ["a", 623, 628],
+    ["a", 483, 629],
+    ["a", 618, 630],
+    ["a", 608, 631],
+    ["a", 607, 632],
+    ["?", "h.31"],
+    ["a", 23, 634],
+    ["a", 635, 605],
+    ["c", "HAppend.hAppend", 27, 250, 294],
     ["a", 637, 29],
-    ["a", 636, 638],
-    ["a", 634, 639],
-    ["a", 632, 640],
-    ["a", 629, 641],
-    ["a", 608, 642],
-    ["a", 627, 643],
+    ["a", 638, 107],
+    ["a", 639, 147],
+    ["a", 640, 149],
+    ["c", "HAppend.hAppend", 314, 315, 324],
+    ["a", 642, 429],
+    ["?", "h.11"],
+    ["a", 643, 644],
+    ["a", 645, 420],
+    ["a", 646, 306],
+    ["c", "List.toArray", 438],
+    ["a", 648, 310],
+    ["a", 548, 565],
+    ["a", 650, 480],
+    ["a", 447, 560],
+    ["a", 652, 610],
+    ["c", "List.nil", 450],
+    ["a", 654, 549],
+    ["a", 653, 655],
+    ["a", 651, 656],
+    ["a", 649, 657],
+    ["a", 647, 658],
+    ["a", 659, 616],
+    ["a", 641, 660],
+    ["c", "List.toArray", 458],
+    ["a", 662, 455],
+    ["c", "List.cons", 462],
+    ["?", "h.29"],
+    ["a", 664, 665],
+    ["a", 666, 622],
+    ["c", "List.cons", 470],
+    ["?", "h.27"],
+    ["a", 668, 669],
+    ["a", 670, 626],
+    ["?u", "?u14"],
+    ["c", "List.nil", 672],
+    ["a", 673, 464],
+    ["a", 671, 674],
+    ["a", 667, 675],
+    ["a", 663, 676],
+    ["a", 661, 677],
+    ["a", 608, 678],
+    ["a", 636, 679],
     ["pi", "✝a", "d", 41, 1],
     ["pi", "✝x", "d", 41, 1],
     ["pi", "a", "d", 41, 1],
     ["b", 2],
-    ["a", 159, 648],
-    ["a", 649, 239],
+    ["a", 159, 684],
+    ["a", 685, 239],
     ["a", 157, 239],
     ["b", 4],
-    ["a", 70, 652],
-    ["a", 653, 648],
-    ["a", 159, 654],
+    ["a", 70, 688],
+    ["a", 689, 684],
+    ["a", 159, 690],
     ["b", 3],
-    ["a", 70, 656],
-    ["a", 657, 648],
-    ["a", 655, 658],
-    ["pi", "hv", "d", 651, 659],
-    ["pi", "h", "d", 650, 660],
-    ["pi", "e₂", "i", 41, 661],
-    ["pi", "e₁'", "i", 41, 662],
-    ["pi", "e₁", "i", 41, 663],
-    ["pi", "✝x", "d", 651, 659],
-    ["pi", "✝x", "d", 650, 665],
-    ["pi", "e_{2}", "d", 41, 666],
-    ["pi", "e_{1}'", "d", 41, 667],
-    ["pi", "e_{1}", "d", 41, 668],
-    ["pi", "a", "d", 651, 659],
-    ["pi", "a", "d", 650, 670],
-    ["pi", "e_{2}", "d", 41, 671],
-    ["pi", "e_{1}'", "d", 41, 672],
-    ["pi", "e_{1}", "d", 41, 673],
+    ["a", 70, 692],
+    ["a", 693, 684],
+    ["a", 691, 694],
+    ["pi", "hv", "d", 687, 695],
+    ["pi", "h", "d", 686, 696],
+    ["pi", "e₂", "i", 41, 697],
+    ["pi", "e₁'", "i", 41, 698],
+    ["pi", "e₁", "i", 41, 699],
+    ["pi", "✝x", "d", 687, 695],
+    ["pi", "✝x", "d", 686, 701],
+    ["pi", "e_{2}", "d", 41, 702],
+    ["pi", "e_{1}'", "d", 41, 703],
+    ["pi", "e_{1}", "d", 41, 704],
+    ["pi", "a", "d", 687, 695],
+    ["pi", "a", "d", 686, 706],
+    ["pi", "e_{2}", "d", 41, 707],
+    ["pi", "e_{1}'", "d", 41, 708],
+    ["pi", "e_{1}", "d", 41, 709],
     ["a", 8, 1],
-    ["a", 675, 14],
-    ["a", 676, 301],
+    ["a", 711, 14],
+    ["a", 712, 301],
     ["a", 25, 14],
-    ["a", 678, 301],
+    ["a", 714, 301],
     ["a", 234, 396],
-    ["a", 680, 14],
+    ["a", 716, 14],
     ["c", "LT.lt", 22],
-    ["a", 682, 107],
-    ["a", 683, 147],
+    ["a", 718, 107],
+    ["a", 719, 147],
     ["c", "OfNat.ofNat", 27],
-    ["a", 685, 24],
-    ["a", 686, 393],
-    ["a", 687, 104],
-    ["a", 684, 688],
-    ["a", 689, 14],
-    ["a", 675, 235],
+    ["a", 721, 24],
+    ["a", 722, 393],
+    ["a", 723, 104],
+    ["a", 720, 724],
+    ["a", 725, 14],
+    ["a", 711, 235],
     ["a", 260, 239],
-    ["a", 691, 692],
-    ["a", 680, 239],
-    ["pi", "h", "d", 693, 694],
-    ["pi", "τ", "d", 1, 695],
-    ["pi", "e", "d", 41, 696],
-    ["pi", "✝x", "d", 693, 694],
-    ["pi", "\\tau", "d", 1, 698],
-    ["pi", "e", "d", 41, 699],
+    ["a", 727, 728],
+    ["a", 716, 239],
+    ["pi", "h", "d", 729, 730],
+    ["pi", "τ", "d", 1, 731],
+    ["pi", "e", "d", 41, 732],
+    ["pi", "✝x", "d", 729, 730],
+    ["pi", "\\tau", "d", 1, 734],
+    ["pi", "e", "d", 41, 735],
     ["a", 25, 235],
-    ["a", 701, 692],
+    ["a", 737, 728],
     ["c", "LT.lt", 27],
-    ["a", 703, 149],
-    ["a", 704, 256],
+    ["a", 739, 149],
+    ["a", 740, 256],
     ["a", 524, 393],
-    ["a", 706, 107],
-    ["a", 705, 707],
-    ["a", 708, 239],
-    ["pi", "a", "d", 702, 709],
-    ["pi", "\\tau", "d", 1, 710],
-    ["pi", "e", "d", 41, 711]
+    ["a", 742, 107],
+    ["a", 741, 743],
+    ["a", 744, 239],
+    ["pi", "a", "d", 738, 745],
+    ["pi", "\\tau", "d", 1, 746],
+    ["pi", "e", "d", 41, 747]
   ]
 }

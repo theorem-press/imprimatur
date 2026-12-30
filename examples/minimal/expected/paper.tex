@@ -30,17 +30,17 @@ Theorem~\ref{thm:add} has an injective companion:
 \section{The same results as mathematics}
 
 With the notation $2n$ for doubling, distributivity reads
-\begin{leanblock}[view=math, sum=8Yl1qTpU4j]{Minimal.double_add}{Distributivity}
-\LeanMath{\LeanRef{double}{2}(\LeanVar{Nat}{m} + \LeanVar{Nat}{n}) = \LeanRef{double}{2}\LeanVar{Nat}{m} + \LeanRef{double}{2}\LeanVar{Nat}{n}}
+\begin{leanblock}[view=math, sum=My8mQImrBW]{Minimal.double_add}{Distributivity}
+\LeanMath{\LeanRef{double}{2 \cdot} (\LeanVar{Nat}{m} + \LeanVar{Nat}{n}) = \LeanRef{double}{2 \cdot} \LeanVar{Nat}{m} + \LeanRef{double}{2 \cdot} \LeanVar{Nat}{n}}
 \end{leanblock}
 and injectivity, in words:
-\begin{leanblock}[view=prose, sum=wiwt0EWjU_]{Minimal.double_injective}{Injectivity}
-\LeanProse{Let $\LeanVar{Nat}{m}, \LeanVar{Nat}{n} \in \mathbb{N}$. Assume $\LeanRef{double}{2}\LeanVar{Nat}{m} = \LeanRef{double}{2}\LeanVar{Nat}{n}$. Then $\LeanVar{Nat}{m} = \LeanVar{Nat}{n}$.}
+\begin{leanblock}[view=prose, sum=E9uAxzcGg5]{Minimal.double_injective}{Injectivity}
+\LeanProse{Let $\LeanVar{Nat}{m}, \LeanVar{Nat}{n} \in \mathbb{N}$. Assume $\LeanRef{double}{2 \cdot} \LeanVar{Nat}{m} = \LeanRef{double}{2 \cdot} \LeanVar{Nat}{n}$. Then $\LeanVar{Nat}{m} = \LeanVar{Nat}{n}$.}
 \end{leanblock}
 
 Three facts at once, their parts set as a list rather than in the sentence:
-\begin{leanblock}[view=prose, items=list, sum=xZK086qFET]{Minimal.double_facts}{Three facts}
-\LeanProse{Let $\LeanVar{Nat}{m}, \LeanVar{Nat}{n} \in \mathbb{N}$. Then \begin{LeanItems}\item[(1)] $\LeanRef{double}{2}(\LeanVar{Nat}{m} + \LeanVar{Nat}{n}) = \LeanRef{double}{2}\LeanVar{Nat}{m} + \LeanRef{double}{2}\LeanVar{Nat}{n}$, \item[(2)] $\LeanRef{double}{2}0 = 0$ and \item[(3)] $\LeanRef{double}{2}\LeanVar{Nat}{m} = \LeanVar{Nat}{m} + \LeanVar{Nat}{m}$\end{LeanItems}.}
+\begin{leanblock}[view=prose, items=list, sum=gFfJWmwhsO]{Minimal.double_facts}{Three facts}
+\LeanProse{Let $\LeanVar{Nat}{m}, \LeanVar{Nat}{n} \in \mathbb{N}$. Then \begin{LeanItems}\item[(1)] $\LeanRef{double}{2 \cdot} (\LeanVar{Nat}{m} + \LeanVar{Nat}{n}) = \LeanRef{double}{2 \cdot} \LeanVar{Nat}{m} + \LeanRef{double}{2 \cdot} \LeanVar{Nat}{n}$, \item[(2)] $\LeanRef{double}{2 \cdot} 0 = 0$ and \item[(3)] $\LeanRef{double}{2 \cdot} \LeanVar{Nat}{m} = \LeanVar{Nat}{m} + \LeanVar{Nat}{m}$\end{LeanItems}.}
 \end{leanblock}
 
 Both results are checked \leancheck{Minimal.double_add, Minimal.double_injective}

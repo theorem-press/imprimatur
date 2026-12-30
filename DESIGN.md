@@ -1519,8 +1519,10 @@ constructors; the `def` view reads as the equation lemmas.
 
 1. **distinct readings:** two rules whose templates coincide apply at
    different sorts (`(a\ b) \cdot e` for terms and for contexts);
-2. **separated holes:** holes are separated by tokens or enclosed in braces;
-   a template that is a bare hole (`Tm.var x => #x`) is a coercion between
+2. **separated holes:** holes are separated by tokens, enclosed in braces, or
+   side by side as an application's are, where precedence and sorts must tell
+   it from other juxtapositions, since the space between is no token; a
+   template that is a bare hole (`Tm.var x => #x`) is a coercion between
    sorts; a chain of hidden coercions never stacks two with the same
    argument sort, and the renderer shows a coercion it may not hide there,
    so a cycle of them is harmless;
@@ -1537,8 +1539,11 @@ constructors; the `def` view reads as the equation lemmas.
    each; types are compared after unfolding reducible definitions.
 
 **Source and glyphs.** The theorem is about TeX source. A reader sees
-glyphs, and two tokens can print alike: `\;` (application) prints as space,
-and in `examples/semantics` `\val` prints as `v`. A glyph-level reading needs
+glyphs. Space it is not trusted to see: no spacing, typed or commanded (`\,`,
+`\;`, `\ `, `\quad`), is a token, so texts that differ only there are read
+alike, and digits with only space between them are one number. Other tokens
+can still print alike:
+in `examples/semantics` `\val` prints as `v`. A glyph-level reading needs
 one more condition: macros that print alike are reserved for one sort (`v`
 stands only for values). It is not checked yet (#43).
 
@@ -1820,15 +1825,15 @@ less the proof that the extractor's bundle is the model's.
   in itself (§7.2), since what it says is Lean's and not the paper's. The
   check runs with the entry's heartbeat budget afresh per formula, and a
   formula that exhausts it is not validated, as for the parser.
-- **The proved part.** The chart parser that counts at most two readings
+- **The proved part.** The chart parser that counts at most `readingCap` (64) readings
   is one total module, `ImprimaturBundle.ReadBack`, proved sound and complete
   for any algebra of sorts (docs/verified-validator.md,
   docs/pollack-consistency.md): every reading it returns is a reading in
   the grammar (`SpliceModel.readBack_sound`), and every reading in the
   grammar is among those it returns unless it set a flag
   (`readBack_complete`). The flags: `over` (the budget or the fuel ran
-  out), `pruned` (a third reading of a question, or a variant past the cap
-  of 256, dropped), `cut` (a question asked again while being asked, which
+  out), `pruned` (a reading of a question past that cap, or a variant past
+  its own, 256, dropped), `cut` (a question asked again while being asked, which
   only a production whose body is a bare hole brings about), `lists` (a
   list of the grammar takes no token per element); each is reported as
   "not validated". A question is the sort, precedence, excluded

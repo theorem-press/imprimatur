@@ -9,12 +9,12 @@ Lean: Minimal/Basic.lean:15. Axioms: Quot.sound, propext; sorry-free. Doubling
 is injective, for all m and n: if double m = double n then m = n.
 2 The same results as mathematics
 With the notation 2n for doubling, distributivity reads
-2(m + n) = 2m + 2n
+2 · (m + n) = 2 · m + 2 · n
 and injectivity, in words:
-Let m, n ∈ N. Assume 2m = 2n. Then m = n.
+Let m, n ∈ N. Assume 2 · m = 2 · n. Then m = n.
 Three facts at once, their parts set as a list rather than in the sentence:
 Let m, n ∈ N. Then
-(1) 2(m + n) = 2m + 2n,
-(2) 20 = 0 and
-(3) 2m = m + m.
+(1) 2 · (m + n) = 2 · m + 2 · n,
+(2) 2 · 0 = 0 and
+(3) 2 · m = m + m.
 Both results are checked against Lean.

@@ -100,7 +100,14 @@ def stepGrammar : Imprimatur.Validate.Grammar :=
 precedence on the left and one above on the right. -/
 theorem stepProd_eq : stepProd = { name := "Stlc.Step", sort := "Prop", prec := 10, syms := [.hole "Stlc.Tm" 10, .tok "\\longrightarrow", .hole "Stlc.Tm" 11], order := some #[0, 1] } := by decide
 
-/-- The validator's grammar for the step is the rule and the two atoms: of
-the twelve rules of `Stlc` and the built-in forms, one has all its tokens
-in the formula. -/
-theorem stepGrammar_eq : stepGrammar = Imprimatur.Validate.Grammar.of #[stepProd, Imprimatur.Validate.atomProd "\\val" "Stlc.Tm", Imprimatur.Validate.atomProd "e" "Stlc.Tm"] := by decide +kernel
+/-- The production of application's rule: two holes side by side, since the
+space between them is no token. -/
+def appProd : Imprimatur.Validate.Prod := imprimatur_production% Tm.app
+
+/-- Lean's own application, side by side too. -/
+def applyForm : Array Imprimatur.Validate.Prod := forms.filter (·.name == "application")
+
+/-- The validator's grammar for the step is the rule, the two applications,
+and the two atoms: of the rules of `Stlc` and the built-in forms, one has
+all its tokens in the formula, and an application has none to look for. -/
+theorem stepGrammar_eq : stepGrammar = Imprimatur.Validate.Grammar.of (#[stepProd, appProd] ++ applyForm ++ #[Imprimatur.Validate.atomProd "\\val" "Stlc.Tm", Imprimatur.Validate.atomProd "e" "Stlc.Tm"]) := by decide +kernel
