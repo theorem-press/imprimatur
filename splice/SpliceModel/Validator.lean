@@ -25,12 +25,14 @@ formula then has, in the grammar, that well-typed reading and no other, and the 
 assumptions of `Anatomy.Sound` (`SpliceModel.Views`)
 are theorems, as are its layout clauses, since the world prints by
 definition as the anatomy says: `Development.sound`, with no hypothesis.
-Theorem 1's `prose_true`, `rules_true` and `math_true` then say of a
-document that checks clean (`document_pollack`, `document_pollack_rules`,
-`document_pollack_math`) that each formula of each block in a prose, rules
-or math view reads, in the notation's grammar, only as the part it was
-printed from; of a block in any other view (`grammar`, `clauses`, a custom
-view), Theorem 1 says it is the statement's rendering, and no more.
+Theorem 1's `prose_true`, `rules_true`, `math_true` and `clauses_true` then
+say of a document that checks clean (`document_pollack`,
+`document_pollack_rules`, `document_pollack_math`,
+`document_pollack_clauses`) that each formula of each block in a prose,
+rules or math view, and each side of each equation of a block in a clauses
+view, reads, in the notation's grammar, only as the part it was printed
+from; of a block in any other view (`grammar`, a custom view), Theorem 1
+says it is the statement's rendering, and no more.
 -/
 
 namespace SpliceModel
@@ -159,10 +161,15 @@ structure Development where
   type`, one formula, a rule, equations), by the view as the document
   writes it (`math`, `math|def=`, …) -/
   math : View → Stmt → Option (Layout.Math Part)
+  /-- what the clauses view says of a statement, by the view as the document
+  writes it (`clauses`, `clauses|include=…`, `clauses|types=`): its
+  definitions, each with the equations the view selects, a left-hand side
+  with its right-hand side -/
+  clauses : View → Stmt → Option (List (Layout.Clause Part))
   /-- the width the math view breaks its formulas at -/
   width : Nat
   /-- a statement rendered in a view outside the model's anatomy (`grammar`,
-  `clauses`, a notation module's custom view), as the extractor prints it:
+  a notation module's custom view), as the extractor prints it:
   a parameter, of which the model says nothing but that the view is the
   statement's rendering -/
   other : View → Stmt → Option Body
@@ -205,13 +212,16 @@ view, the parts the view says, each printed, and the sentence set out by
 the layout; in a `rules` view, the constructors as rules, each formula
 printed, and the figure set out by the layout; in a `math` view, what the
 view says, each part printed as a document, and the formula set out by the
-math layout at the development's width; in any other view, what the
-development's `other` says. -/
+math layout at the development's width; in a `clauses` view, the
+definitions the view says, each side of each equation printed as a
+document, and the rows set out by the clauses layout; in any other view,
+what the development's `other` says. -/
 def render (v : View) (S : L.Stmt) : Option Body :=
   match (parseViewSpec v).base with
   | "prose" => (L.gather v S).map fun u => [.gen (proseLayout (N v).series ((N v).prose u))]
   | "rules" => (L.ctors v S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map (N v).text))))]
   | "math" => (L.math v S).map fun u => [.gen (mathLayout (u.map (N v).print) L.width)]
+  | "clauses" => (L.clauses v S).map fun u => [.gen (clausesLayout (u.map (Layout.Clause.map (N v).print)))]
   | _ => L.other v S
 
 theorem render_prose {v : View} (hv : (parseViewSpec v).base = "prose") (S : L.Stmt) :
@@ -233,15 +243,24 @@ theorem render_math {v : View} (hv : (parseViewSpec v).base = "math") (S : L.Stm
   rw [hv]
   rfl
 
+theorem render_clauses {v : View} (hv : (parseViewSpec v).base = "clauses") (S : L.Stmt) :
+    L.render N v S =
+      (L.clauses v S).map fun u => [.gen (clausesLayout (u.map (Layout.Clause.map (N v).print)))] := by
+  unfold render
+  rw [hv]
+  rfl
+
 theorem render_other {v : View} (hp : (parseViewSpec v).base ≠ "prose") (hr : (parseViewSpec v).base ≠ "rules")
-    (hm : (parseViewSpec v).base ≠ "math") (S : L.Stmt) : L.render N v S = L.other v S := by
+    (hm : (parseViewSpec v).base ≠ "math") (hc : (parseViewSpec v).base ≠ "clauses") (S : L.Stmt) :
+    L.render N v S = L.other v S := by
   unfold render
   split <;> simp_all
 
 /-- The validator accepts what the notation prints of a statement in a
 view: in a prose view, the sentence is plain and each of its formulas is
 accepted; in a rules view, each rule is plain and each of its formulas is
-accepted; in a math view, each formula is accepted; of any other view
+accepted; in a math view, each formula is accepted; in a clauses view,
+each side of each equation is accepted; of any other view
 nothing is asked. This is what the extractor checks of a statement in a
 view before it writes the rendering. -/
 def AcceptsView (v : View) (S : L.Stmt) : Prop :=
@@ -251,6 +270,8 @@ def AcceptsView (v : View) (S : L.Stmt) : Prop :=
   | "rules" => ∀ qs, L.ctors v S = some qs →
       ∀ q ∈ qs, (q.map (N v).text).Plain ∧ ∀ p ∈ q.parts, (N v).toValidator.Accepts ((N v).text p) p
   | "math" => ∀ u, L.math v S = some u → ∀ q ∈ u.parts, (N v).toValidator.Accepts ((N v).text q) q
+  | "clauses" => ∀ u, L.clauses v S = some u →
+      ∀ c ∈ u, ∀ q ∈ c.parts, (N v).toValidator.Accepts ((N v).text q) q
   | _ => True
 
 theorem acceptsView_prose {v : View} (hv : (parseViewSpec v).base = "prose") (S : L.Stmt) :
@@ -274,8 +295,16 @@ theorem acceptsView_math {v : View} (hv : (parseViewSpec v).base = "math") (S : 
   rw [hv]
   rfl
 
+theorem acceptsView_clauses {v : View} (hv : (parseViewSpec v).base = "clauses") (S : L.Stmt) :
+    L.AcceptsView N v S = ∀ u, L.clauses v S = some u →
+      ∀ c ∈ u, ∀ q ∈ c.parts, (N v).toValidator.Accepts ((N v).text q) q := by
+  unfold AcceptsView
+  rw [hv]
+  rfl
+
 theorem acceptsView_other {v : View} (hp : (parseViewSpec v).base ≠ "prose") (hr : (parseViewSpec v).base ≠ "rules")
-    (hm : (parseViewSpec v).base ≠ "math") (S : L.Stmt) : L.AcceptsView N v S := by
+    (hm : (parseViewSpec v).base ≠ "math") (hc : (parseViewSpec v).base ≠ "clauses") (S : L.Stmt) :
+    L.AcceptsView N v S := by
   unfold AcceptsView
   split <;> simp_all
 
@@ -292,7 +321,7 @@ parts, printed by the notation at the view, and read as a part when every
 reading in the view's grammar is the expected one. -/
 def anatomy (v : View) : Anatomy (L.world N) :=
   { Part := L.Part, ReadsPart := (N v).toValidator.ReadsPart, print := (N v).text, printDoc := (N v).print,
-    gather := L.gather, ctors := L.ctors, math := L.math, width := L.width,
+    gather := L.gather, ctors := L.ctors, math := L.math, clauses := L.clauses, width := L.width,
     series := (N v).series }
 
 /-- **The anatomy is sound.** The world prints as the anatomy says by
@@ -325,6 +354,12 @@ theorem sound : Anatomy.Sound (L.anatomy N) where
   mathFormulas := fun v S _ hv _ hR u hu q hq => by
     have hR := (L.acceptsView_math N hv S).mp hR
     exact (N v).toValidator.accepts_readsPart (hR u hu q hq)
+  clauses := fun v S r hv hr => by
+    obtain ⟨u, hu, rfl⟩ := Option.map_eq_some_iff.mp ((L.render_clauses N hv S).symm.trans hr)
+    exact ⟨u, hu, rfl⟩
+  clauseFormulas := fun v S _ hv _ hR u hu c hc q hq => by
+    have hR := (L.acceptsView_clauses N hv S).mp hR
+    exact (N v).toValidator.accepts_readsPart (hR u hu c hc q hq)
 
 section
 variable {b : Bundle} {d : Doc}
@@ -357,6 +392,16 @@ theorem document_pollack_math (hb : b.True (L.world N) id) (hc : check b d = [])
     ∃ S, (L.world N).stmt k = some S ∧ (L.world N).trusted k = true ∧ (L.world N).render v S = some r ∧
       (L.anatomy N v).Math v r S :=
   math_true (L.sound N) hb hc hv hp
+
+/-- **Pollack-consistency of a document, clauses.** The same of a block of a
+clauses view: the block is the clauses layout of the definitions the view
+says, each with the equations it selects, and each side's formula reads, in
+the notation's grammar, only as the part it was printed from. -/
+theorem document_pollack_clauses (hb : b.True (L.world N) id) (hc : check b d = []) {k : Key} {v : View}
+    {r : Body} (hv : (parseViewSpec v).base = "clauses") (hp : Piece.block k v r ∈ d) :
+    ∃ S, (L.world N).stmt k = some S ∧ (L.world N).trusted k = true ∧ (L.world N).render v S = some r ∧
+      (L.anatomy N v).Clauses v r S :=
+  clauses_true (L.sound N) hb hc hv hp
 
 end
 

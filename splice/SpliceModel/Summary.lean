@@ -75,14 +75,17 @@ noncomputable def extract (rs : List (Key × List View)) : Bundle :=
 formula. A prose sentence, or a rules figure, comes apart into formulas,
 each of which has, in the notation's grammar, exactly one well-typed reading,
 and that one denotes the part of the statement it was printed from; a block of a math view is the math layout of
-the parts the view says, each of which reads only as its part; of a block
-in any other view (`grammar`, `clauses`, a custom view) nothing is said
+the parts the view says, each of which reads only as its part; a block of
+a clauses view is the clauses layout of the definitions the view says, each
+with the equations it selects, and each side of each reads only as its
+part; of a block in any other view (`grammar`, a custom view) nothing is said
 here, beyond what Theorem 1 says of every block. -/
 def ReadsAsBase (base : String) (v : View) (r : Body) (k : Key) : Prop :=
   match base with
   | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S
   | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S
   | "math" => ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S
+  | "clauses" => ∀ S, L.stmt k = some S → (L.anatomy N v).Clauses v r S
   | _ => True
 
 /-- A block of view `v` reads as its key's statement: by the view's base
@@ -108,8 +111,15 @@ theorem readsAs_math {v : View} (hv : (parseViewSpec v).base = "math") (r : Body
   rw [hv]
   rfl
 
+theorem readsAs_clauses {v : View} (hv : (parseViewSpec v).base = "clauses") (r : Body) (k : Key) :
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Clauses v r S := by
+  unfold ReadsAs ReadsAsBase
+  rw [hv]
+  rfl
+
 theorem readsAs_other {v : View} (hp : (parseViewSpec v).base ≠ "prose") (hr : (parseViewSpec v).base ≠ "rules")
-    (hm : (parseViewSpec v).base ≠ "math") (r : Body) (k : Key) : L.ReadsAs N v r k := by
+    (hm : (parseViewSpec v).base ≠ "math") (hc : (parseViewSpec v).base ≠ "clauses") (r : Body) (k : Key) :
+    L.ReadsAs N v r k := by
   unfold ReadsAs ReadsAsBase
   split <;> simp_all
 
@@ -160,7 +170,14 @@ theorem pollack_of_check {b : Bundle} {d : Doc} (hb : b.True (L.world N) id)
     rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
     cases hS'
     exact hP
-  · exact L.readsAs_other N hv hw hm r k
+  by_cases hcl : (parseViewSpec v).base = "clauses"
+  · rw [L.readsAs_clauses N hcl]
+    intro S hS
+    obtain ⟨S', hS', -, -, hP⟩ := L.document_pollack_clauses N hb hc hcl hp
+    rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
+    cases hS'
+    exact hP
+  · exact L.readsAs_other N hv hw hm hcl r k
 
 /-- **Checking is sound.** If `check` reports nothing against a bundle that
 is true of the world the development presents in the notation, the document
