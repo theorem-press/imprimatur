@@ -86,8 +86,8 @@ renaming, swapping needs no side condition at a binder, and it is its own
 inverse; its definition is structural:
 
 \begin{center}
-\begin{leanblock}[view=math, def, sum=Gnw11aqPtm]{Stlc.Tm.swap}{Swapping}
-\LeanMath{\begin{aligned}(\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Name (Atom)}{x} &= \LeanRef{swapAtom}{(}\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{swapAtom}{)(}\LeanVar{Name (Atom)}{x}\LeanRef{swapAtom}{)} \\ (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} (\LeanRef{Tm.lam}{\lambda} \LeanVar{Name (Atom)}{x}{:}\LeanVar{Type (Ty)}{\tau}.\, \LeanVar{Term (Tm)}{e}) &= \LeanRef{Tm.lam}{\lambda} \LeanRef{swapAtom}{(}\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{swapAtom}{)(}\LeanVar{Name (Atom)}{x}\LeanRef{swapAtom}{)}{:}\LeanVar{Type (Ty)}{\tau}.\, (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Term (Tm)}{e} \\ (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} (\LeanVar{Term (Tm)}{e_{1}}\; \LeanVar{Term (Tm)}{e_{2}}) &= ((\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Term (Tm)}{e_{1}})\; ((\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Term (Tm)}{e_{2}}) \\ (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanRef{Tm.unit}{()} &= \LeanRef{Tm.unit}{()}\end{aligned}}
+\begin{leanblock}[view=math, def, sum=XEas0kQ07B]{Stlc.Tm.swap}{Swapping}
+\LeanMath{\begin{aligned}(\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Name (Atom)}{x} &= \LeanRef{swapAtom}{(}\LeanVar{Name (Atom)}{a} \leftrightarrow \LeanVar{Name (Atom)}{b}\LeanRef{swapAtom}{)(}\LeanVar{Name (Atom)}{x}\LeanRef{swapAtom}{)} \\ (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} (\LeanRef{Tm.lam}{\lambda} \LeanVar{Name (Atom)}{x}{:}\LeanVar{Type (Ty)}{\tau}.\, \LeanVar{Term (Tm)}{e}) &= \LeanRef{Tm.lam}{\lambda} \LeanRef{swapAtom}{(}\LeanVar{Name (Atom)}{a} \leftrightarrow \LeanVar{Name (Atom)}{b}\LeanRef{swapAtom}{)(}\LeanVar{Name (Atom)}{x}\LeanRef{swapAtom}{)}{:}\LeanVar{Type (Ty)}{\tau}.\, (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Term (Tm)}{e} \\ (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} (\LeanVar{Term (Tm)}{e_{1}}\; \LeanVar{Term (Tm)}{e_{2}}) &= ((\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Term (Tm)}{e_{1}})\; ((\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanVar{Term (Tm)}{e_{2}}) \\ (\LeanVar{Name (Atom)}{a}\ \LeanVar{Name (Atom)}{b}\LeanRef{Tm.swap}{) \cdot} \LeanRef{Tm.unit}{()} &= \LeanRef{Tm.unit}{()}\end{aligned}}
 \end{leanblock}
 \end{center}
 
@@ -393,7 +393,7 @@ The notation, grouped by where it is defined: the paper's own (\textit{Stlc})
 and Lean's. Each is written as the paper writes it, with the Lean constant it
 stands for.
 
-\begin{leannotation}[sum=j4EUaZB6Uy, dflt=K8a_QNY7sZ]{Notation}{The notation of the paper}
+\begin{leannotation}[sum=aykyQ-bv-S, dflt=K8a_QNY7sZ]{Notation}{The notation of the paper}
 \begin{LeanVocabulary}
 \multicolumn{3}{@{}l}{\textit{Lean}}\\
 \LeanIndexRow{Eq}{\{α : Sort u\_1\} → α → α → Prop}$a = b$ & \texttt{Eq} & \LeanCode{%
@@ -463,7 +463,7 @@ $\mathit{fv}(e)$ & \LeanSourceRef{Stlc/Safety.lean}{16}{\texttt{Tm.\allowbreak f
 \LeanConst{Ctx} → \LeanConst{Atom} → \LeanConst{Ty} → \LeanSort{Prop}} & \leanslot{Stlc.lookup/0}{The type of a name in a context}\\
 \LeanIndexRow{subst}{Name (Atom) → Term (Tm) → Term (Tm) → Term (Tm)}$e[u/x]$ & \LeanSourceRef{Stlc/Lang.lean}{101}{\texttt{subst}} & \LeanCode{%
 \LeanConst{Atom} → \LeanConst{Tm} → \LeanConst{Tm} → \LeanConst{Tm}} & \leanslot{Stlc.subst/0}{Capture-avoiding substitution of \LeanCodeInline{u} for \LeanCodeInline{x} in \LeanCodeInline{e}}\\
-\LeanIndexRow{swapAtom}{Name (Atom) → Name (Atom) → Name (Atom) → Name (Atom)}$(a\ b)(c)$ & \LeanSourceRef{Stlc/Lang.lean}{38}{\texttt{swapAtom}} & \LeanCode{%
+\LeanIndexRow{swapAtom}{Name (Atom) → Name (Atom) → Name (Atom) → Name (Atom)}$(a \leftrightarrow b)(c)$ & \LeanSourceRef{Stlc/Lang.lean}{38}{\texttt{swapAtom}} & \LeanCode{%
 \LeanConst{Atom} → \LeanConst{Atom} → \LeanConst{Atom} → \LeanConst{Atom}} & \leanslot{Stlc.swapAtom/0}{Swapping two names: \LeanCodeInline{a} becomes \LeanCodeInline{b}, \LeanCodeInline{b} becomes \LeanCodeInline{a}, and other names are unchanged}\\
 \end{LeanVocabulary}
 \end{leannotation}

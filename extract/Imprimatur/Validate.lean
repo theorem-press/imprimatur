@@ -35,7 +35,7 @@ part.
 children in the patterns' order. Two parses are the same reading when they
 are the same tree: coercions (templates that are a bare hole,
 `Option.some x => #x`) do not appear in it, a chain's operands are never
-the same chain, and synonyms are not productions. `readBack` finds up to two.
+the same chain, and synonyms are not productions. `readBack` finds up to `readingCap`.
 
 - one reading: the rendering is faithful;
 - two: it is *ambiguous*, and a reader cannot tell which is meant;
@@ -49,7 +49,8 @@ namespace Imprimatur.Validate
 
 /-- The productions of the built-in forms of `Render.render`. An applied
 variable is written `f(a)` or `f_{a}` only under the style that asks for it
-(`latex_style applied_variables`), so those forms are read only then. -/
+(`latex_style applied_variables`), so those forms are read only then. The
+space the renderer writes in them (`\ `, `\,`) is no token (`tokenize`). -/
 def builtins (call subscript : Bool := false) (cases : Bool := false) (lists : Bool := false) :
     Array Prod :=
   let forms : Array Prod := #[
@@ -58,38 +59,40 @@ def builtins (call subscript : Bool := false) (cases : Bool := false) (lists : B
   { name := "function type", sort := "Sort", prec := 25,
     syms := [.hole "Sort" 26, .tok "\\to", .hole "Sort" 25] },
   { name := "∀", sort := "Prop", prec := 0,
-    syms := [.tok "\\forall", .var, .tok ":", .hole "Sort" 1, .tok ",", .tok "\\ ", .hole "Prop" 0] },
+    syms := [.tok "\\forall", .var, .tok ":", .hole "Sort" 1, .tok ",", .hole "Prop" 0] },
   -- A dependent function type, written the same way; the same reading.
   { name := "∀", sort := "Sort", prec := 0,
-    syms := [.tok "\\forall", .var, .tok ":", .hole "Sort" 1, .tok ",", .tok "\\ ", .hole "Sort" 0] },
+    syms := [.tok "\\forall", .var, .tok ":", .hole "Sort" 1, .tok ",", .hole "Sort" 0] },
   { name := "bounded ∀", sort := "Prop", prec := 0,
-    syms := [.tok "\\forall", .var, .tok "\\in", .hole "*" 50, .tok ",", .tok "\\ ", .hole "Prop" 0] },
+    syms := [.tok "\\forall", .var, .tok "\\in", .hole "*" 50, .tok ",", .hole "Prop" 0] },
   { name := "∃", sort := "Prop", prec := 0,
-    syms := [.tok "\\exists", .var, .tok ",", .tok "\\ ", .hole "Prop" 0] },
+    syms := [.tok "\\exists", .var, .tok ",", .hole "Prop" 0] },
   -- The same with the binder's type, written when the type is shown
   -- (`Render.Ctx.explicit`); the same reading, with the type.
   { name := "∃", sort := "Prop", prec := 0,
-    syms := [.tok "\\exists", .var, .tok ":", .hole "Sort" 1, .tok ",", .tok "\\ ", .hole "Prop" 0] },
+    syms := [.tok "\\exists", .var, .tok ":", .hole "Sort" 1, .tok ",", .hole "Prop" 0] },
   { name := "bounded ∃", sort := "Prop", prec := 0,
-    syms := [.tok "\\exists", .var, .tok "\\in", .hole "*" 50, .tok ",", .tok "\\ ", .hole "Prop" 0] },
+    syms := [.tok "\\exists", .var, .tok "\\in", .hole "*" 50, .tok ",", .hole "Prop" 0] },
   { name := "λ", sort := "*", prec := 0,
-    syms := [.tok "\\lambda", .var, .tok ".", .tok "\\,", .hole "*" 0] },
+    syms := [.tok "\\lambda", .var, .tok ".", .hole "*" 0] },
   -- The same with the binder's type, written when the type is shown
   -- (`Render.Ctx.explicit`); the same reading, with the type.
   { name := "λ", sort := "*", prec := 0,
-    syms := [.tok "\\lambda", .var, .tok ":", .hole "Sort" 1, .tok ".", .tok "\\,", .hole "*" 0] },
+    syms := [.tok "\\lambda", .var, .tok ":", .hole "Sort" 1, .tok ".", .hole "*" 0] },
   -- A λ over a pair may bind a pattern, `\lambda (a, b).\, e`, which reads as
   -- the pair of its variables: the same form, its binder an atom. A plain
   -- binder reads both ways to the same text, so it is one reading.
   { name := "λ", sort := "*", prec := 0,
-    syms := [.tok "\\lambda", .hole "*" Doc.maxPrec, .tok ".", .tok "\\,", .hole "*" 0] },
+    syms := [.tok "\\lambda", .hole "*" Doc.maxPrec, .tok ".", .hole "*" 0] },
   -- Applications are binary, the function on the left (`f\,a\,b` is
   -- `(f\,a)\,b`; `mkReading` flattens the nested `app`s), so that the
   -- result has the function's codomain for its sort when the function's
   -- sort is an arrow. A function of a named type, or of unknown sort,
   -- binds nothing, and its result is of unknown sort.
+  -- The space between them is not a token, so the form is two holes side by
+  -- side: precedence and sorts are what tell it from other juxtapositions.
   { name := "application", sort := "?β", prec := Doc.maxPrec - 1,
-    syms := [.hole "(?α → ?β)" (Doc.maxPrec - 1), .tok "\\,", .hole "?α" Doc.maxPrec] },
+    syms := [.hole "(?α → ?β)" (Doc.maxPrec - 1), .hole "?α" Doc.maxPrec] },
   -- A cast the notation hides, shown where hiding it would make the text
   -- denote another term than the formula (docs/verified-extraction.md,
   -- phase A): Lean's own ascription, `(x : τ)`. It is read at any sort,
@@ -107,13 +110,13 @@ def builtins (call subscript : Bool := false) (cases : Bool := false) (lists : B
   -- `latex_style pattern_matching := cases`: a case analysis.
   let caseForm : Prod :=
   { name := "case", sort := "*", prec := 0,
-    syms := (tokenize "\\mathsf{case}\\ ").toList.map .tok ++
-      [.list [.hole "*" 1] [",", "\\ "] 1] ++ (tokenize "\\ \\mathsf{of}\\ ").toList.map .tok ++
-      [.list [.list [.hole "*" 1] [",", "\\ "] 1, .tok "\\Rightarrow", .hole "*" 1] ["\\mid"] 1] }
+    syms := (tokenize "\\mathsf{case}").toList.map .tok ++
+      [.list [.hole "*" 1] [","] 1] ++ (tokenize "\\mathsf{of}").toList.map .tok ++
+      [.list [.list [.hole "*" 1] [","] 1, .tok "\\Rightarrow", .hole "*" 1] ["\\mid"] 1] }
   -- `latex_style lists := literal`: a list literal.
   let listForm : Prod :=
   { name := "list", sort := "List(*)", prec := Doc.maxPrec,
-    syms := [.tok "[", .list [.hole "*" 0] [",", "\\ "] 1, .tok "]"] }
+    syms := [.tok "[", .list [.hole "*" 0] [","] 1, .tok "]"] }
   forms ++ (if call then #[callForm] else #[]) ++ (if subscript then #[subscriptForm] else #[]) ++
     (if cases then #[caseForm] else #[]) ++ (if lists then #[listForm] else #[])
 
@@ -277,7 +280,7 @@ def notationGrammar (rules : Array NotationRule) (variant : Option String) (call
 /-- Lean's types, as the parser's sorts: `leanSorts`, in the shared module. -/
 def algebra : SortAlgebra := leanSorts
 
-/-- The readings (at most two) of a token sequence as an expression of sort
+/-- The readings (at most `readingCap`) of a token sequence as an expression of sort
 `s`, and where the reader gave up. -/
 def readBack (g : Grammar) (ts : Array String) (s : String) : Array Reading × Flags :=
   readBackWith algebra g ts s

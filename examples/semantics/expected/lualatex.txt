@@ -29,8 +29,8 @@ We handle names as Pitts does [Pitts(2006)]. The basic operation is swapping:
 (a b) · e exchanges the names a and b everywhere in e, bound, binding and
 free occurrences alike. Unlike renaming, swapping needs no side condition at a
 binder, and it is its own inverse; its definition is structural:
-(a b) · x = (a b)(x)
-(a b) · (λx:τ. e) = λ(a b)(x):τ. (a b) · e
+(a b) · x = (a ↔ b)(x)
+(a b) · (λx:τ. e) = λ(a ↔ b)(x):τ. (a b) · e
 (a b) · (e1 e2) = ((a b) · e1) ((a b) · e2)
 (a b) · () = ()
 Two abstractions are α-equivalent when swapping each binder’s name with
@@ -271,7 +271,7 @@ e[u/x] subst Atom → Tm → Tm →
 Tm
 Capture-avoiding sub-
 stitution of u for x in e
-(a b)(c) swapAtom Atom → Atom → Atom
+(a ↔ b)(c) swapAtom Atom → Atom → Atom
 → Atom
 Swapping two names: a
 becomes b, b becomes a,

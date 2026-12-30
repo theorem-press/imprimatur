@@ -113,7 +113,7 @@ def Filter.Eventually {α : Type} (_p : α → Prop) (_f : Filter α) : Prop := 
 def Filter.Frequently {α : Type} (_p : α → Prop) (_f : Filter α) : Prop := True
 
 /-- Bundled functions, coerced to functions. -/
-class DFunLike (F : Type) (α : Type) (β : Type) where
+class DFunLike (F : Type) (α : outParam Type) (β : outParam Type) where
   coe : F → α → β
 
 /-- Simple graphs, whose projection is `SimpleGraph.Adj`. -/

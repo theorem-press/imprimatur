@@ -101,7 +101,7 @@ chosen when splicing:
 ## `math`: a declaration as a formula
 
 ```latex
-\LeanMath{2(m + n) = 2m + 2n}
+\LeanMath{2 \cdot (m + n) = 2 \cdot m + 2 \cdot n}
 ```
 
 Using the notation in scope ([notation.md](notation.md)):
@@ -123,7 +123,7 @@ mathematics sets wider than monospace. `\LeanMath` sets the lines as an array.
 ## `prose`: a theorem as a sentence
 
 ```latex
-\LeanProse{Let $m, n \in \mathbb{N}$. Assume $2m = 2n$. Then $m = n$.}
+\LeanProse{Let $m, n \in \mathbb{N}$. Assume $2 \cdot m = 2 \cdot n$. Then $m = n$.}
 ```
 
 The prose is built in four parts:

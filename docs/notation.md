@@ -69,7 +69,7 @@ latex_notation (variant := "named")? PATTERN => "TEMPLATE" OPTIONS…
   implication or a function type.
 
 ```lean
-latex_notation double n => r"2#n"  prec := 70
+latex_notation double n => r"2 \cdot #n"  prec := 70
 latex_notation ¬ Realize U φ ρ => r"#U \not\models #φ"  hide ρ := Fin.elim0  prec := 50
 latex_notation lookup Γ x = some t => r"#Γ(#x) = #t"
 latex_notation @LE.le (Set _) _ a b => r"#a \subseteq #b"  prec := 50
@@ -329,6 +329,13 @@ paper.tex:58:1: warning[unfaithful-rendering]: Stlc.Tm.swap (math|def=): ambiguo
   sorts before any formula is rendered (*rules `PSSVal` and `PSSShapeVal`
   print alike … every formula they print is ambiguous*): mark one
   `synonym` if it is the other by definition, or give it its own symbol.
+- **Space is not seen.** The text is read as if `\,`, `\;`, `\ `, `\quad` and
+  the like were not there, since a reader cannot be relied on to tell one
+  gap from another, or from none. Two rules that differ only in spacing
+  (`#a\, #b` and `#a\; #b`, or `#a#b`) print alike. A number is read whole,
+  so a rule that puts a digit against its argument, `2#n`, does not read
+  back at a numeral: it would print `double 0` as `20`. Write
+  `2 \cdot #n`.
 - **Coercions.** A template that is a bare variable (`Tm.var x => #x`) is
   invisible. Coercions in both directions between two sorts make every
   formula over them ambiguous. Where hiding a coercion would make a

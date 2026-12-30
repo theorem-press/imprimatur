@@ -108,7 +108,7 @@ condition on coercions.
 ## Why the proof is not routine, and the shape that makes it short
 
 Completeness of a chart parser against an inductive semantics is routine
-when the parser keeps everything. This one prunes: two readings per
+when the parser keeps everything. This one prunes: two readings (now 64, `readingCap`) per
 question, a cap on the sorts a reading can have, and the rule that a
 reading of unknown sort stands for all its other sorts. The first proof
 attempt (verified-validator.md, "Phase 4") showed that the pruning is what

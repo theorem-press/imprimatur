@@ -82,7 +82,17 @@ def tests : TestM Unit := group "validate" do
     (theReading #[twice] atoms "e \\ne -2(a + 1) \\text{ for every } b" "Prop") (some "Foo[e; ?]")
   -- Tokens: control words and symbols, characters; spaces and breaks dropped.
   checkEq "extract/validate/tokens" (tokenize "\\Gamma \\vdash e_{1}\\; x\\,y \\LeanBreak z")
-    #["\\Gamma", "\\vdash", "e", "_", "{", "1", "}", "\\;", "x", "\\,", "y", "z"]
+    #["\\Gamma", "\\vdash", "e", "_", "{", "1", "}", "x", "y", "z"]
+  -- Space is no token, typed or commanded, wide or narrow (#43): a reader
+  -- cannot be relied on to see it.
+  checkEq "extract/validate/tokens-spacing"
+    ([" ", "", "~", "\\,", "\\:", "\\>", "\\;", "\\!", "\\ ", "\\quad ", "\\qquad ", "\\thinspace "].filter
+      fun gap => tokenize s!"a{gap}b" != #["a", "b"]) []
+  -- A number is one token, whatever space is in it; a script without braces
+  -- takes one digit, as in TeX.
+  checkEq "extract/validate/tokens-number" (tokenize "11 + 10\\,000 = x_{12} + y1")
+    #["11", "+", "10000", "=", "x", "_", "{", "12", "}", "+", "y", "1"]
+  checkEq "extract/validate/tokens-number-script" (tokenize "x_123^45") #["x", "_", "1", "23", "^", "4", "5"]
   checkEq "extract/validate/tokens-code" (tokenize "\\LeanMathCode{match x \\{ y \\}} = 1")
     #["\\LeanMathCode{match x \\{ y \\}}", "=", "1"]
   -- A notation's symbols linked to the index of notation read as the symbols
@@ -90,7 +100,7 @@ def tests : TestM Unit := group "validate" do
   -- inside it and all, and a wrapper left open is dropped to the end.
   checkEq "extract/validate/tokens-ref"
     (tokenize "e \\LeanRef{Step}{\\longrightarrow} e' \\LeanRef{Ctx.swap}{(a\\ b) \\cdot \\mathit{x\\_y}}")
-    #["e", "\\longrightarrow", "e", "'", "(", "a", "\\ ", "b", ")", "\\cdot", "\\mathit", "{", "x", "\\_", "y", "}"]
+    #["e", "\\longrightarrow", "e", "'", "(", "a", "b", ")", "\\cdot", "\\mathit", "{", "x", "\\_", "y", "}"]
   checkEq "extract/validate/tokens-ref-unclosed" (tokenize "a \\LeanRef{S}{b") #["a", "b"]
   -- A variable's wrapper (`\LeanVar{type}{name}`, docs/variable-types.md) is
   -- dropped like a constant's, its type argument balanced however deep.
@@ -100,7 +110,7 @@ def tests : TestM Unit := group "validate" do
   -- A rule's production: its holes at the precedence the emitter needs.
   let p := (ofRule (app 100 "none")).get!
   checkEq "extract/validate/production" (repr p.syms).pretty
-    (repr [Sym.hole "Tm" 101, .tok "\\;", .hole "Tm" 101]).pretty
+    (repr [Sym.hole "Tm" 101, .hole "Tm" 101]).pretty
   let p := (ofRule (mk `subst #[(`x, "Nat"), (`u, "Tm"), (`e, "Tm")] "#e[#u/#x]" "Tm")).get!
   checkEq "extract/validate/production-atomic" (repr p.syms).pretty
     (repr [Sym.hole "Tm" Doc.maxPrec, .tok "[", .hole "Tm" 0, .tok "/", .hole "Nat" 0, .tok "]"]).pretty
@@ -131,6 +141,21 @@ def tests : TestM Unit := group "validate" do
     (readings #[app 100 "none", swap 100 "none"] atoms "(a\\ b) \\cdot e\\; f" "Tm") 0
   checkEq "extract/validate/one-reading-with-parens"
     (readings #[app 100 "none", swap 100 "none"] atoms "((a\\ b) \\cdot e)\\; f" "Tm") 1
+  -- Two operators that differ only in the space between their operands print
+  -- alike: a warning of the rules, and two readings of a formula (#43).
+  let thin := mk `f #[(`a, "Tm"), (`b, "Tm")] "#a\\, #b" "Tm" 100
+  let thick := mk `g #[(`a, "Tm"), (`b, "Tm")] "#a\\; #b" "Tm" 100
+  checkEq "extract/validate/spacing-alike" (alikeRules #[thin, thick]).size 1
+  checkEq "extract/validate/spacing-ambiguous" (readings #[thin, thick] atoms "e\\, f" "Tm") 2
+  checkEq "extract/validate/spacing-ignored" (readings #[thin] atoms "e\\quad f" "Tm") 1
+  -- A digit written against a numeral makes another number: `2#n` at 0 is
+  -- `20`, which is not read as twice nothing; with a dot it is.
+  let twice (tex : String) : NotationRule := mk `double #[(`n, "Nat")] tex "Nat" 70
+  checkEq "extract/validate/number-joins" (readings #[twice "2#n"] #[atom "0" "Nat"] "20" "Nat") 0
+  checkEq "extract/validate/number-apart"
+    (readings #[twice "2 \\cdot #n"] #[atom "0" "Nat"] "2 \\cdot 0" "Nat") 1
+  -- The number eleven is not one applied to one.
+  checkEq "extract/validate/number-one-reading" (readings #[] #[atom "1" "*", atom "11" "*"] "11" "*") 1
   -- Associativity: a left-associative chain reads one way.
   checkEq "extract/validate/assoc-left" (readings #[app 100] atoms "e\\; f\\; e" "Tm") 1
   checkEq "extract/validate/assoc-none" (readings #[app 100 "none"] atoms "e\\; f\\; e" "Tm") 0
@@ -177,8 +202,13 @@ def tests : TestM Unit := group "validate" do
   -- Application is one reading however written: `f(a)(b)` is `f` applied
   -- to `a` and `b`.
   checkEq "extract/validate/application-curried"
+    (count (Grammar.of (builtins true false ++
+      #[atom "f" "(Nat → (Nat → Nat))", atom "a" "Nat", atom "b" "Nat"])) (tokenize "f(a)(b)") "Nat").1 1
+  -- Where `a` may be a function for all the sorts say, `f` beside `(a)(b)`,
+  -- which is `a` applied to `b`, is a second; Lean's types decide.
+  checkEq "extract/validate/application-curried-unknown"
     (count (Grammar.of (builtins true false ++ #[atom "f" "*", atom "a" "*", atom "b" "*"]))
-      (tokenize "f(a)(b)") "*").1 1
+      (tokenize "f(a)(b)") "*").1 2
   -- An application has the function's codomain for its sort (#90): with
   -- `\le` written alike at two types, `f(x) \le 1` has one reading when `f`
   -- is a function to one of them, and still reads when `f` is of unknown

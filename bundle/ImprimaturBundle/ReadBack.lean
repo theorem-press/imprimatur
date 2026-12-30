@@ -26,7 +26,7 @@ the theorems hold for every algebra.
 
 **The parser** is a memoised chart parser. It is total by a fuel that bounds
 its depth, and reports when it gave up: `over` (the work budget, or the
-fuel), `pruned` (a third reading of a question, or a variant of a reading
+fuel), `pruned` (a reading of a question past `readingCap`, or a variant of a reading
 past the cap, dropped), `cut` (a question asked again while being asked,
 which only a production whose body is a hole and nothing else brings
 about). A formula with a flag set is not validated.
@@ -97,13 +97,37 @@ decreasing_by
   all_goals (try simp only [List.length_take, List.length_drop, List.length_tail, List.length_cons, refOpen_length])
   all_goals omega
 
+/-- The commands that only make space, by name: how wide a gap is, or that
+there is one, is not something a reader can be relied on to see, so none is
+a token (#43). -/
+def spacingWords : List String :=
+  ["quad", "qquad", "enspace", "thinspace", "medspace", "thickspace",
+   "negthinspace", "negmedspace", "negthickspace", "space", "nobreakspace"]
+
+/-- The control symbols that only make space, by their character: `\,`,
+`\:`, `\>`, `\;`, `\!`, and `\ `, at the end of a line too. -/
+def spacingSymbols : List Char := [',', ':', '>', ';', '!', ' ', '\n', '\t']
+
+/-- A character, onto the tokens before it (held reversed). A digit joins the
+number it continues, whatever space is between, since `1\,1` prints as `11`
+does but for the gap. The one digit that `_` or `^` takes without braces is
+the whole of its script, and is not continued: `x_12` prints as `x_{1}2`. -/
+def pushChar (c : Char) (acc : List String) : List String :=
+  match acc with
+  | t :: before =>
+    if c.isDigit ∧ t.toList.all Char.isDigit ∧ before.head? ≠ some "_" ∧ before.head? ≠ some "^" then
+      String.ofList (t.toList ++ [c]) :: before
+    else c.toString :: acc
+  | [] => [c.toString]
+
 /-- Tokens, onto `acc` (held reversed): control words (`\vdash`), control
-symbols (`\,`, `\{`, `\ `), and single characters; spaces separate tokens and
-are dropped. `\LeanMathCode{…}`, Lean's own rendering of what has no
+symbols (`\{`), numbers, and other characters one by one. Space is dropped,
+typed (` `, `~`) or commanded (`spacingWords`, `spacingSymbols`): two texts
+that differ in nothing else are read alike. `\LeanMathCode{…}`, Lean's own rendering of what has no
 notation, is one opaque token, and `\LeanBreak` (a line break) is dropped. -/
 def tokenizeGo : List Char → List String → List String
   | [], acc => acc.reverse
-  | ['\\'], acc => (String.ofList ['\\', ' '] :: acc).reverse
+  | ['\\'], acc => acc.reverse
   | '\\' :: d :: rest, acc =>
     if d.isAlpha then
       let name := (d :: rest).takeWhile Char.isAlpha
@@ -112,13 +136,13 @@ def tokenizeGo : List Char → List String → List String
         -- One opaque token, to the matching brace.
         let n := toClose after.tail 1
         tokenizeGo (after.tail.drop n) (String.ofList (codeOpen ++ after.tail.take n) :: acc)
-      else if name = "LeanBreak".toList then tokenizeGo after acc
+      else if name = "LeanBreak".toList ∨ String.ofList name ∈ spacingWords then tokenizeGo after acc
       else tokenizeGo after (String.ofList ('\\' :: name) :: acc)
     else
       -- A control symbol: one character after the backslash.
-      tokenizeGo rest (String.ofList ['\\', d] :: acc)
+      tokenizeGo rest (if d ∈ spacingSymbols then acc else String.ofList ['\\', d] :: acc)
   | c :: cs, acc =>
-    if c = ' ' ∨ c = '\n' ∨ c = '\t' then tokenizeGo cs acc else tokenizeGo cs (c.toString :: acc)
+    if c = ' ' ∨ c = '\n' ∨ c = '\t' ∨ c = '~' then tokenizeGo cs acc else tokenizeGo cs (pushChar c acc)
 termination_by cs => cs.length
 decreasing_by
   all_goals simp_wf
@@ -510,7 +534,7 @@ structure CState where
   steps : Nat := 0
   /-- The budget, or the fuel, ran out. -/
   over : Bool := false
-  /-- A reading was dropped: a third one, or a variant past the cap. -/
+  /-- A reading was dropped: one past `readingCap`, or a variant past its cap. -/
   pruned : Bool := false
   /-- A question was cut, being already asked: a production whose body is a
   hole and nothing else brings it about, and what it reads is then not
@@ -530,24 +554,31 @@ abbrev CountM := StateM CState
 /-- The variants of a reading kept: past them, the reading is not validated. -/
 def variantCap : Nat := 256
 
+/-- The different readings of a question kept: past them, the reading is not
+validated. Two would show an ambiguity, but a text can have several readings
+that Lean's types then refuse, more of them since space is no token (`p(x)`
+is also `p` beside `(x)`), and those must not crowd out the rest: they
+multiply with the length of a formula. -/
+def readingCap : Nat := 64
+
 /-- `keep`, onto `out`, with the readings' keys seen so far. -/
 def keepGo {α : Type} [BEq α] (key : α → String) :
     List α → Array α → Array String → Bool → Array α × Bool
   | [], out, _, pruned => (out, pruned)
   | x :: xs, out, keys, pruned =>
     let k := key x
-    if !keys.contains k && keys.size ≥ 2 then keepGo key xs out keys true
+    if !keys.contains k && keys.size ≥ readingCap then keepGo key xs out keys true
     else
       let keys := if keys.contains k then keys else keys.push k
       if out.contains x then keepGo key xs out keys pruned
       else if (out.filter (key · == k)).size ≥ variantCap then keepGo key xs out keys true
       else keepGo key xs (out.push x) keys pruned
 
-/-- The readings to keep of a list: at most two different readings (by
+/-- The readings to keep of a list: at most `readingCap` different readings (by
 `key`; two readings that are written the same are the same reading), each
 with up to `variantCap` different sorts or bindings, since a reading can be
 of several sorts (an atom, or the same atom through a coercion), kept once
-each. A third reading, or a variant past the cap, is dropped and noted:
+each. A reading or a variant past its cap is dropped and noted:
 what remains may then be short of what a question above needs. -/
 def keep {α : Type} [BEq α] (key : α → String) (xs : Array α) : Array α × Bool :=
   keepGo key xs.toList #[] #[] false
@@ -651,7 +682,7 @@ def varOf (g : Grammar) (ts : Array String) (i j : Nat) : List (Prod × Array AS
 mutual
   /-- Readings of `ts[i:j]` as an expression of sort `s` at precedence `p`,
   not made by production `excl`, through the invisible coercions the chain
-  `ch` allows, with their sorts: at most two. -/
+  `ch` allows, with their sorts: at most `readingCap`. -/
   def expr (A : SortAlgebra) (g : Grammar) (ts : Array String) :
       Nat → String → Nat → Option Nat → Chain → Nat → Nat → CountM (Array (Reading × String))
     | 0, _, _, _, _, _, _ => do modify fun st => { st with over := true }; return #[]
@@ -699,7 +730,7 @@ mutual
       return out
 
   /-- The readings not through a coercion of the question's own: by each
-  candidate production (every one is tried, even after two readings, since
+  candidate production (every one is tried, even after several readings, since
   a reading found again can be of another sort, which a hole's binding may
   need), in the emitter's parentheses and in a TeX group. They do not
   depend on the chain of coercions, so are remembered by the question less
@@ -877,7 +908,7 @@ step of a loop taking one. -/
 def fuelFor (g : Grammar) (ts : Array String) : Nat :=
   (3 * ts.size + 16) * (g.prods.size + 2 * variantCap * ts.size + 600)
 
-/-- The readings of a whole formula as sort `s`: at most two. -/
+/-- The readings of a whole formula as sort `s`: at most `readingCap`. -/
 def readings (A : SortAlgebra) (g : Grammar) (ts : Array String) (s : String) : CountM (Array Reading) := do
   let rs := (← expr A g ts (fuelFor g ts) s 0 none g.chain0 0 ts.size).map (·.1)
   return rs.foldl (fun acc r => if acc.any (· == r) then acc else acc.push r) #[]
@@ -886,7 +917,7 @@ def readings (A : SortAlgebra) (g : Grammar) (ts : Array String) (s : String) : 
 structure Flags where
   /-- The work budget, or the fuel, ran out. -/
   over : Bool
-  /-- A reading was dropped: a third one, or a variant past the cap. -/
+  /-- A reading was dropped: one past `readingCap`, or a variant past its cap. -/
   pruned : Bool
   /-- A question was cut, being already asked. -/
   cut : Bool
@@ -1126,7 +1157,7 @@ def bind (env : Env) (s found : String) : Env :=
 /-- Lean's types, as the parser's sorts. -/
 def leanSorts : SortAlgebra := { compat, expected, bind, anySort := STerm.unknown }
 
-/-- The readings (at most two) of a token sequence as an expression of sort
+/-- The readings (at most `readingCap`) of a token sequence as an expression of sort
 `s`, and where the reader gave up. -/
 def readBackWith (A : SortAlgebra) (g : Grammar) (ts : Array String) (s : String) :
     Array Reading × Flags :=

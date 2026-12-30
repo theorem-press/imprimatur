@@ -7,7 +7,7 @@ import SpliceModel.ReadBackSound
 /-!
 # Pruning keeps everything, or says so
 
-The parser keeps at most two readings of each question, and of each reading
+The parser keeps at most `readingCap` readings of each question, and of each reading
 only one of each variant (`Imprimatur.Validate.keep`;
 docs/pollack-consistency.md, layer 3). These are the two facts the proofs
 use about it: what it keeps is among what it was given (`keep_subset`, in

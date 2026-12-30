@@ -31,7 +31,10 @@ latex_notation Atom => r"\mathit{Name}"
 
 -- Names: swapping, written (a\ b)·e as in Pitts's paper, and freshness,
 -- c # a, b, e, e' for "c occurs in none of them".
-latex_notation swapAtom a b c => r"(#a\ #b)(#c)"
+-- On names it is written with an arrow: `(a\ b)(c)` would also be the
+-- application of `a` to `b` and `c`, since a name is written as a term too and
+-- the space between them is not something to rely on.
+latex_notation swapAtom a b c => r"(#a \leftrightarrow #b)(#c)"
 -- Swapping binds like application: (a b)·(e₁ e₂), and ((a b)·e₁) ((a b)·e₂).
 latex_notation Tm.swap a b e => r"(#a\ #b) \cdot #e" prec := 100  assoc := none
 latex_notation c ∉ a :: b :: Tm.atoms e ++ Tm.atoms e' => r"#c \mathrel{\#} #a, #b, #e, #e'" prec := 50
