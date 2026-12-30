@@ -53,6 +53,17 @@ def testToml : TestM Unit := group "toml" do
   checkError "splice/toml/array-of-tables" (parseToml "[[x]]\n") "not supported"
   checkError "splice/toml/float" (parseToml "a = 1.5\n") "not supported"
   checkError "splice/toml/junk-after-value" (parseToml "a = 1 2\n") "after value"
+  -- The parser's loops run on fuel from the input's length (`Splice/Toml.lean`),
+  -- which no input spends: a long array, values nested deep, long blank
+  -- stretches and comments.
+  let long := "a = [" ++ ", ".intercalate ((List.range 3000).map toString) ++ "]\n"
+  checkEq "splice/toml/long-array" ((parseToml long).toOption.bind (·.find? "a") |>.map fun
+    | .arr xs => xs.size | _ => 0) (some 3000)
+  let deep := "a = " ++ String.join (List.replicate 400 "[") ++ "1" ++ String.join (List.replicate 400 "]") ++ "\n"
+  checkEq "splice/toml/deep-array" ((parseToml deep).toOption.map (·.keys)) (some #["a"])
+  let blank := String.join (List.replicate 500 "  \n# a comment that goes on\n") ++ "a = { b = { c = [ { d = 1 } ] } } # end\n"
+  checkEq "splice/toml/blank-and-nested" ((parseToml blank).toOption.map (·.keys)) (some #["a"])
+  checkError "splice/config/schema-not-one" (Config.parse "schema = 2\nmain = \"p.tex\"\n") "schema must be 1, not 2"
   checkError "splice/toml/error-line" (parseToml "a = 1\n\nb = \n") "line 3"
 
 /-- Reading `imprimatur.toml`. -/
