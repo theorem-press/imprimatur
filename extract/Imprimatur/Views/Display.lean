@@ -80,41 +80,44 @@ def eqnBody : Expr → Expr
   | .forallE _ _ b _ => eqnBody b
   | b => b
 
-/-- The rows of definitions, `lhs ≜ rhs`: the `clauses` view. With `types`,
-a definition's signature row precedes its equations (`signatureRow`); `incl`
-and `excl` select the equations shown (`selectEqn`). -/
-def clausesView (decls : Array Name) (types : Option (Array String) := none)
-    (incl excl : Array String := #[]) : RenderIn m String :=
+/-- What the `clauses` view says of definitions, as parts: each definition's
+equations that `incl` and `excl` select (`selectEqn`), a left-hand side with
+its right-hand side (`equationParts`, as the `math|def` view has them), with
+its description; with `types`, its signature row, as text (`signatureRow`);
+and, for the definition of a type, the metavariable that ranges over it. -/
+def clausesParts (decls : Array Name) (types : Option (Array String) := none)
+    (incl excl : Array String := #[]) : RenderIn m (List (Layout.Clause Part)) :=
   Host.isolated do
   let cats := (← read).categories
-  let mut rows : Array String := #[]
+  let mut cs : Array (Layout.Clause Part) := #[]
   for d in decls do
     let some es ← Host.eqnTypes? d
       | Host.fail s!"{d} has no equations: the clauses view shows definitions"
     noteShown d
     let doc ← docSentence d
-    if wantsSignature types d then rows := rows.push (← signatureRow d)
+    let signature ← if wantsSignature types d then some <$> signatureRow d else pure none
     -- The definition of a type shows the metavariable that ranges over it.
     -- A type former: its type ends in a `Sort` (`Gather.conclusionSort?`).
     let isType := (Gather.conclusionSort? (← constInfo d).type).isSome
     let mv := if isType then (cats.find? (·.1 == d)).map (·.2) else none
-    let mut n := 0
+    let mut rows : Array (Part × Option Part) := #[]
     for e in es do
       -- `include=` and `exclude=` select equations by the constants of their
       -- left-hand sides.
       let b := eqnBody e
       unless !b.isAppOfArity ``Eq 3 || selectEqn b.appFn!.appArg! incl excl do continue
-      let eqn ← nameEqnBinders (restoreEqnNames e) d
-      let row ← equationRow eqn
-      let row := row.replace " &= " " \\;\\deq\\; "
-      let row := match mv, n with
-        | some m, 0 => s!"{m} \\in {row}"
-        | _, _ => row
-      -- The description goes with the first equation shown.
-      let desc := if n == 0 then s!"\\leanslot\{{d}}\{{doc}}" else ""
-      rows := rows.push s!"\\LeanClause\{{row}}\{{desc}}"
-      n := n + 1
-  return "\\begin{LeanDisplay}\n" ++ "\\\\\n".intercalate rows.toList ++ "\n\\end{LeanDisplay}"
+      rows := rows.push (← equationParts (← nameEqnBinders (restoreEqnNames e) d))
+    cs := cs.push { name := d.toString, desc := doc, signature, category := mv, rows := rows.toList }
+  return cs.toList
+
+/-- The rows of definitions, `lhs ≜ rhs`: the `clauses` view. What it says,
+as parts (`clausesParts`); then each printed; then the shared layout
+(`Layout.clausesLayout`): a definition's signature row, with `types`,
+precedes its equations, and the description goes with the first equation
+shown. -/
+def clausesView (decls : Array Name) (types : Option (Array String) := none)
+    (incl excl : Array String := #[]) : RenderIn m String := do
+  return Layout.clausesLayout (← (← clausesParts decls types incl excl).mapM (·.mapM printPart))
 
 /-- The rows of grammars: the `grammar|display` view. -/
 def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderIn m String :=
