@@ -137,7 +137,9 @@ The prose is built in four parts:
   and (3)~$…$`; `prose|items=list` sets the parts one under another instead,
   in a `LeanItems` list whose labels the layout writes (`\item[(1)]`), so
   the numbers are the sentence's and a paper's "Part (2)" still holds
-  ([prose-items.md](prose-items.md)). `↔` reads "if and only if", and
+  ([prose-items.md](prose-items.md)). `latex_style series_comma := on` puts a
+  comma before the last of three or more ([notation.md](notation.md#latex_style)).
+  `↔` reads "if and only if", and
   `∃ x, p` reads "there is x such that p", and several, one in
   another, are said together: `∃ x, ∃ y, p` reads "there are x, y such
   that p".

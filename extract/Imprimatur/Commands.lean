@@ -403,6 +403,8 @@ syntax (name := latexEntry) "latex_entry " str " => " ident (&"options" " := " s
   is a list of a category, in a grammar, as the category's elements with
   dots (`rd_1, \dots, rd_n`); `grammar_lists := overline` as
   `\overline{rd}`; `grammar_lists := names` by the binder's name (`kids`).
+- `series_comma := off` (the default) writes a sentence's list of three or
+  more as `x, y and z`; `series_comma := on` as `x, y, and z`.
 - `links := on` (the default) wraps a notation's own symbols in
   `\LeanRef{constant}{…}`, which links them to the constant's row in the
   index of notation; `links := off` writes the symbols alone
@@ -417,7 +419,8 @@ syntax (name := latexStyle) "latex_style " ident " := " ident : command
     [("names", ["italic", "raw"]), ("applied_variables", ["juxtaposed", "call", "subscript"]),
      ("pattern_matching", ["code", "cases"]), ("lists", ["cons", "literal"]),
      ("categories", ["loose", "unique", "strict"]), ("links", ["on", "off"]),
-     ("variable_types", ["on", "off"]), ("grammar_lists", ["dots", "overline", "names"])]
+     ("variable_types", ["on", "off"]), ("grammar_lists", ["dots", "overline", "names"]),
+     ("series_comma", ["off", "on"])]
   let some (_, values) := known.find? (·.1 == key)
     | throwErrorAt stx[1] "unknown style {key}; the styles are {", ".intercalate (known.map (·.1))}"
   unless values.contains value do

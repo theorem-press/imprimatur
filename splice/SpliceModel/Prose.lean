@@ -272,8 +272,13 @@ theorem parseGroups_ofType (f : List Char) (k : Kw) (hk : k = .comma ∨ k = .an
     (ts : List Tok) (acc : List (VarGroup (List Char))) :
     parseGroups acc (.formula f :: .kw k :: ts) = ofTypeGroup acc (.kw k :: ts) (splitFirst inSep f) := by
   rcases hk with rfl | rfl | rfl <;> simp [parseGroups]
-theorem afterGroup_comma (g : VarGroup (List Char)) (ts : List Tok) (acc : List (VarGroup (List Char))) :
-    afterGroup g acc (.kw .comma :: ts) = parseGroups (g :: acc) ts := by
+/-- After a comma, a formula: the next group. -/
+theorem afterGroup_comma (g : VarGroup (List Char)) (f : List Char) (ts : List Tok)
+    (acc : List (VarGroup (List Char))) :
+    afterGroup g acc (.kw .comma :: .formula f :: ts) = parseGroups (g :: acc) (.formula f :: ts) := by
+  simp [afterGroup]
+theorem afterGroup_series (g : VarGroup (List Char)) (ts : List Tok) (acc : List (VarGroup (List Char))) :
+    afterGroup g acc (.kw .comma :: .kw .andWord :: ts) = parseGroups (g :: acc) ts := by
   simp [afterGroup]
 theorem afterGroup_andK (g : VarGroup (List Char)) (ts : List Tok) (acc : List (VarGroup (List Char))) :
     afterGroup g acc (.kw .andK :: ts) = parseGroups (g :: acc) ts := by
@@ -323,62 +328,107 @@ theorem parseGroups_group {g : VarGroup (List Char)} (hg : g.Plain) (k : Kw)
       | cons n' ns' =>
         rw [groupToks_prop_many, List.cons_append, List.cons_append, List.nil_append, parseGroups_beProps, hsplit]
 
-theorem andToks_cons (x : List Tok) (xs : List (List Tok)) : andToks (x :: xs) = x ++ andRestToks xs := rfl
+/-- A group's tokens start with a formula. -/
+theorem groupToks_head : ∀ (g : VarGroup (List Char)), ∃ f ts, groupToks g = .formula f :: ts
+  | ⟨_, .ofType _⟩ => ⟨_, _, rfl⟩
+  | ⟨[], .type⟩ => ⟨_, _, rfl⟩
+  | ⟨[_], .type⟩ => ⟨_, _, rfl⟩
+  | ⟨_ :: _ :: _, .type⟩ => ⟨_, _, rfl⟩
+  | ⟨[], .prop⟩ => ⟨_, _, rfl⟩
+  | ⟨[_], .prop⟩ => ⟨_, _, rfl⟩
+  | ⟨_ :: _ :: _, .prop⟩ => ⟨_, _, rfl⟩
+
+theorem andToks_cons (series : Bool) (x : List Tok) (xs : List (List Tok)) :
+    andToks series (x :: xs) = x ++ andRestToks (lastSep series xs) xs := rfl
+
+/-- What may stand before the last item: ` and `, or `, and `. The parser
+takes either, whatever the layout's setting. -/
+def IsLastSep (last : List Tok) : Prop := last = [.kw .andK] ∨ last = [.kw .comma, .kw .andWord]
+
+theorem isLastSep_lastSep (series : Bool) (xs : List (List Tok)) : IsLastSep (lastSep series xs) := by
+  unfold lastSep IsLastSep
+  split
+  · cases series <;> simp
+  · simp
 
 /-- The groups of a *Let* sentence are read back. -/
-theorem parseGroups_all : ∀ (gs : List (VarGroup (List Char))) (g : VarGroup (List Char)),
+theorem parseGroups_rest {last : List Tok} (hl : IsLastSep last) :
+    ∀ (gs : List (VarGroup (List Char))) (g : VarGroup (List Char)),
     (∀ x ∈ g :: gs, x.Plain) → ∀ (rest : List Tok) (acc : List (VarGroup (List Char))),
-    parseGroups acc (andToks ((g :: gs).map groupToks) ++ .kw .dotSpace :: rest) =
+    parseGroups acc (groupToks g ++ (andRestToks last (gs.map groupToks) ++ .kw .dotSpace :: rest)) =
       some (acc.reverse ++ g :: gs, rest)
   | [], g, h, rest, acc => by
-    rw [List.map_cons, List.map_nil, andToks_cons, andRestToks, List.append_nil,
+    rw [List.map_nil, andRestToks, List.nil_append,
       parseGroups_group (h g (by simp)) .dotSpace (by simp), afterGroup_dotSpace]
     simp
-  | g' :: gs', g, h, rest, acc => by
-    have hg := h g (by simp)
-    have hrest : ∀ x ∈ g' :: gs', x.Plain := fun x hx => h x (by simp [hx])
-    have ih := parseGroups_all gs' g' hrest rest (g :: acc)
-    rw [List.map_cons, andToks_cons] at ih ⊢
-    cases gs' with
-    | nil =>
-      simp only [List.map_cons, List.map_nil, andRestToks, List.append_nil, List.append_assoc,
-        List.cons_append] at ih ⊢
-      rw [parseGroups_group hg .andK (by simp), afterGroup_andK, ih]
+  | [g'], g, h, rest, acc => by
+    have ih := parseGroups_rest hl [] g' (fun x hx => h x (by simp at hx; simp [hx])) rest (g :: acc)
+    simp only [List.map_nil, andRestToks, List.nil_append] at ih
+    simp only [List.map_cons, List.map_nil, andRestToks, List.append_assoc]
+    rcases hl with rfl | rfl
+    · rw [List.cons_append, List.nil_append, parseGroups_group (h g (by simp)) .andK (by simp), afterGroup_andK, ih]
       simp
-    | cons g'' gs'' =>
-      simp only [List.map_cons, andRestToks, List.append_assoc, List.cons_append] at ih ⊢
-      rw [parseGroups_group hg .comma (by simp), afterGroup_comma, ih]
+    · rw [List.cons_append, List.cons_append, List.nil_append, parseGroups_group (h g (by simp)) .comma (by simp),
+        afterGroup_series, ih]
       simp
+  | g' :: g'' :: gs, g, h, rest, acc => by
+    have ih := parseGroups_rest hl (g'' :: gs) g' (fun x hx => h x (List.mem_cons_of_mem _ hx)) rest (g :: acc)
+    obtain ⟨f, ts, hf⟩ := groupToks_head g'
+    simp only [List.map_cons, andRestToks, List.append_assoc, List.cons_append] at ih ⊢
+    rw [parseGroups_group (h g (by simp)) .comma (by simp)]
+    rw [hf, List.cons_append] at ih ⊢
+    rw [afterGroup_comma, ih]
+    simp
+
+theorem parseGroups_all (series : Bool) (gs : List (VarGroup (List Char))) (g : VarGroup (List Char))
+    (h : ∀ x ∈ g :: gs, x.Plain) (rest : List Tok) (acc : List (VarGroup (List Char))) :
+    parseGroups acc (andToks series ((g :: gs).map groupToks) ++ .kw .dotSpace :: rest) =
+      some (acc.reverse ++ g :: gs, rest) := by
+  rw [List.map_cons, andToks_cons, List.append_assoc]
+  exact parseGroups_rest (isLastSep_lastSep _ _) gs g h rest acc
 
 /-- A hypothesis, then a separator or the end of the *Assume* sentence. -/
 theorem parseHyps_hyp (h : Hyp (List Char)) (ts : List Tok) (acc : List (Hyp (List Char))) :
-    parseHyps acc (hypToks h ++ .kw .comma :: ts) = parseHyps (h :: acc) ts ∧
+    (∀ h' : Hyp (List Char), parseHyps acc (hypToks h ++ .kw .comma :: (hypToks h' ++ ts)) =
+      parseHyps (h :: acc) (hypToks h' ++ ts)) ∧
+    parseHyps acc (hypToks h ++ .kw .comma :: .kw .andWord :: ts) = parseHyps (h :: acc) ts ∧
     parseHyps acc (hypToks h ++ .kw .andK :: ts) = parseHyps (h :: acc) ts ∧
     parseHyps acc (hypToks h ++ .kw .dotSpace :: .kw .thenK :: ts) = some ((h :: acc).reverse, ts) := by
   obtain ⟨label, f⟩ := h
-  cases label <;> simp [hypToks, parseHyps]
+  refine ⟨fun ⟨label', f'⟩ => ?_, ?_⟩
+  · cases label <;> cases label' <;> simp only [hypToks, List.cons_append, List.nil_append] <;>
+      conv => lhs; unfold parseHyps
+  · cases label <;> simp [hypToks, parseHyps]
 
 /-- The hypotheses of an *Assume* sentence are read back. -/
-theorem parseHyps_all : ∀ (hs : List (Hyp (List Char))) (h : Hyp (List Char)) (rest : List Tok)
-    (acc : List (Hyp (List Char))),
-    parseHyps acc (andToks ((h :: hs).map hypToks) ++ .kw .dotSpace :: .kw .thenK :: rest) =
+theorem parseHyps_rest {last : List Tok} (hl : IsLastSep last) :
+    ∀ (hs : List (Hyp (List Char))) (h : Hyp (List Char)) (rest : List Tok) (acc : List (Hyp (List Char))),
+    parseHyps acc (hypToks h ++ (andRestToks last (hs.map hypToks) ++ .kw .dotSpace :: .kw .thenK :: rest)) =
       some (acc.reverse ++ h :: hs, rest)
   | [], h, rest, acc => by
-    rw [List.map_cons, List.map_nil, andToks_cons, andRestToks, List.append_nil, (parseHyps_hyp h rest acc).2.2]
+    rw [List.map_nil, andRestToks, List.nil_append, (parseHyps_hyp h rest acc).2.2.2]
     simp
-  | h' :: hs', h, rest, acc => by
-    have ih := parseHyps_all hs' h' rest (h :: acc)
-    rw [List.map_cons, andToks_cons] at ih ⊢
-    cases hs' with
-    | nil =>
-      simp only [List.map_cons, List.map_nil, andRestToks, List.append_nil, List.append_assoc,
-        List.cons_append] at ih ⊢
-      rw [(parseHyps_hyp h _ acc).2.1, ih]
+  | [h'], h, rest, acc => by
+    have ih := parseHyps_rest hl [] h' rest (h :: acc)
+    simp only [List.map_nil, andRestToks, List.nil_append] at ih
+    simp only [List.map_cons, List.map_nil, andRestToks, List.append_assoc]
+    rcases hl with rfl | rfl
+    · rw [List.cons_append, List.nil_append, (parseHyps_hyp h _ acc).2.2.1, ih]
       simp
-    | cons h'' hs'' =>
-      simp only [List.map_cons, andRestToks, List.append_assoc, List.cons_append] at ih ⊢
-      rw [(parseHyps_hyp h _ acc).1, ih]
+    · rw [List.cons_append, List.cons_append, List.nil_append, (parseHyps_hyp h _ acc).2.1, ih]
       simp
+  | h' :: h'' :: hs, h, rest, acc => by
+    have ih := parseHyps_rest hl (h'' :: hs) h' rest (h :: acc)
+    simp only [List.map_cons, andRestToks, List.append_assoc, List.cons_append] at ih ⊢
+    rw [(parseHyps_hyp h _ acc).1 h', ih]
+    simp
+
+theorem parseHyps_all (series : Bool) (hs : List (Hyp (List Char))) (h : Hyp (List Char)) (rest : List Tok)
+    (acc : List (Hyp (List Char))) :
+    parseHyps acc (andToks series ((h :: hs).map hypToks) ++ .kw .dotSpace :: .kw .thenK :: rest) =
+      some (acc.reverse ++ h :: hs, rest) := by
+  rw [List.map_cons, andToks_cons, List.append_assoc]
+  exact parseHyps_rest (isLastSep_lastSep _ _) hs h rest acc
 
 /-- No conjunct is read at a keyword that is not a separator. -/
 theorem parseItems_stop (acc : List (List Char)) (k : Kw) (ts : List Tok) (h₁ : k ≠ .comma) (h₂ : k ≠ .andK) :
@@ -387,91 +437,92 @@ theorem parseItems_stop (acc : List (List Char)) (k : Kw) (ts : List Tok) (h₁ 
 
 /-- The conjuncts after the first are read back, in the sentence or
 listed, up to the keyword after them. -/
-theorem parseItems_rest (l : Bool) : ∀ (fs : List (List Char)) (i : Nat) (acc : List (List Char)) (k : Kw)
+theorem parseItems_rest {last : List Tok} (hl : IsLastSep last) (l : Bool) : ∀ (fs : List (List Char)) (i : Nat) (acc : List (List Char)) (k : Kw)
     (ts : List Tok), k ≠ .comma → k ≠ .andK →
-    parseItems acc (andRestToks (numbered l i fs) ++ .kw k :: ts) = (acc.reverse ++ fs, .kw k :: ts)
+    parseItems acc (andRestToks last (numbered l i fs) ++ .kw k :: ts) = (acc.reverse ++ fs, .kw k :: ts)
   | [], _, acc, k, ts, h₁, h₂ => by simp [numbered, andRestToks, parseItems_stop acc k ts h₁ h₂]
   | [f], i, acc, k, ts, h₁, h₂ => by
-    cases l <;> simp [numbered, itemTok, andRestToks, parseItems, parseItems_stop _ k ts h₁ h₂]
+    rcases hl with rfl | rfl <;> cases l <;>
+      simp [numbered, itemTok, andRestToks, parseItems, parseItems_stop _ k ts h₁ h₂]
   | f :: f' :: fs, i, acc, k, ts, h₁, h₂ => by
-    have ih := parseItems_rest l (f' :: fs) (i + 1) (f :: acc) k ts h₁ h₂
+    have ih := parseItems_rest hl l (f' :: fs) (i + 1) (f :: acc) k ts h₁ h₂
     cases l <;> simp only [numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andRestToks, List.cons_append,
       List.nil_append] at ih ⊢ <;> simp only [parseItems] <;> rw [ih] <;> simp
 
 /-- A conclusion with no witness is read back. -/
-theorem parsePlain_plain : ∀ {c : Concl (List Char)}, c.Plain → (∀ w body, c ≠ .exists_ w body) →
-    parsePlain (plainToks c ++ [.kw .endK]) = some (c, [.kw .endK])
+theorem parsePlain_plain (series : Bool) : ∀ {c : Concl (List Char)}, c.Plain → (∀ w body, c ≠ .exists_ w body) →
+    parsePlain (plainToks series c ++ [.kw .endK]) = some (c, [.kw .endK])
   | .formula f, _, _ => by simp [plainToks, parsePlain]
   | .conjuncts [] _, h, _ => absurd rfl h.1
   | .conjuncts (f :: fs) false, _, _ => by
     simp only [plainToks, numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andToks_cons, List.cons_append,
       List.nil_append, parsePlain]
-    rw [parseItems_rest false fs 2 [f] .endK [] (by decide) (by decide)]
+    rw [parseItems_rest (isLastSep_lastSep _ _) false fs 2 [f] .endK [] (by decide) (by decide)]
     simp [itemsInline]
   | .conjuncts (f :: fs) true, _, _ => by
     simp only [plainToks, numbered, itemTok, ↓reduceIte, andToks_cons, List.cons_append, List.nil_append,
       List.append_assoc, parsePlain]
-    rw [parseItems_rest true fs 2 [f] .itemsClose [.kw .endK] (by decide) (by decide)]
+    rw [parseItems_rest (isLastSep_lastSep _ _) true fs 2 [f] .itemsClose [.kw .endK] (by decide) (by decide)]
     simp [itemsListed]
   | .iff lhs rhs, _, _ => by simp [plainToks, parsePlain]
   | .exists_ w body, _, h => absurd rfl (h w body)
 
 /-- What follows the witnesses is read back. -/
-theorem parseMore_more : ∀ {c : Concl (List Char)}, c.Plain →
-    parseMore (moreToks c ++ [.kw .endK]) = some (c, [.kw .endK])
+theorem parseMore_more (series : Bool) : ∀ {c : Concl (List Char)}, c.Plain →
+    parseMore (moreToks series c ++ [.kw .endK]) = some (c, [.kw .endK])
   | .exists_ w body, h => by
     simp only [moreToks, List.cons_append, parseMore, afterSuch]
-    rw [parseMore_more h.2]
+    rw [parseMore_more _ h.2]
   | .formula f, h => by
     simp only [moreToks, List.cons_append, parseMore]
-    exact parsePlain_plain h (by simp)
+    exact parsePlain_plain _ h (by simp)
   | .conjuncts fs l, h => by
     simp only [moreToks, List.cons_append, parseMore]
-    exact parsePlain_plain h (by simp)
+    exact parsePlain_plain _ h (by simp)
   | .iff lhs rhs, h => by
     simp only [moreToks, List.cons_append, parseMore]
-    exact parsePlain_plain h (by simp)
+    exact parsePlain_plain _ h (by simp)
 
 /-- A conclusion is read back. -/
-theorem parseConcl_concl : ∀ {c : Concl (List Char)}, c.Plain →
-    parseConcl (conclToks c ++ [.kw .endK]) = some (c, [.kw .endK])
+theorem parseConcl_concl (series : Bool) : ∀ {c : Concl (List Char)}, c.Plain →
+    parseConcl (conclToks series c ++ [.kw .endK]) = some (c, [.kw .endK])
   | .exists_ w (.exists_ w' body), h => by
     simp only [conclToks, List.cons_append, parseConcl, afterSuch]
-    rw [parseMore_more h.2.2]
+    rw [parseMore_more _ h.2.2]
   | .exists_ w (.formula f), h => by
     simp only [conclToks, List.cons_append, parseConcl, afterSuch]
-    rw [parsePlain_plain h.2 (by simp)]
+    rw [parsePlain_plain _ h.2 (by simp)]
   | .exists_ w (.conjuncts fs l), h => by
     simp only [conclToks, List.cons_append, parseConcl, afterSuch]
-    rw [parsePlain_plain h.2 (by simp)]
+    rw [parsePlain_plain _ h.2 (by simp)]
   | .exists_ w (.iff lhs rhs), h => by
     simp only [conclToks, List.cons_append, parseConcl, afterSuch]
-    rw [parsePlain_plain h.2 (by simp)]
+    rw [parsePlain_plain _ h.2 (by simp)]
   | .formula f, h => by
-    have := parsePlain_plain h (by simp)
+    have := parsePlain_plain series h (by simp)
     simpa [conclToks, plainToks, parseConcl] using this
   | .conjuncts [] _, h => absurd rfl h.1
   | .conjuncts (f :: fs) false, h => by
-    have := parsePlain_plain h (by simp)
+    have := parsePlain_plain series h (by simp)
     simp only [conclToks, plainToks, numbered, itemTok, Bool.false_eq_true, ↓reduceIte, andToks_cons,
       List.cons_append, List.nil_append, parseConcl] at this ⊢
     exact this
   | .conjuncts (f :: fs) true, h => by
-    have := parsePlain_plain h (by simp)
+    have := parsePlain_plain series h (by simp)
     simp only [conclToks, plainToks, List.cons_append, parseConcl] at this ⊢
     exact this
   | .iff lhs rhs, h => by
-    have := parsePlain_plain h (by simp)
+    have := parsePlain_plain series h (by simp)
     simpa [conclToks, plainToks, parseConcl] using this
 
-theorem finish_concl {c : Concl (List Char)} (h : c.Plain) (gs : List (VarGroup (List Char)))
-    (hs : List (Hyp (List Char))) : finish gs hs (conclToks c ++ [.kw .endK]) = some ⟨gs, hs, c⟩ := by
-  simp [finish, finishWith, parseConcl_concl h]
+theorem finish_concl (series : Bool) {c : Concl (List Char)} (h : c.Plain) (gs : List (VarGroup (List Char)))
+    (hs : List (Hyp (List Char))) : finish gs hs (conclToks series c ++ [.kw .endK]) = some ⟨gs, hs, c⟩ := by
+  simp [finish, finishWith, parseConcl_concl _ h]
 
 /-- A conclusion is never a *Let*, an *Assume* or a *We define*. -/
-theorem conclToks_head : ∀ {c : Concl (List Char)}, c.Plain → ∀ (rest : List Tok),
-    (∀ ts, conclToks c ++ rest ≠ .kw .letK :: ts) ∧ (∀ ts, conclToks c ++ rest ≠ .kw .assumeK :: ts) ∧
-    (∀ ts, conclToks c ++ rest ≠ .kw .weDefine :: ts)
+theorem conclToks_head (series : Bool) : ∀ {c : Concl (List Char)}, c.Plain → ∀ (rest : List Tok),
+    (∀ ts, conclToks series c ++ rest ≠ .kw .letK :: ts) ∧ (∀ ts, conclToks series c ++ rest ≠ .kw .assumeK :: ts) ∧
+    (∀ ts, conclToks series c ++ rest ≠ .kw .weDefine :: ts)
   | .formula f, _, rest => by simp [conclToks, plainToks]
   | .conjuncts [] _, h, _ => absurd rfl h.1
   | .conjuncts (f :: fs) false, _, rest => by simp [conclToks, plainToks, numbered, itemTok, andToks_cons]
@@ -498,10 +549,10 @@ theorem parseStatement_default {l : List Tok} (h1 : ∀ ts, l ≠ .kw .letK :: t
     | item _ => rfl
 
 /-- A theorem's sentence is read back from its tokens. -/
-theorem parseStatement_statementToks {s : Statement (List Char)}
+theorem parseStatement_statementToks (series : Bool) {s : Statement (List Char)}
     (hv : ∀ g ∈ s.vars, g.Plain) (hh : ∀ h ∈ s.hyps, h.Plain) (hc : s.concl.Plain) :
-    parseStatement (statementToks s) = some s ∧
-    ∀ ts, statementToks s ≠ .kw .weDefine :: ts := by
+    parseStatement (statementToks series s) = some s ∧
+    ∀ ts, statementToks series s ≠ .kw .weDefine :: ts := by
   obtain ⟨vars, hyps, concl⟩ := s
   simp only at hv hh hc
   cases vars with
@@ -509,15 +560,15 @@ theorem parseStatement_statementToks {s : Statement (List Char)}
     cases hyps with
     | nil =>
       simp only [statementToks, letToks, assumeToks, thenToks, thenKw, List.nil_append, sentencesToks]
-      obtain ⟨h1, h2, h3⟩ := conclToks_head hc [.kw .endK]
-      exact ⟨by rw [parseStatement_default h1 h2, finish_concl hc], h3⟩
+      obtain ⟨h1, h2, h3⟩ := conclToks_head _ hc [.kw .endK]
+      exact ⟨by rw [parseStatement_default h1 h2, finish_concl _ hc], h3⟩
     | cons h hs =>
       simp only [statementToks, letToks, assumeToks, thenToks, thenKw, List.nil_append, sentencesToks,
         List.cons_append, List.append_assoc]
       refine ⟨?_, by simp⟩
       simp only [parseStatement]
-      rw [parseHyps_all hs h _ []]
-      simp [afterAssume, finish_concl hc]
+      rw [parseHyps_all series hs h _ []]
+      simp [afterAssume, finish_concl _ hc]
   | cons g gs =>
     cases hyps with
     | nil =>
@@ -525,25 +576,25 @@ theorem parseStatement_statementToks {s : Statement (List Char)}
         sentencesToks, List.cons_append, List.append_assoc]
       refine ⟨?_, by simp⟩
       simp only [parseStatement]
-      rw [parseGroups_all gs g hv _ []]
-      simp [afterLet, finish_concl hc]
+      rw [parseGroups_all series gs g hv _ []]
+      simp [afterLet, finish_concl _ hc]
     | cons h hs =>
       simp only [statementToks, letToks, assumeToks, thenToks, thenKw, sentencesToks, List.cons_append,
         List.append_assoc, List.nil_append]
       refine ⟨?_, by simp⟩
       simp only [parseStatement]
-      rw [parseGroups_all gs g hv _ []]
+      rw [parseGroups_all series gs g hv _ []]
       simp only [List.reverse_nil, List.nil_append, afterLet]
-      rw [parseHyps_all hs h _ []]
-      simp [afterAssume, finish_concl hc]
+      rw [parseHyps_all series hs h _ []]
+      simp [afterAssume, finish_concl _ hc]
 
 /-- **The parser undoes the layout, on tokens.** -/
-theorem parseProse_proseToks : ∀ {p : Prose (List Char) (List Char)}, p.Plain → parseProse (proseToks p) = some p
+theorem parseProse_proseToks (series : Bool) : ∀ {p : Prose (List Char) (List Char)}, p.Plain → parseProse (proseToks series p) = some p
   | .define f, _ => by simp [proseToks, parseProse]
   | .statement s, ⟨hv, hh, hc⟩ => by
-    obtain ⟨hp, hne⟩ := parseStatement_statementToks hv hh hc
+    obtain ⟨hp, hne⟩ := parseStatement_statementToks series hv hh hc
     rw [proseToks]
-    cases hb : statementToks s with
+    cases hb : statementToks series s with
     | nil => simp [statementToks] at hb
     | cons t ts =>
       rw [hb] at hp hne
@@ -566,22 +617,27 @@ theorem dollar_not_mem_joinComma : ∀ {ns : List (List Char)}, (∀ n ∈ ns, '
     simp only [joinComma, List.mem_append, not_or]
     refine ⟨⟨h n (by simp), by decide⟩, dollar_not_mem_joinComma fun x hx => h x (by simp [hx])⟩
 
-theorem wf_andRestToks : ∀ {xs : List (List Tok)}, (∀ x ∈ xs, ∀ t ∈ x, TokWF t) →
-    ∀ t ∈ andRestToks xs, TokWF t
+theorem wf_andRestToks {last : List Tok} (hl : ∀ t ∈ last, TokWF t) : ∀ {xs : List (List Tok)}, (∀ x ∈ xs, ∀ t ∈ x, TokWF t) →
+    ∀ t ∈ andRestToks last xs, TokWF t
   | [], _, t, ht => by simp [andRestToks] at ht
   | [y], h, t, ht => by
-    simp only [andRestToks, List.mem_cons] at ht
-    rcases ht with rfl | ht
-    · trivial
+    simp only [andRestToks, List.mem_append] at ht
+    rcases ht with ht | ht
+    · exact hl t ht
     · exact h y (by simp) t ht
   | y :: z :: zs, h, t, ht => by
     simp only [andRestToks, List.cons_append, List.mem_cons, List.mem_append] at ht
     rcases ht with rfl | ht | ht
     · trivial
     · exact h y (by simp) t ht
-    · exact wf_andRestToks (fun x hx => h x (by simp [hx])) t ht
+    · exact wf_andRestToks hl (fun x hx => h x (by simp [hx])) t ht
 
-theorem wf_andToks {xs : List (List Tok)} (h : ∀ x ∈ xs, ∀ t ∈ x, TokWF t) : ∀ t ∈ andToks xs, TokWF t := by
+theorem wf_lastSep (series : Bool) (xs : List (List Tok)) : ∀ t ∈ lastSep series xs, TokWF t := by
+  intro t ht
+  rcases isLastSep_lastSep series xs with h | h <;> rw [h] at ht <;> simp at ht <;>
+    first | (subst ht; trivial) | (rcases ht with rfl | rfl <;> trivial)
+
+theorem wf_andToks (series : Bool) {xs : List (List Tok)} (h : ∀ x ∈ xs, ∀ t ∈ x, TokWF t) : ∀ t ∈ andToks series xs, TokWF t := by
   cases xs with
   | nil => simp [andToks]
   | cons x xs =>
@@ -589,7 +645,7 @@ theorem wf_andToks {xs : List (List Tok)} (h : ∀ x ∈ xs, ∀ t ∈ x, TokWF 
     simp only [andToks_cons, List.mem_append] at ht
     rcases ht with ht | ht
     · exact h x (by simp) t ht
-    · exact wf_andRestToks (fun y hy => h y (by simp [hy])) t ht
+    · exact wf_andRestToks (wf_lastSep series xs) (fun y hy => h y (by simp [hy])) t ht
 
 theorem wf_groupToks {g : VarGroup (List Char)} (hg : g.Plain) : ∀ t ∈ groupToks g, TokWF t := by
   obtain ⟨names, kind⟩ := g
@@ -657,18 +713,18 @@ theorem wf_numbered (l : Bool) : ∀ {fs : List (List Char)} (i : Nat), (∀ f �
       · exact h f (by simp)
     · exact wf_numbered l (i + 1) (fun y hy => h y (by simp [hy])) x hx
 
-theorem wf_plainToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ plainToks c, TokWF t
+theorem wf_plainToks (series : Bool) : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ plainToks series c, TokWF t
   | .formula f, h => by
     intro t ht
     simp only [plainToks, List.mem_cons, List.not_mem_nil, or_false] at ht
     subst ht; exact h
-  | .conjuncts fs false, h => wf_andToks (wf_numbered false 1 h.2)
+  | .conjuncts fs false, h => wf_andToks _ (wf_numbered false 1 h.2)
   | .conjuncts fs true, h => by
     intro t ht
     simp only [plainToks, List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at ht
     rcases ht with rfl | ht | rfl
     · trivial
-    · exact wf_andToks (wf_numbered true 1 h.2) t ht
+    · exact wf_andToks _ (wf_numbered true 1 h.2) t ht
     · trivial
   | .iff a b, h => by
     intro t ht
@@ -679,34 +735,34 @@ theorem wf_plainToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ plainT
     · exact h.2
   | .exists_ v body, _ => by simp [plainToks]
 
-theorem wf_moreToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ moreToks c, TokWF t
+theorem wf_moreToks (series : Bool) : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ moreToks series c, TokWF t
   | .exists_ v body, h => by
     intro t ht
     simp only [moreToks, List.mem_cons] at ht
     rcases ht with rfl | rfl | ht
     · trivial
     · exact h.1
-    · exact wf_moreToks h.2 t ht
+    · exact wf_moreToks _ h.2 t ht
   | .formula f, h => by
     intro t ht
     simp only [moreToks, List.mem_cons] at ht
     rcases ht with rfl | ht
     · trivial
-    · exact wf_plainToks h t ht
+    · exact wf_plainToks _ h t ht
   | .conjuncts fs l, h => by
     intro t ht
     simp only [moreToks, List.mem_cons] at ht
     rcases ht with rfl | ht
     · trivial
-    · exact wf_plainToks h t ht
+    · exact wf_plainToks _ h t ht
   | .iff a b, h => by
     intro t ht
     simp only [moreToks, List.mem_cons] at ht
     rcases ht with rfl | ht
     · trivial
-    · exact wf_plainToks h t ht
+    · exact wf_plainToks _ h t ht
 
-theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclToks c, TokWF t
+theorem wf_conclToks (series : Bool) : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclToks series c, TokWF t
   | .exists_ v (.exists_ v' body), h => by
     intro t ht
     simp only [conclToks, List.mem_cons] at ht
@@ -715,7 +771,7 @@ theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclT
     · exact h.1
     · trivial
     · exact h.2.1
-    · exact wf_moreToks h.2.2 t ht
+    · exact wf_moreToks _ h.2.2 t ht
   | .exists_ v (.formula f), h => by
     intro t ht
     simp only [conclToks, List.mem_cons] at ht
@@ -723,7 +779,7 @@ theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclT
     · trivial
     · exact h.1
     · trivial
-    · exact wf_plainToks h.2 t ht
+    · exact wf_plainToks _ h.2 t ht
   | .exists_ v (.conjuncts fs l), h => by
     intro t ht
     simp only [conclToks, List.mem_cons] at ht
@@ -731,7 +787,7 @@ theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclT
     · trivial
     · exact h.1
     · trivial
-    · exact wf_plainToks h.2 t ht
+    · exact wf_plainToks _ h.2 t ht
   | .exists_ v (.iff a b), h => by
     intro t ht
     simp only [conclToks, List.mem_cons] at ht
@@ -739,10 +795,10 @@ theorem wf_conclToks : ∀ {c : Concl (List Char)}, c.Plain → ∀ t ∈ conclT
     · trivial
     · exact h.1
     · trivial
-    · exact wf_plainToks h.2 t ht
-  | .formula f, h => by intro t ht; exact wf_plainToks h t (by simpa [conclToks] using ht)
-  | .conjuncts fs l, h => by intro t ht; exact wf_plainToks h t (by simpa [conclToks] using ht)
-  | .iff a b, h => by intro t ht; exact wf_plainToks h t (by simpa [conclToks] using ht)
+    · exact wf_plainToks _ h.2 t ht
+  | .formula f, h => by intro t ht; exact wf_plainToks _ h t (by simpa [conclToks] using ht)
+  | .conjuncts fs l, h => by intro t ht; exact wf_plainToks _ h t (by simpa [conclToks] using ht)
+  | .iff a b, h => by intro t ht; exact wf_plainToks _ h t (by simpa [conclToks] using ht)
 
 theorem wf_sentencesToks : ∀ {ss : List (List Tok)}, (∀ x ∈ ss, ∀ t ∈ x, TokWF t) →
     ∀ t ∈ sentencesToks ss, TokWF t
@@ -756,8 +812,8 @@ theorem wf_sentencesToks : ∀ {ss : List (List Tok)}, (∀ x ∈ ss, ∀ t ∈ 
     · trivial
     · exact wf_sentencesToks (fun z hz => h z (by simp [hz])) t ht
 
-theorem wf_letToks {vars : List (VarGroup (List Char))} (hv : ∀ g ∈ vars, g.Plain) :
-    ∀ x ∈ letToks vars, ∀ t ∈ x, TokWF t := by
+theorem wf_letToks (series : Bool) {vars : List (VarGroup (List Char))} (hv : ∀ g ∈ vars, g.Plain) :
+    ∀ x ∈ letToks series vars, ∀ t ∈ x, TokWF t := by
   cases vars with
   | nil => simp [letToks]
   | cons g gs =>
@@ -768,12 +824,12 @@ theorem wf_letToks {vars : List (VarGroup (List Char))} (hv : ∀ g ∈ vars, g.
     rw [List.mem_cons] at ht
     rcases ht with rfl | ht
     · trivial
-    · exact wf_andToks (fun x hx => by
+    · exact wf_andToks _ (fun x hx => by
         obtain ⟨g', hg, rfl⟩ := List.mem_map.mp hx
         exact wf_groupToks (hv g' hg)) t ht
 
-theorem wf_assumeToks {hyps : List (Hyp (List Char))} (hh : ∀ h ∈ hyps, h.Plain) :
-    ∀ x ∈ assumeToks hyps, ∀ t ∈ x, TokWF t := by
+theorem wf_assumeToks (series : Bool) {hyps : List (Hyp (List Char))} (hh : ∀ h ∈ hyps, h.Plain) :
+    ∀ x ∈ assumeToks series hyps, ∀ t ∈ x, TokWF t := by
   cases hyps with
   | nil => simp [assumeToks]
   | cons h hs =>
@@ -784,26 +840,26 @@ theorem wf_assumeToks {hyps : List (Hyp (List Char))} (hh : ∀ h ∈ hyps, h.Pl
     rw [List.mem_cons] at ht
     rcases ht with rfl | ht
     · trivial
-    · exact wf_andToks (fun x hx => by
+    · exact wf_andToks _ (fun x hx => by
         obtain ⟨h', hh', rfl⟩ := List.mem_map.mp hx
         exact wf_hypToks (hh h' hh')) t ht
 
-theorem wf_thenToks {c : Concl (List Char)} (hc : c.Plain) (before : List (List Tok)) :
-    ∀ t ∈ thenToks before c, TokWF t := by
+theorem wf_thenToks (series : Bool) {c : Concl (List Char)} (hc : c.Plain) (before : List (List Tok)) :
+    ∀ t ∈ thenToks series before c, TokWF t := by
   intro t ht
   cases before with
   | nil =>
     simp only [thenToks, thenKw, List.nil_append] at ht
-    exact wf_conclToks hc t ht
+    exact wf_conclToks _ hc t ht
   | cons x xs =>
     simp only [thenToks, thenKw, List.cons_append, List.nil_append, List.mem_cons] at ht
     rcases ht with rfl | ht
     · trivial
-    · exact wf_conclToks hc t ht
+    · exact wf_conclToks _ hc t ht
 
-theorem wf_statementToks {s : Statement (List Char)}
+theorem wf_statementToks (series : Bool) {s : Statement (List Char)}
     (hv : ∀ g ∈ s.vars, g.Plain) (hh : ∀ h ∈ s.hyps, h.Plain) (hc : s.concl.Plain) :
-    ∀ t ∈ statementToks s, TokWF t := by
+    ∀ t ∈ statementToks series s, TokWF t := by
   intro t ht
   rw [statementToks, List.mem_append] at ht
   rcases ht with ht | ht
@@ -811,15 +867,15 @@ theorem wf_statementToks {s : Statement (List Char)}
     intro x hx
     rw [List.mem_append, List.mem_append] at hx
     rcases hx with (hx | hx) | hx
-    · exact wf_letToks hv x hx
-    · exact wf_assumeToks hh x hx
+    · exact wf_letToks _ hv x hx
+    · exact wf_assumeToks _ hh x hx
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
       subst hx
-      exact wf_thenToks hc _
+      exact wf_thenToks _ hc _
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
     subst ht; trivial
 
-theorem wf_proseToks : ∀ {p : Prose (List Char) (List Char)}, p.Plain → ∀ t ∈ proseToks p, TokWF t
+theorem wf_proseToks (series : Bool) : ∀ {p : Prose (List Char) (List Char)}, p.Plain → ∀ t ∈ proseToks series p, TokWF t
   | .define f, h => by
     intro t ht
     simp only [proseToks, List.mem_cons, List.not_mem_nil, or_false] at ht
@@ -829,22 +885,23 @@ theorem wf_proseToks : ∀ {p : Prose (List Char) (List Char)}, p.Plain → ∀ 
     rw [proseToks, List.mem_cons] at ht
     rcases ht with rfl | ht
     · trivial
-    · exact wf_statementToks hv hh hc t ht
+    · exact wf_statementToks _ hv hh hc t ht
 
 /-! ## The theorem -/
 
-theorem proseSentence_proseChars {pr : Prose (List Char) (List Char)} (h : pr.Plain) :
-    proseSentence (proseChars pr) = some pr := by
+theorem proseSentence_proseChars (series : Bool) {pr : Prose (List Char) (List Char)} (h : pr.Plain) :
+    proseSentence (proseChars series pr) = some pr := by
   unfold proseSentence proseChars
-  rw [lex_printToks (wf_proseToks h)]
+  rw [lex_printToks (wf_proseToks _ h)]
   simp only [Option.bind_some]
-  exact parseProse_proseToks h
+  exact parseProse_proseToks _ h
 
-/-- **The prose parser undoes the layout**, when the sentence is plain. This
+/-- **The prose parser undoes the layout**, when the sentence is plain, with
+the series comma or without: the parser is not told which. This
 is the extractor's layout and the extractor's parser. -/
-theorem proseSentence_proseLayout {pr : Prose (List Char) (List Char)} (h : pr.Plain) :
-    proseSentence (proseLayout pr).toList = some pr := by
+theorem proseSentence_proseLayout (series : Bool) {pr : Prose (List Char) (List Char)} (h : pr.Plain) :
+    proseSentence (proseLayout series pr).toList = some pr := by
   rw [proseLayout, String.toList_ofList]
-  exact proseSentence_proseChars h
+  exact proseSentence_proseChars _ h
 
 end SpliceModel

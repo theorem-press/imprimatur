@@ -284,7 +284,7 @@ each printed by the model's notation. -/
 theorem proseView_returns (R : Transcript) (V : SpliceModel.Validator Part) (c : ConstantInfo) (width : Nat)
     (opts : Array (String × String)) :
     Returns R.env (Prog.run ((proseView c width opts).run R.ctx))
-      (Layout.proseLayout ((Notation.ofTranscript R V).prose
+      (Layout.proseLayout R.ctx.seriesComma ((Notation.ofTranscript R V).prose
         ((eval R (proseParts c (opts.any (· == ("items", "list"))) (opts.any (·.1 == "unfold")))).toOption.getD
           default))) := by
   unfold proseView

@@ -154,6 +154,9 @@ reading the renderer expects). -/
 structure Notation (Part : Type) extends Validator Part where
   /-- a part printed as a formula: a document, which the layouts break -/
   print : Part → Layout.Doc
+  /-- whether a list of three or more in a sentence has a comma before its
+  *and* (`latex_style series_comma`) -/
+  series : Bool
 
 /-- The notation at each view: a view names a variant of the rules, and its
 options may change the printing (`names=full` strips no namespace), so what
@@ -186,13 +189,13 @@ math layout at the development's width; in any other view, what the
 development's `other` says. -/
 def render (v : View) (S : L.Stmt) : Option Body :=
   match (parseViewSpec v).base with
-  | "prose" => (L.gather v S).map fun u => [.gen (proseLayout ((N v).prose u))]
+  | "prose" => (L.gather v S).map fun u => [.gen (proseLayout (N v).series ((N v).prose u))]
   | "rules" => (L.ctors v S).map fun qs => [.gen (figureLayout (ruleItems (qs.map (Layout.Rule.map (N v).text))))]
   | "math" => (L.math v S).map fun u => [.gen (mathLayout (u.map (N v).print) L.width)]
   | _ => L.other v S
 
 theorem render_prose {v : View} (hv : (parseViewSpec v).base = "prose") (S : L.Stmt) :
-    L.render N v S = (L.gather v S).map fun u => [.gen (proseLayout ((N v).prose u))] := by
+    L.render N v S = (L.gather v S).map fun u => [.gen (proseLayout (N v).series ((N v).prose u))] := by
   unfold render
   rw [hv]
   rfl
@@ -269,7 +272,8 @@ parts, printed by the notation at the view, and read as a part when every
 reading in the view's grammar is the expected one. -/
 def anatomy (v : View) : Anatomy (L.world N) :=
   { Part := L.Part, ReadsPart := (N v).toValidator.ReadsPart, print := (N v).text, printDoc := (N v).print,
-    gather := L.gather, ctors := L.ctors, math := L.math, width := L.width }
+    gather := L.gather, ctors := L.ctors, math := L.math, width := L.width,
+    series := (N v).series }
 
 /-- **The anatomy is sound.** The world prints as the anatomy says by
 definition, and what the validator accepts is plain and reads back formula

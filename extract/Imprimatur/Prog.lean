@@ -450,7 +450,7 @@ def ctxOf {m : Type → Type} (c : Ctx m) : Ctx Prog :=
   { rules := c.rules, metavars := c.metavars, variant := c.variant, strip := c.strip, used := usedCell,
     overrides := c.overrides, ranges := c.ranges, rawVars := c.rawVars, callVars := c.callVars,
     subscriptVars := c.subscriptVars, casesMatch := c.casesMatch, listLiterals := c.listLiterals,
-    grammarLists := c.grammarLists, inPattern := c.inPattern, links := c.links,
+    grammarLists := c.grammarLists, seriesComma := c.seriesComma, inPattern := c.inPattern, links := c.links,
     variableTypes := c.variableTypes, packLinks := c.packLinks, document := c.document, key := c.key,
     view := c.view, root := c.root, imports := c.imports,
     problems := c.problems.map fun _ => problemsCell, checkSignatures := c.checkSignatures,
