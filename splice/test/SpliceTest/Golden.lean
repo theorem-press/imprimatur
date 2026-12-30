@@ -144,7 +144,8 @@ def cases : Array String := #[
   "splice/golden/strip",
   "splice/golden/unicode",
   "splice/golden/unstable-output",
-  "splice/golden/validation"]
+  "splice/golden/validation",
+  "splice/golden/vouch"]
 
 /-- Every case, compared with its golden transcript. -/
 def tests : TestM Unit := group "golden" do

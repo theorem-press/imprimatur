@@ -364,3 +364,8 @@ typeset) and the typeset `\label`s of the paper in document order, for views
 that index it. A view's exception becomes
 an error for that block. An alias selects it like any view:
 `leantheorem = { view = "paper.theorem" }`.
+
+Nothing checks what a custom view prints: it is its author's code. So `check`
+warns of a block shown in one, until `imprimatur.toml` lists the view:
+`custom_views = ["paper.theorem"]`. A custom view may not take the name of a
+view of imprimatur's own.

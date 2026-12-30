@@ -1,0 +1,5 @@
+apply --bundle demo.bundle.json
+check --bundle demo.bundle.json
+!replace imprimatur.toml "demo.vouched\"]" "demo.vouched\", \"demo.lies\"]"
+!replace imprimatur.toml "[\"LeanConst\"]" "[\"LeanConst\", \"\\LeanProse\"]"
+check --bundle demo.bundle.json

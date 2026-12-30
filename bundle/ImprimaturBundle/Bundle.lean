@@ -84,6 +84,12 @@ def parseViewSpec (s : View) : ViewSpec :=
         | [k] => if k.isEmpty then none else some (k, "")
         | _ => none }
 
+/-- The views imprimatur itself renders, by their base. Any other is a
+project's own (`@[latex_view]`), which prints what its author's code says and
+no theorem covers; a project may not take one of these names for its own. -/
+def builtinViews : List String :=
+  ["lean", "meta", "math", "prose", "rules", "grammar", "clauses", "conventions", "vocabulary", "provenance"]
+
 /-- TeX source. -/
 abbrev TeX := String
 

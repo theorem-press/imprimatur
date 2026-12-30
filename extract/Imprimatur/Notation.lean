@@ -2,6 +2,7 @@
 Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import ImprimaturBundle.Bundle
 import Lean
 import Imprimatur.ReadCheck
 import Imprimatur.Gather
@@ -450,7 +451,9 @@ def projectConventions (env : Environment) : Array PremiseConvention :=
 /-- Custom views, by name. -/
 def projectViews (env : Environment) : Array (String × Name) :=
   (notationExt.getState env).filterMap fun
-    | .view n f => some (n, f)
+    -- The attribute refuses a built-in view's name; an entry made otherwise is
+    -- not used, so that no project's view stands in for `prose`.
+    | .view n f => if builtinViews.contains n then none else some (n, f)
     | _ => none
 
 /-- Entries: keys, their declarations and their options. -/

@@ -240,7 +240,7 @@ does not list; `scripts/gen-std-macros.py` regenerates the list.
 | D§18.4 | a constant applied only to implicit arguments reads back as itself, not as a misread | `extract/validate/implicit-only-application` | M6 |
 | D§18.4 | the tokenizer drops the `\LeanRef` wrappers, keeping their content, so a linked formula reads as it is written without the links; a wrapper left open runs to the end | `extract/validate/tokens-ref`, `extract/validate/tokens-ref-unclosed` | M6 |
 | D§7.3 | `rules` and `grammar` views | `extract/golden/Semantics`, `e2e/fixture-views`, `e2e/semantics` | M5 |
-| D§7.3 | custom views through `@[latex_view]`, with the document inventory | `extract/golden/Semantics` (`fixture.rulelist`) | M5 |
+| D§7.3 | custom views through `@[latex_view]`, with the document inventory; a built-in view's name is refused | `extract/golden/Semantics` (`fixture.rulelist`) | M5 |
 | D§7.4 | rule label precedence; `latex_rules` templates, anchors, `sep`, `doc_labels`; groups across inductives | `extract/golden/Semantics` | M5 |
 | D§7.5 | notation rules: patterns, templates, `prec`, `width`, `hide`, `variant`, `flatten`, typed patterns, lookup order, metavariables | `extract/golden/Notation`, `extract/doc/template-prime`, `extract/doc/template-longest`, `extract/doc/template-unknown`, `extract/doc/metavar-subscript`, `extract/doc/metavar-digits`, `extract/doc/metavar-prime`, `extract/doc/metavar-long`, `extract/doc/metavar-renamed`, `splice/golden/notation-config` | M4 |
 | D§7.5 | packs: every rule has a golden use, and the output typesets with both engines | `extract/notation/every-pack-rule-used`, `extract/notation/every-mathlib-rule-used`, `e2e/fixture-views` | M4 |
@@ -308,6 +308,7 @@ does not list; `scripts/gen-std-macros.py` regenerates the list.
 | D§10.3 | `check` reports broken references | `splice/golden/failures` | M1 |
 | D§10.3 | `check` reports untrusted results (splicer side; the extractor fills in the data in M2) | `splice/golden/failures` | M1 |
 | D§10.3 | `check` reports drift; `accept` records the new hash | `splice/golden/drift` | M3 |
+| D§10.3 | `check` warns of a typeset block in a view of the project's own, and of a macro of generated content that the document defines again, unless the configuration lists it; a commented-out definition is none | `splice/macros/uncommented`, `splice/golden/vouch` | M6 |
 | D§10.3 | `check` warns of undefined macros and orphaned slots | `splice/macros/defined`, `splice/macros/loaded`, `splice/golden/macros`, `splice/golden/slots`, `lint/std-macros` | M6 |
 | D§10.3 | `check` exit codes: non-zero on anything but warnings | `splice/golden/failures`, `splice/golden/config-errors`, `splice/golden/slots` | M1 |
 | D§10.4 | `strip` removes markers and keeps generated content | `splice/slots/unwrap`, `splice/prop/strip`, `splice/golden/strip` | M1 |

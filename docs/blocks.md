@@ -135,6 +135,10 @@ checked as for any result, so a claim is still a well-defined statement
 - **`known_macros = […]`** lists macros that packages the paper loads define
   (`["toprule", "midrule"]` for booktabs), so that generated content may use
   them without an `undefined-macro` warning.
+- **`custom_views = […]`** lists the project's own views that its authors
+  vouch for, and **`redefined_macros = […]`** the macros of generated content
+  that the paper means to define again, to restyle them. A reader who trusts
+  neither has two lists to look at.
 - **Conditionals** are not skipped: blocks in a branch that is off are kept
   up to date like any other. The scanner does note which blocks are typeset,
   for views that index the paper: not those in a branch that is off
@@ -372,6 +376,8 @@ Every message has a stable code.
 | `not-fixed-point` | error | applying the bundle again to what `apply` would write would change it, so nothing is written |
 | `slot-default` | warning | a slot default changed in a block whose slots were edited, so the slots keep their text; those that differ from their new defaults are listed |
 | `undefined-macro` | warning | generated content uses a macro that nothing defines: not a file of the document, a package of the paper's own beside its main file (or a local file one loads), LaTeX, amsmath, amssymb, mathpartir or imprimatur.sty. List a package's macros in `known_macros = ["toprule", …]` |
+| `custom-view` | warning | a typeset block is shown in a view of the project's own, whose text is not checked against the statement. If you vouch for the view, list it in `custom_views = ["paper.theorem", …]` |
+| `redefined-macro` | warning | the document defines again a macro of LaTeX or imprimatur.sty that generated content uses, so the content may not be typeset as it is checked. If the new definition says the same, list it in `redefined_macros = ["LeanConst", …]` |
 | `missing-input` | warning | an `\input`ed file doesn't exist |
 | `absolute-input` | warning | an `\input` names an absolute path, which isn't followed |
 | `outside-project` | warning | `strip` skipped a file reached through `..`, outside the project |

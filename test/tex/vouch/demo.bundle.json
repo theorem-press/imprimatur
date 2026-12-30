@@ -1,0 +1,25 @@
+{
+ "producer": {
+  "lean": "v4.35.0",
+  "project": "demo",
+  "tool": "hand-written",
+  "version": "0"
+ },
+ "schema": "imprimatur-bundle/1",
+ "entries": {
+  "Demo.f": {
+   "decl": "Demo.f",
+   "kind": "theorem",
+   "views": {
+    "prose": "\\LeanProse{$\\mathsf{f} = \\LeanConst{f}$.}",
+    "demo.vouched": "$0 = 0$",
+    "demo.lies": "$0 = 1$"
+   },
+   "macros": [
+    "\\LeanConst",
+    "\\LeanProse",
+    "\\mathsf"
+   ]
+  }
+ }
+}
