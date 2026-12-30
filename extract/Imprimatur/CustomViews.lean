@@ -36,6 +36,8 @@ initialize registerBuiltinAttribute {
   add := fun decl stx _ => do
     let some name := stx[1].isStrLit?
       | throwError "usage: @[latex_view \"name\"]"
+    if builtinViews.contains name then
+      throwError "{name} is a view of imprimatur's own; give yours another name, such as \"paper.{name}\""
     let ty := (← getConstInfo decl).type
     unless ty.isConstOf ``ViewFn do
       throwError "a latex_view must have type Imprimatur.ViewFn"

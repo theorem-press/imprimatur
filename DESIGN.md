@@ -201,6 +201,8 @@ open_scoped = []                          # e.g. ["Topology", "BigOperators"], f
 notation_packs = ["core", "logic"]        # §7.5
 verbatim_envs = []                        # extra environments the scanner skips (§10.1)
 known_macros = []                         # macros packages define, e.g. ["toprule"] (§10.3)
+custom_views = []                         # the project's own views its authors vouch for (§10.3)
+redefined_macros = []                     # macros of generated content the paper means to restyle (§10.3)
 validate = true                           # read rendered formulas back (§18.4); "error" makes a misread an error
 default_profile = "submission"
 
@@ -1016,6 +1018,12 @@ to TeX environments.
   amsmath, amssymb, mathpartir, and imprimatur.sty with the packages it
   loads; `scripts/gen-std-macros.py` lists them), or `known_macros`. A
   warning, once per macro, at its first use;
+- **a view of the project's own** in a typeset block, which prints whatever
+  its code says, unless `custom_views` lists it. A project's view may not take
+  a built-in one's name (`builtinViews`). A warning, once per view;
+- **a macro defined again**: one of the standard set that generated content
+  uses and a file of the document redefines, unless `redefined_macros` lists
+  it. A warning, once per macro;
 - **orphaned slots**, as `apply` reports them: slot text whose slot no
   longer exists in the regenerated block (§9.5). Also only a warning;
 - **unfaithful renderings**: formulas that do not read back as what they

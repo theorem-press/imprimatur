@@ -237,6 +237,7 @@ def testSlots : TestM Unit := group "slots" do
   checkEq "splice/macros/defined"
     (definedMacros "\\newcommand{\\a}{1} \\newcommand*\\b{2} \\def\\c#1{3} \\let\\d\\relax \\DeclareMathOperator{\\e}{e} \\use\\f")
     #["\\a", "\\b", "\\c", "\\d", "\\e"]
+  checkEq "splice/macros/uncommented" (uncommented "a % \\def\\x{}\n50\\% b\\\\% c\n") "a \n50\\% b\\\\\n"
   checkEq "splice/macros/loaded"
     (loadedFiles "\\usepackage[opt]{a,b} \\RequirePackage{c} \\input{d.tex} \\include{e}")
     #["d.tex", "e", "a", "b", "c"]

@@ -297,6 +297,53 @@ def macroDiags (doc : Doc) (bundle : Bundle (Image TeX) Verdict) (extra : Array 
             package defines it, list it in known_macros in imprimatur.toml.")
   return ds
 
+/-- TeX without its comments: each line up to a `%` that no backslash
+escapes. -/
+def uncommented (s : String) : String :=
+  let rec cut : List Char → List Char
+    | [] => []
+    | '%' :: _ => []
+    | '\\' :: c :: cs => '\\' :: c :: cut cs
+    | c :: cs => c :: cut cs
+  "\n".intercalate ((s.splitOn "\n").map fun l => String.ofList (cut l.toList))
+
+/-- What a paper can do to its generated content that the theorems do not see
+(docs/SECURITY.md), each a warning, once, where it first matters in a typeset
+block:
+- a view of the project's own, which prints whatever its code says, unless
+  the authors vouch for it in `custom_views`;
+- a macro that generated content uses, of LaTeX or imprimatur.sty, which a
+  file of the document defines again, so that the content may be typeset as
+  something else, unless `redefined_macros` lists it. A definition by other
+  means (a package, `\csname`, a category code) is not seen. -/
+def vouchDiags (doc : Doc) (bundle : Bundle (Image TeX) Verdict) : Array Diag := Id.run do
+  let mut defined : Array String := #[]
+  for f in doc.files do
+    defined := defined ++ definedMacros (uncommented (String.ofList f.src.chars.toList))
+  let redefined := defined.filter fun m =>
+    stdMacros.contains (m.drop 1).toString && !doc.cfg.redefinedMacros.contains m
+  let mut views : Array String := #[]
+  let mut macros : Array String := #[]
+  let mut ds := #[]
+  for f in doc.files do
+    for it in f.scan.items do
+      unless (it.kind == .block || it.kind == .inline) && it.live do continue
+      let base := (parseViewSpec (itemView doc.cfg it)).base
+      unless builtinViews.contains base || doc.cfg.customViews.contains base || views.contains base do
+        views := views.push base
+        ds := ds.push (Diag.warn "custom-view" (f.src.locString it.start)
+          s!"{it.key} is shown in {base}, a view of the project's own: what it prints is not checked \
+            against the statement. If you vouch for the view, list it in custom_views in imprimatur.toml.")
+      let some e := bundle.find? it.key | continue
+      for m in redefined do
+        if macros.contains m || !e.statement.macros.contains m then continue
+        macros := macros.push m
+        ds := ds.push (Diag.warn "redefined-macro" (f.src.locString it.start)
+          s!"{m}, in the generated content of {it.key}, is defined again by the document, so the content \
+            may not be typeset as it is checked. If the new definition says the same, list it in \
+            redefined_macros in imprimatur.toml.")
+  return ds
+
 /-- A line diff of `a` against `b` (longest common subsequence), as lines
 prefixed with `" "`, `"-"` or `"+"`. -/
 def lineDiff (a b : String) : Array String := Id.run do
@@ -362,12 +409,14 @@ def sortDiags (doc : Doc) (ds : Array Diag) : Array Diag :=
 /-- **What `imprimatur check` reports** about a document, against a bundle
 (DESIGN §10.3), in document order: what `plan` finds (errors, warnings and
 the checks of what `apply` would write), the audit (references, trust,
-faithfulness, drift, blueprint, manifests), undefined macros, and stale
+faithfulness, drift, blueprint, manifests), undefined macros, views and
+macros of the paper's own that nobody vouches for (`vouchDiags`), and stale
 items. `extra` are the macros the paper's own packages define. Theorem 1 is
 about this function (`SpliceModel.Splicer.checkDoc_sound`). -/
 def checkDoc (doc : Doc) (bundle : Bundle (Image TeX) Verdict) (opts : ApplyOpts)
     (extra : Array String) (diff : Bool) : Array Diag :=
   let o := plan doc bundle opts
-  sortDiags doc (o.diags ++ audit doc bundle ++ macroDiags doc bundle extra ++ staleDiags o.changes diff)
+  sortDiags doc (o.diags ++ audit doc bundle ++ (macroDiags doc bundle extra ++ vouchDiags doc bundle) ++
+    staleDiags o.changes diff)
 
 end Splice

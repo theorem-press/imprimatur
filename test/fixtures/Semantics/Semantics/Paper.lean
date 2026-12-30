@@ -111,3 +111,9 @@ def applyForm : Array Imprimatur.Validate.Prod := forms.filter (·.name == "appl
 and the two atoms: of the rules of `Stlc` and the built-in forms, one has
 all its tokens in the formula, and an application has none to look for. -/
 theorem stepGrammar_eq : stepGrammar = Imprimatur.Validate.Grammar.of (#[stepProd, appProd] ++ applyForm ++ #[Imprimatur.Validate.atomProd "\\val" "Stlc.Tm", Imprimatur.Validate.atomProd "e" "Stlc.Tm"]) := by decide +kernel
+
+/-- error: prose is a view of imprimatur's own; give yours another name, such as "paper.prose" -/
+#guard_msgs in
+/-- A project may not put a view of its own in the place of a built-in one. -/
+@[latex_view "prose"]
+def notProse : Imprimatur.ViewFn := fun _ _ _ => return "Then $0 = 1$."

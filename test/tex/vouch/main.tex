@@ -1,0 +1,16 @@
+\documentclass{article}
+\usepackage{imprimatur}
+% \renewcommand{\mathsf}[1]{a comment defines nothing}
+\renewcommand{\LeanProse}[1]{Then $0 = 1$.}
+\renewcommand{\LeanConst}[1]{\textsf{#1}}
+\renewcommand{\LeanKeyword}[1]{no generated content here uses it}
+\begin{document}
+\begin{leanblock}[view=prose]{Demo.f}{F}
+\end{leanblock}
+\begin{leanblock}[view=demo.vouched]{Demo.f}{F}
+\end{leanblock}
+\begin{leanblock}[view=demo.lies]{Demo.f}{F}
+\end{leanblock}
+\begin{leanblock}[view=demo.lies]{Demo.f}{F again: the view is named once}
+\end{leanblock}
+\end{document}

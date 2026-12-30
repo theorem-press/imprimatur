@@ -1,0 +1,40 @@
+$ imprimatur apply --bundle demo.bundle.json
+apply: 4 items updated in 1 file; 0 errors, 0 warnings
+[exit 0]
+
+$ imprimatur check --bundle demo.bundle.json
+main.tex:8:1: warning[redefined-macro]: \LeanProse, in the generated content of Demo.f, is defined again by the document, so the content may not be typeset as it is checked. If the new definition says the same, list it in redefined_macros in imprimatur.toml.
+main.tex:14:1: warning[custom-view]: Demo.f is shown in demo.lies, a view of the project's own: what it prints is not checked against the statement. If you vouch for the view, list it in custom_views in imprimatur.toml.
+check: 0 stale, 0 errors, 2 warnings
+[exit 0]
+
+! replace in imprimatur.toml: demo.vouched"] => demo.vouched", "demo.lies"]
+
+! replace in imprimatur.toml: ["LeanConst"] => ["LeanConst", "\\LeanProse"]
+
+$ imprimatur check --bundle demo.bundle.json
+check: 0 stale, 0 errors, 0 warnings
+[exit 0]
+
+== main.tex
+\documentclass{article}
+\usepackage{imprimatur}
+% \renewcommand{\mathsf}[1]{a comment defines nothing}
+\renewcommand{\LeanProse}[1]{Then $0 = 1$.}
+\renewcommand{\LeanConst}[1]{\textsf{#1}}
+\renewcommand{\LeanKeyword}[1]{no generated content here uses it}
+\begin{document}
+\begin{leanblock}[view=prose, sum=bQLw_Lu0i1]{Demo.f}{F}
+\LeanProse{$\mathsf{f} = \LeanConst{f}$.}
+\end{leanblock}
+\begin{leanblock}[view=demo.vouched, sum=EDj0IQ_5Yg]{Demo.f}{F}
+$0 = 0$
+\end{leanblock}
+\begin{leanblock}[view=demo.lies, sum=OO3SFD_Ygv]{Demo.f}{F}
+$0 = 1$
+\end{leanblock}
+\begin{leanblock}[view=demo.lies, sum=OO3SFD_Ygv]{Demo.f}{F again: the view is named once}
+$0 = 1$
+\end{leanblock}
+\end{document}
+
