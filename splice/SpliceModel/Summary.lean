@@ -73,8 +73,8 @@ noncomputable def extract (rs : List (Key × List View)) : Bundle :=
 
 /-- A block of a view with base `base` reads as its key's statement, formula by
 formula. A prose sentence, or a rules figure, comes apart into formulas,
-each of which reads, in the notation's grammar, only as the part of the
-statement it was printed from; a block of a math view is the math layout of
+each of which has, in the notation's grammar, exactly one well-typed reading,
+and that one denotes the part of the statement it was printed from; a block of a math view is the math layout of
 the parts the view says, each of which reads only as its part; of a block
 in any other view (`grammar`, `clauses`, a custom view) nothing is said
 here, beyond what Theorem 1 says of every block. -/

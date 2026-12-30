@@ -871,21 +871,21 @@ above, with what it found:
   compiled, with an invariant (`BuildInv`) that each body's and list's
   indices are the grammar's; it asks of the notation's productions that
   none names a variable (the atoms do) and that a coercion is present. Hence
-  `Validator.accepts_readsPart_unpruned`: a formula the validator accepts,
-  reading in the formula's grammar, reads back as its part in the
+  `Validator.accepts_readsOnly_unpruned`: a formula the validator accepts,
+  reading in the formula's grammar, reads only as its part in the
   notation's grammar extended with the atoms (`of_append`,
   `of_prods_fst`). In `model/`, `ReadInv` records the formula's grammar too
   (the context's notation productions, `baseProds`, pruned to the text's
   tokens, with the atoms), and `withPart` keeps those productions;
   `Validator.unpruned R` is the transcript's validator reading in
-  `unprunedGrammar R q`, and `readsPart_unpruned`: a part the transcript's
-  validator accepts as its text reads back as the part in the unpruned
+  `unprunedGrammar R q`, and `readsOnly_unpruned`: a part the transcript's
+  validator accepts as its text reads only as the part in the unpruned
   grammar, for a notation whose productions are `Prunable` (none a
   variable's name, a coercion one hole). `Validate.ofRule` now builds its
   production through `ruleProd`, so that `ofRule_prunable` is a line, the
   built-in forms are checked one by one (`builtins_prunable`), and
   `prunable_notationGrammar` discharges the hypothesis for the notation
-  grammar of any rules; `readsPart_unpruned_of_ctx` takes a context that
+  grammar of any rules; `readsOnly_unpruned_of_ctx` takes a context that
   validates in that grammar, as `ReplayRun.runView` builds it. 345 theorems
   on the standard axioms in `model/`, 48 more in the splicer's model.
 - **A rendering reads back in its view (step 5, first part).** `World.Reads`
