@@ -344,33 +344,6 @@
           },
           {
             "agrees": true,
-            "denotation": 15,
-            "normalised": 15,
-            "part": 15,
-            "scope": [
-              ["Γ", 0, "d"],
-              ["i", 1, "d"]
-            ],
-            "skeleton": 15,
-            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
-            "denotation": 249,
-            "level_holes": ["?u0", "?u1", "?u2"],
-            "normalised": 249,
-            "part": 249,
-            "scope": [
-              ["Γ", 0, "d"],
-              ["i", 1, "d"]
-            ],
-            "skeleton": 259,
-            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 301,
             "normalised": 301,
             "part": 301,
@@ -403,6 +376,33 @@
             ],
             "skeleton": 41,
             "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "skeleton": 15,
+            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 249,
+            "level_holes": ["?u0", "?u1", "?u2"],
+            "normalised": 249,
+            "part": 249,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "skeleton": 259,
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
             "verdict": "validated"
           },
           {
@@ -507,33 +507,6 @@
         "clauses|types=size": [
           {
             "agrees": true,
-            "denotation": 15,
-            "normalised": 15,
-            "part": 15,
-            "scope": [
-              ["Γ", 0, "d"],
-              ["i", 1, "d"]
-            ],
-            "skeleton": 15,
-            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
-            "denotation": 249,
-            "level_holes": ["?u0", "?u1", "?u2"],
-            "normalised": 249,
-            "part": 249,
-            "scope": [
-              ["Γ", 0, "d"],
-              ["i", 1, "d"]
-            ],
-            "skeleton": 259,
-            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 301,
             "normalised": 301,
             "part": 301,
@@ -566,6 +539,33 @@
             ],
             "skeleton": 41,
             "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 15,
+            "normalised": 15,
+            "part": 15,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "skeleton": 15,
+            "tex": "\\LeanMathConst{lookup}\\,\\LeanVar{Context (Ctx)}{\\Gamma}\\,\\LeanVar{Nat}{i}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 249,
+            "level_holes": ["?u0", "?u1", "?u2"],
+            "normalised": 249,
+            "part": 249,
+            "scope": [
+              ["Γ", 0, "d"],
+              ["i", 1, "d"]
+            ],
+            "skeleton": 259,
+            "tex": "\\LeanVar{Context (Ctx)}{\\Gamma}[\\LeanVar{Nat}{i}]?",
             "verdict": "validated"
           },
           {
