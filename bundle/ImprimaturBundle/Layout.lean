@@ -500,6 +500,71 @@ def clauseRows (c : Clause Doc) : List String :=
 def clausesLayout (cs : List (Clause Doc)) : String :=
   "\\begin{LeanDisplay}\n" ++ "\\\\\n".intercalate (cs.flatMap clauseRows) ++ "\n\\end{LeanDisplay}"
 
+/-- A row of the `grammar|display` view. A row with a formula: an
+alternative of an inductive type, which is its constructor applied to its
+arguments, or a field of a structure, which is the field's type after its
+name (`pre`); beside it its description, a slot, as text. Any other row is
+text the view sets as it is: a field whose type is stated over the fields
+before it, and a structure with no documented field, set in braces. -/
+inductive ProdRow (α : Type) where
+  /-- `\LeanEntry{pre formula}{slot}` -/
+  | formula (pre : String) (a : α) (slot : String)
+  /-- a row as it is set -/
+  | text (s : String)
+  deriving Repr, BEq, Inhabited
+
+/-- What the `grammar|display` view says of one type, over its parts: the
+head, as text (the type, with its metavariable when it has one, and its
+description), and its rows. -/
+structure Production (α : Type) where
+  /-- the head, `\LeanCategory{…}{…}`, as it is set -/
+  head : String
+  /-- the alternatives or the fields shown -/
+  rows : List (ProdRow α)
+  deriving Repr, BEq, Inhabited
+
+/-- Apply `f` to a row's formula. -/
+def ProdRow.map {α β : Type} (f : α → β) : ProdRow α → ProdRow β
+  | .formula pre a slot => .formula pre (f a) slot
+  | .text s => .text s
+
+/-- The formula a row shows, if it shows one. -/
+def ProdRow.parts {α : Type} : ProdRow α → List α
+  | .formula _ a _ => [a]
+  | .text _ => []
+
+/-- `ProdRow.map`, in a monad. -/
+def ProdRow.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) : ProdRow α → m (ProdRow β)
+  | .formula pre a slot => do return .formula pre (← f a) slot
+  | .text s => pure (.text s)
+
+/-- Apply `f` to the formulas of a type's rows. -/
+def Production.map {α β : Type} (f : α → β) (g : Production α) : Production β :=
+  { g with rows := g.rows.map (ProdRow.map f) }
+
+/-- The formulas a type's rows show, in order. -/
+def Production.parts {α : Type} (g : Production α) : List α := g.rows.flatMap ProdRow.parts
+
+/-- `Production.map`, in a monad: the parts in the order `Production.parts` lists them. -/
+def Production.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) (g : Production α) :
+    m (Production β) := do
+  return { g with rows := ← g.rows.mapM (ProdRow.mapM f) }
+
+/-- A row of the `grammar|display` view, as it is set: a formula on one
+line, after what precedes it, with its description beside it. -/
+def prodRow : ProdRow Doc → String
+  | .formula pre d slot => s!"\\LeanEntry\{{pre}{d.render 100000}}\{{slot}}"
+  | .text s => s
+
+/-- One type's rows, under its head. -/
+def productionRows (g : Production Doc) : String :=
+  g.head ++ "\\\\\n" ++ "\\\\\n".intercalate (g.rows.map prodRow)
+
+/-- What the `grammar|display` view prints: the rows of its types, in the
+`LeanDisplay` environment. -/
+def displayGrammarLayout (gs : List (Production Doc)) : String :=
+  "\\begin{LeanDisplay}\n" ++ "\\\\[.5ex]\n".intercalate (gs.map productionRows) ++ "\n\\end{LeanDisplay}"
+
 /-! ## Tokens -/
 
 /-- The fixed words of a sentence. -/

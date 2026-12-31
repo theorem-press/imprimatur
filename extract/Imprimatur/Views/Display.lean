@@ -119,12 +119,33 @@ def clausesView (decls : Array Name) (types : Option (Array String) := none)
     (incl excl : Array String := #[]) : RenderIn m String := do
   return Layout.clausesLayout (← (← clausesParts decls types incl excl).mapM (·.mapM printPart))
 
-/-- The rows of grammars: the `grammar|display` view. -/
-def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderIn m String :=
+/-- One constructor as an alternative, as a part: the constructor applied
+to its arguments, over its binders, with a list of a category written as
+its elements (`listOverrides`). What `alternative` renders. -/
+def alternativePart (c : ConstantInfo) : RenderIn m Part := do
+  withTelescope c.type none fun xs _ => do
+    let .ctorInfo i := c | partOf (.const c.name (c.levelParams.map .param))
+    let args := xs.extract i.numParams xs.size
+    let params := xs.extract 0 i.numParams
+    let e := mkAppN (mkAppN (.const c.name (c.levelParams.map .param)) params) args
+    let overrides ← listOverrides args
+    withReader (fun ctx => { ctx with overrides := ctx.overrides ++ overrides }) do
+      partOf e
+
+/-- What the `grammar|display` view says, as parts (`Layout.Production`).
+For each type: its head, as text. An inductive type's rows are its
+constructors that `incl` and `excl` select, each an alternative
+(`alternativePart`). A structure with a documented field is set one field
+to a row: a field whose type does not mention the structure's instance is
+that type, as a part; one whose type is stated over the fields before it is
+text, with `self` written as the category's letter and its fields by name.
+A structure with no documented field is text, in braces. -/
+def displayGrammarParts (tys : Array Name) (incl excl : Array String := #[]) :
+    RenderIn m (List (Layout.Production Part)) :=
   Host.isolated do
   let env := (← read).env
   let cats := (← read).categories
-  let mut blocks : Array String := #[]
+  let mut blocks : Array (Layout.Production Part) := #[]
   for ty in tys do
     let some (.inductInfo i) := env.find? ty | Host.fail s!"{ty} is not an inductive type"
     noteShown ty
@@ -137,19 +158,26 @@ def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : Re
     let head := s!"\\LeanCategory\{{if hasCat then s!"{letter} \\in {tyTeX}" else tyTeX}}\{\\leanslot\{{ty}}\{{← docSentence ty}}}"
     let fieldNames := selectNames (if env.isStructure ty then env.fields ty else #[]) incl excl
     let documented ← fieldNames.anyM fun f => return (← Host.docString? (ty ++ f)).isSome
-    let entries ← if documented then
+    let rows : Array (Layout.ProdRow Part) ← if documented then
         -- A structure whose fields are documented is set one field to a row,
-        -- each with its description; the field's type keeps its own binders,
-        -- `self` is written as the category's letter, and its fields by name.
+        -- each with its description; the field's type keeps its own binders.
         fieldNames.mapM fun f => do
           let proj := ty ++ f
           let pci ← constInfo proj
-          let fty ← withTelescope pci.type (some (i.numParams + 1)) fun xs body => do
+          let pre := s!"\\mathit\{{TeX.escape f.toString}} : "
+          let slot := s!"\\leanslot\{{proj}}\{{← docSentence proj}}"
+          withTelescope pci.type (some (i.numParams + 1)) fun xs body => do
             let self := xs.back!
-            withRenames #[(self.fvarId!, if hasCat then Name.mkSimple letter else `self)] do
-              withFieldsNamed ty xs.pop self body fun body =>
-                return (← render body).render 100000
-          return s!"\\LeanEntry\{\\mathit\{{TeX.escape f.toString}} : {fty}}\{\\leanslot\{{proj}}\{{← docSentence proj}}}"
+            if !body.containsFVar self.fvarId! then
+              -- The type says nothing of the instance: it is the part.
+              return .formula pre (← partOf body) slot
+            else
+              -- Stated over the fields before it: `self` is written as the
+              -- category's letter, and its fields by name.
+              let fty ← withRenames #[(self.fvarId!, if hasCat then Name.mkSimple letter else `self)] do
+                withFieldsNamed ty xs.pop self body fun body =>
+                  return (← render body).render 100000
+              return .text s!"\\LeanEntry\{{pre}{fty}}\{{slot}}"
       else if env.isStructure ty then
         (selectNames i.ctors.toArray incl excl).mapM fun c => do
           let ci ← constInfo c
@@ -161,10 +189,16 @@ def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : Re
             -- A record of many fields is set three fields to a row.
             let rows := (List.range ((parts.size + 2) / 3)).map fun k =>
               ",\\ ".intercalate (parts.extract (3 * k) (3 * k + 3)).toList
-            return s!"\\LeanEntry\{\\\{{",}{}\\\\\n\\LeanEntry{\\quad ".intercalate rows}\\}}\{}"
+            return .text s!"\\LeanEntry\{\\\{{",}{}\\\\\n\\LeanEntry{\\quad ".intercalate rows}\\}}\{}"
       else (selectNames i.ctors.toArray incl excl).mapM fun c => do
-        return s!"\\LeanEntry\{{← alternative (← constInfo c)}}\{\\leanslot\{{c}}\{{← docSentence c}}}"
-    blocks := blocks.push (head ++ "\\\\\n" ++ "\\\\\n".intercalate entries.toList)
-  return "\\begin{LeanDisplay}\n" ++ "\\\\[.5ex]\n".intercalate blocks.toList ++ "\n\\end{LeanDisplay}"
+        return .formula "" (← alternativePart (← constInfo c)) s!"\\leanslot\{{c}}\{{← docSentence c}}"
+    blocks := blocks.push { head, rows := rows.toList }
+  return blocks.toList
+
+/-- The rows of grammars: the `grammar|display` view. What it says, as
+parts (`displayGrammarParts`); then each printed; then the shared layout
+(`Layout.displayGrammarLayout`). -/
+def displayGrammarView (tys : Array Name) (incl excl : Array String := #[]) : RenderIn m String := do
+  return Layout.displayGrammarLayout (← (← displayGrammarParts tys incl excl).mapM (·.mapM printPart))
 
 end Imprimatur.Views

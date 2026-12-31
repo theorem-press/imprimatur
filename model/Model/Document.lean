@@ -125,20 +125,30 @@ theorem viewRun_other (width : Nat) {v : View} (S : Stmt) (hm : (parseViewSpec v
   unfold viewRun
   split <;> simp_all
 
-/-- What `otherRun` runs for a view that is not `clauses` is isolated. -/
-theorem otherRun_isolated {v : View} {S : Stmt} {x : RenderIn Prog String} (hc : (parseViewSpec v).base ≠ "clauses")
-    (hx : otherRun v S = some x) : ∃ y, x = Host.isolated y := by
+/-- What `otherRun` runs for a `grammar` view: the `grammar|display` view
+of what the model's development says the view shows (`grammarOf`), or the
+plain `grammar` view, which is isolated and of which `grammarOf` says
+nothing. -/
+theorem otherRun_grammar {v : View} {S : Stmt} {x : RenderIn Prog String} (hg : (parseViewSpec v).base = "grammar")
+    (hx : otherRun v S = some x) :
+    (∃ ds incl excl, x = displayGrammarView ds incl excl ∧ grammarOf v S = some (displayGrammarParts ds incl excl)) ∨
+      (∃ y, x = Host.isolated y ∧ grammarOf v S = none) := by
   unfold otherRun at hx
-  split at hx
-  · split at hx
-    · contradiction
-    · split at hx <;> cases hx <;> exact ⟨_, rfl⟩
-    · cases hx
-  · split at hx
-    · contradiction
-    · cases hx; exact ⟨_, rfl⟩
-    · cases hx
-  · cases hx
+  rw [hg] at hx
+  cases S with
+  | decl c extra =>
+    have hx' : (if (specOf v extra).opts.any (·.1 == "display") then
+        some (displayGrammarView #[c.name] ((specOf v extra).opt "include") ((specOf v extra).opt "exclude"))
+      else some (grammarView c ((specOf v extra).opt "include") ((specOf v extra).opt "exclude"))) = some x := hx
+    split at hx'
+    · rename_i hd
+      cases hx'
+      exact .inl ⟨_, _, _, rfl, by simp only [grammarOf, hd, ↓reduceIte]⟩
+    · rename_i hd
+      cases hx'
+      exact .inr ⟨_, rfl, by simp only [grammarOf, hd, Bool.false_eq_true, ↓reduceIte]⟩
+  | display ds => cases hx; exact .inl ⟨_, _, _, rfl, rfl⟩
+  | group g => cases hx
 
 /-- What `otherRun` runs for a `clauses` view is the clauses view of what
 the model's development says the view shows (`clausesOf`). -/
@@ -167,6 +177,25 @@ theorem clauses_some_of_ok (R : Transcript) (ds : Array Name) (types : Option (A
   refine ⟨u, ?_⟩
   show (Replay.run R.env (initial R.env) (Prog.run ((clausesParts ds types incl excl).run R.ctx))).1.toOption = some u
   unfold clausesParts at h₃ ⊢
+  rw [run_renderIn_isolated] at h₃ ⊢
+  rw [Replay.run_isolated, ok_isolated R.env s _ h₃]
+  rfl
+
+/-- A `grammar|display` view that answers has parts: the model's
+development says what it shows. -/
+theorem grammar_some_of_ok (R : Transcript) (ds : Array Name) (incl excl : Array String)
+    {s : State} {t : String} {s' : State}
+    (ht : Replay.run R.env s (Prog.run ((displayGrammarView ds incl excl).run R.ctx)) = (.ok t, s')) :
+    ∃ u, (eval R (displayGrammarParts ds incl excl)).toOption = some u := by
+  unfold displayGrammarView at ht
+  have ht' : Replay.run R.env s (Prog.run ((displayGrammarParts ds incl excl).run R.ctx) >>= fun u =>
+      Prog.run ((u.mapM (Layout.Production.mapM printPart)).run R.ctx >>= fun d =>
+        pure (Layout.displayGrammarLayout d))) = (.ok t, s') := by
+    rw [← Prog.run_bind]; exact ht
+  obtain ⟨u, s₂, h₃, -⟩ := ok_bind R.env s _ _ ht'
+  refine ⟨u, ?_⟩
+  show (Replay.run R.env (initial R.env) (Prog.run ((displayGrammarParts ds incl excl).run R.ctx))).1.toOption = some u
+  unfold displayGrammarParts at h₃ ⊢
   rw [run_renderIn_isolated] at h₃ ⊢
   rw [Replay.run_isolated, ok_isolated R.env s _ h₃]
   rfl
@@ -273,9 +302,25 @@ theorem render_of_replays (E : Meta) (R : Transcript) (width : Nat) {v : View} {
       exact hu
     rw [hc, hu]
     rfl
-  rw [show (world E R width).render v S = (Development.ofEnv E R width).other v S from
-    SpliceModel.Development.render_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm hcl S]
-  obtain ⟨y, rfl⟩ := otherRun_isolated hcl hx
+  have hg : (parseViewSpec v).base = "grammar" := Classical.byContradiction fun hg => by
+    rw [otherRun_none S hcl hg] at hx
+    cases hx
+  rw [show (world E R width).render v S = _ from
+    SpliceModel.Development.render_grammar (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hg S]
+  rcases otherRun_grammar hg hx with ⟨ds, incl, excl, rfl, hS⟩ | ⟨y, rfl, hS⟩
+  · obtain ⟨u, hu⟩ := grammar_some_of_ok (R.view v) ds incl excl ht
+    rw [displayGrammarView_returns (R.view v) ds incl excl s t s' ht]
+    have hgm : (Development.ofEnv E R width).grammar v S = some u := by
+      show (grammarOf v S).bind (fun x => (eval (R.view v) x).toOption) = some u
+      rw [hS]
+      exact hu
+    rw [hgm, hu]
+    rfl
+  have hgm : (Development.ofEnv E R width).grammar v S = none := by
+    show (grammarOf v S).bind (fun x => (eval (R.view v) x).toOption) = none
+    rw [hS]
+    rfl
+  rw [hgm]
   show (match otherRun v S with
     | some x => (eval (R.view v) x).toOption.map fun t => [SpliceModel.Seg.gen t]
     | none => if (parseViewSpec v).base ∈ (["clauses", "grammar"] : List String) then none
@@ -289,7 +334,7 @@ theorem render_of_others (E : Meta) (R : Transcript) (width : Nat) {v : View} {S
     (hb : (parseViewSpec v).base ∉ modelled) (ho : E.others v S = some r) : (world E R width).render v S = some r := by
   obtain ⟨hm, hp, hr, hc, hg⟩ := not_modelled hb
   rw [show (world E R width).render v S = (Development.ofEnv E R width).other v S from
-    SpliceModel.Development.render_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm hc S]
+    SpliceModel.Development.render_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm hc hg S]
   show (match otherRun v S with
     | some x => (eval (R.view v) x).toOption.map fun t => [SpliceModel.Seg.gen t]
     | none => if (parseViewSpec v).base ∈ (["clauses", "grammar"] : List String) then none
@@ -333,14 +378,27 @@ theorem reads_of_replays (E : Meta) (R : Transcript) (width : Nat) {v : View} {S
     obtain ⟨ds, types, incl, excl, rfl, hS⟩ := otherRun_clauses hcl hx
     exact (SpliceModel.Development.acceptsView_clauses (Development.ofEnv E R width)
         (Notation.ofRules R (Validator.ofRules R)) hcl S).mpr (clauses_accepts R E hS ht hc)
-  exact SpliceModel.Development.acceptsView_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm hcl S
+  by_cases hg : (parseViewSpec v).base = "grammar"
+  · rw [viewRun_other width S hm hp hr] at hx
+    refine (SpliceModel.Development.acceptsView_grammar (Development.ofEnv E R width)
+        (Notation.ofRules R (Validator.ofRules R)) hg S).mpr ?_
+    rcases otherRun_grammar hg hx with ⟨ds, incl, excl, rfl, hS⟩ | ⟨y, rfl, hS⟩
+    · exact grammar_accepts R E hS ht hc
+    · intro u hu
+      have hgm : (Development.ofEnv E R width).grammar v S = none := by
+        show (grammarOf v S).bind (fun x => (eval (R.view v) x).toOption) = none
+        rw [hS]
+        rfl
+      rw [hgm] at hu
+      cases hu
+  exact SpliceModel.Development.acceptsView_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm hcl hg S
 
 /-- Of a view the model does not compute, nothing is claimed of reading: it
 reads back by definition. -/
 theorem reads_of_others (E : Meta) (R : Transcript) (width : Nat) {v : View} {S : Stmt} {r : SpliceModel.Body}
     (hb : (parseViewSpec v).base ∉ modelled) : (world E R width).Reads v r S := by
-  obtain ⟨hm, hp, hr, hc, -⟩ := not_modelled hb
-  exact SpliceModel.Development.acceptsView_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm hc S
+  obtain ⟨hm, hp, hr, hc, hg⟩ := not_modelled hb
+  exact SpliceModel.Development.acceptsView_other (Development.ofEnv E R width) (Notation.ofRules R (Validator.ofRules R)) hp hr hm hc hg S
 
 /-- **An entry that replays is true of the transcript's world.** -/
 theorem entry_true (E : Meta) (R : Transcript) (width : Nat) {k : Key} {e : SpliceModel.Entry}

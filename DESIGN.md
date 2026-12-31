@@ -1898,8 +1898,15 @@ extractor's two inputs
   the block is the clauses layout of the definitions the view says, each
   with the equations it selects; of a signature row, `clauses|types=`, and
   of a type's metavariable, which the layout sets as text, nothing is
-  said; of a block in any other view, Theorem 1 says it is the statement's
-  rendering, and no more); the top-level theorems
+  said), and each formula of a row of a block in a `grammar|display` view
+  (`document_pollack_grammar`: the block is the layout of the types the
+  view says; an alternative of an inductive type reads as its constructor
+  applied to its arguments, and a field's type that does not mention the
+  structure's instance as that type; of a field stated over the fields
+  before it, of a structure with no documented field, of a type's head and
+  of the descriptions, which the layout sets as text, nothing is said; of
+  a block in any other view, the plain `grammar` view among them, Theorem 1
+  says it is the statement's rendering, and no more); the top-level theorems
   (`Development.check_sound`, `paper_true`) assume nothing of the
   extractor beyond the model itself; and for the world the transcript
   presents, a bundle each of whose views replays over the transcript is true

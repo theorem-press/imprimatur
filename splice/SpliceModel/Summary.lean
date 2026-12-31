@@ -78,14 +78,18 @@ and that one denotes the part of the statement it was printed from; a block of a
 the parts the view says, each of which reads only as its part; a block of
 a clauses view is the clauses layout of the definitions the view says, each
 with the equations it selects, and each side of each reads only as its
-part; of a block in any other view (`grammar`, a custom view) nothing is said
-here, beyond what Theorem 1 says of every block. -/
+part; a block of a `grammar|display` view is the layout of the types the
+view says, each with its rows, and each alternative, and each field's type
+that does not mention the structure's instance, reads only as its part; of
+a block in any other view (the plain `grammar` view, a custom view) nothing
+is said here, beyond what Theorem 1 says of every block. -/
 def ReadsAsBase (base : String) (v : View) (r : Body) (k : Key) : Prop :=
   match base with
   | "prose" => ∀ S, L.stmt k = some S → (L.anatomy N v).Prose v r S
   | "rules" => ∀ S, L.stmt k = some S → (L.anatomy N v).Rules v r S
   | "math" => ∀ S, L.stmt k = some S → (L.anatomy N v).Math v r S
   | "clauses" => ∀ S, L.stmt k = some S → (L.anatomy N v).Clauses v r S
+  | "grammar" => ∀ S, L.stmt k = some S → (L.anatomy N v).Grammar v r S
   | _ => True
 
 /-- A block of view `v` reads as its key's statement: by the view's base
@@ -117,8 +121,15 @@ theorem readsAs_clauses {v : View} (hv : (parseViewSpec v).base = "clauses") (r 
   rw [hv]
   rfl
 
+theorem readsAs_grammar {v : View} (hv : (parseViewSpec v).base = "grammar") (r : Body) (k : Key) :
+    L.ReadsAs N v r k = ∀ S, L.stmt k = some S → (L.anatomy N v).Grammar v r S := by
+  unfold ReadsAs ReadsAsBase
+  rw [hv]
+  rfl
+
 theorem readsAs_other {v : View} (hp : (parseViewSpec v).base ≠ "prose") (hr : (parseViewSpec v).base ≠ "rules")
-    (hm : (parseViewSpec v).base ≠ "math") (hc : (parseViewSpec v).base ≠ "clauses") (r : Body) (k : Key) :
+    (hm : (parseViewSpec v).base ≠ "math") (hc : (parseViewSpec v).base ≠ "clauses")
+    (hg : (parseViewSpec v).base ≠ "grammar") (r : Body) (k : Key) :
     L.ReadsAs N v r k := by
   unfold ReadsAs ReadsAsBase
   split <;> simp_all
@@ -177,7 +188,14 @@ theorem pollack_of_check {b : Bundle} {d : Doc} (hb : b.True (L.world N) id)
     rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
     cases hS'
     exact hP
-  · exact L.readsAs_other N hv hw hm hcl r k
+  by_cases hgr : (parseViewSpec v).base = "grammar"
+  · rw [L.readsAs_grammar N hgr]
+    intro S hS
+    obtain ⟨S', hS', -, hP⟩ := L.document_pollack_grammar N hb hc hgr hp
+    rw [show (L.world N).stmt k = L.stmt k from rfl, hS] at hS'
+    cases hS'
+    exact hP
+  · exact L.readsAs_other N hv hw hm hcl hgr r k
 
 /-- **Checking is sound.** If `check` reports nothing against a bundle that
 is true of the world the development presents in the notation, the document

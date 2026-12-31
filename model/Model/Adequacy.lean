@@ -295,6 +295,53 @@ theorem clausesView_returns (R : Transcript) (ds : Array Name) (types : Option (
   exact returns_bind R.env (returns_mapM R.env R.ctx _ _ _ fun c _ =>
     returns_Clause_mapM R.env R.ctx _ _ c fun p _ => returns_printPart R p) (returns_pure R.env _)
 
+/-! ## The grammar view -/
+
+theorem returns_ProdRow_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (g : α → β)
+    (row : Layout.ProdRow α) (h : ∀ a ∈ row.parts, Returns env (Prog.run ((f a).run c)) (g a)) :
+    Returns env (Prog.run ((row.mapM f).run c)) (row.map g) := by
+  cases row with
+  | formula pre a slot =>
+    simp only [Layout.ProdRow.mapM, Layout.ProdRow.map, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
+    exact returns_bind env (h a (by simp [Layout.ProdRow.parts])) (returns_pure env _)
+  | text s =>
+    simp only [Layout.ProdRow.mapM, Layout.ProdRow.map, ReaderT.run_pure, Prog.run_pure]
+    exact returns_pure env _
+
+theorem returns_Production_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (g : α → β)
+    (u : Layout.Production α) (h : ∀ a ∈ u.parts, Returns env (Prog.run ((f a).run c)) (g a)) :
+    Returns env (Prog.run ((u.mapM f).run c)) (u.map g) := by
+  simp only [Layout.Production.mapM, Layout.Production.map, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure,
+    Prog.run_pure]
+  exact returns_bind env (returns_mapM env c _ (Layout.ProdRow.map g) u.rows fun row hrow =>
+    returns_ProdRow_mapM env c f g row fun a ha => h a (by
+      simp only [Layout.Production.parts, List.mem_flatMap]; exact ⟨row, hrow, ha⟩)) (returns_pure env _)
+
+/-- What the `grammar|display` view says returns what it says over the
+transcript, whatever `d` stands for a failure. -/
+theorem returns_displayGrammarParts (R : Transcript) (ds : Array Name) (incl excl : Array String)
+    (d : List (Layout.Production Part)) :
+    Returns R.env (Prog.run ((displayGrammarParts ds incl excl).run R.ctx))
+      ((eval R (displayGrammarParts ds incl excl)).toOption.getD d) := by
+  unfold eval displayGrammarParts
+  rw [run_renderIn_isolated, Model.run_isolated]
+  exact returns_isolated R.env _ d
+
+/-- **The `grammar|display` view prints what it says.** Whatever the view
+returns is the layout of the types it says over the transcript, each row's
+formula printed by the model's notation. -/
+theorem displayGrammarView_returns (R : Transcript) (ds : Array Name) (incl excl : Array String) :
+    Returns R.env (Prog.run ((displayGrammarView ds incl excl).run R.ctx))
+      (Layout.displayGrammarLayout (((eval R (displayGrammarParts ds incl excl)).toOption.getD default).map
+        (Layout.Production.map (print R)))) := by
+  unfold displayGrammarView
+  show Returns R.env (Prog.run ((displayGrammarParts ds incl excl).run R.ctx >>= fun u =>
+    (u.mapM (Layout.Production.mapM printPart)).run R.ctx >>= fun d => pure (Layout.displayGrammarLayout d))) _
+  simp only [Prog.run_bind, Prog.run_pure]
+  refine returns_bind R.env (returns_displayGrammarParts R ds incl excl default) ?_
+  exact returns_bind R.env (returns_mapM R.env R.ctx _ _ _ fun c _ =>
+    returns_Production_mapM R.env R.ctx _ _ c fun p _ => returns_printPart R p) (returns_pure R.env _)
+
 /-! ## The prose view -/
 
 /-- What the `prose` view says returns the model's `gather`, whatever `d`

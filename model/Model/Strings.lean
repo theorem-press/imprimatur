@@ -56,7 +56,13 @@ theorem readsAs_of_render {k : Imprimatur.Key} {v : Imprimatur.View} {S : L.Stmt
     rw [hS] at hS'
     cases hS'
     exact (L.sound N).clausesShow hcl hr hR
-  · exact L.readsAs_other N hv hw hm hcl r k
+  by_cases hgr : (Imprimatur.parseViewSpec v).base = "grammar"
+  · rw [L.readsAs_grammar N hgr]
+    intro S' hS'
+    rw [hS] at hS'
+    cases hS'
+    exact (L.sound N).grammarShows hgr hr hR
+  · exact L.readsAs_other N hv hw hm hcl hgr r k
 
 end SpliceModel.Development
 
@@ -307,7 +313,9 @@ rules or math view, each formula has exactly one well-typed reading in the
 notation's grammar, and that one denotes the part it was printed from; of an
 item in a clauses view, each side of each equation it shows has exactly one
 well-typed reading, which denotes the part it was printed from; of an
-item in any other view (`grammar`, `lean`, a project's own) it
+item in a `grammar|display` view, so does each alternative of an inductive
+type and each field's type that does not mention the structure's instance; of an
+item in any other view (the plain `grammar` view, `lean`, a project's own) it
 says that the text is the world's rendering, and nothing of reading
 (`ReadsAsBase`). -/
 def Reads (doc : Splice.Doc) (b : FileBundle) : Prop :=
