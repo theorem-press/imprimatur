@@ -160,8 +160,8 @@ toolchain in the CI matrix, unless Lean elaborates a fixture differently on
 one: that toolchain then has its own file for the fixture,
 `extract/test/golden/<toolchain>/<fixture>.bundle.json`. To add one, copy the
 shared file there, run the tests on that toolchain with `UPDATE_GOLDEN=1`,
-and review the difference between the two. v4.37.1 has three: `Classical.choice`
-is a new axiom of four results, through core's proofs, and two hashes change.
+and review the difference between the two. v4.37.1 has four: `Classical.choice`
+is a new axiom of five results, through core's proofs, and two hashes change.
 
 **Golden tests of the splicer.** Each directory under `test/tex/` is a case:
 a document, its configuration and bundles, and a `steps` file of commands.
