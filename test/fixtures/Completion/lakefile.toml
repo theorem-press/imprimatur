@@ -1,0 +1,7 @@
+# What the completion check says of small statements (docs/completion.md): the document of
+# the tests completion/document/*.
+name = "completion-fixture"
+defaultTargets = ["Pages"]
+
+[[lean_lib]]
+name = "Pages"

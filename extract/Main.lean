@@ -12,6 +12,9 @@ The extractor's command line (DESIGN §12):
     imprimatur-export --requests requests.json --out bundle.json [--base DIR] [--project NAME]
     imprimatur-export --requests requests.json --audit bundle.json [--base DIR]
 
+With `--completion FILE`, what the completion checker reads is written
+(docs/completion.md), and no bundle.
+
 With `--audit`, nothing is exported: the bundle is read, and what it
 records of Lean's judgements is judged again in the development
 (`Imprimatur.Audit`, docs/verified-extraction.md); the exit code is 1 when
@@ -31,6 +34,7 @@ def usage : String :=
    \x20      imprimatur-export [--requests requests.json] --audit bundle.json [--base DIR] [--recheck]\n\
    \x20      imprimatur-export --requests requests.json --replay bundle.json [--base DIR]\n\
    \x20      imprimatur-export --requests requests.json --drive bundle.json [--base DIR]\n\
+   \x20      imprimatur-export --requests requests.json --completion FILE [--base DIR]\n\
    \x20      imprimatur-export --version"
 
 /-- Parse `--flag value` pairs. -/
@@ -52,7 +56,8 @@ unsafe def main (args : List String) : IO UInt32 := do
   let audit := flag args "--audit"
   let replay := flag args "--replay"
   let driveB := flag args "--drive"
-  let some outPath := (((flag args "--out").orElse fun _ => audit).orElse fun _ => replay).orElse fun _ => driveB
+  let completion := flag args "--completion"
+  let some outPath := ((((flag args "--out").orElse fun _ => audit).orElse fun _ => replay).orElse fun _ => driveB).orElse fun _ => completion
     | IO.eprintln usage; return 2
   -- The audit of a bundle that holds its environment takes the modules to
   -- import and the settings from it, whatever requests are given: it is of
@@ -151,6 +156,19 @@ unsafe def main (args : List String) : IO UInt32 := do
     let r ← Replay.replayBundle env b settings
     IO.print r.render
     return if r.problems.isEmpty && r.missing.isEmpty then 0 else 1
+  -- `--completion`: what the completion checker reads, and no bundle
+  -- (`Imprimatur.Completion`, docs/completion.md).
+  if let some file := completion then
+    let env ← match ← load.toBaseIO with
+      | .ok env => pure env
+      | .error e =>
+        IO.eprintln s!"imprimatur-export: cannot import {settings.imports}: {e}\n\
+          (is the Lean project built? run `lake build` in it)"
+        return (1 : UInt32)
+    let (n, failed) ← Completion.run env root settings main file
+    for f in failed do IO.eprintln s!"imprimatur-export: not read: {f}"
+    IO.println s!"imprimatur-export: {n} blocks written to {file}"
+    return if failed.isEmpty then 0 else 1
   -- `--drive`: render the bundle's entries again by the driver, with Lean as
   -- the oracle, and compare (`Imprimatur.DriveRun`, docs/verified-extraction.md,
   -- phase H).

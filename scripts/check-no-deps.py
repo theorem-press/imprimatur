@@ -6,7 +6,8 @@
 lint/no-deps: the shipped packages have no Lake dependencies but imprimatur's
 own bundle package (bundle/, the modules they share), required by path
 (DESIGN §4, constraint 6), so they can't shift a host project's pins; the
-bundle package has none at all.
+bundle package has none at all, nor has the completion check (completion/), which imports
+nothing but itself and Std.HashMap (docs/completion.md).
 
 lint/splice-imports: the splicer uses nothing from Lean but its JSON library and
   Std.HashMap (both part of the toolchain)
@@ -38,6 +39,18 @@ def main():
     bundle = (ROOT / "bundle" / "lakefile.toml").read_text(encoding="utf-8")
     if "[[require]]" in bundle:
         errors.append("bundle/lakefile.toml: the bundle package must have no [[require]]")
+    completion = ROOT / "completion"
+    if "[[require]]" in (completion / "lakefile.toml").read_text(encoding="utf-8"):
+        errors.append("completion/lakefile.toml: the completion check must have no [[require]]")
+    for path in sorted(completion.glob("**/*.lean")):
+        if ".lake" in path.parts or "test" in path.relative_to(completion).parts:
+            continue
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            m = re.match(r"^(?:public )?import (?:all )?(\S+)", line)
+            if m and not (m.group(1) == "Completion" or m.group(1).startswith("Completion.")
+                          or m.group(1) == "Std.Data.HashMap"):
+                errors.append(f"{path.relative_to(ROOT)}:{lineno}: the completion check may import only "
+                              f"its own modules and Std.Data.HashMap, not {m.group(1)}")
     for path in sorted((ROOT / "splice").glob("**/*.lean")):
         if ".lake" in path.parts or "test" in path.relative_to(ROOT / "splice").parts:
             continue

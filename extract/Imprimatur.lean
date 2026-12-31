@@ -20,6 +20,7 @@ import Imprimatur.Audit
 import Imprimatur.Axioms
 import Imprimatur.Notation
 import Imprimatur.Commands
+import Imprimatur.Completion
 import Imprimatur.Packs
 import Imprimatur.Denote
 import Imprimatur.Skeleton

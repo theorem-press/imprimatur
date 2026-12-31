@@ -15,8 +15,8 @@ check; with none, the splicer's verified code and its proofs
 (`SpliceModel`; `Splice.Core.*` and `SpliceModel.*`). Run in `splice/`
 with `lake env lean --run ../scripts/check-axioms.lean` after `lake build
 SpliceModel`, and in `model/` with `lake env lean --run
-../scripts/check-axioms.lean Model Model` after `lake build`
-(scripts/test-all.sh does both).
+../scripts/check-axioms.lean Model Model` after `lake build`; and so in
+`completion/`, with `Completion Completion` (scripts/test-all.sh does all three).
 -/
 
 open Lean

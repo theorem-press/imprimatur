@@ -1,0 +1,23 @@
+# Tests of the completion check (docs/completion.md, docs/TESTING.md): a separate package, so
+# that the test harness is no dependency of `imprimatur-completion`. Its toolchain is the parent directory's `lean-toolchain`.
+name = "imprimatur-completion-test"
+version = "0.0.0"
+defaultTargets = ["tests"]
+testDriver = "tests"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+linter.all = true
+
+[[require]]
+name = "imprimatur-completion"
+path = ".."
+
+[[require]]
+name = "imprimatur-testkit"
+path = "../../testkit"
+
+[[lean_exe]]
+name = "tests"
+root = "CompletionTests"

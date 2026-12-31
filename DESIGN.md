@@ -1307,6 +1307,8 @@ imprimatur/
     test/
   model/                          Lake package "imprimatur-model", not shipped: the model of the extractor
                                   over extract/ and splice/, and its adequacy (docs/verified-extraction.md, phase F)
+  completion/                     Lake package "imprimatur-completion", not shipped: the completion check
+                                  and its theorems (docs/completion.md)
   testkit/                        test-only package: harness, golden files, seeded generator
   test/                           fixtures/ (Lean projects), tex/ (documents), bundles/
   scripts/                        test-all.sh, lint.sh, e2e.sh, and the lint checks
@@ -1940,6 +1942,13 @@ extraction. It reads every formula, and finds 70 ambiguities (about 200
 before reading back was typed), all puns of its notation: two constants
 written alike, and coercions both ways between two sorts of expression,
 which side condition 2 excludes.
+
+**The completion check**, an experiment beside all of this
+([docs/completion.md](docs/completion.md)), asks for no answers of Lean's about a
+reading's type: it finds the least completion of what the page shows from the types
+of the constants used, and compares it with the statement. `imprimatur-export
+--completion FILE` writes what it reads, and `imprimatur-complete FILE` (`completion/`)
+checks it. It changes nothing of the bundle, and no verdict of `check`.
 
 ### 18.5 The trusted base
 

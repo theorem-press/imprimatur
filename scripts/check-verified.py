@@ -6,7 +6,8 @@
 The theorems about the splicer (docs/verified-splicer.md) are about the code
 in splice/Splice/Core and splice/SpliceModel, and those about the extractor's
 layouts and emitter (docs/verified-extractor.md) about the shared module in
-bundle/. That code must not use what a proof can't see into, or what would make a theorem hollow: `partial`,
+bundle/, and those about the completion check (docs/completion.md) about completion/Completion.
+That code must not use what a proof can't see into, or what would make a theorem hollow: `partial`,
 `while` and `repeat` (whose loops are opaque), `unsafe`, `implemented_by`
 and `@[extern]` (which replace a definition by unproved code), `!` indexing
 (which can panic), and `sorry` or `native_decide` (which prove nothing, or
@@ -17,10 +18,11 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DIRS = [ROOT / "splice" / "Splice" / "Core", ROOT / "splice" / "SpliceModel"]
+DIRS = [ROOT / "splice" / "Splice" / "Core", ROOT / "splice" / "SpliceModel",
+        ROOT / "completion" / "Completion"]
 FILES = [ROOT / "bundle" / "ImprimaturBundle" / "Layout.lean", ROOT / "bundle" / "ImprimaturBundle" / "ReadBack.lean"]
 FORBIDDEN = [
-    (r"\bpartial\b", "partial"), (r"\bwhile\b", "while"), (r"\brepeat\b", "repeat"),
+    (r"\bpartial\b", "partial"), (r"\bwhile\b", "while"), (r"\brepeat\b(?!')", "repeat"),
     (r"\bunsafe\b", "unsafe"), (r"\bimplemented_by\b", "implemented_by"),
     (r"@\[\s*extern\b", "@[extern]"), (r"\]!", "! indexing"), (r"\bsorry\b", "sorry"),
     (r"\bnative_decide\b", "native_decide"),

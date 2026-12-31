@@ -1,0 +1,18 @@
+# The completion check (docs/completion.md): what a page says, found from the page and
+# the published tables alone, and proved to be the statement's least completion. Lean core
+# only: it loads no development and calls no elaborator. Not shipped yet; CI builds it.
+name = "imprimatur-completion"
+version = "0.5.1"
+defaultTargets = ["Completion", "imprimatur-complete"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+linter.all = true
+
+[[lean_lib]]
+name = "Completion"
+
+[[lean_exe]]
+name = "imprimatur-complete"
+root = "Main"

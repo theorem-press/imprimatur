@@ -17,7 +17,8 @@ which to run when, and what a green run does not tell you.
 | `extract/` | `extract`, then `model` and `e2e` |
 | `bundle/` | `splice`, `extract`, `model`, `e2e`: both tools share it |
 | `model/` | `model` |
-| `testkit/` | `testkit`, `splice`, `extract` |
+| `completion/`, `extract/Imprimatur/Completion.lean`, `extract/Imprimatur/Skeleton.lean` | `completion`, and `extract` |
+| `testkit/` | `testkit`, `splice`, `extract`, `completion` |
 | `tex/`, `examples/` | `e2e` |
 | `docs/`, `schema/`, `scripts/` | `lint`, and whatever the script serves |
 

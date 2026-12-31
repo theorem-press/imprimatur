@@ -49,7 +49,8 @@ milestones.*
 | `splice/` | Lake package `imprimatur-splice`: the splicer. Text only, no Lean internals, no Lake dependency but `bundle/` |
 | `testkit/` | test-only package: harness, golden files, seeded generator |
 | `model/` | Lake package `imprimatur-model`, not shipped: the model of the extractor over both shipped packages, and its adequacy (docs/verified-extraction.md, phase F) |
-| `extract/test/`, `splice/test/` | test packages; each requires its parent and `testkit/` |
+| `completion/` | Lake package `imprimatur-completion`, not shipped: the completion check, an experiment, and its theorems (docs/completion.md). Lean core only, no Lake dependencies |
+| `extract/test/`, `splice/test/`, `completion/test/` | test packages; each requires its parent and `testkit/` |
 | `test/` | fixtures shared by the tests: Lean projects, TeX documents, bundles |
 | `bundle/` | the Lake package both shipped packages require by path (`imprimatur-bundle`, no dependencies of its own): the bundle's type, the views' layouts, and the parser that reads formulas back |
 | `schema/` | the bundle's JSON schema |
