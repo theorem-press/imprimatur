@@ -5762,7 +5762,7 @@
       "axioms": ["Classical.choice", "Quot.sound", "propext"],
       "cone": {
         "reasons": {},
-        "size": 47,
+        "size": 55,
         "untrusted": []
       },
       "decl": "stepGrammar",
@@ -5951,7 +5951,7 @@
         "path": "Semantics/Paper.lean"
       },
       "stmt": 604,
-      "stmtHash": "1f088f0231c4d15720274c4ce1fd3840866367fa8e4d6b64a563da56d1805d03",
+      "stmtHash": "581bc18ea12f877c212b845082cf3e06a088a7a71e22cce591725493e3aa4801",
       "validation": {
         "clauses": [],
         "clauses|exclude=var,unit": [],
@@ -5987,7 +5987,7 @@
       "axioms": ["Classical.choice", "Quot.sound", "propext"],
       "cone": {
         "reasons": {},
-        "size": 52,
+        "size": 60,
         "untrusted": []
       },
       "decl": "stepGrammar_eq",
@@ -6075,7 +6075,7 @@
         "path": "Semantics/Paper.lean"
       },
       "stmt": 633,
-      "stmtHash": "69833e60b52beeb394bcce1c8f2b1ff75ba99153e21afd7b38260d0c31d4c8fd",
+      "stmtHash": "3b0c30ae4110a98d80232f88a05c3812b8de9c5113c8a4aaca1e99302ef5bec7",
       "validation": {
         "clauses": [],
         "clauses|exclude=var,unit": [],

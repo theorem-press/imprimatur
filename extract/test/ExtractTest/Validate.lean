@@ -51,8 +51,33 @@ def theReading (rules : Array NotationRule) (atoms : Array Prod) (tex s : String
   | (#[r], flags) => if flags.any then none else some r.text
   | _ => none
 
+/-- The readings of a list of `k` differences of applied functions, each
+argument in brackets, and the parser's work, looking for the end of a hole
+only where brackets are closed (`pairs`) or everywhere. -/
+def bracketWork (k : Nat) (pairs : Bool) : List String × Nat :=
+  let ps := #[mk `burden #[(`y, "Nat")] "\\mathit{burden}_{\\mathrm{S}}(#y)" "Int",
+    mk `sub #[(`a, "Int"), (`b, "Int")] "#a - #b" "Int" 65].filterMap ofRule
+  let one := "\\mathit{burden}_{\\mathrm{S}}(1) - \\mathit{burden}_{\\mathrm{S}}(2)"
+  let tex := "[" ++ ", ".intercalate (List.replicate k one) ++ "]"
+  let g := Grammar.of (ps ++ builtins (lists := true) ++ #[atom "1" "Nat", atom "2" "Nat"])
+  let (rs, flags, steps) := readBackSteps (if pairs then g else { g with pairs := [] }) (tokenize tex) "*"
+  (if flags.any then [] else rs.toList.map (·.text), steps)
+
 /-- All the validation tests. -/
 def tests : TestM Unit := group "validate" do
+  -- An application is two holes side by side, and the first could end
+  -- anywhere: the parser looks only where the brackets it opened are closed,
+  -- which is a third of the work or less and loses no reading.
+  let (rs, steps) := bracketWork 8 true
+  let (rs', steps') := bracketWork 8 false
+  check "extract/validate/brackets-read" (rs.length == 1 && rs == rs') s!"{rs} with brackets, {rs'} without"
+  check "extract/validate/brackets-work" (3 * steps ≤ steps') s!"{steps} steps with brackets, {steps'} without"
+  -- A bracket that some template does not close, as an interval's, is not
+  -- relied on, and the others are.
+  let ico := mk `Ico #[(`a, "Nat"), (`b, "Nat")] "[#a, #b)" "Set"
+  let g := Grammar.of (#[ico].filterMap ofRule ++ builtins ++ atoms)
+  checkEq "extract/validate/brackets-interval" (g.pairs, readings #[ico] atoms "[(a), (b))" "Set")
+    ([("{", "}")], 1)
   -- Two rules that print alike at compatible sorts are reported (#99); not
   -- at sorts that are not compatible, nor when one is a synonym.
   let val (c : Name) : NotationRule := mk c #[(`V, "Tm"), (`pc, "Nat")] "#V \\in \\mathit{Val}_{#pc}" "Prop" 50
