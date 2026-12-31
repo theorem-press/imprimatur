@@ -27,7 +27,7 @@ clean reads only as the part it was printed from (`document_pollack`,
 `document_pollack_rules`, `document_pollack_formula`). Completeness was planned
 in docs/pollack-consistency.md, which records how the design changed on
 the way; the proofs are `splice/SpliceModel/ReadBack.lean` (the
-specification), `ReadBackSound.lean`, `Pruning.lean`,
+specification), `ReadBackSound.lean`, `Pruning.lean`, `Brackets.lean`,
 `ReadBackComplete.lean` and `Validator.lean`. Supersedes the plan in #22
 (a model with property tests) with the pattern of
 docs/verified-extractor.md: the code that runs is the code that is proved.

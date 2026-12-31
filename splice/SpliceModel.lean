@@ -5,6 +5,7 @@ import SpliceModel.Rules
 import SpliceModel.Formulas
 import SpliceModel.ReadBack
 import SpliceModel.ReadBackSound
+import SpliceModel.Brackets
 import SpliceModel.Pruning
 import SpliceModel.GrammarPruning
 import SpliceModel.ReadBackComplete

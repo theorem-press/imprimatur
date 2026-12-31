@@ -470,9 +470,26 @@ def addProd (g : Grammar) (p : Validate.Prod) : Grammar :=
   { g with prods := g.prods.push (p, b), lists }
 
 theorem extend_eq_foldl (g : Grammar) (ps : Array Validate.Prod) :
-    Grammar.extend g ps = ps.toList.foldl addProd g := by
-  show Array.foldl addProd g ps = _
-  exact (Array.foldl_toList addProd).symm
+    Grammar.extend g ps = (ps.toList.foldl addProd g).withPairs := by
+  show (Array.foldl addProd g ps).withPairs = _
+  rw [← Array.foldl_toList]
+
+theorem varOf_withPairs (g : Grammar) (ts : Array String) (i j : Nat) :
+    ∀ l, varOf g.withPairs ts i j l = varOf g ts i j l
+  | [] => rfl
+  | (pr, body) :: l => by simp only [varOf, varOf_withPairs g ts i j l]
+
+/-- Productions added find the brackets again, whatever they were before. -/
+theorem withPairs_foldl : ∀ (l : List Validate.Prod) (g : Grammar) (ps : List (String × String)),
+    (l.foldl addProd { g with pairs := ps }).withPairs = (l.foldl addProd g).withPairs
+  | [], _, _ => rfl
+  | p :: l, g, ps => withPairs_foldl l (addProd g p) ps
+
+/-- The brackets a grammar balances make no difference to what reads. -/
+theorem Prunes.withPairs {G G' : Grammar} {ts : Array String} {φ ψ : Nat → Nat} {Kp K : Nat → Prop}
+    (h : Prunes G G' ts φ ψ Kp K) : Prunes G.withPairs G'.withPairs ts φ ψ Kp K :=
+  ⟨h.prods, h.lists, h.inj, h.presentKept, h.coeKept, h.toks,
+    fun i j => by rw [varOf_withPairs, varOf_withPairs]; exact h.var i j, h.count⟩
 
 /-- What a production's holes exclude once compiled onto `g`. -/
 def chainOf (g : Grammar) (p : Validate.Prod) : Option Nat := if p.chain then some g.prods.size else none
@@ -984,7 +1001,7 @@ theorem prunes_formulaGrammar (ps as : Array Validate.Prod) (ts : Array String)
   unfold formulaGrammar Grammar.of
   rw [extend_eq_foldl, extend_eq_foldl, Array.toList_append, Array.toList_append, Array.toList_filter,
     List.foldl_append, List.foldl_append]
-  exact h2.toPrunes
+  exact h2.toPrunes.withPairs
 
 /-- A reading in the notation's grammar with the atoms is one in the
 formula's grammar. -/
@@ -1030,12 +1047,15 @@ theorem extend_prods_fst (g : Grammar) : ∀ (l : List Validate.Prod),
 theorem of_prods_fst (ps : Array Validate.Prod) : (Grammar.of ps).prods.map (·.1) = ps := by
   apply Array.ext'
   unfold Grammar.of
-  rw [Array.toList_map, extend_eq_foldl, extend_prods_fst]
+  rw [Array.toList_map, extend_eq_foldl]
+  show (List.foldl addProd _ _).prods.toList.map (·.1) = _
+  rw [extend_prods_fst]
   simp
 
 /-- A grammar extended is the grammar of its productions and the new ones. -/
 theorem of_append (ps as : Array Validate.Prod) : Grammar.of (ps ++ as) = (Grammar.of ps).extend as := by
   unfold Grammar.of
   rw [extend_eq_foldl, extend_eq_foldl, extend_eq_foldl, Array.toList_append, List.foldl_append]
+  exact (withPairs_foldl _ _ _).symm
 
 end SpliceModel

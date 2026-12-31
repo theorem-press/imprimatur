@@ -387,13 +387,41 @@ structure Grammar where
   /-- For the tests of the chain rule only: bound chains by this plain count
   of coercions instead of the rule (`Chain.count`). -/
   count : Option Nat := none
+  /-- The brackets, opening and closing, that every body closes as it opens
+  them (`Grammar.balances`): what a hole reads is then balanced in them too,
+  so the parser looks for its end only where they are (`balancedEnds`). -/
+  pairs : List (String × String) := []
   deriving Repr, DecidableEq
+
+/-- The depth of a bracket after a token, from the depth before it: none
+where it closes what is not open. -/
+def depthStep (o c t : String) (d : Nat) : Option Nat :=
+  if t == o then some (d + 1) else if t == c then (if d == 0 then none else some (d - 1)) else some d
+
+/-- The depth of a bracket after a body's own tokens. -/
+def bodyDepth (o c : String) : List ASym → Nat → Option Nat
+  | [], d => some d
+  | .tok t :: rest, d => (depthStep o c t d).bind (bodyDepth o c rest)
+  | _ :: rest, d => bodyDepth o c rest d
+
+/-- The brackets a grammar may balance. -/
+def brackets : List (String × String) := [("(", ")"), ("[", "]"), ("{", "}")]
+
+/-- Whether every body of the grammar, and every list's separator and
+element, closes a bracket as it opens it. One with `[a, b)` does not. -/
+def Grammar.balances (g : Grammar) (oc : String × String) : Bool :=
+  brackets.contains oc &&
+  g.prods.all (fun (_, body) => bodyDepth oc.1 oc.2 body.toList 0 == some 0) &&
+  g.lists.all (fun (elem, sep) => bodyDepth oc.1 oc.2 (sep ++ elem).toList 0 == some 0)
+
+/-- A grammar with the brackets it balances. -/
+def Grammar.withPairs (g : Grammar) : Grammar := { g with pairs := brackets.filter g.balances }
 
 /-- Add productions to a grammar. -/
 def Grammar.extend (g : Grammar) (ps : Array Prod) : Grammar :=
-  ps.foldl (fun g p =>
+  (ps.foldl (fun g p =>
     let (b, lists) := compileSyms (if p.chain then some g.prods.size else none) p.syms g.lists
-    { g with prods := g.prods.push (p, b), lists }) g
+    { g with prods := g.prods.push (p, b), lists }) g).withPairs
 
 /-- Compile productions into a grammar. -/
 def Grammar.of (ps : Array Prod) : Grammar := Grammar.extend { prods := #[], lists := #[] } ps
@@ -610,6 +638,29 @@ def minLenFrom (body : Array ASym) (pos : Nat) : Nat :=
 every notation's do (an element is a hole): the parser looks for a list's
 rest only where its elements fit, which is complete only then. -/
 def listsWF (g : Grammar) : Bool := g.lists.all fun (elem, sep) => 1 ≤ minLenFrom (sep ++ elem) 0
+
+/-- The depths of brackets after a token, if it closes none that is not
+open. -/
+def depthsStep (t : String) : List (String × String × Nat) → Option (List (String × String × Nat))
+  | [] => some []
+  | (o, c, d) :: ps =>
+    match depthStep o c t d, depthsStep t ps with
+    | some d', some ps' => some ((o, c, d') :: ps')
+    | _, _ => none
+
+/-- The positions from `i` to `i + n` where every bracket is closed again,
+from the depths at `i`, up to the first that closes one opened before. -/
+def balancedEnds (ts : Array String) : Nat → List (String × String × Nat) → Nat → List Nat
+  | 0, ps, i => if ps.all (·.2.2 == 0) then [i] else []
+  | n + 1, ps, i =>
+    let rest := match depthsStep (ts.getD i "") ps with
+      | some ps' => balancedEnds ts n ps' (i + 1)
+      | none => []
+    if ps.all (·.2.2 == 0) then i :: rest else rest
+
+/-- Whether the grammar balances the brackets it says it does, as every
+grammar that `Grammar.extend` built does. -/
+def pairsWF (g : Grammar) : Bool := g.pairs.all g.balances
 
 /-- The productions that can make an expression of sort `s`: those of a
 compatible sort, coercions included. A bound variable's name is not an
@@ -845,8 +896,8 @@ mutual
       return n
 
   /-- Readings of `ts[i:j]` as a nonterminal then `body[pos+1:]`. The
-  nonterminal ends where what follows can still fit, and, if that is a
-  token, where it stands. -/
+  nonterminal ends where what follows can still fit, where the brackets it
+  opens are closed, and, if what follows is a token, where it stands. -/
   def split (A : SortAlgebra) (g : Grammar) (ts : Array String) :
       Nat → (Env → Nat → Nat → CountM (Array (Array Reading × Env))) →
       Array ASym → Nat → Env → Nat → Nat → CountM (Array (Array Reading × Env))
@@ -861,7 +912,8 @@ mutual
         | some (.tail ..) => i
         | _ => i + 1
       let last := j - minLenFrom body (pos + 1)
-      splitAt A g ts fuel nt body pos env i j next (List.range' start (last + 1 - start)) #[]
+      let ends := balancedEnds ts (last - i) (g.pairs.map fun (o, c) => (o, c, 0)) i
+      splitAt A g ts fuel nt body pos env i j next (ends.filter fun m => start ≤ m && m ≤ last) #[]
 
   /-- The readings with the nonterminal ending at each of `ms`, onto `out`. -/
   def splitAt (A : SortAlgebra) (g : Grammar) (ts : Array String) :
@@ -921,13 +973,14 @@ structure Flags where
   pruned : Bool
   /-- A question was cut, being already asked. -/
   cut : Bool
-  /-- A list of the grammar takes no token per element (`listsWF`). -/
+  /-- A list of the grammar takes no token per element (`listsWF`), or a
+  body does not balance a bracket the grammar says it does (`pairsWF`). -/
   lists : Bool
   deriving Inhabited, Repr
 
 /-- The flags of a state after reading in grammar `g`. -/
 def CState.flags (st : CState) (g : Grammar) : Flags :=
-  { over := st.over || st.steps > budget, pruned := st.pruned, cut := st.cut, lists := !listsWF g }
+  { over := st.over || st.steps > budget, pruned := st.pruned, cut := st.cut, lists := !listsWF g || !pairsWF g }
 
 /-- Whether the reading is not to be trusted: it gave up, dropped a
 reading, cut a question, or the grammar has a list that takes no token. -/

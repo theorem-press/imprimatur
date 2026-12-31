@@ -606,7 +606,7 @@ theorem split_step (nt : Env → Nat → Nat → CountM (Array (Array Reading ×
     refine triple_mono (hnt env i j) fun res hres x hx => ⟨j, x.1, x.2, #[], Nat.le_refl j, hres x hx, Reads.done hend', by simp⟩
   · refine ihSa nt N hnt body pos env i j _ _ #[] ?_ (by simp)
     intro m hm
-    rw [List.mem_range'_1] at hm
+    simp only [List.mem_filter, Bool.and_eq_true, decide_eq_true_eq] at hm
     omega
 
 theorem seq_step (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :

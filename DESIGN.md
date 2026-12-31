@@ -1843,8 +1843,12 @@ less the proof that the extractor's bundle is the model's.
   out), `pruned` (a reading of a question past that cap, or a variant past
   its own, 256, dropped), `cut` (a question asked again while being asked, which
   only a production whose body is a bare hole brings about), `lists` (a
-  list of the grammar takes no token per element); each is reported as
-  "not validated". A question is the sort, precedence, excluded
+  list of the grammar takes no token per element, or a body leaves open a
+  bracket the grammar says it closes, which no grammar built from
+  productions does); each is reported as "not validated". What a hole reads
+  is looked for only up to where the brackets it opens are closed, of those
+  every template closes: an application is two holes with nothing between,
+  and its first could else end at any token. A question is the sort, precedence, excluded
   production, the argument sorts of the coercions above it on its chain of
   coercions, and the span; a chain applies no coercion whose argument sort
   is on it already, and no cast below a cast, so chains are finite without

@@ -2,6 +2,7 @@
 Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import SpliceModel.Brackets
 import SpliceModel.Pruning
 
 /-!
@@ -649,6 +650,7 @@ def CompleteAll (fuel : Nat) : Prop :=
     (DomS A g ts body pos env i j)) ∧
   (∀ (nt : Env → Nat → Nat → CountM (Array (Array Reading × Env))) (N : Env → Nat → Nat → Array Reading × Env → Prop),
     (∀ env a b, CTriple A g ts (nt env a b) True (fun res => ∀ x, N env a b x → x ∈ res)) →
+    (∀ env a b x, N env a b x → BalancedIn g ts a b) →
     ∀ body pos env i j, CTriple A g ts (split A g ts fuel nt body pos env i j) True
       (SplitDom A g ts N body pos env i j)) ∧
   (∀ (nt : Env → Nat → Nat → CountM (Array (Array Reading × Env))) (N : Env → Nat → Nat → Array Reading × Env → Prop),
@@ -680,7 +682,7 @@ theorem completeAll_zero : CompleteAll A g ts 0 := by
   · intro s p excl ch i j ks out; simp only [coes]; exact ctriple_over
   · intro body pos env i j; simp only [seq]; exact ctriple_over
   · intro body pos env i j; simp only [seqFresh]; exact ctriple_over
-  · intro nt N _ body pos env i j; simp only [split]; exact ctriple_over
+  · intro nt N _ _ body pos env i j; simp only [split]; exact ctriple_over
   · intro nt N _ body pos env i j next ms out; simp only [splitAt]; exact ctriple_over
   · intro body pos m j as out; simp only [splitRests]; exact ctriple_over
   · intro l n env i j; simp only [tail]; exact ctriple_over
@@ -813,6 +815,7 @@ theorem splitAt_step (nt : Env → Nat → Nat → CountM (Array (Array Reading 
 theorem split_step (hg : ListsWF g) (nt : Env → Nat → Nat → CountM (Array (Array Reading × Env)))
     (N : Env → Nat → Nat → Array Reading × Env → Prop)
     (hnt : ∀ env a b, CTriple A g ts (nt env a b) True (fun res => ∀ x, N env a b x → x ∈ res))
+    (hbal : ∀ env a b x, N env a b x → BalancedIn g ts a b)
     (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :
     CTriple A g ts (split A g ts (fuel + 1) nt body pos env i j) True (SplitDom A g ts N body pos env i j) := by
   obtain ⟨_, _, _, _, _, _, _, _, ihSa, _⟩ := ih
@@ -831,17 +834,22 @@ theorem split_step (hg : ListsWF g) (nt : Env → Nat → Nat → CountM (Array 
     have hspan := Reads.spans hg hseq
     simp only [Spans] at hspan
     refine hdom m ?_ ?_ as env₁ rest env' hN hseq
-    · rw [List.mem_range'_1]
-      split at hstart
-      · rename_i heq
-        simp only [heq]
-        omega
-      · rename_i hno
-        split
+    · have him : i ≤ m := by split at hstart <;> omega
+      rw [List.mem_filter]
+      refine ⟨mem_balancedEnds _ _ _ _ him (by omega) fun x hx => ?_, ?_⟩
+      · obtain ⟨oc, hoc, rfl⟩ := List.mem_map.mp hx
+        exact hbal _ _ _ _ hN oc hoc 0
+      · simp only [Bool.and_eq_true, decide_eq_true_eq]
+        refine ⟨?_, by omega⟩
+        split at hstart
         · rename_i heq
-          exact absurd heq (hno _ _)
-        · show i + 1 ≤ m ∧ m < i + 1 + (j - minLenFrom body (pos + 1) + 1 - (i + 1))
+          simp only [heq]
           omega
+        · rename_i hno
+          split
+          · rename_i heq
+            exact absurd heq (hno _ _)
+          · exact hstart
     · split
       · exact seq_tok_head hseq (next_some ‹_›)
       · trivial
@@ -870,7 +878,7 @@ theorem seq_step (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :
         exact ctriple_pure fun ⟨_, hinv, _⟩ => hinv.2.1 body pos env i j n hmemo
       · exact ctriple_weaken (fun _ => by simpa using hend) (ihSF body pos env i j)
 
-theorem seqFresh_step (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :
+theorem seqFresh_step (hw : PairsWF g) (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :
     CTriple A g ts (seqFresh A g ts (fuel + 1) body pos env i j) (pos ≠ body.size)
       (DomS A g ts body pos env i j) := by
   obtain ⟨ihE, _, _, _, _, ihS, _, ihSp, _, _, ihT, _, _, _⟩ := ih
@@ -899,7 +907,8 @@ theorem seqFresh_step (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :
       | tail hb' _ _ _ _ => rw [hb] at hb'; cases hb'
   · rename_i s' p' x' hb
     refine ctriple_bind (ihSp _ (fun env a b y => ∃ r so, y = (#[r], A.bind env s' so) ∧
-      Exp A g ts (A.expected env s') p' x' g.chain0 a b r so) ?_ body pos env i j).ofTrue
+      Exp A g ts (A.expected env s') p' x' g.chain0 a b r so) ?_
+      (fun _ _ _ _ ⟨_, _, _, h⟩ oc hoc => Reads.balancedQ (hw oc hoc) h) body pos env i j).ofTrue
       fun n => ctriple_remember fun ⟨_, hn⟩ cs env' hd => ?_
     · intro env a b
       refine ctriple_bind (ihE (A.expected env s') p' x' g.chain0 a b) fun rs => ctriple_pure fun ⟨_, hrs⟩ y hy => ?_
@@ -915,7 +924,8 @@ theorem seqFresh_step (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :
       | var hb' _ _ _ _ => rw [hb] at hb'; cases hb'
       | tail hb' _ _ _ _ => rw [hb] at hb'; cases hb'
   · rename_i hb
-    refine ctriple_bind (ihSp _ (fun env a b y => ∃ v, y = (#[v], env) ∧ VarReads g ts a b v) ?_ body pos env i j).ofTrue
+    refine ctriple_bind (ihSp _ (fun env a b y => ∃ v, y = (#[v], env) ∧ VarReads g ts a b v) ?_
+      (fun _ _ _ _ ⟨_, _, h⟩ oc hoc => h.balanced (hw oc hoc)) body pos env i j).ofTrue
       fun n => ctriple_remember fun ⟨_, hn⟩ cs env' hd => ?_
     · intro env a b
       refine ctriple_pure fun _ y hy => ?_
@@ -934,7 +944,8 @@ theorem seqFresh_step (body : Array ASym) (pos : Nat) (env : Env) (i j : Nat) :
       | tail hb' _ _ _ _ => rw [hb] at hb'; cases hb'
   · rename_i l n' hb
     refine ctriple_bind (ihSp _ (fun env a b y => Tail A g ts l n' env a b y.1 y.2)
-      (fun env a b => ctriple_mono (ihT l n' env a b) fun _ res hres y hy => hres y.1 y.2 hy) body pos env i j).ofTrue
+      (fun env a b => ctriple_mono (ihT l n' env a b) fun _ res hres y hy => hres y.1 y.2 hy)
+      (fun _ _ _ _ h oc hoc => Reads.balancedQ (hw oc hoc) h) body pos env i j).ofTrue
       fun n => ctriple_remember fun ⟨_, hn⟩ cs env' hd => ?_
     cases hd with
     | done hend => rw [Array.getElem?_eq_none (Nat.le_of_eq hend.symm)] at hb; cases hb
@@ -1214,17 +1225,17 @@ end Step
 end Complete
 
 /-- The step. -/
-theorem completeAll_succ (hg : ListsWF g) {fuel : Nat} (ih : CompleteAll A g ts fuel) :
+theorem completeAll_succ (hg : ListsWF g) (hw : PairsWF g) {fuel : Nat} (ih : CompleteAll A g ts fuel) :
     CompleteAll A g ts (fuel + 1) :=
   ⟨Complete.expr_step ih hg, Complete.exprFresh_step ih, Complete.exprRead_step ih,
-    Complete.prods_step ih, Complete.coes_step ih, Complete.seq_step ih, Complete.seqFresh_step ih,
+    Complete.prods_step ih, Complete.coes_step ih, Complete.seq_step ih, Complete.seqFresh_step ih hw,
     Complete.split_step ih hg, Complete.splitAt_step ih, Complete.splitRests_step ih,
     Complete.tail_step ih, Complete.parens_step ih, Complete.groups_step ih, Complete.exprDirect_step ih⟩
 
 /-- The parser is complete, for any fuel. -/
-theorem completeAll (hg : ListsWF g) : ∀ fuel, CompleteAll A g ts fuel
+theorem completeAll (hg : ListsWF g) (hw : PairsWF g) : ∀ fuel, CompleteAll A g ts fuel
   | 0 => completeAll_zero
-  | fuel + 1 => completeAll_succ hg (completeAll hg fuel)
+  | fuel + 1 => completeAll_succ hg hw (completeAll hg hw fuel)
 
 /-! ## The theorems -/
 
@@ -1262,9 +1273,9 @@ theorem readings_run (s : String) (st : CState) :
         (fun acc r => if acc.any (· == r) then acc else acc.push r) #[],
        ((expr A g ts (fuelFor g ts) s 0 none g.chain0 0 ts.size).run st).2) := rfl
 
-/-- Flags clear at the end: the state is clear, and the grammar's lists
-take tokens. -/
-theorem clear_of_flags {st : CState} (h : (st.flags g).any = false) : Clear st ∧ listsWF g = true := by
+/-- Flags clear at the end: the state is clear, the grammar's lists take
+tokens, and it balances the brackets it says it does. -/
+theorem clear_of_flags {st : CState} (h : (st.flags g).any = false) : Clear st ∧ listsWF g = true ∧ pairsWF g = true := by
   simp only [Flags.any, CState.flags, Bool.or_eq_false_iff, Bool.not_eq_eq_eq_not, Bool.not_false] at h
   exact ⟨⟨h.1.1.1.1, h.1.1.2, h.1.2⟩, h.2⟩
 
@@ -1282,8 +1293,8 @@ theorem readBack_complete (σ : String) (hf : (readBackWith A g ts σ).2.any = f
   have hrun := readings_run (A := A) (g := g) (ts := ts) σ {}
   have hf' : (((readings A g ts σ).run {}).2.flags g).any = false := hf
   rw [hrun] at hf'
-  obtain ⟨hclear, hwf⟩ := clear_of_flags hf'
-  have hT := (completeAll (A := A) (ts := ts) (listsWF_spec hwf) (fuelFor g ts)).1 σ 0 none g.chain0 0 ts.size
+  obtain ⟨hclear, hwf, hpairs⟩ := clear_of_flags hf'
+  have hT := (completeAll (A := A) (ts := ts) (listsWF_spec hwf) (pairsWF_spec hpairs) (fuelFor g ts)).1 σ 0 none g.chain0 0 ts.size
     ({} : CState)
   obtain ⟨_, hdom⟩ := hT.2 trivial CInv.empty hclear
   show rd ∈ ((readings A g ts σ).run {}).1
