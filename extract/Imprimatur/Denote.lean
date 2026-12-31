@@ -649,6 +649,11 @@ mutual
   /-- A leaf: a bound variable, an atom, or a rule that shows no variable. -/
   partial def leaf (name : String) (bound : List (String × Expr)) : DenoteM Expr := do
     if let some (_, e) := bound.find? (·.1 == name) then return e
+    -- Variables nothing uses all print as `_`: where they are several, the
+    -- text does not say which one it is, and it reads as a hole.
+    if name == "\\_" then
+      let vs := (← read).atoms.filter fun a => a.tex == name && !a.isVar
+      if vs.any fun a => vs.any fun b => a.fvar != b.fvar then return ← mkFreshExprMVar none
     if let some a := (← read).atoms.find? fun a => a.tex == name && !a.isVar then
       match a.expr with
       | some (.lit (.natVal n)) => numeral n

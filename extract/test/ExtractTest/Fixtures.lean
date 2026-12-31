@@ -81,7 +81,7 @@ def fixtures : Array Fixture := #[
       "grammar|exclude=unit"] },
   { dir := "Patterns", module := `Patterns, strip := #[`Patterns],
     keys := #["Patterns.three", "Patterns.nested", "Patterns.side", "Patterns.safeHead",
-      "Patterns.konst", "Patterns.ident", "Patterns.Tagged", "Patterns.Side"],
+      "Patterns.konst", "Patterns.ident", "Patterns.several", "Patterns.Tagged", "Patterns.Side"],
     views := #["math|def=", "lean|source"] },
   { dir := "Trust", module := `Trust, strip := #[`Trust],
     keys := #["Trust.double_even", "Trust.double_even_renamed", "Trust.pairMap_fst",
@@ -610,6 +610,11 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
     -- view was read back, and its verdict is the empty list.
     checkEq "extract/validate/implicit-only-application"
       ((entry? r.bundle "Patterns.ident").bind (·.getObjVal? "validation" |>.toOption) |>.map (·.compress))
+      (some "{\"math|def=\":[]}")
+    -- Variables nothing uses are all `_`: where they are of several types
+    -- (`_ :: _ :: _`), each reads as a hole, and the formula is no misread.
+    checkEq "extract/validate/several-unused-variables"
+      ((entry? r.bundle "Patterns.several").bind (·.getObjVal? "validation" |>.toOption) |>.map (·.compress))
       (some "{\"math|def=\":[]}")
     -- The lean view heads a class with `class`, not with the kind Lean stores it as.
     let view (k v : String) : String :=

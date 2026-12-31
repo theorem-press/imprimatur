@@ -39,6 +39,12 @@ def konst (x : Nat) : List (Nat → Nat → Nat) := -- two functions, "--" and a
 no argument and reads back as an atom. -/
 def ident : Nat → Nat := id
 
+/-- Patterns whose variables nothing uses, of two types: each is written
+`_`, and the text reads back without saying which is which. -/
+def several : List (List Nat) → Nat
+  | _ :: _ :: _ => 2
+  | _ => 0
+
 /-- A class, which the `lean` view heads with `class`, not `structure`. -/
 class Tagged (α : Type) where
   tag : α → Nat
