@@ -389,14 +389,12 @@ def lates (es : Array Expr) : MetaM (Std.HashMap Name (Array Nat × Expr)) := do
   let mut out := {}
   let mut seen : Std.HashSet Name := {}
   for e in es do
-    let mut cs : Array Name := #[]
-    let found ← IO.mkRef #[]
+    let found ← IO.mkRef (#[] : Array Name)
     e.forEach' fun s => do
       if let .const c _ := s.getAppFn then
         if s.getAppArgs.any (·.consumeMData.isLambda) then found.modify (·.push c)
       return true
-    cs ← found.get
-    for c in cs do
+    for c in ← found.get do
       if seen.contains c then continue
       seen := seen.insert c
       let some ci := (← getEnv).find? c | continue
