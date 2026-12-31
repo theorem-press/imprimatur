@@ -224,17 +224,28 @@ def otherRun (v : View) : Stmt → Option (RenderIn Prog String)
     | _ => none
   | .group _ => none
 
-/-- The bases of the views the model computes over the transcript: the three the
-anatomy reads, and the two `otherRun` renders. -/
+/-- What the `clauses` view says of a statement under a view's options
+(`clausesParts`, with the view's options read as `otherRun` reads them): of
+a declaration, or of a display's declarations; nothing of a group. -/
+def clausesOf (v : View) : Stmt → Option (RenderIn Prog (List (Layout.Clause Part)))
+  | .decl c extra =>
+    some (clausesParts #[c.name] (specOf v extra).types ((specOf v extra).opt "include") ((specOf v extra).opt "exclude"))
+  | .display ds =>
+    some (clausesParts ds (specOf v #[]).types ((specOf v #[]).opt "include") ((specOf v #[]).opt "exclude"))
+  | .group _ => none
+
+/-- The bases of the views the model computes over the transcript: the four the
+anatomy reads (`otherRun` runs the `clauses` view, of which `clausesOf`
+says the parts), and `grammar`, which `otherRun` renders. -/
 def modelled : List String := ["math", "prose", "rules", "clauses", "grammar"]
 
 /-- The development the transcript gives: the statements are Lean's constants,
 and the titles' groups and displays, and what each view says of one is the
 extractor's gatherer run over the transcript in the view's context, under the
 view's options: the prose and math views say nothing of a title, the rules
-view shows a group's constructors. A view outside the anatomy renders as
-the extractor's own view run over the transcript (`otherRun`: `clauses`,
-`grammar`), or, for the views the model does not compute, as the exporter
+view shows a group's constructors, the clauses view a declaration's
+equations or a display's (`clausesOf`). A view outside the anatomy renders as
+the extractor's own view run over the transcript (`otherRun`: `grammar`), or, for the views the model does not compute, as the exporter
 wrote it (`Meta.others`). -/
 def Development.ofEnv (E : Meta) (R : Transcript) (width : Nat) : SpliceModel.Development :=
   { Stmt := Stmt, kind := E.kind, stmt := E.stmt, trusted := E.trusted, hash := E.hash, sig := E.sig,
@@ -246,6 +257,7 @@ def Development.ofEnv (E : Meta) (R : Transcript) (width : Nat) : SpliceModel.De
     math := fun v S => match S with
       | .decl c extra => (eval (R.view v) (mathOf v c extra)).toOption
       | _ => none,
+    clauses := fun v S => (clausesOf v S).bind fun x => (eval (R.view v) x).toOption,
     width,
     other := fun v S => match otherRun v S with
       | some x => (eval (R.view v) x).toOption.map fun t => [.gen t]

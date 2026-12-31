@@ -191,7 +191,7 @@ def mentionsSorry (e : Expr) : Bool :=
 
 /-- The most members a cone may have; beyond this the walk stops with an
 error rather than exploring a whole library. -/
-def maxCone : Nat := 2000
+def maxCone : Nat := 4000
 
 /-- A constant as a member of a cone: its canonical text, the constants the
 walk follows from it, and its issues. It depends on the constant, the

@@ -276,7 +276,8 @@ def Config.parse (text : String) : Except String Config := do
     "redefined_macros"] ++ extractorKeys)
   match root.find? "schema" with
   | some (.int 1) => pure ()
-  | some v => throw s!"schema must be 1, not {repr v}"
+  | some (.int n) => throw s!"schema must be 1, not {n}"
+  | some v => throw s!"schema must be 1, not {v.typeName}"
   | none => throw "schema = 1 is missing"
   let some main := root.find? "main" | throw "main (the main .tex file) is missing"
   let main ← expectStr "main" main

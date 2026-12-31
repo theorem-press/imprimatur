@@ -1893,9 +1893,13 @@ extractor's two inputs
   (`Development.sound`),
   and each formula of a block that checks clean, in a prose, rules or math
   view, reads only as the part it was printed from (`document_pollack`,
-  `document_pollack_rules`, `document_pollack_math`; of a block in any
-  other view, Theorem 1 says it is the statement's rendering, and no
-  more); the top-level theorems
+  `document_pollack_rules`, `document_pollack_math`), as does each side
+  of each equation of a block in a clauses view (`document_pollack_clauses`:
+  the block is the clauses layout of the definitions the view says, each
+  with the equations it selects; of a signature row, `clauses|types=`, and
+  of a type's metavariable, which the layout sets as text, nothing is
+  said; of a block in any other view, Theorem 1 says it is the statement's
+  rendering, and no more); the top-level theorems
   (`Development.check_sound`, `paper_true`) assume nothing of the
   extractor beyond the model itself; and for the world the transcript
   presents, a bundle each of whose views replays over the transcript is true

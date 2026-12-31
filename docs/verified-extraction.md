@@ -2667,6 +2667,8 @@ against this branch; the paper's pin is not moved.
   The cone of `verify`'s own display reaches the same parser and is not
   refused, because its walk gives up at 2,000 members (`Trust.maxCone`)
   before it gets there, and `check` does not report a walk that gave up.
+  (Since then the limit is 4,000, which the walk of that display stays
+  under, and the TOML parser is total: its loops run on fuel.)
 - **One bundle.** The model's bundle and the file's are two instances of
   one structure (`Imprimatur.Bundle σ π`), and `modelOf` takes the file's
   to the model's; but the theorems of the transcript took a model's bundle

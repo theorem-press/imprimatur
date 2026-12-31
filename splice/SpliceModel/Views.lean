@@ -95,6 +95,10 @@ structure Anatomy (W : World) where
   /-- what the math view says of a statement, by the view as the document
   writes it (`math`, `math|def=`, …) -/
   math : View → W.Stmt → Option (Layout.Math Part)
+  /-- what the clauses view says of a statement, by the view as the
+  document writes it (`clauses`, `clauses|include=…`, …): its definitions,
+  each with the equations the view selects -/
+  clauses : View → W.Stmt → Option (List (Layout.Clause Part))
   /-- the width the math view breaks its formulas at -/
   width : Nat
   /-- whether a list of three or more in the prose view has a comma before its
@@ -251,6 +255,27 @@ def Anatomy.Math (v : View) (r : Body) (S : W.Stmt) : Prop :=
   ∃ u, A.math v S = some u ∧ r = [.gen (mathLayout (u.map A.printDoc) A.width)] ∧
     ∀ q ∈ u.parts, A.ReadsPart (A.print q) q
 
+/-- A body is a statement printed in the clauses view: the definitions the
+view says, each equation's sides printed as documents, and set out by the
+extractor's clauses layout. -/
+def Anatomy.PrintsClauses (v : View) (S : W.Stmt) (r : Body) : Prop :=
+  ∃ u, A.clauses v S = some u ∧ r = [.gen (clausesLayout (u.map (Layout.Clause.map A.printDoc)))]
+
+/-- The notation is faithful on a statement in the clauses view: each side
+of each equation the view shows, printed on one line, reads back as itself. -/
+def Anatomy.FaithfulClauses (v : View) (S : W.Stmt) : Prop :=
+  ∀ u, A.clauses v S = some u → ∀ c ∈ u, ∀ q ∈ c.parts, A.ReadsPart (A.print q) q
+
+/-- A clauses rendering shows a statement: the body is the clauses layout of
+the definitions the view says, each with the equations the view selects,
+their sides printed, and each side's formula reads back as the part. As for
+a math block, the layout is not undone. Of a signature row
+(`clauses|types=`) and of the metavariable of a type, which the layout sets
+as text, nothing is said. -/
+def Anatomy.Clauses (v : View) (r : Body) (S : W.Stmt) : Prop :=
+  ∃ u, A.clauses v S = some u ∧ r = [.gen (clausesLayout (u.map (Layout.Clause.map A.printDoc)))] ∧
+    ∀ c ∈ u, ∀ q ∈ c.parts, A.ReadsPart (A.print q) q
+
 end
 
 /-- The anatomy is the world's, at each view. The world prints the prose,
@@ -286,6 +311,11 @@ structure Anatomy.Sound {W : World} (A : View → Anatomy W) : Prop where
   /-- a math rendering that reads back reads back formula by formula -/
   mathFormulas : ∀ v S r, (parseViewSpec v).base = "math" → W.render v S = some r → W.Reads v r S →
     (A v).FaithfulMath v S
+  /-- the world prints a clauses view as the clauses anatomy does -/
+  clauses : ∀ v S r, (parseViewSpec v).base = "clauses" → W.render v S = some r → (A v).PrintsClauses v S r
+  /-- a clauses rendering that reads back reads back formula by formula -/
+  clauseFormulas : ∀ v S r, (parseViewSpec v).base = "clauses" → W.render v S = some r → W.Reads v r S →
+    (A v).FaithfulClauses v S
 
 /-- A body with no slots is its own filling. -/
 theorem fill_of_ids_nil {old : List (SlotId × String)} : ∀ {r : Body}, ids r = [] → fill old r = r
@@ -417,6 +447,23 @@ theorem Anatomy.Sound.mathShows {W : World} {A : View → Anatomy W} (hA : Anato
   obtain ⟨u, hu, rfl⟩ := hA.math v S r hv hr
   exact ⟨u, hu, rfl, hF u hu⟩
 
+/-- A clauses rendering has no slots of the model's: its descriptions are
+slots in its text. -/
+theorem Anatomy.Sound.clausesIds {W : World} {A : View → Anatomy W} (hA : Anatomy.Sound A) {v : View} {S : W.Stmt}
+    {r : Body} (hv : (parseViewSpec v).base = "clauses") (hr : W.render v S = some r) : ids r = [] := by
+  obtain ⟨u, _, rfl⟩ := hA.clauses v S r hv hr
+  rfl
+
+/-- **A clauses rendering shows its statement.** When it reads back, it is
+the clauses layout of the definitions the view says, and each side of each
+equation reads back as its part. -/
+theorem Anatomy.Sound.clausesShow {W : World} {A : View → Anatomy W} (hA : Anatomy.Sound A) {v : View} {S : W.Stmt}
+    {r : Body} (hv : (parseViewSpec v).base = "clauses") (hr : W.render v S = some r) (hR : W.Reads v r S) :
+    (A v).Clauses v r S := by
+  have hF := hA.clauseFormulas v S r hv hr hR
+  obtain ⟨u, hu, rfl⟩ := hA.clauses v S r hv hr
+  exact ⟨u, hu, rfl, hF u hu⟩
+
 section
 variable {W : World} {A : View → Anatomy W} {b : Bundle} {d : Doc}
 
@@ -457,6 +504,16 @@ theorem math_true (hA : Anatomy.Sound A) (hb : b.True W id) (hc : check b d = []
     ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ (A v).Math v r S := by
   obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.mathIds hv h
   exact ⟨S, hS, ht, hr, hA.mathShows hv hr hR⟩
+
+/-- **A clauses block shows the statement.** If `check` reports nothing
+against a true bundle, a block of a clauses view names a statement Lean
+proved, is its rendering, is the clauses layout of the definitions the view
+says, and each side of each equation reads back as its part. -/
+theorem clauses_true (hA : Anatomy.Sound A) (hb : b.True W id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
+    (hv : (parseViewSpec v).base = "clauses") (hp : Piece.block k v r ∈ d) :
+    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ (A v).Clauses v r S := by
+  obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.clausesIds hv h
+  exact ⟨S, hS, ht, hr, hA.clausesShow hv hr hR⟩
 
 end
 

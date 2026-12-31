@@ -256,6 +256,45 @@ theorem math_adequate (R : Transcript) (E : Meta) (V : View → SpliceModel.Vali
   rw [hu] at h ⊢
   exact h
 
+/-! ## The clauses view -/
+
+theorem returns_Clause_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (g : α → β)
+    (u : Layout.Clause α) (h : ∀ a ∈ u.parts, Returns env (Prog.run ((f a).run c)) (g a)) :
+    Returns env (Prog.run ((u.mapM f).run c)) (u.map g) := by
+  simp only [Layout.Clause.mapM, Layout.Clause.map, Layout.Clause.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure,
+    Prog.run_pure] at h ⊢
+  refine returns_bind env (returns_mapM env c _ (fun (l, r) => (g l, r.map g)) u.rows fun (l, r) hlr => ?_)
+    (returns_pure env _)
+  simp only [ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
+  exact returns_bind env (h l (by simp only [List.mem_flatMap]; exact ⟨(l, r), hlr, by simp⟩))
+    (returns_bind env (returns_optionMapM env c f g r fun a ha => h a (by
+      simp only [List.mem_flatMap]; exact ⟨(l, r), hlr, by cases r <;> simp_all⟩)) (returns_pure env _))
+
+/-- What the `clauses` view says returns what it says over the transcript,
+whatever `d` stands for a failure. -/
+theorem returns_clausesParts (R : Transcript) (ds : Array Name) (types : Option (Array String)) (incl excl : Array String)
+    (d : List (Layout.Clause Part)) :
+    Returns R.env (Prog.run ((clausesParts ds types incl excl).run R.ctx))
+      ((eval R (clausesParts ds types incl excl)).toOption.getD d) := by
+  unfold eval clausesParts
+  rw [run_renderIn_isolated, Model.run_isolated]
+  exact returns_isolated R.env _ d
+
+/-- **The clauses view prints what it says.** Whatever the `clauses` view
+returns is the clauses layout of the definitions it says over the
+transcript, each side of each equation printed by the model's notation. -/
+theorem clausesView_returns (R : Transcript) (ds : Array Name) (types : Option (Array String)) (incl excl : Array String) :
+    Returns R.env (Prog.run ((clausesView ds types incl excl).run R.ctx))
+      (Layout.clausesLayout (((eval R (clausesParts ds types incl excl)).toOption.getD default).map
+        (Layout.Clause.map (print R)))) := by
+  unfold clausesView
+  show Returns R.env (Prog.run ((clausesParts ds types incl excl).run R.ctx >>= fun u =>
+    (u.mapM (Layout.Clause.mapM printPart)).run R.ctx >>= fun d => pure (Layout.clausesLayout d))) _
+  simp only [Prog.run_bind, Prog.run_pure]
+  refine returns_bind R.env (returns_clausesParts R ds types incl excl default) ?_
+  exact returns_bind R.env (returns_mapM R.env R.ctx _ _ _ fun c _ =>
+    returns_Clause_mapM R.env R.ctx _ _ c fun p _ => returns_printPart R p) (returns_pure R.env _)
+
 /-! ## The prose view -/
 
 /-- What the `prose` view says returns the model's `gather`, whatever `d`

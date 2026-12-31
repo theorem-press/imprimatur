@@ -443,6 +443,63 @@ def mathLayout (d : Math Doc) (width : Nat) : String :=
     | d => (mathDoc d).render (width * 3 / 4)
   "\\LeanMath{" ++ body ++ "}"
 
+/-! ## What the clauses view says -/
+
+/-- What the `clauses` view says of one definition, over its parts: its
+equations, each a left-hand side with its right-hand side, or a formula that
+is no equation, as `Math.equations` has them. The rest is text the view
+sets as it is: the name the description's slot has, the description, the
+signature row a view with `types=` asks for, and, for the definition of a
+type, the metavariable that ranges over it. -/
+structure Clause (α : Type) where
+  /-- the name of the description's slot: the definition's -/
+  name : String
+  /-- the description: the docstring's first sentence -/
+  desc : String
+  /-- the signature row (`clauses|types=`), as it is set -/
+  signature : Option String := none
+  /-- the metavariable that ranges over a type the definition defines -/
+  category : Option String := none
+  /-- the equations shown -/
+  rows : List (α × Option α)
+  deriving Repr, BEq, Inhabited
+
+/-- Apply `f` to the formulas of a definition's rows. -/
+def Clause.map {α β : Type} (f : α → β) (c : Clause α) : Clause β :=
+  { c with rows := c.rows.map fun (l, r) => (f l, r.map f) }
+
+/-- The formulas a definition's rows show, in order. -/
+def Clause.parts {α : Type} (c : Clause α) : List α := c.rows.flatMap fun (l, r) => l :: r.toList
+
+/-- `Clause.map`, in a monad: the parts in the order `Clause.parts` lists them. -/
+def Clause.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) (c : Clause α) : m (Clause β) := do
+  return { c with rows := ← c.rows.mapM fun (l, r) => do return (← f l, ← r.mapM f) }
+
+/-- A row of the clauses view, `lhs ≜ rhs`, on one line; a formula that is
+no equation as it is. -/
+def clauseRow : Doc × Option Doc → String
+  | (lhs, some rhs) =>
+    let rhs := (rhs.render 100000).replace " \\LeanBreak " " \\\\ &\\qquad "
+    s!"{lhs.render 100000} \\;\\deq\\; {rhs}"
+  | (f, none) => f.render 100000
+
+/-- The rows of one definition, as `\LeanClause{row}{description}`: the
+signature row first, if there is one; the first equation has the type's
+metavariable before it, and the description, a slot, beside it. -/
+def clauseRows (c : Clause Doc) : List String :=
+  c.signature.toList ++ c.rows.zipIdx.map fun (row, n) =>
+    let r := clauseRow row
+    let r := match c.category, n with
+      | some m, 0 => s!"{m} \\in {r}"
+      | _, _ => r
+    let desc := if n == 0 then s!"\\leanslot\{{c.name}}\{{c.desc}}" else ""
+    s!"\\LeanClause\{{r}}\{{desc}}"
+
+/-- What the clauses view prints: the rows of its definitions, in the
+`LeanDisplay` environment. -/
+def clausesLayout (cs : List (Clause Doc)) : String :=
+  "\\begin{LeanDisplay}\n" ++ "\\\\\n".intercalate (cs.flatMap clauseRows) ++ "\n\\end{LeanDisplay}"
+
 /-! ## Tokens -/
 
 /-- The fixed words of a sentence. -/

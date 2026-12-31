@@ -369,6 +369,80 @@ theorem math_accepts (R : Transcript) (E : Meta) {c : ConstantInfo} {extra : Arr
   have h := (passes_mathViewWith R E c extra width v hv hu s _ s' ht hc).2 t rfl q hq
   exact accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) h
 
+/-! ## The clauses view -/
+
+theorem passes_Clause_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (u : Layout.Clause α) (h : ∀ a ∈ u.parts, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    Passes env (Prog.run ((u.mapM f).run c)) fun _ => ∀ a ∈ u.parts, P a := by
+  simp only [Layout.Clause.mapM, Layout.Clause.parts, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure] at h ⊢
+  refine passes_bind env (passes_mapM env c _ (fun p : α × Option α => P p.1 ∧ ∀ a ∈ p.2, P a) u.rows
+    fun (l, r) hlr => ?_) fun _ => ?_
+  · simp only [ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
+    refine passes_bind env (h l (by simp only [List.mem_flatMap]; exact ⟨(l, r), hlr, by simp⟩)) fun _ => ?_
+    refine passes_bind env (passes_optionMapM env c f P r fun a ha => h a (by
+      simp only [List.mem_flatMap]; exact ⟨(l, r), hlr, by cases r <;> simp_all⟩)) fun _ => ?_
+    exact passes_pure env fun hr hl => ⟨hl, hr⟩
+  · exact passes_pure env fun hrows a ha => by
+      simp only [List.mem_flatMap] at ha
+      obtain ⟨⟨l, r⟩, hlr, ha⟩ := ha
+      have := hrows (l, r) hlr
+      rcases List.mem_cons.mp ha with rfl | ha
+      · exact this.1
+      · exact this.2 a (by cases r <;> simp_all)
+
+/-- What the `clauses` view says passes as what it says over the transcript. -/
+theorem passes_clausesParts (R : Transcript) (ds : Array Name) (types : Option (Array String)) (incl excl : Array String)
+    {u : List (Layout.Clause Part)} (hu : eval R (clausesParts ds types incl excl) = .ok u) :
+    Passes R.env (Prog.run ((clausesParts ds types incl excl).run R.ctx)) fun u' => u' = u := by
+  have hk : Keeps R.env (Prog.run ((clausesParts ds types incl excl).run R.ctx)) := by
+    unfold clausesParts
+    rw [run_renderIn_isolated]
+    exact keeps_isolated _ _
+  refine passes_of_satisfies ((satisfies_of_returns R.env (returns_clausesParts R ds types incl excl default)).mono
+    fun u' h => ?_) hk
+  rw [h, hu]
+  rfl
+
+/-- The `clauses` view, clean, has every side of every equation the
+transcript says checked. -/
+theorem passes_clausesView (R : Transcript) (ds : Array Name) (types : Option (Array String)) (incl excl : Array String)
+    {u : List (Layout.Clause Part)} (hu : eval R (clausesParts ds types incl excl) = .ok u)
+    (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+    Passes R.env (Prog.run ((clausesView ds types incl excl).run R.ctx)) fun _ =>
+      ∀ c ∈ u, ∀ q ∈ c.parts, Checked R q := by
+  unfold clausesView
+  show Passes R.env (Prog.run ((clausesParts ds types incl excl).run R.ctx >>= fun u' =>
+    (u'.mapM (Layout.Clause.mapM printPart)).run R.ctx >>= fun d => pure (Layout.clausesLayout d))) _
+  simp only [Prog.run_bind, Prog.run_pure]
+  refine passes_bind R.env (passes_clausesParts R ds types incl excl hu) fun u' => ?_
+  refine passes_bind R.env (passes_mapM R.env R.ctx _ (fun c : Layout.Clause Part => ∀ q ∈ c.parts, Checked R q) u'
+    fun c _ => passes_Clause_mapM R.env R.ctx _ (Checked R) c fun q _ => passes_printPart R q hp ha) fun d => ?_
+  exact passes_pure R.env fun hq hu' => hu' ▸ hq
+
+/-- **A clean `clauses` view, the transcript's validator accepts.** When the
+extractor's `clauses` view of a statement answers, from any state, in the
+view's context, with no problem logged, each side of each equation the
+model's development says the view shows is accepted by the transcript's
+validator at the view as the text the model's notation at the view prints.
+This is the splicer's `AcceptsView` for a clauses view, for the view run. -/
+theorem clauses_accepts (R : Transcript) (E : Meta) {width : Nat} {v : View} {S : Stmt}
+    {ds : Array Name} {types : Option (Array String)}
+    {incl excl : Array String} (hS : clausesOf v S = some (clausesParts ds types incl excl))
+    {s : State} {t : String} {s' : State}
+    (ht : Replay.run R.env s (Prog.run ((clausesView ds types incl excl).run (R.view v).ctx)) = (.ok t, s'))
+    (hc : s'.logs.problems.isEmpty = true) :
+    ∀ u, (Development.ofEnv E R width).clauses v S = some u →
+      ∀ c ∈ u, ∀ q ∈ c.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
+  intro u hu c hcu q hq
+  have hu' : (eval (R.view v) (clausesParts ds types incl excl)).toOption = some u := by
+    have : (Development.ofEnv E R width).clauses v S =
+        (clausesOf v S).bind fun x => (eval (R.view v) x).toOption := rfl
+    rw [this, hS] at hu
+    exact hu
+  have h := (passes_clausesView (R.view v) ds types incl excl (Except.toOption_eq_some hu') (view_problems R v)
+    (view_atoms R v) s _ s' ht hc).2 t rfl c hcu q hq
+  exact accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) h
+
 /-! ## The prose view -/
 
 /-- What the `prose` view says, printed, passes as the notation's prose of
