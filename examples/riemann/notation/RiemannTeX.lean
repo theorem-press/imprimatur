@@ -28,9 +28,10 @@ latex_notation (1 : ℝ) / 2 => r"\tfrac{1}{2}"
 -- their completed forms.
 latex_notation hurwitzZeta a s => r"\zeta_{#a}(#s)"
 latex_notation hurwitzZetaEven a s => r"\zeta^{+}_{#a}(#s)"
--- The same functions unapplied, as the point-free definitions write them.
-latex_notation riemannZeta => r"\zeta"
-latex_notation hurwitzZetaEven a => r"\zeta^{+}_{#a}"
+-- The same functions unapplied, as the point-free definitions write them, with
+-- a dot for the argument: a bare ζ before (s) would read as ζ(s) does.
+latex_notation riemannZeta => r"\zeta(\cdot)"
+latex_notation hurwitzZetaEven a => r"\zeta^{+}_{#a}(\cdot)"
 latex_notation hurwitzZetaOdd a s => r"\zeta^{-}_{#a}(#s)"
 latex_notation completedHurwitzZetaEven a s => r"\Lambda^{+}_{#a}(#s)"
 latex_notation completedHurwitzZetaOdd a s => r"\Lambda^{-}_{#a}(#s)"
@@ -39,7 +40,7 @@ latex_notation hurwitzEvenFEPair a => r"\mathcal{P}^{+}_{#a}"
 latex_notation hurwitzOddFEPair a => r"\mathcal{P}^{-}_{#a}"
 latex_notation WeakFEPair.Λ P s => r"\Lambda_{#P}(#s)"
 latex_notation WeakFEPair.Λ₀ P s => r"\Lambda^{0}_{#P}(#s)"
-latex_notation WeakFEPair.Λ₀ P => r"\Lambda^{0}_{#P}"
+latex_notation WeakFEPair.Λ₀ P => r"\Lambda^{0}_{#P}(\cdot)"
 latex_notation WeakFEPair.f_modif P => r"\tilde{f}_{#P}"
 latex_notation WeakFEPair.f P => r"f_{#P}"
 latex_notation WeakFEPair.g P => r"g_{#P}"
@@ -49,7 +50,7 @@ latex_notation WeakFEPair.f₀ P => r"f^{0}_{#P}"
 latex_notation WeakFEPair.g₀ P => r"g^{0}_{#P}"
 -- The Mellin transform, and integrals over a set.
 latex_notation mellin f s => r"\mathcal{M}(#f)(#s)"
-latex_notation mellin f => r"\mathcal{M}(#f)"
+latex_notation mellin f => r"\mathcal{M}(#f)(\cdot)"
 latex_notation ∫ t in S, f => r"\int_{#S} #f \,\mathrm{d}#t" prec := 67
 -- Since Mathlib v4.37 a set is a structure, not a predicate, and the mathlib
 -- pack's rule for the set-builder has the sort it had before.

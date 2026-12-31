@@ -152,9 +152,9 @@ two poles this introduces put back.
 \[\LeanMath{\begin{aligned}\LeanRef{f\_modif}{\tilde{f}}_{\LeanVar{WeakFEPair E}{P}} &= \LeanRef{Set.indicator}{\mathbf{1}}_{(1\LeanRef{Set.Ioi}{, \infty)}}\,(\lambda \LeanVar{ℝ}{x} : \LeanRef{Real}{\mathbb{R}}.\,\LeanRef{f}{f}_{\LeanVar{WeakFEPair E}{P}}\,\LeanVar{ℝ}{x} \LeanRef{HSub.hSub}{-} \LeanRef{f₀}{f^{0}}_{\LeanVar{WeakFEPair E}{P}}) \LeanRef{HAdd.hAdd}{+} \LeanRef{Set.indicator}{\mathbf{1}}_{\LeanRef{Set.Ioo}{(}0, 1\LeanRef{Set.Ioo}{)}}\,(\lambda \LeanVar{ℝ}{x} : \LeanRef{Real}{\mathbb{R}}.\,\LeanRef{f}{f}_{\LeanVar{WeakFEPair E}{P}}\,\LeanVar{ℝ}{x} \LeanRef{HSub.hSub}{-} (\LeanRef{ε}{\varepsilon}_{\LeanVar{WeakFEPair E}{P}} \LeanRef{HMul.hMul}{\cdot} (\LeanVar{ℝ}{x}^{\LeanRef{Neg.neg}{-}\LeanRef{k}{k}_{\LeanVar{WeakFEPair E}{P}}} : \LeanRef{Complex}{\mathbb{C}})) \LeanRef{HSMul.hSMul}{\bullet} \LeanRef{g₀}{g^{0}}_{\LeanVar{WeakFEPair E}{P}})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=mwiIYQMUkf]{WeakFEPair.Λ₀}{The entire part of the transform}
+\begin{leandefinition}[def, sum=SQPTxlHxA-]{WeakFEPair.Λ₀}{The entire part of the transform}
 \label{def:WeakFEPair.u39bu2080}
-\[\LeanMath{\begin{aligned}\LeanRef{Λ₀}{\Lambda^{0}}_{\LeanVar{WeakFEPair E}{P}} &= \LeanRef{mellin}{\mathcal{M}(}\LeanRef{f\_modif}{\tilde{f}}_{\LeanVar{WeakFEPair E}{P}})\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{Λ₀}{\Lambda^{0}}_{\LeanVar{WeakFEPair E}{P}}(\cdot) &= \LeanRef{mellin}{\mathcal{M}(}\LeanRef{f\_modif}{\tilde{f}}_{\LeanVar{WeakFEPair E}{P}}\LeanRef{mellin}{)(\cdot)}\end{aligned}}\]
 \end{leandefinition}
 
 \begin{leandefinition}[def, sum=WFRW5w9Gja]{WeakFEPair.Λ}{The completed transform of a pair}
@@ -219,9 +219,9 @@ value at $a$ replaced by $b$.
 \[\LeanMath{\begin{aligned}\LeanRef{completedHurwitzZetaOdd}{\Lambda^{-}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) &= \LeanRef{Λ}{\Lambda}_{\LeanRef{hurwitzOddFEPair}{\mathcal{P}^{-}}_{\LeanVar{UnitAddCircle}{a}}}((\LeanVar{ℂ}{s} \LeanRef{HAdd.hAdd}{+} 1) \LeanRef{HDiv.hDiv}{/} 2) \LeanRef{HDiv.hDiv}{/} 2\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=ZQi7Vwnr24]{HurwitzZeta.hurwitzZetaEven}{The even part of the Hurwitz zeta function}
+\begin{leandefinition}[def, sum=LGoqAiwrAY]{HurwitzZeta.hurwitzZetaEven}{The even part of the Hurwitz zeta function}
 \label{def:HurwitzZeta.hurwitzZetaEven}
-\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaEven}{\zeta^{+}}_{\LeanVar{UnitAddCircle}{a}} &= (\lambda \LeanVar{ℂ}{s}.\,\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) \LeanRef{HDiv.hDiv}{/} \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}\LeanVar{ℂ}{s}))[0 \LeanRef{Function.update}{\mapsto} (\LeanRef{Neg.neg}{-}1 \LeanRef{HDiv.hDiv}{/} 2 \LeanRef{ite/96eaf9}{\text{ if }} \LeanVar{UnitAddCircle}{a} \LeanRef{Eq}{=} 0\LeanRef{ite/96eaf9}{\text{, else }} 0)]\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{hurwitzZetaEven}{\zeta^{+}}_{\LeanVar{UnitAddCircle}{a}}(\cdot) &= (\lambda \LeanVar{ℂ}{s}.\,\LeanRef{completedHurwitzZetaEven}{\Lambda^{+}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) \LeanRef{HDiv.hDiv}{/} \LeanRef{Gammaℝ}{\Gamma_{\mathbb{R}}(}\LeanVar{ℂ}{s}))[0 \LeanRef{Function.update}{\mapsto} (\LeanRef{Neg.neg}{-}1 \LeanRef{HDiv.hDiv}{/} 2 \LeanRef{ite/96eaf9}{\text{ if }} \LeanVar{UnitAddCircle}{a} \LeanRef{Eq}{=} 0\LeanRef{ite/96eaf9}{\text{, else }} 0)]\end{aligned}}\]
 \end{leandefinition}
 
 \begin{leandefinition}[def, sum=_MeD8izA-x]{HurwitzZeta.hurwitzZetaOdd}{The odd part}
@@ -239,9 +239,9 @@ $\sum_{n \ge 1} n^{-s}$, which Mathlib proves and this note does not need.
 \[\LeanMath{\begin{aligned}\LeanRef{hurwitzZeta}{\zeta}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) &= \LeanRef{hurwitzZetaEven}{\zeta^{+}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s}) \LeanRef{HAdd.hAdd}{+} \LeanRef{hurwitzZetaOdd}{\zeta^{-}}_{\LeanVar{UnitAddCircle}{a}}(\LeanVar{ℂ}{s})\end{aligned}}\]
 \end{leandefinition}
 
-\begin{leandefinition}[def, sum=CdgENAt0dw]{riemannZeta}{The zeta function}
+\begin{leandefinition}[def, sum=Eq65VZiA42]{riemannZeta}{The zeta function}
 \label{def:riemannZeta}
-\[\LeanMath{\begin{aligned}\LeanRef{riemannZeta}{\zeta} &= \LeanRef{hurwitzZetaEven}{\zeta^{+}}_{0}\end{aligned}}\]
+\[\LeanMath{\begin{aligned}\LeanRef{riemannZeta}{\zeta(\cdot)} &= \LeanRef{hurwitzZetaEven}{\zeta^{+}}_{0}(\cdot)\end{aligned}}\]
 \end{leandefinition}
 
 \subsection{Dirichlet characters and their $L$-functions}
@@ -390,7 +390,7 @@ Mathlib's definitions; in particular, $\zeta$ is Mathlib's
 \texttt{riemannZeta}, whose value at $1$ is the reason for the clause
 $s \ne 1$ above.
 
-\begin{leannotation}[sum=a-UGxtDNuv, dflt=tB_XXFWciC]{Notation}{Index of notation}
+\begin{leannotation}[sum=eP3c99Cxbl, dflt=tB_XXFWciC]{Notation}{Index of notation}
 \begin{LeanVocabulary}
 \multicolumn{3}{@{}l}{\textit{Lean}}\\
 \LeanIndexRow{Dvd.dvd}{\{α : Type u\_1\} → [self : Dvd α] → α → α → Prop}$a \mid b$ & \texttt{Dvd.\allowbreak dvd} & \LeanCode{%
@@ -484,9 +484,9 @@ $a^{b}$ & \texttt{HPow.\allowbreak hPow} & \LeanCode{%
 \LeanConst{UnitAddCircle} → \LeanConst{WeakFEPair} ℂ} & \leanslot{HurwitzZeta.hurwitzOddFEPair/0}{A \LeanCodeInline{StrongFEPair} structure with \LeanCodeInline{f = oddKernel a} and \LeanCodeInline{g = sinKernel a}}\\
 \LeanIndexRow{hurwitzZeta}{UnitAddCircle → ℂ → ℂ}$\zeta_{a}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZeta.lean}{56}{\texttt{hurwitzZeta}} & \LeanCode{%
 \LeanConst{UnitAddCircle} → ℂ → ℂ} & \leanslot{HurwitzZeta.hurwitzZeta/0}{The Hurwitz zeta function, which is the meromorphic continuation of \LeanCodeInline{∑ (n : ℕ), 1 / (n + a) \textasciicircum{} s} if \LeanCodeInline{0 ≤ a ≤ 1}}\\
-\LeanIndexRow{hurwitzZetaEven}{UnitAddCircle → ℂ → ℂ}$\zeta^{+}_{a}$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{589}{\texttt{hurwitzZetaEven}} & \LeanCode{%
+\LeanIndexRow{hurwitzZetaEven}{UnitAddCircle → ℂ → ℂ}$\zeta^{+}_{a}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{589}{\texttt{hurwitzZetaEven}} & \LeanCode{%
 \LeanConst{UnitAddCircle} → ℂ → ℂ} & \leanslot{HurwitzZeta.hurwitzZetaEven/0}{The even part of the Hurwitz zeta function, i.e}\\
-$\zeta^{+}_{a}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{589}{\texttt{hurwitzZetaEven}} & \LeanCode{%
+$\zeta^{+}_{a}(\cdot)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaEven.lean}{589}{\texttt{hurwitzZetaEven}} & \LeanCode{%
 \LeanConst{UnitAddCircle} → ℂ → ℂ} & \leanslot{HurwitzZeta.hurwitzZetaEven/1}{The even part of the Hurwitz zeta function, i.e}\\
 \LeanIndexRow{hurwitzZetaOdd}{UnitAddCircle → ℂ → ℂ}$\zeta^{-}_{a}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/HurwitzZetaOdd.lean}{461}{\texttt{hurwitzZetaOdd}} & \LeanCode{%
 \LeanConst{UnitAddCircle} → ℂ → ℂ} & \leanslot{HurwitzZeta.hurwitzZetaOdd/0}{The odd part of the Hurwitz zeta function, i.e}\\
@@ -528,9 +528,9 @@ $\zeta^{+}_{a}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/Hurwit
 \{\LeanBound{E} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{E}] → [inst\_1 : \LeanConst{NormedSpace} ℂ \LeanBound{E}] → \LeanConst{WeakFEPair} \LeanBound{E} → ℝ} & \leanslot{WeakFEPair.k/0}{Weight \textbackslash{}(exponent in the functional equation\textbackslash{})}\\
 \LeanIndexRow{Λ}{\{E : Type u\_1\} → [inst : NormedAddCommGroup E] → [inst\_1 : NormedSpace ℂ E] → WeakFEPair E → ℂ → E}$\Lambda_{P}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{385}{\texttt{Λ}} & \LeanCode{%
 \{\LeanBound{E} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{E}] → [inst\_1 : \LeanConst{NormedSpace} ℂ \LeanBound{E}] → \LeanConst{WeakFEPair} \LeanBound{E} → ℂ → \LeanBound{E}} & \leanslot{WeakFEPair.Λ/0}{A meromorphic function which agrees with the Mellin transform of \LeanCodeInline{f - f₀} where defined}\\
-\LeanIndexRow{Λ₀}{\{E : Type u\_1\} → [inst : NormedAddCommGroup E] → [inst\_1 : NormedSpace ℂ E] → WeakFEPair E → ℂ → E}$\Lambda^{0}_{P}$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{382}{\texttt{Λ₀}} & \LeanCode{%
+\LeanIndexRow{Λ₀}{\{E : Type u\_1\} → [inst : NormedAddCommGroup E] → [inst\_1 : NormedSpace ℂ E] → WeakFEPair E → ℂ → E}$\Lambda^{0}_{P}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{382}{\texttt{Λ₀}} & \LeanCode{%
 \{\LeanBound{E} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{E}] → [inst\_1 : \LeanConst{NormedSpace} ℂ \LeanBound{E}] → \LeanConst{WeakFEPair} \LeanBound{E} → ℂ → \LeanBound{E}} & \leanslot{WeakFEPair.Λ₀/0}{An entire function which differs from the Mellin transform of \LeanCodeInline{f - f₀}, where defined, by a correction term of the form \LeanCodeInline{A / s + B / (k - s)}}\\
-$\Lambda^{0}_{P}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{382}{\texttt{Λ₀}} & \LeanCode{%
+$\Lambda^{0}_{P}(\cdot)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{382}{\texttt{Λ₀}} & \LeanCode{%
 \{\LeanBound{E} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{E}] → [inst\_1 : \LeanConst{NormedSpace} ℂ \LeanBound{E}] → \LeanConst{WeakFEPair} \LeanBound{E} → ℂ → \LeanBound{E}} & \leanslot{WeakFEPair.Λ₀/1}{An entire function which differs from the Mellin transform of \LeanCodeInline{f - f₀}, where defined, by a correction term of the form \LeanCodeInline{A / s + B / (k - s)}}\\
 \LeanIndexRow{ε}{\{E : Type u\_1\} → [inst : NormedAddCommGroup E] → [inst\_1 : NormedSpace ℂ E] → WeakFEPair E → ℂ}$\varepsilon_{P}$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean}{90}{\texttt{ε}} & \LeanCode{%
 \{\LeanBound{E} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{E}] → [inst\_1 : \LeanConst{NormedSpace} ℂ \LeanBound{E}] → \LeanConst{WeakFEPair} \LeanBound{E} → ℂ} & \leanslot{WeakFEPair.ε/0}{Root number}\\
@@ -546,13 +546,13 @@ $\Lambda^{0}_{P}(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/Abst
 ℤ → ℂ → ℂ → ℂ} & \leanslot{jacobiTheta₂'_term/0}{Summand in the series for the \LeanCodeInline{z}-derivative of the Jacobi theta function}\\
 \LeanIndexRow{jacobiTheta₂\_term}{ℤ → ℂ → ℂ → ℂ}$\theta_{n}(z, \tau)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean}{49}{\texttt{jacobiTheta₂\_term}} & \LeanCode{%
 ℤ → ℂ → ℂ → ℂ} & \leanslot{jacobiTheta₂_term/0}{Summand in the series for the Jacobi theta function}\\
-\LeanIndexRow{mellin}{\{E : Type u\_1\} → [inst : NormedAddCommGroup E] → [NormedSpace ℂ E] → (ℝ → E) → ℂ → E}$\mathcal{M}(f)$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/MellinTransform.lean}{93}{\texttt{mellin}} & \LeanCode{%
+\LeanIndexRow{mellin}{\{E : Type u\_1\} → [inst : NormedAddCommGroup E] → [NormedSpace ℂ E] → (ℝ → E) → ℂ → E}$\mathcal{M}(f)(s)$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/MellinTransform.lean}{93}{\texttt{mellin}} & \LeanCode{%
 \{\LeanBound{E} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{E}] → [\LeanConst{NormedSpace} ℂ \LeanBound{E}] → (ℝ → \LeanBound{E}) → ℂ → \LeanBound{E}} & \leanslot{mellin/0}{The Mellin transform of a function \LeanCodeInline{f} \textbackslash{}(for a complex exponent \LeanCodeInline{s}\textbackslash{}), defined as the integral of \LeanCodeInline{t \textasciicircum{} (s - 1) • f} over \LeanCodeInline{Ioi 0}}\\
-$\mathcal{M}(f)(s)$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/MellinTransform.lean}{93}{\texttt{mellin}} & \LeanCode{%
+$\mathcal{M}(f)(\cdot)$ & \LeanSourceRef[mathlib]{Mathlib/Analysis/MellinTransform.lean}{93}{\texttt{mellin}} & \LeanCode{%
 \{\LeanBound{E} : \LeanSort{Type} \LeanBound{u\_1}\} → [\LeanBound{inst} : \LeanConst{NormedAddCommGroup} \LeanBound{E}] → [\LeanConst{NormedSpace} ℂ \LeanBound{E}] → (ℝ → \LeanBound{E}) → ℂ → \LeanBound{E}} & \leanslot{mellin/1}{The Mellin transform of a function \LeanCodeInline{f} \textbackslash{}(for a complex exponent \LeanCodeInline{s}\textbackslash{}), defined as the integral of \LeanCodeInline{t \textasciicircum{} (s - 1) • f} over \LeanCodeInline{Ioi 0}}\\
-\LeanIndexRow{riemannZeta}{ℂ → ℂ}$\zeta$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/RiemannZeta.lean}{123}{\texttt{riemannZeta}} & \LeanCode{%
+\LeanIndexRow{riemannZeta}{ℂ → ℂ}$\zeta(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/RiemannZeta.lean}{123}{\texttt{riemannZeta}} & \LeanCode{%
 ℂ → ℂ} & \leanslot{riemannZeta/0}{The Riemann zeta function \LeanCodeInline{ζ(s)}}\\
-$\zeta(s)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/RiemannZeta.lean}{123}{\texttt{riemannZeta}} & \LeanCode{%
+$\zeta(\cdot)$ & \LeanSourceRef[mathlib]{Mathlib/NumberTheory/LSeries/RiemannZeta.lean}{123}{\texttt{riemannZeta}} & \LeanCode{%
 ℂ → ℂ} & \leanslot{riemannZeta/1}{The Riemann zeta function \LeanCodeInline{ζ(s)}}\\
 \LeanIndexRow{tsum}{\{α : Type u\_1\} → \{β : Type u\_2\} → [AddCommMonoid α] → [TopologicalSpace α] → (β → α) → optParam (SummationFilter β) (SummationFilter.unconditional β) → α}\LeanRuleType{tsum/f73f86}{\{α : Type u\} → (ℤ → α) → α}$\sum_{n \in \mathbb{Z}} f$ & \LeanSourceRef[mathlib]{Mathlib/Topology/Algebra/InfiniteSum/Defs.lean}{139}{\texttt{tsum}} & \LeanCode{%
 \{\LeanBound{α} : \LeanSort{Type} \LeanBound{u}\} → (ℤ → \LeanBound{α}) → \LeanBound{α}} & \leanslot{tsum/0}{\LeanCodeInline{∑' i, f i} is the unconditional sum of \LeanCodeInline{f} if it exists, or 0 otherwise}\\

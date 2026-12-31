@@ -117,8 +117,8 @@ P ) + 1(0,1) (λx : R. fP x − (εP · (x−kP
 P )
 Definition 8 (The entire part of the transform).
 Λ0
-P = M( ˜
-fP )
+P (·) = M( ˜
+fP )(·)
 Definition 9 (The completed transform of a pair).
 ΛP (s) = Λ0
 P (s) − (1/s) • f0
@@ -176,7 +176,7 @@ a
 ((s + 1)/2)/2
 Definition 14 (The even part of the Hurwitz zeta function).
 ζ+
-a = (λs. Λ+
+a (·) = (λs. Λ+
 a (s)/ΓR(s))[0 7→ (−1/2 if a = 0, else 0)]
 Definition 15 (The odd part).
 ζ−
@@ -197,8 +197,8 @@ Definition 16 (The Hurwitz zeta function).
 a (s) + ζ−
 a (s)
 Definition 17 (The zeta function).
-ζ = ζ+
-0
+ζ(·) = ζ+
+0 (·)
 1.4 Dirichlet characters and their L-functions
 A Dirichlet character modulo N is, in Mathlib, a multiplicative character of
 Z/NZ with values in C: a homomorphism of monoids that sends every non-unit
@@ -603,11 +603,11 @@ P
 (n : N),
 (n + a) ^ s if 0 ≤ a
 ζ+
-a hurwitzZetaEven UnitAddCircle  C  C The even part of
+a (s) hurwitzZetaEven UnitAddCircle  C  C The even part of
 Hurwitz zeta funct
 i.e
 ζ+
-a (s) hurwitzZetaEven UnitAddCircle  C  C The even part of
+a (·) hurwitzZetaEven UnitAddCircle  C  C The even part of
 Hurwitz zeta funct
 i.e
 ζ−
@@ -747,7 +747,7 @@ tion which agrees w
 the Mellin transform
 f - f0 where defined
 Λ0
-P Λ0 {E : Type u_1} 
+P (s) Λ0 {E : Type u_1} 
 [inst :
 NormedAddCommGroup E]
  [inst_1 :
@@ -761,7 +761,7 @@ correction term of
 form A / s + B / (
 s)
 Λ0
-P (s) Λ0 {E : Type u_1} 
+P (·) Λ0 {E : Type u_1} 
 [inst :
 NormedAddCommGroup E]
  [inst_1 :
@@ -820,17 +820,6 @@ tion
 θn(z, τ) jacobiTheta2 term Z  C  C  C Summand in the
 ries for the Jacobi th
 function
-M(f) mellin {E : Type u_1} 
-[inst :
-NormedAddCommGroup E]
- [NormedSpace C E] 
-(R  E)  C  E
-The Mellin transform
-a function f \(for a c
-plex exponent s\),
-fined as the integra
-t ^ (s - 1)  f over
-0
 M(f)(s) mellin {E : Type u_1} 
 [inst :
 NormedAddCommGroup E]
@@ -842,9 +831,20 @@ plex exponent s\),
 fined as the integra
 t ^ (s - 1)  f over
 0
-ζ riemannZeta C  C The Riemann zeta fu
-tion ζ(s)
+M(f)(·) mellin {E : Type u_1} 
+[inst :
+NormedAddCommGroup E]
+ [NormedSpace C E] 
+(R  E)  C  E
+The Mellin transform
+a function f \(for a c
+plex exponent s\),
+fined as the integra
+t ^ (s - 1)  f over
+0
 ζ(s) riemannZeta C  C The Riemann zeta fu
+tion ζ(s)
+ζ(·) riemannZeta C  C The Riemann zeta fu
 tion ζ(s)
 P
 n∈Z f tsum {α : Type u}  (Z 
