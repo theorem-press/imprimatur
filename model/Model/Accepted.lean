@@ -443,6 +443,87 @@ theorem clauses_accepts (R : Transcript) (E : Meta) {width : Nat} {v : View} {S 
     (view_atoms R v) s _ s' ht hc).2 t rfl c hcu q hq
   exact accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) h
 
+/-! ## The grammar view -/
+
+theorem passes_ProdRow_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (row : Layout.ProdRow α) (h : ∀ a ∈ row.parts, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    Passes env (Prog.run ((row.mapM f).run c)) fun _ => ∀ a ∈ row.parts, P a := by
+  cases row with
+  | formula pre a slot =>
+    simp only [Layout.ProdRow.mapM, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
+    refine passes_bind env (h a (by simp [Layout.ProdRow.parts])) fun _ => ?_
+    exact passes_pure env fun hP a' ha' => by
+      simp only [Layout.ProdRow.parts, List.mem_singleton] at ha'
+      exact ha' ▸ hP
+  | text s =>
+    simp only [Layout.ProdRow.mapM, ReaderT.run_pure, Prog.run_pure]
+    exact passes_pure env fun a ha => by simp [Layout.ProdRow.parts] at ha
+
+theorem passes_Production_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α → RenderIn Prog β) (P : α → Prop)
+    (u : Layout.Production α) (h : ∀ a ∈ u.parts, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
+    Passes env (Prog.run ((u.mapM f).run c)) fun _ => ∀ a ∈ u.parts, P a := by
+  simp only [Layout.Production.mapM, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
+  refine passes_bind env (passes_mapM env c _ (fun row : Layout.ProdRow α => ∀ a ∈ row.parts, P a) u.rows
+    fun row hrow => passes_ProdRow_mapM env c f P row fun a ha => h a (by
+      simp only [Layout.Production.parts, List.mem_flatMap]; exact ⟨row, hrow, ha⟩)) fun _ => ?_
+  exact passes_pure env fun hrows a ha => by
+    simp only [Layout.Production.parts, List.mem_flatMap] at ha
+    obtain ⟨row, hrow, ha⟩ := ha
+    exact hrows row hrow a ha
+
+/-- What the `grammar|display` view says passes as what it says over the transcript. -/
+theorem passes_displayGrammarParts (R : Transcript) (ds : Array Name) (incl excl : Array String)
+    {u : List (Layout.Production Part)} (hu : eval R (displayGrammarParts ds incl excl) = .ok u) :
+    Passes R.env (Prog.run ((displayGrammarParts ds incl excl).run R.ctx)) fun u' => u' = u := by
+  have hk : Keeps R.env (Prog.run ((displayGrammarParts ds incl excl).run R.ctx)) := by
+    unfold displayGrammarParts
+    rw [run_renderIn_isolated]
+    exact keeps_isolated _ _
+  refine passes_of_satisfies ((satisfies_of_returns R.env (returns_displayGrammarParts R ds incl excl default)).mono
+    fun u' h => ?_) hk
+  rw [h, hu]
+  rfl
+
+/-- The `grammar|display` view, clean, has every formula of every row the
+transcript says checked. -/
+theorem passes_displayGrammarView (R : Transcript) (ds : Array Name) (incl excl : Array String)
+    {u : List (Layout.Production Part)} (hu : eval R (displayGrammarParts ds incl excl) = .ok u)
+    (hp : R.ctx.problems = some Prog.problemsCell) (ha : R.ctx.atoms = none) :
+    Passes R.env (Prog.run ((displayGrammarView ds incl excl).run R.ctx)) fun _ =>
+      ∀ g ∈ u, ∀ q ∈ g.parts, Checked R q := by
+  unfold displayGrammarView
+  show Passes R.env (Prog.run ((displayGrammarParts ds incl excl).run R.ctx >>= fun u' =>
+    (u'.mapM (Layout.Production.mapM printPart)).run R.ctx >>= fun d => pure (Layout.displayGrammarLayout d))) _
+  simp only [Prog.run_bind, Prog.run_pure]
+  refine passes_bind R.env (passes_displayGrammarParts R ds incl excl hu) fun u' => ?_
+  refine passes_bind R.env (passes_mapM R.env R.ctx _ (fun g : Layout.Production Part => ∀ q ∈ g.parts, Checked R q) u'
+    fun g _ => passes_Production_mapM R.env R.ctx _ (Checked R) g fun q _ => passes_printPart R q hp ha) fun d => ?_
+  exact passes_pure R.env fun hq hu' => hu' ▸ hq
+
+/-- **A clean `grammar|display` view, the transcript's validator accepts.**
+When the extractor's `grammar|display` view of a statement answers, from
+any state, in the view's context, with no problem logged, each formula of
+each row the model's development says the view shows is accepted by the
+transcript's validator at the view as the text the model's notation at the
+view prints. This is the splicer's `AcceptsView` for a grammar view, for
+the view run. -/
+theorem grammar_accepts (R : Transcript) (E : Meta) {width : Nat} {v : View} {S : Stmt}
+    {ds : Array Name} {incl excl : Array String} (hS : grammarOf v S = some (displayGrammarParts ds incl excl))
+    {s : State} {t : String} {s' : State}
+    (ht : Replay.run R.env s (Prog.run ((displayGrammarView ds incl excl).run (R.view v).ctx)) = (.ok t, s'))
+    (hc : s'.logs.problems.isEmpty = true) :
+    ∀ u, (Development.ofEnv E R width).grammar v S = some u →
+      ∀ g ∈ u, ∀ q ∈ g.parts, (Validator.ofRules R v).Accepts ((Notation.ofRules R (Validator.ofRules R) v).text q) q := by
+  intro u hu g hgu q hq
+  have hu' : (eval (R.view v) (displayGrammarParts ds incl excl)).toOption = some u := by
+    have : (Development.ofEnv E R width).grammar v S =
+        (grammarOf v S).bind fun x => (eval (R.view v) x).toOption := rfl
+    rw [this, hS] at hu
+    exact hu
+  have h := (passes_displayGrammarView (R.view v) ds incl excl (Except.toOption_eq_some hu') (view_problems R v)
+    (view_atoms R v) s _ s' ht hc).2 t rfl g hgu q hq
+  exact accepts_of_checked (R.view v) q (view_problems R v) (view_atoms R v) h
+
 /-! ## The prose view -/
 
 /-- What the `prose` view says, printed, passes as the notation's prose of

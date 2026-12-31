@@ -1063,20 +1063,6 @@
           },
           {
             "agrees": true,
-            "denotation": 1,
-            "normalised": 1,
-            "part": 1,
-            "scope": [
-              ["self", 337, "d"],
-              ["len", 1, "d"],
-              ["step", 339, "d"]
-            ],
-            "skeleton": 1,
-            "tex": "\\mathbb{N}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 340,
             "normalised": 339,
             "part": 339,
@@ -1087,6 +1073,18 @@
             ],
             "skeleton": 341,
             "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 337, "d"]
+            ],
+            "skeleton": 1,
+            "tex": "\\mathbb{N}",
             "verdict": "validated"
           }
         ],
@@ -1102,20 +1100,6 @@
           },
           {
             "agrees": true,
-            "denotation": 1,
-            "normalised": 1,
-            "part": 1,
-            "scope": [
-              ["self", 337, "d"],
-              ["len", 1, "d"],
-              ["step", 339, "d"]
-            ],
-            "skeleton": 1,
-            "tex": "\\mathbb{N}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 340,
             "normalised": 339,
             "part": 339,
@@ -1126,6 +1110,18 @@
             ],
             "skeleton": 341,
             "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 337, "d"]
+            ],
+            "skeleton": 1,
+            "tex": "\\mathbb{N}",
             "verdict": "validated"
           }
         ],
@@ -1166,20 +1162,6 @@
           },
           {
             "agrees": true,
-            "denotation": 1,
-            "normalised": 1,
-            "part": 1,
-            "scope": [
-              ["self", 337, "d"],
-              ["len", 1, "d"],
-              ["step", 339, "d"]
-            ],
-            "skeleton": 1,
-            "tex": "\\mathbb{N}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 340,
             "normalised": 339,
             "part": 339,
@@ -1190,6 +1172,18 @@
             ],
             "skeleton": 341,
             "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 337, "d"]
+            ],
+            "skeleton": 1,
+            "tex": "\\mathbb{N}",
             "verdict": "validated"
           }
         ]
@@ -1296,9 +1290,7 @@
             "normalised": 41,
             "part": 41,
             "scope": [
-              ["self", 333, "d"],
-              ["tm", 41, "d"],
-              ["ty", 2, "d"]
+              ["self", 333, "d"]
             ],
             "skeleton": 41,
             "tex": "\\LeanMathConst{Tm}",
@@ -1310,9 +1302,7 @@
             "normalised": 2,
             "part": 2,
             "scope": [
-              ["self", 333, "d"],
-              ["tm", 41, "d"],
-              ["ty", 2, "d"]
+              ["self", 333, "d"]
             ],
             "skeleton": 2,
             "tex": "\\LeanMathConst{Ty}",
@@ -1335,9 +1325,7 @@
             "normalised": 41,
             "part": 41,
             "scope": [
-              ["self", 333, "d"],
-              ["tm", 41, "d"],
-              ["ty", 2, "d"]
+              ["self", 333, "d"]
             ],
             "skeleton": 41,
             "tex": "\\LeanMathConst{Tm}",
@@ -1349,9 +1337,7 @@
             "normalised": 2,
             "part": 2,
             "scope": [
-              ["self", 333, "d"],
-              ["tm", 41, "d"],
-              ["ty", 2, "d"]
+              ["self", 333, "d"]
             ],
             "skeleton": 2,
             "tex": "\\LeanMathConst{Ty}",
@@ -2168,20 +2154,6 @@
           },
           {
             "agrees": true,
-            "denotation": 1,
-            "normalised": 1,
-            "part": 1,
-            "scope": [
-              ["self", 337, "d"],
-              ["len", 1, "d"],
-              ["step", 339, "d"]
-            ],
-            "skeleton": 1,
-            "tex": "\\mathbb{N}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
             "denotation": 340,
             "normalised": 339,
             "part": 339,
@@ -2192,6 +2164,18 @@
             ],
             "skeleton": 341,
             "tex": "\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
+            "denotation": 1,
+            "normalised": 1,
+            "part": 1,
+            "scope": [
+              ["self", 337, "d"]
+            ],
+            "skeleton": 1,
+            "tex": "\\mathbb{N}",
             "verdict": "validated"
           }
         ],
@@ -4940,6 +4924,15 @@
           },
           {
             "agrees": true,
+            "denotation": 41,
+            "normalised": 41,
+            "part": 41,
+            "skeleton": 41,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
             "denotation": 77,
             "normalised": 77,
             "part": 77,
@@ -4958,15 +4951,6 @@
             ],
             "skeleton": 226,
             "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
-            "denotation": 41,
-            "normalised": 41,
-            "part": 41,
-            "skeleton": 41,
-            "tex": "\\LeanMathConst{Tm}",
             "verdict": "validated"
           },
           {
@@ -5029,6 +5013,15 @@
           },
           {
             "agrees": true,
+            "denotation": 41,
+            "normalised": 41,
+            "part": 41,
+            "skeleton": 41,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
             "denotation": 77,
             "normalised": 77,
             "part": 77,
@@ -5047,15 +5040,6 @@
             ],
             "skeleton": 226,
             "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
-            "denotation": 41,
-            "normalised": 41,
-            "part": 41,
-            "skeleton": 41,
-            "tex": "\\LeanMathConst{Tm}",
             "verdict": "validated"
           },
           {
@@ -5118,6 +5102,15 @@
           },
           {
             "agrees": true,
+            "denotation": 41,
+            "normalised": 41,
+            "part": 41,
+            "skeleton": 41,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
             "denotation": 77,
             "normalised": 77,
             "part": 77,
@@ -5136,15 +5129,6 @@
             ],
             "skeleton": 226,
             "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
-            "denotation": 41,
-            "normalised": 41,
-            "part": 41,
-            "skeleton": 41,
-            "tex": "\\LeanMathConst{Tm}",
             "verdict": "validated"
           },
           {
@@ -5207,6 +5191,15 @@
           },
           {
             "agrees": true,
+            "denotation": 41,
+            "normalised": 41,
+            "part": 41,
+            "skeleton": 41,
+            "tex": "\\LeanMathConst{Tm}",
+            "verdict": "validated"
+          },
+          {
+            "agrees": true,
             "denotation": 77,
             "normalised": 77,
             "part": 77,
@@ -5225,15 +5218,6 @@
             ],
             "skeleton": 226,
             "tex": "\\LeanVar{Ty}{a} \\LeanRef{Ty.arrow}{\\to} \\LeanVar{Ty}{b}",
-            "verdict": "validated"
-          },
-          {
-            "agrees": true,
-            "denotation": 41,
-            "normalised": 41,
-            "part": 41,
-            "skeleton": 41,
-            "tex": "\\LeanMathConst{Tm}",
             "verdict": "validated"
           },
           {

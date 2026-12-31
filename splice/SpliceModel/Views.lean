@@ -99,6 +99,10 @@ structure Anatomy (W : World) where
   document writes it (`clauses`, `clauses|include=…`, …): its definitions,
   each with the equations the view selects -/
   clauses : View → W.Stmt → Option (List (Layout.Clause Part))
+  /-- what the `grammar|display` view says of a statement: its types, each
+  with its rows, an alternative or a field's type; nothing for the plain
+  `grammar` view, which is outside the anatomy -/
+  grammar : View → W.Stmt → Option (List (Layout.Production Part))
   /-- the width the math view breaks its formulas at -/
   width : Nat
   /-- whether a list of three or more in the prose view has a comma before its
@@ -276,6 +280,31 @@ def Anatomy.Clauses (v : View) (r : Body) (S : W.Stmt) : Prop :=
   ∃ u, A.clauses v S = some u ∧ r = [.gen (clausesLayout (u.map (Layout.Clause.map A.printDoc)))] ∧
     ∀ c ∈ u, ∀ q ∈ c.parts, A.ReadsPart (A.print q) q
 
+/-- A body is a statement printed in the `grammar|display` view, where the
+anatomy says what that view shows: the types the view says, each row's
+formula printed as a document, and set out by the extractor's layout. -/
+def Anatomy.PrintsGrammar (v : View) (S : W.Stmt) (r : Body) : Prop :=
+  ∀ u, A.grammar v S = some u → r = [.gen (displayGrammarLayout (u.map (Layout.Production.map A.printDoc)))]
+
+/-- The notation is faithful on a statement in the `grammar|display` view:
+each formula the view shows, printed on one line, reads back as itself. -/
+def Anatomy.FaithfulGrammar (v : View) (S : W.Stmt) : Prop :=
+  ∀ u, A.grammar v S = some u → ∀ g ∈ u, ∀ q ∈ g.parts, A.ReadsPart (A.print q) q
+
+/-- A grammar rendering shows a statement: where the anatomy says what the
+view shows (the `grammar|display` view), the body is the layout of the
+types the view says, each with its rows, their formulas printed, and each
+formula reads back as the part: an alternative as its constructor applied
+to its arguments, a field's type as that type. As for a math block, the
+layout is not undone. Of a row the layout sets as text (a field stated over
+the fields before it, a structure with no documented field), of a type's
+head and of the descriptions, nothing is said; nor of the plain `grammar`
+view. -/
+def Anatomy.Grammar (v : View) (r : Body) (S : W.Stmt) : Prop :=
+  ∀ u, A.grammar v S = some u →
+    r = [.gen (displayGrammarLayout (u.map (Layout.Production.map A.printDoc)))] ∧
+      ∀ g ∈ u, ∀ q ∈ g.parts, A.ReadsPart (A.print q) q
+
 end
 
 /-- The anatomy is the world's, at each view. The world prints the prose,
@@ -316,6 +345,11 @@ structure Anatomy.Sound {W : World} (A : View → Anatomy W) : Prop where
   /-- a clauses rendering that reads back reads back formula by formula -/
   clauseFormulas : ∀ v S r, (parseViewSpec v).base = "clauses" → W.render v S = some r → W.Reads v r S →
     (A v).FaithfulClauses v S
+  /-- the world prints a `grammar|display` view as the grammar anatomy does -/
+  grammar : ∀ v S r, (parseViewSpec v).base = "grammar" → W.render v S = some r → (A v).PrintsGrammar v S r
+  /-- a grammar rendering that reads back reads back formula by formula -/
+  grammarFormulas : ∀ v S r, (parseViewSpec v).base = "grammar" → W.render v S = some r → W.Reads v r S →
+    (A v).FaithfulGrammar v S
 
 /-- A body with no slots is its own filling. -/
 theorem fill_of_ids_nil {old : List (SlotId × String)} : ∀ {r : Body}, ids r = [] → fill old r = r
@@ -464,6 +498,14 @@ theorem Anatomy.Sound.clausesShow {W : World} {A : View → Anatomy W} (hA : Ana
   obtain ⟨u, hu, rfl⟩ := hA.clauses v S r hv hr
   exact ⟨u, hu, rfl, hF u hu⟩
 
+/-- **A grammar rendering shows its statement.** When it reads back, and
+the anatomy says what the view shows, it is the layout of those types, and
+each formula of each row reads back as its part. -/
+theorem Anatomy.Sound.grammarShows {W : World} {A : View → Anatomy W} (hA : Anatomy.Sound A) {v : View} {S : W.Stmt}
+    {r : Body} (hv : (parseViewSpec v).base = "grammar") (hr : W.render v S = some r) (hR : W.Reads v r S) :
+    (A v).Grammar v r S :=
+  fun u hu => ⟨hA.grammar v S r hv hr u hu, hA.grammarFormulas v S r hv hr hR u hu⟩
+
 section
 variable {W : World} {A : View → Anatomy W} {b : Bundle} {d : Doc}
 
@@ -514,6 +556,22 @@ theorem clauses_true (hA : Anatomy.Sound A) (hb : b.True W id) (hc : check b d =
     ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ W.render v S = some r ∧ (A v).Clauses v r S := by
   obtain ⟨S, hS, ht, hr, hR⟩ := block_rendering hb hc hp fun _ _ h => hA.clausesIds hv h
   exact ⟨S, hS, ht, hr, hA.clausesShow hv hr hR⟩
+
+/-- **A grammar block shows the statement.** If `check` reports nothing
+against a true bundle, a block of a grammar view names a statement Lean
+proved, and, where the anatomy says what the view shows (the
+`grammar|display` view), the block is the layout of the types the view
+says, and each formula of each row reads back as its part. The layout has
+no slots of the model's: the descriptions are slots in its text. -/
+theorem grammar_true (hA : Anatomy.Sound A) (hb : b.True W id) (hc : check b d = []) {k : Key} {v : View} {r : Body}
+    (hv : (parseViewSpec v).base = "grammar") (hp : Piece.block k v r ∈ d) :
+    ∃ S, W.stmt k = some S ∧ W.trusted k = true ∧ (A v).Grammar v r S := by
+  obtain ⟨S, r', hS, ht, hr, hf, hR⟩ := block_true hb hc hp
+  refine ⟨S, hS, ht, fun u hu => ?_⟩
+  obtain ⟨h₁, h₂⟩ := hA.grammarShows hv hr hR u hu
+  subst h₁
+  rw [fill_of_ids_nil rfl] at hf
+  exact ⟨hf, h₂⟩
 
 end
 

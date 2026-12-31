@@ -234,9 +234,22 @@ def clausesOf (v : View) : Stmt → Option (RenderIn Prog (List (Layout.Clause P
     some (clausesParts ds (specOf v #[]).types ((specOf v #[]).opt "include") ((specOf v #[]).opt "exclude"))
   | .group _ => none
 
-/-- The bases of the views the model computes over the transcript: the four the
-anatomy reads (`otherRun` runs the `clauses` view, of which `clausesOf`
-says the parts), and `grammar`, which `otherRun` renders. -/
+/-- What the `grammar|display` view says of a statement under a view's
+options (`displayGrammarParts`, with the view's options read as `otherRun`
+reads them): of a declaration shown with `display`, or of a display's
+types; nothing of a declaration in the plain `grammar` view, or of a group. -/
+def grammarOf (v : View) : Stmt → Option (RenderIn Prog (List (Layout.Production Part)))
+  | .decl c extra =>
+    if (specOf v extra).opts.any (·.1 == "display") then
+      some (displayGrammarParts #[c.name] ((specOf v extra).opt "include") ((specOf v extra).opt "exclude"))
+    else none
+  | .display ds => some (displayGrammarParts ds ((specOf v #[]).opt "include") ((specOf v #[]).opt "exclude"))
+  | .group _ => none
+
+/-- The bases of the views the model computes over the transcript: the five the
+anatomy reads (`otherRun` runs the `clauses` and `grammar` views, of which
+`clausesOf` and `grammarOf` say the parts; the plain `grammar` view has
+none, and `otherRun` renders it). -/
 def modelled : List String := ["math", "prose", "rules", "clauses", "grammar"]
 
 /-- The development the transcript gives: the statements are Lean's constants,
@@ -244,8 +257,10 @@ and the titles' groups and displays, and what each view says of one is the
 extractor's gatherer run over the transcript in the view's context, under the
 view's options: the prose and math views say nothing of a title, the rules
 view shows a group's constructors, the clauses view a declaration's
-equations or a display's (`clausesOf`). A view outside the anatomy renders as
-the extractor's own view run over the transcript (`otherRun`: `grammar`), or, for the views the model does not compute, as the exporter
+equations or a display's (`clausesOf`), the `grammar|display` view a
+type's rows or a display's (`grammarOf`). A view outside the anatomy renders as
+the extractor's own view run over the transcript (`otherRun`: the plain
+`grammar` view), or, for the views the model does not compute, as the exporter
 wrote it (`Meta.others`). -/
 def Development.ofEnv (E : Meta) (R : Transcript) (width : Nat) : SpliceModel.Development :=
   { Stmt := Stmt, kind := E.kind, stmt := E.stmt, trusted := E.trusted, hash := E.hash, sig := E.sig,
@@ -258,6 +273,7 @@ def Development.ofEnv (E : Meta) (R : Transcript) (width : Nat) : SpliceModel.De
       | .decl c extra => (eval (R.view v) (mathOf v c extra)).toOption
       | _ => none,
     clauses := fun v S => (clausesOf v S).bind fun x => (eval (R.view v) x).toOption,
+    grammar := fun v S => (grammarOf v S).bind fun x => (eval (R.view v) x).toOption,
     width,
     other := fun v S => match otherRun v S with
       | some x => (eval (R.view v) x).toOption.map fun t => [.gen t]
