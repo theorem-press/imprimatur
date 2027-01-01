@@ -23,6 +23,16 @@ def escape (s : String) : String :=
     | '~' => "\\textasciitilde{}" | '^' => "\\textasciicircum{}"
     | c => c.toString) ""
 
+/-- The text of a string literal, escaped. A space that TeX would drop or a reader could
+not count, at an end or beside another, is written as a visible one: `"  {"` is not `"{"`. -/
+def literal (s : String) : String :=
+  let rec go : List Char → (before : Bool) → String
+    | [], _ => ""
+    | ' ' :: cs, before =>
+      (if before || cs.isEmpty || cs.head? == some ' ' then "\\textvisiblespace{}" else " ") ++ go cs true
+    | c :: cs, _ => escape c.toString ++ go cs false
+  go s.toList true
+
 /-- Whether braces balance in `s`, ignoring escaped ones. -/
 def balanced (s : String) : Bool := Id.run do
   let mut depth : Int := 0

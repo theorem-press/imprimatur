@@ -112,7 +112,7 @@ def main : IO UInt32 := runSuite do
     | .error n => fail "completion/file/reads" s!"line {n}"
     | .ok d =>
       checkEq "completion/file/reads" (d.items.size, d.consts.size) (0, 1)
-      check "completion/file/bad-item" (d.item (d.table []) ["F", "0", "7"] "" none).isNone
+      check "completion/file/bad-item" (d.ask (d.table []) { block := false, words := ["F", "0", "7"], said := "" }).isNone
     match File.parse #["N 0 a", "T v 0", "K 0 0 - 0"] with
     | .error n => fail "completion/file/faults" s!"line {n}"
     | .ok d => checkEq "completion/file/faults" (d.faults []) ["a"]
@@ -131,6 +131,12 @@ def main : IO UInt32 := runSuite do
         let blocks := { d with items := d.items.filter fun (_, said) => d.texts.any fun (src, _) => src == (said.splitOn " | ").headD "" }
         checkEq "completion/document/bundle" (blocks.strays views) []
         checkEq "completion/document/bundle-other" (blocks.strays (views.insert "Pages.stuck/prose" "other")) ["Pages.stuck/prose"]
+        -- the check of a view's text, of which the theorem is
+        let text (src : String) := (views[src]?).getD ""
+        check "completion/document/accepts" (d.accepts "Pages.stuck/prose" (text "Pages.stuck/prose"))
+        check "completion/document/accepts-not" (!d.accepts "Pages.sub_then/prose" (text "Pages.sub_then/prose"))
+        check "completion/document/accepts-other-text" (!d.accepts "Pages.stuck/prose" (text "Pages.half_int/prose"))
+        check "completion/document/accepts-unknown" (!d.accepts "Pages.nothing/prose" "")
         -- a figure that says more than the file has: none of it is taken
         let more := { d with texts := d.texts.map fun ((src, kind, text) : String × String × String) =>
           (src, kind, if src == "Pages.Value/rules" then text.replace "\\end{mathpar}" "\\and\n  \\inferrule[More]\n    { }\n    {x}\n\\end{mathpar}" else text) }

@@ -2,7 +2,7 @@
 Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Model.Strings
+import Model.Determined
 import Splice
 
 /-!
@@ -61,6 +61,8 @@ structure Paths where
   config : System.FilePath
   /-- the bundle, exported with its transcript and its environment (`--judgements`) -/
   bundle : System.FilePath
+  /-- the tables, for the verifier that needs no transcript (`fixesAt`) -/
+  tables : Option System.FilePath := none
 
 /-- The configuration a text parses to, or an error that names the file. -/
 def configOf (c : String) : IO Splice.Config :=
@@ -79,6 +81,9 @@ def readFileSystem (p : Paths) : IO FileSystem := do
   let json ← IO.FS.readFile p.bundle
   let cfg ← configOf c
   let table ← IO.mkRef #[((p.root / p.config).toString, some c), (p.bundle.toString, some json)]
+  if let some t := p.tables then
+    let text ← IO.FS.readFile t
+    table.modify (·.push (t.toString, text))
   let _ ← Splice.Doc.load cfg fun q => do
     let f := p.root / q
     let text ← if (← f.pathExists) && !(← f.isDir) then some <$> IO.FS.readFile f else pure none
@@ -124,6 +129,53 @@ def verifyFiles (p : Paths) (macros : Array String) (explaining : Bool) : IO Boo
   let ok := verifyAt opts extra Φ p.root.toString p.config.toString p.bundle.toString
   -- diagnostic only: say what differs; the answer stays the verifier's
   if explaining && !ok then reportAt opts extra Φ p
+  return ok
+
+/-- What `fixesAt` finds wrong, and how much it read: a report, of which no theorem is
+claimed. -/
+def reportFixes (opts : Splice.ApplyOpts) (extra : Array String) (Φ : FileSystem) (p : Paths) (tables : String) : IO Unit := do
+  let under := Φ.under p.root.toString
+  let (some c, some json, some text) := (under p.config.toString, Φ p.bundle.toString, Φ tables) | return
+  let doc := docOf (← configOf c) under
+  let b ← match Bundle.parse json with
+    | .ok b => pure b
+    | .error e => IO.println s!"the bundle: {e}"; return
+  let D ← match _root_.Completion.File.parse (text.splitOn "\n").toArray with
+    | .ok D => pure D
+    | .error n => IO.println s!"the tables: line {n} is not one that the extractor writes"; return
+  for f in D.faults D.instances do IO.println s!"the tables: {f} is not as the theorem asks"
+  for d in Splice.checkDoc doc b opts extra false do IO.println d.render
+  let T := D.tables
+  let ls := D.lines
+  let mut (texts, blocks, formulas) := (0, 0, 0)
+  let mut left : Array String := #[]
+  let mut seen : Std.HashSet String := {}
+  for f in doc.files do
+    for it in f.scan.items do
+      unless (it.kind == .block || it.kind == .inline) && it.live do continue
+      let src := sourceOf doc it
+      if seen.contains src then continue
+      seen := seen.insert src
+      unless shown doc it do left := left.push src; continue
+      texts := texts + 1
+      let some t := textOf doc b it | IO.println s!"{src}: not in the bundle"; continue
+      unless D.holdsBy ls src t do IO.println s!"{src}: the tables are not about the bundle's text"
+      for l in ls do
+        if l.source != src then continue
+        if l.block then blocks := blocks + 1 else formulas := formulas + 1
+        match D.says T l with
+        | some (r, _) => unless r.ok do IO.println s!"{l.said}: {r.verdict}"
+        | none => IO.println s!"{l.said}: cannot be read"
+  IO.println s!"{texts} texts, of {blocks} blocks and {formulas} formulas"
+  unless left.isEmpty do IO.println s!"not read: {", ".intercalate left.toList}"
+
+/-- **The verifier without the transcript, of the files:** `fixesAt`, whose theorem is
+`fixesAt_sound`. The answer is `fixesAt`'s. -/
+def fixesFiles (p : Paths) (tables : System.FilePath) (macros : Array String) (explaining : Bool) : IO Bool := do
+  let Φ ← readFileSystem p
+  let opts : Splice.ApplyOpts := {}
+  let ok := fixesAt opts macros Φ p.root.toString p.config.toString p.bundle.toString tables.toString
+  if explaining then reportFixes opts macros Φ p tables.toString
   return ok
 
 end Imprimatur.Model

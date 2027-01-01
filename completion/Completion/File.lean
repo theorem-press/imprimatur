@@ -224,19 +224,73 @@ def File.instances (d : File) : List (Term × Term) :=
   rows.zipIdx.filterMap fun ((g, t), i) =>
     if rows.zipIdx.any fun ((g', t'), j) => i != j && covers T g' t' g t && (j < i || !covers T g t g' t') then none else some (g, t)
 
+/-- Whether a constant is as the theorems ask. -/
+def File.sound (d : File) (n : Nat) (c : Const) : Bool :=
+  c.type.top == 0 && c.type.closed && c.value.all fun v =>
+    v.top == 0 && v.closed && v.pure && !c.rigid && (d.ctors[n]?).isNone
+
 /-- What the theorems ask of the tables (`Table.Clean`, `Table.Sane`): the constants, and
 the instances and conversions, of which it does not hold. -/
 def File.faults (d : File) (rows : List (Term × Term)) : List String :=
   let name (n : Nat) := d.names.getD n (toString n)
-  (d.consts.toList.filterMap fun (n, c) =>
-    let ok := c.type.top == 0 && c.type.closed && match c.value with
-      | some v => v.top == 0 && v.closed && v.pure && !c.rigid && (d.ctors[n]?).isNone
-      | none => true
-    if ok then none else some (name n)) ++
+  (d.consts.toList.filterMap fun (n, c) => if d.sound n c then none else some (name n)) ++
   (rows.filterMap fun (g, t) => if g.closed && t.closed then none else some "an instance") ++
   d.convs.filterMap fun c => match d.consts[c.fn]? with
     | some k => if c.args ≤ k.type.arity then none else some (name c.fn)
     | none => none
+
+/-- The tables, with the document's instances. -/
+def File.tables (d : File) : Table := d.table d.instances
+
+/-- **Where there is no fault, the tables are what the theorems ask.** -/
+theorem File.faults_ok {d : File} {rows : List (Term × Term)} (h : d.faults rows = []) :
+    (d.table rows).Sane ∧ (d.table rows).Clean := by
+  unfold File.faults at h
+  simp only [List.append_eq_nil_iff, List.filterMap_eq_nil_iff] at h
+  obtain ⟨⟨hc, hi⟩, hv⟩ := h
+  have consts : ∀ (n : Nat) (c : Const), d.consts[n]? = some c → c.type.top = 0 ∧ c.type.closed = true ∧
+      ∀ v : Term, c.value = some v → v.top = 0 ∧ v.closed = true ∧ v.pure = true ∧ c.rigid = false ∧ d.ctors[n]? = none := by
+    intro n c hn
+    have h1 := hc (n, c) (Std.HashMap.mem_toList_iff_getElem?_eq_some.mpr hn)
+    have hok : d.sound n c = true := by
+      cases hs : d.sound n c with
+      | true => rfl
+      | false => simp [hs] at h1
+    unfold File.sound at hok
+    simp only [Bool.and_eq_true, beq_iff_eq] at hok
+    refine ⟨hok.1.1, hok.1.2, fun v hv => ?_⟩
+    have h2 := hok.2
+    rw [hv] at h2
+    simp only [Option.all_some, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', Option.isNone_iff_eq_none] at h2
+    exact ⟨h2.1.1.1.1, h2.1.1.1.2, h2.1.1.2, h2.1.2, h2.2⟩
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩⟩
+  · intro n c v hn hv
+    exact ⟨((consts n c hn).2.2 v hv).2.1, ((consts n c hn).2.2 v hv).2.2.1⟩
+  · intro n c hn hr
+    cases hv : c.value with
+    | none => rfl
+    | some v => rw [((consts n c hn).2.2 v hv).2.2.2.1] at hr; cases hr
+  · intro n m c hm hn
+    cases hv : c.value with
+    | none => rfl
+    | some v => exact absurd (((consts n c hn).2.2 v hv).2.2.2.2.symm.trans hm) (by simp)
+  · intro n c hn
+    exact ⟨(consts n c hn).1, (consts n c hn).2.1⟩
+  · intro n c v hn hv
+    exact ⟨((consts n c hn).2.2 v hv).1, ((consts n c hn).2.2 v hv).2.1⟩
+  · intro g t hm
+    have := hi (g, t) hm
+    dsimp only at this
+    split at this
+    · next hok => simpa using hok
+    · cases this
+  · intro c K hm hK
+    have := hv c hm
+    rw [show d.consts[c.fn]? = some K from hK] at this
+    dsimp only at this
+    split at this
+    · next hok => exact hok
+    · cases this
 
 /-! ## The items -/
 
@@ -261,17 +315,6 @@ def Verdict.said : Verdict → Said
   | .none => ⟨false, "it says nothing", []⟩
   | .over => ⟨false, "it may say too many things to list", []⟩
 
-/-- What a block's verdict says. -/
-def BlockVerdict.said : BlockVerdict → Said
-  | .one => ⟨true, "it is the statement", []⟩
-  | .first => ⟨true, "it is the statement, where no row above applies", []⟩
-  | .untyped => ⟨false, "it is not found to follow the rules", []⟩
-  | .hidden => ⟨false, "it does not show every variable", []⟩
-  | .unread => ⟨false, "a formula has no reading", []⟩
-  | .readings 0 => ⟨false, "it says nothing, however its formulas are read", []⟩
-  | .readings n => ⟨false, if n > most then "it may be read in too many ways" else "it may be read in several ways", []⟩
-  | .not v => v.said
-
 /-- What a formula's TeX may say, as terms; `Γ` are the types of its variables, as far as
 they are known, and `τ` is its own. A text that says nothing as it is read says what it
 stands for by the notation's synonyms. `none` where the parser gave up. -/
@@ -283,25 +326,18 @@ def File.reads (d : File) (T : Table) (N : Notn) (ls : Letters) (Γ : Scope) (τ
     let es := termsOf N d.lex ls n t
     if es.any says then es else es ++ termsOf N d.lex ls n (synonyms N.synonyms tall t)).eraseDups
 
-/-- A formula: its notation, its type, the term, the variables in scope, and its
-letters. -/
-def File.formula (d : File) (T : Table) (tex : String) : Tok (Said × Term) := do
+/-- What is asked of a formula: its words give its notation, its type, the statement's
+term, the variables in scope, and its letters. What the parser or the words leave unsaid
+comes back as the reason. -/
+def File.formula (d : File) (T : Table) (tex : String) : Tok (Except String Question × Term) := do
   let some N := d.notns[← Tok.num]? | failure
   let τ ← d.term
   let s ← d.term
   let Γ ← Tok.many do return (← Tok.num, ← d.term)
   let ls ← d.letters
-  let plain := τ.top == 0 && Γ.all fun (_, t) => t.top == 0 && t.closed
-  if !plain then return (⟨false, "its types are not plain", []⟩, s)
-  let some es := d.reads T N ls Γ (some τ) tex | return (⟨false, "its parser gave up", []⟩, s)
+  let some es := d.reads T N ls Γ (some τ) tex | return (.error "its parser gave up", s)
   let rs := (es.map fun e => (Reading.of e [] (d.next + 100000)).1).eraseDups
-  match alone T Γ (some τ) rs with
-  | some r => return (if passes T Γ r s (some τ) then Verdict.one.said else match check T Γ r s (some τ), decode T Γ r (some τ) with
-      | .one, .ok w => (Verdict.untyped w).said
-      | v, _ => v.said, s)
-  | none =>
-    let dead := rs.all fun r => completions T Γ r (some τ) matches some []
-    return (if dead then Verdict.none.said else ⟨false, "it may be read in several ways", []⟩, s)
+  return (.ok { scope := Γ, type := some τ, asks := rs.map fun r => ⟨r, some s⟩ }, s)
 
 /-! ## The text of a block -/
 
@@ -369,10 +405,11 @@ def Sentence.numbered {α : Type} [BEq α] (s : Sentence α) : Sentence Nat × L
   let at_ (f : α) := fs.findIdx (· == f)
   ({ vars := s.vars.map fun (x, t) => (at_ x, t.map at_), given := s.given, order := s.order, hyps := s.hyps.map at_, concl := s.concl.map at_ }, fs)
 
-/-- A block, and what its text says: its kind, the statement, its notation, the numbers
-of the statement's variables, what the letters of conventions say, the order of what it
-assumes, and its letters. Each formula's variables and holes are numbered apart. -/
-def File.block (d : File) (T : Table) (said? : Option (Sentence String)) : Tok (Said × Term) := do
+/-- What is asked of a block, whose text says `said?`: its words give its kind, the
+statement, its notation, the numbers of the statement's variables, what the letters of
+conventions say, the order of what it assumes, and its letters. Each formula's variables and
+holes are numbered apart. -/
+def File.block (d : File) (T : Table) (said? : Option (Sentence String)) : Tok (Except String Question × Term) := do
   let kind ← Tok.word
   let s ← d.term
   let some N := d.notns[← Tok.num]? | failure
@@ -380,26 +417,21 @@ def File.block (d : File) (T : Table) (said? : Option (Sentence String)) : Tok (
   let said ← Tok.many d.term
   let order ← Tok.many Tok.num
   let ls ← d.letters
-  let some text := said? | return (⟨false, "its text does not come apart", []⟩, s)
+  let some text := said? | return (.error "its text does not come apart", s)
   let o := Term.opened ids s { concl := .sort }
   let base := d.next + 100000
   let (shape, fs) := Sentence.numbered text
-  let some es := fs.mapM (d.reads T N ls (o.vars ++ o.hyps) none ·) | return (⟨false, "its parser gave up", []⟩, s)
+  let some es := fs.mapM (d.reads T N ls (o.vars ++ o.hyps) none ·) | return (.error "its parser gave up", s)
   -- what the letters say comes first
   let k := fs.length
   let shape := { shape with hyps := (List.range said.length).map (k + ·) ++ shape.hyps, order }
   let rs := (es ++ said.map ([·])).zipIdx.map fun (ts, i) =>
     (ts.map fun t => (Reading.of t [] (base + 10000 * i)).1.shift (base + 2000000 + 200000 * i)).eraseDups
   let shape := if kind = "prose" then shape else { shape with given := some o.vars }
-  return ((checkBlock T { d.words with classes := d.classes } shape rs o (base + 1000000)).said, s)
-
-/-- What the check says of a line: `none` where the line cannot be read. -/
-def File.item (d : File) (T : Table) (ws : List String) (said : String) (text : Option (Sentence String)) : Option (Said × Term) := do
-  let (r, []) ← (match ws with
-    | "F" :: ws => (d.formula T ((said.splitOn " | ").getD 1 "")).run ws
-    | "B" :: ws => (d.block T text).run ws
-    | _ => none) | none
-  return r
+  let W := { d.words with classes := d.classes }
+  match shape.asks T W rs o (base + 1000000) with
+  | some asks => return (.ok { asks, below := (o.asRow W shape).isSome }, s)
+  | none => return (.error "it may be read in too many ways", s)
 
 /-- A line that is to be checked. -/
 structure Line where
@@ -424,8 +456,36 @@ def File.lines (d : File) : List Line :=
     mine.zipIdx.map fun ((ws, said), i) => { block := true, words := ws, said, text := has.bind (·[i]?) }) ++
   (blocks.filter fun (_, said) => !d.texts.any (·.1 == source said)).map fun (ws, said) => { block := true, words := ws, said }
 
-/-- What the check says of a line. -/
-def File.says (d : File) (T : Table) (l : Line) : Option (Said × Term) := d.item T l.words l.said l.text
+/-- What is asked of a line: `none` where the line cannot be read. -/
+def File.ask (d : File) (T : Table) (l : Line) : Option (Except String Question × Term) := do
+  let (r, []) ← (match l.words with
+    | "F" :: ws => (d.formula T ((l.said.splitOn " | ").getD 1 "")).run ws
+    | "B" :: ws => (d.block T l.text).run ws
+    | _ => none) | none
+  return r
+
+/-- Whether a line passes. -/
+def File.passes (d : File) (T : Table) (l : Line) : Bool :=
+  match d.ask T l with
+  | some (.ok q, _) => q.passes T
+  | _ => false
+
+/-- Why a question passes or not, in words: a report, of which nothing is proved but that
+it says that a question passes when it does (`Question.passes`). -/
+def Question.said (T : Table) (q : Question) : Said :=
+  if q.passes T then ⟨true, if q.below then "it is the statement, where no row above applies" else "it is the statement", []⟩ else
+  if !q.plain then ⟨false, "its types are not plain", []⟩ else
+  match q.alone T with
+  | some ⟨r, some s⟩ => match check T q.scope r s q.type, decode T q.scope r q.type with
+    | .one, .ok w => (Verdict.untyped w).said
+    | v, _ => v.said
+  | some ⟨_, none⟩ => ⟨false, "it does not show every variable", []⟩
+  | none => if q.asks.any (q.live T) then ⟨false, "it may be read in several ways", []⟩ else Verdict.none.said
+
+/-- What the check says of a line, and the statement: `none` where the line cannot be
+read. -/
+def File.says (d : File) (T : Table) (l : Line) : Option (Said × Term) :=
+  (d.ask T l).map fun (q, s) => (match q with | .ok q => q.said T | .error e => ⟨false, e, []⟩, s)
 
 /-- Whether `xs` is somewhere in `ys`, in one piece. -/
 def piece (xs : List String) : List String → Bool
@@ -448,6 +508,53 @@ Lean's own text or data about it (`lean`, `meta`). -/
 def File.unread (d : File) (views : HashMap String String) : List String :=
   let has := d.texts.toList.map (·.1) ++ d.items.toList.map fun (_, said) => (said.splitOn " | ").headD ""
   ((views.toList.map (·.1)).filter fun v => !has.contains v && !v.endsWith "/lean" && !v.endsWith "/meta").mergeSort
+
+/-! ## A view's text -/
+
+/-- The name of a line's view: its key and its view. -/
+def Line.source (l : Line) : String := (l.said.splitOn " | ").headD ""
+
+/-- Whether the file is about this text of this view: it has something to check of it; the
+text that it has for the view's blocks is this one; and each formula that it has of the
+view is in it. -/
+def File.holdsBy (d : File) (ls : List Line) (src text : String) : Bool :=
+  let signs (s : String) := (Imprimatur.Validate.tokenize s).toList
+  (ls.any fun l => l.source == src) &&
+  (d.texts.all fun (src', _, text') => src' != src || text' == text) &&
+  d.items.all fun (ws, said) => match ws, said.splitOn " | " with
+    | "F" :: _, src' :: tex => src' != src || piece (signs (" | ".intercalate tex)) (signs text)
+    | _, _ => true
+
+/-- `holdsBy`, of the file's own lines. -/
+def File.holds (d : File) (src text : String) : Bool := d.holdsBy d.lines src text
+
+/-- The check of a view's text, given the tables and the lines, which are then made once for
+all the views. -/
+def File.acceptsBy (d : File) (T : Table) (ls : List Line) (src text : String) : Bool :=
+  d.holdsBy ls src text && ls.all fun l => l.source != src || d.passes T l
+
+/-- **The check of a view's text:** the file is about it, and every line of it passes. -/
+def File.accepts (d : File) (src text : String) : Bool := d.acceptsBy d.tables d.lines src text
+
+/-- **A view's text fixes what it shows.** The file is about it, and for each of its blocks,
+and for each of its formulas, the text fixes the statement that the file has. -/
+def File.Fixes (d : File) (src text : String) : Prop :=
+  ∃ hS : d.tables.Sane, d.holds src text = true ∧ ∀ l ∈ d.lines, l.source = src →
+    ∃ q s, d.ask d.tables l = some (.ok q, s) ∧ q.Fixes hS
+
+/-- **What the check of a view's text shows.** -/
+theorem File.accepts_fixes {d : File} {src text : String} (hf : d.faults d.instances = []) (h : d.accepts src text = true) :
+    d.Fixes src text := by
+  obtain ⟨hS, hT⟩ := File.faults_ok hf
+  unfold File.accepts File.acceptsBy at h
+  rw [Bool.and_eq_true, List.all_eq_true] at h
+  refine ⟨hS, h.1, fun l hl hs => ?_⟩
+  have hp := h.2 l hl
+  simp only [hs, bne_self_eq_false, Bool.false_or] at hp
+  unfold File.passes at hp
+  split at hp
+  · next q s hq => exact ⟨q, s, hq, Question.passes_fixes hS hT hp⟩
+  · cases hp
 
 /-- A term, to be read: `at_` is 1 for what is applied, 2 for an argument, and else 0. -/
 def File.show (d : File) : Term → (at_ : Nat := 0) → String

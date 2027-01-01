@@ -38,25 +38,25 @@ inductive Term where
   /-- a bound variable, by de Bruijn index -/
   | var (i : Nat)
   /-- a variable of the formula's scope, or of an opened binder -/
-  | free (i : Nat)
+  | free (x : Nat)
   /-- a sort -/
   | sort
   /-- a constant -/
   | const (n : Nat)
   /-- an application -/
-  | app (f a : Term)
+  | app (t u : Term)
   /-- a λ -/
-  | lam (dom body : Term)
+  | lam (B t : Term)
   /-- a function type -/
-  | pi (k : Kind) (dom body : Term)
+  | pi (κ : Kind) (B B' : Term)
   /-- a numeral -/
   | num (n : Nat)
   /-- a string -/
   | str (s : String)
   /-- a field of a structure's value -/
-  | proj (s i : Nat) (e : Term)
-  /-- `(e : type)`: a type that the page shows -/
-  | asc (type e : Term)
+  | proj (s i : Nat) (t : Term)
+  /-- `(t : B)`: a type that the page shows -/
+  | asc (B t : Term)
 deriving DecidableEq, Repr, Inhabited, Hashable
 
 /-- A constant, as far as types go. -/
@@ -359,17 +359,17 @@ inductive Reading where
   /-- something that the reading does not say -/
   | gap (i : Nat)
   /-- a function and an argument that the page hides -/
-  | hid (f : Reading) (i : Nat)
+  | hid (q : Reading) (i : Nat)
   /-- an application -/
-  | app (f a : Reading)
+  | app (q₁ q₂ : Reading)
   /-- a λ, its variable named -/
-  | lam (x : Nat) (dom body : Reading)
+  | lam (x : Nat) (q₁ q₂ : Reading)
   /-- a function type, its variable named -/
-  | pi (k : Kind) (x : Nat) (dom body : Reading)
+  | pi (κ : Kind) (x : Nat) (q₁ q₂ : Reading)
   /-- a function type whose value does not matter to the rest, as an implication -/
-  | imp (k : Kind) (dom body : Reading)
-  /-- `(e : type)`: a type that the page shows -/
-  | asc (type e : Reading)
+  | imp (κ : Kind) (q₁ q₂ : Reading)
+  /-- `(q₂ : q₁)`: a type that the page shows -/
+  | asc (q₁ q₂ : Reading)
 deriving DecidableEq, Repr, Inhabited
 
 /-- The holes of a reading. -/

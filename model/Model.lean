@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Model.Basic
 import Model.Host
 import Model.Page
+import Model.Determined
 import Model.Prog
 import Model.ProgReplay
 import Model.Transcript
