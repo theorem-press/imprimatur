@@ -88,6 +88,10 @@ structure Equality (T : Table) where
   /-- equal function types that do not depend on what they take return equal types -/
   tcod : ∀ {Γ k k' d d' r r'}, TEq Γ (.pi k d r) (.pi k' d' r') → r.uses 0 = false → r'.uses 0 = false →
     ∀ u, TEq Γ (r.inst u) (r'.inst u)
+  /-- what has a type is typed -/
+  tyl : ∀ {Γ u d}, Ty Γ u d → Eqv Γ u u
+  /-- and so is the type -/
+  tyr : ∀ {Γ u d}, Ty Γ u d → Eqv Γ d d
   /-- equal function types return the same of an argument -/
   tinst : ∀ {Γ k k' d d' r r' u}, TEq Γ (.pi k d r) (.pi k' d' r') → Ty Γ u d' → Eqv Γ (r.inst u) (r'.inst u)
 
@@ -115,7 +119,7 @@ inductive Converted (Γ : Scope) (π : List Nat) (X : Term) : Nat → Term → T
   /-- one conversion, and then what is left -/
   | step {m t B C u C'} (f : Conv) (c : Const) (ts : List Term) (Xs : List (Kind × Term)) (Y : Term) (κ : Kind) (Z : Term) :
       f ∈ T.convs → T.const f.fn = some c → ts.length = f.args → (∀ t ∈ ts, t.closed = true) →
-      Term.given ts c.type = some (Xs, Y) → ts[f.at_]? = some t → Xs[f.at_]? = some (κ, Z) →
+      Term.given ts c.type = some (Xs, Y) → J.Ty Γ ((Term.const f.fn).apps ts) Y → ts[f.at_]? = some t → Xs[f.at_]? = some (κ, Z) →
       J.TEq Γ B Z → (∀ (j : Nat) X' t', Xs[j]? = some (Kind.inst, X') → ts[j]? = some t' → Inst J Γ X' t') →
       Converted Γ π X m ((Term.const f.fn).apps ts) Y (⟨π, f.fn⟩ :: C) u C' →
       Converted Γ π X (m + 1) t B C u C'
