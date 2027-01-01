@@ -97,13 +97,14 @@ structure Equality (T : Table) where
 
 variable {T : Table} (J : Equality T)
 
-/-- **Instances.** `u` is the instance of `X`: it is a variable in scope, or the table's. -/
-inductive Inst (Γ : Scope) (X u : Term) : Prop where
+/-- **Instances.** Equalities hold in the scope `Θ`, which has every variable that the
+completion binds; `Γ` has those in scope here. `u` is the instance of `X`: it is a variable in scope, or the table's. -/
+inductive Inst (Θ Γ : Scope) (X u : Term) : Prop where
   /-- a variable in scope, which the page gives a type -/
-  | scope (x : Nat) (B : Term) : (x, B) ∈ Γ → x < quiet → J.TEq Γ B X → J.Eqv Γ (.free x) u → Inst Γ X u
+  | scope (x : Nat) (B : Term) : (x, B) ∈ Γ → x < quiet → J.TEq Θ B X → J.Eqv Θ (.free x) u → Inst Θ Γ X u
   /-- an instance of the table, its variables filled -/
   | table (Y t : Term) (σ : Nat → Term) : (Y, t) ∈ T.insts → (∀ i, (σ i).closed = true) →
-      J.TEq Γ X (Y.sub σ) → J.Eqv Γ u (t.sub σ) → Inst Γ X u
+      J.TEq Θ X (Y.sub σ) → J.Eqv Θ u (t.sub σ) → Inst Θ Γ X u
 
 /-- A function's type given its arguments: what it takes, and what it returns. -/
 def Term.given : List Term → Term → Option (List (Kind × Term) × Term)
@@ -111,63 +112,63 @@ def Term.given : List Term → Term → Option (List (Kind × Term) × Term)
   | u :: us, .pi c d b => (Term.given us (b.inst u)).map fun (ds, r) => ((c, d) :: ds, r)
   | _ :: _, _ => none
 
-/-- **Conversions.** `Converted Γ π X m t B C u C'`: the term `t` of type `B`, with the
+/-- **Conversions.** `Converted Θ Γ π X m t B C u C'`: the term `t` of type `B`, with the
 conversions `C`, becomes `u` of type `X`, with the conversions `C'`, by at most `m` more. -/
-inductive Converted (Γ : Scope) (π : List Nat) (X : Term) : Nat → Term → Term → List Site → Term → List Site → Prop where
+inductive Converted (Θ Γ : Scope) (π : List Nat) (X : Term) : Nat → Term → Term → List Site → Term → List Site → Prop where
   /-- as it is -/
-  | done {m t B C} : J.TEq Γ B X → Converted Γ π X m t B C t C
+  | done {m t B C} : J.TEq Θ B X → Converted Θ Γ π X m t B C t C
   /-- one conversion, and then what is left -/
   | step {m t B C u C'} (f : Conv) (c : Const) (ts : List Term) (Xs : List (Kind × Term)) (Y : Term) (κ : Kind) (Z : Term) :
       f ∈ T.convs → T.const f.fn = some c → ts.length = f.args → (∀ t ∈ ts, t.closed = true) →
-      Term.given ts c.type = some (Xs, Y) → J.Ty Γ ((Term.const f.fn).apps ts) Y → ts[f.at_]? = some t → Xs[f.at_]? = some (κ, Z) →
-      J.TEq Γ B Z → (∀ (j : Nat) X' t', Xs[j]? = some (Kind.inst, X') → ts[j]? = some t' → Inst J Γ X' t') →
-      Converted Γ π X m ((Term.const f.fn).apps ts) Y (⟨π, f.fn⟩ :: C) u C' →
-      Converted Γ π X (m + 1) t B C u C'
+      Term.given ts c.type = some (Xs, Y) → J.Ty Θ ((Term.const f.fn).apps ts) Y → ts[f.at_]? = some t → Xs[f.at_]? = some (κ, Z) →
+      J.TEq Θ B Z → (∀ (j : Nat) X' t', Xs[j]? = some (Kind.inst, X') → ts[j]? = some t' → Inst J Θ Γ X' t') →
+      Converted Θ Γ π X m ((Term.const f.fn).apps ts) Y (⟨π, f.fn⟩ :: C) u C' →
+      Converted Θ Γ π X (m + 1) t B C u C'
 
-/-- **Completions.** `Completes σ Γ q π t B C`: the reading `q`, which stands at `π`, may be
+/-- **Completions.** `Completes Θ σ Γ q π t B C`: the reading `q`, which stands at `π`, may be
 completed to the term `t` of type `B`, where `σ` fills its holes, with the conversions `C`.
 What has no entry in the tables may be of any type. -/
-inductive Completes (σ : Nat → Term) : Scope → Reading → List Nat → Term → Term → List Site → Prop where
+inductive Completes (Θ : Scope) (σ : Nat → Term) : Scope → Reading → List Nat → Term → Term → List Site → Prop where
   /-- a variable, of the type in scope -/
-  | free {Γ x π B} : B.closed = true → (∀ B', Γ.find x = some B' → B' = B) → Completes σ Γ (.free x) π (.free x) B []
+  | free {Γ x π B} : B.closed = true → (∀ B', Γ.find x = some B' → B' = B) → Completes Θ σ Γ (.free x) π (.free x) B []
   /-- a constant, of its type -/
-  | const {Γ n π B} : B.closed = true → (∀ c, T.const n = some c → c.type = B) → Completes σ Γ (.const n) π (.const n) B []
+  | const {Γ n π B} : B.closed = true → (∀ c, T.const n = some c → c.type = B) → Completes Θ σ Γ (.const n) π (.const n) B []
   /-- a sort -/
-  | sort {Γ π} : Completes σ Γ .sort π .sort .sort []
+  | sort {Γ π} : Completes Θ σ Γ .sort π .sort .sort []
   /-- a numeral -/
-  | num {Γ n π} : Completes σ Γ (.num n) π (.num n) (.const T.nat) []
+  | num {Γ n π} : Completes Θ σ Γ (.num n) π (.num n) (.const T.nat) []
   /-- a string -/
-  | str {Γ s π} : Completes σ Γ (.str s) π (.str s) (.const T.string) []
+  | str {Γ s π} : Completes Θ σ Γ (.str s) π (.str s) (.const T.string) []
   /-- what the page leaves out, of any type -/
-  | gap {Γ i π B} : B.closed = true → Completes σ Γ (.gap i) π (σ i) B []
+  | gap {Γ i π B} : B.closed = true → Completes Θ σ Γ (.gap i) π (σ i) B []
   /-- an argument that the page hides; an instance is one that the document gives -/
   | hid {Γ q i π t B C} (κ : Kind) (X Y : Term) :
-      Completes σ Γ q (2 :: π) t B C → J.TEq Γ B (.pi κ X Y) → J.Ty Γ (σ i) X → (Y.inst (σ i)).closed = true →
-      (∀ X' Y', J.TEq Γ B (.pi .inst X' Y') → Inst J Γ X' (σ i)) →
-      Completes σ Γ (.hid q i) π (.app t (σ i)) (Y.inst (σ i)) C
+      Completes Θ σ Γ q (2 :: π) t B C → J.TEq Θ B (.pi κ X Y) → J.Ty Θ (σ i) X → (Y.inst (σ i)).closed = true →
+      (∀ X' Y', J.TEq Θ B (.pi .inst X' Y') → Inst J Θ Γ X' (σ i)) →
+      Completes Θ σ Γ (.hid q i) π (.app t (σ i)) (Y.inst (σ i)) C
   /-- an application, its argument converted where that is allowed -/
   | app {Γ q₁ q₂ π t B C s B' C₁ u C₂} (κ : Kind) (X Y : Term) :
-      Completes σ Γ q₁ (2 :: π) t B C → J.TEq Γ B (.pi κ X Y) →
-      Completes σ Γ q₂ (3 :: π) s B' C₁ → Converted J Γ (3 :: π) X (allow T q₁) s B' C₁ u C₂ → J.Ty Γ u X →
+      Completes Θ σ Γ q₁ (2 :: π) t B C → J.TEq Θ B (.pi κ X Y) →
+      Completes Θ σ Γ q₂ (3 :: π) s B' C₁ → Converted J Θ Γ (3 :: π) X (allow T q₁) s B' C₁ u C₂ → J.Ty Θ u X →
       X.closed = true → (Y.inst u).closed = true →
-      Completes σ Γ (.app q₁ q₂) π (.app t u) (Y.inst u) (C ++ C₂)
+      Completes Θ σ Γ (.app q₁ q₂) π (.app t u) (Y.inst u) (C ++ C₂)
   /-- a λ, its body under one variable more -/
   | lam {Γ x q₁ q₂ π t B C u B' C₁} :
-      Completes σ Γ q₁ (0 :: π) t B C → J.TEq Γ B .sort → Completes σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ →
-      Completes σ Γ (.lam x q₁ q₂) π (.lamOf x t u) (.pi .plain t (B'.close x)) (C ++ C₁)
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ →
+      Completes Θ σ Γ (.lam x q₁ q₂) π (.lamOf x t u) (.pi .plain t (B'.close x)) (C ++ C₁)
   /-- a function type that names its variable -/
   | pi {Γ κ x q₁ q₂ π t B C u B' C₁} :
-      Completes σ Γ q₁ (0 :: π) t B C → J.TEq Γ B .sort → Completes σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ → J.TEq Γ B' .sort →
-      Completes σ Γ (.pi κ x q₁ q₂) π (.piOf κ x t u) .sort (C ++ C₁)
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ → J.TEq Θ B' .sort →
+      Completes Θ σ Γ (.pi κ x q₁ q₂) π (.piOf κ x t u) .sort (C ++ C₁)
   /-- a function type that does not, or an implication -/
   | imp {Γ κ q₁ q₂ π t B C u B' C₁} :
-      Completes σ Γ q₁ (0 :: π) t B C → J.TEq Γ B .sort → Completes σ Γ q₂ (1 :: π) u B' C₁ → J.TEq Γ B' .sort →
-      Completes σ Γ (.imp κ q₁ q₂) π (.pi κ t u) .sort (C ++ C₁)
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ Γ q₂ (1 :: π) u B' C₁ → J.TEq Θ B' .sort →
+      Completes Θ σ Γ (.imp κ q₁ q₂) π (.pi κ t u) .sort (C ++ C₁)
   /-- a type that the page shows -/
   | asc {Γ q₁ q₂ π t B C s B' C₁ u C₂} :
-      Completes σ Γ q₁ (0 :: π) t B C → J.TEq Γ B .sort → Completes σ Γ q₂ (1 :: π) s B' C₁ →
-      Converted J Γ (1 :: π) t convs s B' C₁ u C₂ →
-      Completes σ Γ (.asc q₁ q₂) π u t (C ++ C₂)
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ Γ q₂ (1 :: π) s B' C₁ →
+      Converted J Θ Γ (1 :: π) t convs s B' C₁ u C₂ →
+      Completes Θ σ Γ (.asc q₁ q₂) π u t (C ++ C₂)
 
 /-- What is asked of the tables: that their terms are closed, and have no hole but for
 the variables of the instances. -/

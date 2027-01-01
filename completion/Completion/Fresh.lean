@@ -198,8 +198,8 @@ theorem apart_no {Θ : Scope} {a b : Term} (h : apart T a b = true) (hab : J.TEq
     subst this; simp at h
   · cases h
 
-theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Θ : Scope} (hΓ : Scoped J σ Θ Γ Θ) {n : Nat} {w : Way} (hw : Sat J Θ σ w.asg)
-    {i : Nat} {d : Term} (h : Inst J Θ (d.sub σ) (σ i)) :
+theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ Θ : Scope} (hΓ : Scoped J σ Θ Γ Δ) {n : Nat} {w : Way} (hw : Sat J Θ σ w.asg)
+    {i : Nat} {d : Term} (h : Inst J Θ Δ (d.sub σ) (σ i)) :
     ∃ asg σ', { w with asg } ∈ solve T Γ n w i d ∧ Closed σ' ∧ Below (above n w.asg (i :: d.holes [] ++ w.holes)) σ σ' ∧ Sat J Θ σ' asg := by
   cases h with
   | scope x t' hx hq ht hu =>
@@ -253,9 +253,9 @@ theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Θ : Scope} (hΓ : Scoped 
       · cases ha
     · simp only [show above n w.asg (i :: d.holes [] ++ w.holes) = m from rfl, e₁, e₂, Option.bind_some, Option.map_some]
 
-theorem settle_ok (hT : T.Clean) {Γ Θ : Scope} {n : Nat} (hn : ∀ i ∈ Γ.holes, i < n) (gs : List (Nat × Term)) :
-    ∀ {σ : Nat → Term} {w : Way}, Closed σ → Scoped J σ Θ Γ Θ → Sat J Θ σ w.asg → (∀ g ∈ gs, g.1 < n ∧ ∀ i ∈ g.2.holes [], i < n) →
-    (∀ g ∈ gs, Inst J Θ (g.2.sub σ) (σ g.1)) →
+theorem settle_ok (hT : T.Clean) {Γ Δ Θ : Scope} {n : Nat} (hn : ∀ i ∈ Γ.holes, i < n) (gs : List (Nat × Term)) :
+    ∀ {σ : Nat → Term} {w : Way}, Closed σ → Scoped J σ Θ Γ Δ → Sat J Θ σ w.asg → (∀ g ∈ gs, g.1 < n ∧ ∀ i ∈ g.2.holes [], i < n) →
+    (∀ g ∈ gs, Inst J Θ Δ (g.2.sub σ) (σ g.1)) →
     ∃ asg σ', { w with asg } ∈ settle T Γ n gs w ∧ Closed σ' ∧ Below n σ σ' ∧ (∀ i ∈ w.holes, σ' i = σ i) ∧ Sat J Θ σ' asg := by
   induction gs with
   | nil => intro σ w hσ _ hw _ _; exact ⟨w.asg, σ, List.mem_singleton.mpr rfl, hσ, .refl _ _, fun _ _ => rfl, hw⟩
