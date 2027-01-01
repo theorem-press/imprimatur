@@ -16,6 +16,9 @@ exits 0 exactly when it answers `true`. The theorem is
 arguments and calls `verify`, and this file, which reads the flags and
 prints the answer.
 
+With `--tables` the bundle's transcript is not used: the answer is
+`Imprimatur.Model.fixesAt`'s, and the theorem `fixesAt_sound`.
+
 It loads no Lean development and needs no Lean project: run it anywhere,
 with `--root` the paper's directory. That the bundle's environment is a
 development's is `imprimatur audit`'s to say.
@@ -37,6 +40,7 @@ def flags : List String → String → List String
 /-- The usage message. -/
 def usage : String :=
   "usage: imprimatur-verify [--root DIR] [--config FILE] [--bundle bundle.json] [--macro NAME]... [--explain]\n\
+   \x20      imprimatur-verify --tables FILE [the same]   (without the transcript: docs/completion.md)\n\
    \x20      (DIR is . by default, FILE imprimatur.toml under it, and the bundle DIR/.imprimatur/bundle.json)"
 
 /-- Entry point: the flags, then `Imprimatur.Model.verifyFiles`. -/
@@ -48,8 +52,13 @@ def main (args : List String) : IO UInt32 := do
     | some b => b
     | none => root / ".imprimatur" / "bundle.json"
   let paths : Paths :=
-    { root, config := (flag args "--config").getD "imprimatur.toml", bundle }
+    { root, config := (flag args "--config").getD "imprimatur.toml", bundle,
+      tables := (flag args "--tables").map fun (t : String) => (t : System.FilePath) }
   try
+    if let some tables := paths.tables then
+      let ok ← fixesFiles paths tables (flags args "--macro").toArray (args.contains "--explain")
+      IO.println s!"fixes: {ok}"
+      return if ok then 0 else 1
     let ok ← verifyFiles paths (flags args "--macro").toArray (args.contains "--explain")
     IO.println s!"verify: {ok}"
     return if ok then 0 else 1

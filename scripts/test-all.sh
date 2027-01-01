@@ -88,6 +88,18 @@ if want model; then
   (cd examples/minimal && tar --exclude=.lake --exclude=expected -cf - .) | (cd "$work" && tar -xf -)
   (cd "$work" && "$ROOT/splice/.lake/build/bin/imprimatur" certify)
   (cd "$work" && "$ROOT/model/.lake/build/bin/imprimatur-verify")
+  # The verifier without the transcript (docs/completion.md): each text of the example
+  # fixes its statement, by the bundle the audit below refuses too; and a paper with one
+  # sign of a formula changed does not pass.
+  step "complete, on examples/minimal"
+  (cd "$work" && "$ROOT/splice/.lake/build/bin/imprimatur" complete)
+  cp "$work/paper.tex" "$work/paper.kept"
+  sed -i 's/{=}/{<}/; s/ = / < /' "$work/paper.tex"
+  if cmp -s "$work/paper.tex" "$work/paper.kept"; then echo "FAIL: the paper was not changed" >&2; exit 1; fi
+  if (cd "$work" && "$ROOT/model/.lake/build/bin/imprimatur-verify" --tables .imprimatur/tables.txt); then
+    echo "FAIL: the verifier accepted a paper that was changed" >&2; exit 1
+  fi
+  mv "$work/paper.kept" "$work/paper.tex"
   (cd "$work" && python3 -c 'import json
 b = json.load(open(".imprimatur/bundle.json"))
 assert "judgements" in b and "environment" in b, "the build wrote no transcript"

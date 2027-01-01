@@ -1,9 +1,9 @@
-- **The completion check, an experiment** (docs/completion.md). Does a printed page
-  determine the statement it was printed from? `imprimatur-complete`, in `completion/`,
-  answers without Lean. It reads the page's TeX by the published notation, finds the
-  least completion of what that shows, the types, instances and conversions that it
-  leaves out, and compares that with the statement.
-  `imprimatur-export --completion FILE` writes what it reads. It is proved that where the
-  check passes, for a formula or for a whole block, the statement is the page's least
-  completion. It is not shipped, and changes neither the bundle nor any verdict of
-  `imprimatur check`.
+- **`imprimatur complete`, an experiment: does each text of the paper fix its statement?**
+  (docs/completion.md). The check needs no transcript of Lean's answers. It reads the
+  page's TeX by the published notation, finds the least completion of what that shows, the
+  types, instances and conversions that it leaves out, and compares that with the
+  statement. `imprimatur-export --completion FILE` writes the tables it reads, and
+  `imprimatur-verify --tables FILE` checks them with the bundle and the paper. It is proved
+  of the files that where the answer is true, each text that is typeset fixes its statement:
+  one reading of it says anything, and the least that it says is the statement. It changes
+  neither the bundle nor any verdict of `imprimatur check`.

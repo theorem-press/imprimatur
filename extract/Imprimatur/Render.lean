@@ -1989,7 +1989,7 @@ mutual
     | .sort _ => logAtom "\\mathrm{Type}" "Sort" (expr := some e); return .tex "\\mathrm{Type}"
     | .lit (.natVal n) => logAtom (toString n) "Nat" (expr := some e); return .tex (toString n)
     | .lit (.strVal s) =>
-      let t := s!"\\text\{``{TeX.escape s}''}"
+      let t := s!"\\text\{``{TeX.literal s}''}"
       logAtom t "String" (expr := some e)
       return .tex t
     | .forallE .. => renderForallF fuel e

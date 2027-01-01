@@ -8,12 +8,13 @@ import Lean.Data.Json
 /-!
 # `imprimatur-complete`
 
-    imprimatur-complete [--verbose] [--bundle BUNDLE] FILE
+    imprimatur-complete [--verbose] [--alter] [--bundle BUNDLE] FILE
 
 checks every formula and every block of what `imprimatur-export --completion FILE` wrote
 (docs/completion.md), and exits with 1 when one does not pass. With `--verbose` it prints
 what each of those says, and what Lean has. With `--bundle` the texts that are read must be
-those of the bundle, which `imprimatur check` compares with the document.
+those of the bundle, which `imprimatur check` compares with the document. With `--alter` it
+also says how many statements still pass when one constant of each is replaced by another.
 -/
 
 open Completion
@@ -30,11 +31,12 @@ def viewsOf (bundle : String) : Except String (Std.HashMap String String) := do
 /-- Entry point. -/
 def main (args : List String) : IO UInt32 := do
   let verbose := args.contains "--verbose"
-  let (bundle, args) : Option String × List String := match args.filter (· ≠ "--verbose") with
+  let alter := args.contains "--alter"
+  let (bundle, args) : Option String × List String := match args.filter (fun a => a ≠ "--verbose" && a ≠ "--alter") with
     | "--bundle" :: b :: rest => (some b, rest)
     | [file, "--bundle", b] => (some b, [file])
     | rest => (none, rest)
-  let [file] := args | IO.eprintln "usage: imprimatur-complete [--verbose] [--bundle BUNDLE] FILE"; return 2
+  let [file] := args | IO.eprintln "usage: imprimatur-complete [--verbose] [--alter] [--bundle BUNDLE] FILE"; return 2
   let ls ← match ← (IO.FS.lines file).toBaseIO with
     | .ok ls => pure ls
     | .error e => IO.eprintln s!"imprimatur-complete: cannot read {file}: {e}"; return 2
@@ -73,4 +75,8 @@ def main (args : List String) : IO UInt32 := do
         for t in r.terms do IO.println s!"  the page: {d.show t}"
         IO.println s!"  Lean:     {d.show s}"
   for (what, n, m) in counts.reverse do IO.println s!"imprimatur-complete: {m} of {n} {what} pass"
+  if alter then
+    let (n, still) := altered d T
+    IO.println s!"imprimatur-complete: {still.length} of {n} altered statements pass"
+    for s in still do IO.println s!"  {s}"
   return if counts.all fun (_, n, m) => n = m then 0 else 1

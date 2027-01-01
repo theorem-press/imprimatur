@@ -25,22 +25,28 @@ first is true and the second false. The check refuses it. Where the page writes
 
 ## Running it
 
-In the Lean project, with the requests that `imprimatur build` writes:
+After `imprimatur build`:
 
-    lake env imprimatur-export --requests .imprimatur/requests.json --completion FILE
-    imprimatur-complete [--verbose] --bundle .imprimatur/bundle.json FILE
+    imprimatur complete
 
-The first is the extractor, and needs the development. The second is
-`completion/.lake/build/bin/imprimatur-complete`, after `lake build` in `completion/`. It
-loads no Lean development and calls no elaborator. It prints each formula and each block
-that does not pass, and exits with 0 when all pass, 1 when one does not, and 2 when the
-file cannot be read. With `--verbose` it prints what the page says, too, and what Lean has.
+The extractor writes the document's tables to `.imprimatur/tables.txt`, and the verifier,
+`imprimatur-verify --tables`, checks the paper, the bundle, and the tables together. The
+verifier loads no Lean development, calls no elaborator, and does not use the bundle's
+transcript; anyone can run it again on the files. It answers true when
 
-With `--bundle`, every text that it reads must be one of the bundle's: the whole text of a
-view with blocks, and each other formula as a part of its view's text. `imprimatur check`
-compares the bundle with the document, so what is read is then what the paper says. Without
-`--bundle` the texts are taken from `FILE`. The views of the bundle that `FILE` says nothing
-of are listed, but for `lean` and `meta`: nothing is checked of those.
+- the tables are as the theorems ask;
+- the document checks clean against the bundle, as `imprimatur check` has it;
+- every line that the tables have of a text that the paper shows passes, and is about that
+  text.
+
+It prints each formula and block that does not pass, and what it does not read. It reads the
+`prose`, `math`, `rules`, and `clauses` views, and `grammar|display`; not `lean` and the
+other listings, `grammar`, the tables of conventions and of notation, or a project's own
+views.
+
+For a look at one file of tables, `imprimatur-complete [--verbose] [--bundle BUNDLE] FILE`, in
+`completion/`, checks every text that it has, and with `--verbose` prints what the page says
+and what Lean has.
 
 The reading goes as a reader's would. The words of a sentence, a figure of rules, or the
 rows of a definition are taken apart (`ImprimaturBundle.Layout`, and `rowsOf` in
@@ -52,17 +58,19 @@ term by what the published productions stand for (`Page.lean`).
 The theorems are in `completion/Completion/`, about the code that runs. They rest on
 Lean's three standard axioms (`lint/axioms`), and assume nothing of Lean's elaborator.
 
-- **`page_determines`** (`Valid.lean`), for a formula. If the check passes, there is a
-  term, found without the statement, that is the statement. It completes the formula's
-  reading, by the rules of `Rules.lean`. Any other completion that the rules allow has
-  every conversion of it; and one that has no more is the same term, up to conversion and
-  proofs.
-- **`block_determines`** (`Block.lean`), for a block of prose, a rule, or a row of a
-  definition. One choice of readings for its formulas makes of it a closed statement, and
-  that is the theorem's. By no other choice does the block say anything.
-- **`refused`** (`Determined.lean`): where the search finds no way, the rules allow no
-  completion. So where a formula has several trees, all but the one that passes say nothing
-  (`alone_ok`, `Block.lean`).
+- **`fixesAt_sound`** (`model/Model/Determined.lean`), for the files. If the verifier
+  answers true, the files hold a configuration, a bundle, a document, and tables; each block
+  of the document holds the bundle's text for a key whose proof the bundle trusts; and each
+  text that is typeset in a view that is read *fixes* the statements that the tables have of
+  it. The theorem supposes nothing: what the others ask of the tables, the verifier checks
+  (`File.faults_ok`).
+- **`passes_fixes`** (`Question.lean`) says what that is, for a formula or a whole block. One
+  reading of the text says something. It has a least completion, found without the
+  statement: any other completion that the rules of `Rules.lean` allow has every conversion
+  of it, and one that has no more is the same term, up to conversion. That least completion
+  is the statement. And no other reading of the text says anything.
+- **`one_statement`** (`Question.lean`): if one text fixes two statements, they are alike. This is
+  what Pollack asks of a printer, of the text and not of the printer.
 - **`trees_all`** (`model/Model/Page.lean`): every tree that the published grammar has of a
   formula's text is one that the check looks at. Where the parser gives up, the formula is
   refused.
@@ -74,13 +82,9 @@ the unfolding of definitions, and the fields of a structure that is written out.
 `Reduce.lean` and `Model.lean` prove that this obeys the laws that the search relies on.
 It is less than Lean's equality, so the rules allow less than Lean does.
 
-The theorems suppose `Table.Clean`, `Table.Sane`, and `Plain`: that the tables and the
-scopes are closed terms, and that no constructor has a definition. The program checks
-these, and stops if one does not hold.
-
 **Not proved, and so trusted:**
 
-- that the extractor's tables are right, and that they hold every instance that matters;
+- that the extractor's tables are right, the statements among them, and that they hold every instance that matters;
 - that the published productions stand for what they are said to, and that their sorts, and
   those of constants and variables, are right: the parser drops a tree whose sorts clash;
 - that `Page.lean` puts a tree's parts together as a reader would: it is the definition of
@@ -113,7 +117,7 @@ the statement.
   `v ∈ Val`, where `Val` is a predicate, says what the synonym says that it says.
 - *Every constant and literal of the document* is in the lexicon that each formula is read
   by, and not those of that formula alone. So two that print alike make an ambiguity, such
-  as two strings that differ only in spaces, which are no signs of the page.
+  as two constants of one name.
 
 Beside the instances that the document uses, the extractor asks Lean for their
 neighbours: if it subtracts in ℕ and converts to ℤ, the table has subtraction in ℤ too.
@@ -133,29 +137,29 @@ Without them, `a - b = c` would pass in a document that never subtracts in ℤ.
 - Where a row of a definition holds only if no row above it applies, Lean's statement
   assumes that, and the page says it by the order of the rows. Such a row passes as "the
   statement, where no row above applies": those assumptions are not compared.
-- A grammar, and a definition printed as an equation, are checked by the formula, not as
-  blocks. Views that are not read back are not checked, nor is the row that `types=` adds to
-  a definition.
+- A grammar, and what the `math` view prints, are checked by the formula, not as blocks: each
+  formula fixes its part, and is in the text. Nothing is said of the rest of the text, such
+  as a grammar's descriptions, nor of the row that `types=` adds to a definition.
 
 ## The examples
 
-On 31 December 2026, for the two examples with the most notation:
+On 1 January 2027, for the two examples with the most notation:
 
 | | formulas that pass | blocks that pass |
 |---|---|---|
-| `examples/semantics` | 86 of 87 | 27 of 29 |
+| `examples/semantics` | 87 of 87 | 27 of 29 |
 | `examples/uktax` | 189 of 190 | 26 of 27 |
 
-In `semantics` the refusals are a definition's left side that may be read in several ways,
-and two rules with a premise that a convention hides without a letter. In `uktax`, a
-theorem hides an argument that nothing on the page settles.
+In `semantics` the refusals are two rules with a premise that a convention hides without a
+letter. In `uktax`, a theorem hides an argument that nothing on the page settles. So
+`imprimatur complete` answers false of both. Of `examples/minimal` it answers true.
 
 `test/fixtures/Completion` has a theorem for each verdict, and
 `completion/test/golden/verdicts.txt` is what the check says of them. The tests also
 replace each constant of each statement that passes by another, and leave the page as it
-is; `completion/test/golden/altered.txt` lists the altered statements that still pass. All
-are rows of definitions where the change is in the assumption that no row above applies. And
-they leave each sign out of each formula that passes, and leave the statement: none passes.
+is: none passes. `imprimatur-complete --alter` does the same on any file of tables, and of
+`uktax` it finds 5 of 1,633 that pass, each with another instance of `Decidable`. The tests also
+leave each sign out of each formula that passes, and leave the statement: none passes.
 
 ## The file
 

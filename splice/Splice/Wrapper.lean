@@ -22,7 +22,8 @@ commands read. `imprimatur audit` runs the extractor on it in audit mode,
 which asks Lean again, in the development, what the bundle holds of it
 (DESIGN §18.4, docs/verified-extraction.md), and writes nothing.
 `imprimatur replay` renders its views again from the transcript and says
-what differs. Every other command is the splicer's.
+what differs. `imprimatur complete` has the extractor write the document's tables
+beside the bundle, and the verifier check the paper by them (docs/completion.md). Every other command is the splicer's.
 
 With `[trust].checker` set, the verified checker runs alongside the
 extractor, on the same modules, and its verdict is written into the bundle
@@ -63,6 +64,8 @@ def usage : String :=
                                                          (ask Lean again what the bundle holds of it, .imprimatur/bundle.json by default)
        imprimatur [--config FILE] replay [--bundle B.json] [--no-install]
                                                          (render again from the bundle's transcript, and say what differs)
+       imprimatur [--config FILE] complete [--macro NAME]... [--no-install]
+                                                         (an experiment: whether each text of the paper fixes its statement)
        imprimatur [--config FILE] certify [--no-build] [--recheck] [--macro NAME]... [--no-checker] [--no-install]
                                                          (build, check, audit and imprimatur-verify, in order: one verdict)
        imprimatur toolchain install VERSION   (external mode; build does it when none is cached)
@@ -584,6 +587,42 @@ where
   cliArgs (cfgArgs : List String) (bundle : String) : List String :=
     cfgArgs ++ ["check", "--bundle", bundle] ++ (if a.noChecker then ["--no-checker"] else [])
 
+/-- `imprimatur complete`: whether each text of the paper fixes its statement
+(docs/completion.md). The extractor writes the document's tables beside the bundle, which
+must be built already; and the verifier, `imprimatur-verify --tables`, checks the paper, the
+bundle and the tables together. The theorem is `Imprimatur.Model.fixesAt_sound`. The exit
+code is the verifier's. -/
+def complete (root : System.FilePath) (a : Args) : ExceptT String IO (UInt32 × String) := do
+  let verifier ← verifierExe
+  unless ← verifier.pathExists do
+    throw s!"the verifier is not built at {verifier}: run `lake build imprimatur-verify` in model/ of \
+      imprimatur's sources, or set IMPRIMATUR_VERIFY to the executable"
+  let cfgFile := a.config.getD "imprimatur.toml"
+  let cfg ← match Config.parse (← (IO.FS.readFile (root / cfgFile) : IO String)) with
+    | .ok c => pure c
+    | .error e => throw s!"{cfgFile}: {e}"
+  let doc ← (Doc.loadIO cfg root : IO Doc)
+  if hasErrors doc.diags then
+    return (1, "\n".intercalate (doc.diags.map (·.render)).toList ++ "\n")
+  unless ← (root / ".imprimatur" / "bundle.json").pathExists do throw "no bundle at .imprimatur/bundle.json: run imprimatur build"
+  let workAbs ← IO.FS.realPath (root / ".imprimatur")
+  let reqs := workAbs / "requests.json"
+  writeAtomic reqs (requests doc none)
+  let leanDir := root / cfg.leanProject
+  unless ← leanDir.pathExists do throw s!"lean_project {cfg.leanProject} does not exist"
+  let external ← externalExtractor cfg leanDir a
+  let base := (← IO.FS.realPath root).toString
+  let tables := workAbs / "tables.txt"
+  let args := #["--requests", reqs.toString, "--completion", tables.toString, "--base", base]
+  let out ← lake leanDir (match external with
+    | some exe => #["env", exe.toString] ++ args
+    | none => #["exe", "imprimatur-export"] ++ args)
+  let notes := (out.splitOn "\n").filter (·.startsWith "imprimatur-export: ")
+  let v ← IO.Process.output { cmd := verifier.toString, args :=
+    #["--root", base, "--bundle", (workAbs / "bundle.json").toString, "--tables", tables.toString, "--explain"] ++
+    (match a.config with | some c => #["--config", c] | none => #[]) ++ a.macros.flatMap (#["--macro", ·]) }
+  return (v.exitCode, String.join (notes.map (· ++ "\n")) ++ v.stdout ++ v.stderr)
+
 /-- Run `imprimatur` with arguments `args` in directory `root`. -/
 def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) := do
   match args with
@@ -619,6 +658,12 @@ def run (args : List String) (root : System.FilePath) : IO (UInt32 × String) :=
     else if a.command == "certify" then
       try
         match ← (certify root a).run with
+        | .ok r => return r
+        | .error e => return (2, s!"error: {e}\n")
+      catch e => return (2, s!"error: {e}\n")
+    else if a.command == "complete" then
+      try
+        match ← (complete root a).run with
         | .ok r => return r
         | .error e => return (2, s!"error: {e}\n")
       catch e => return (2, s!"error: {e}\n")
