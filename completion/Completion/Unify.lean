@@ -261,23 +261,6 @@ theorem headOf_sub {t : Term} {h : Head} (ht : headOf T t = some h) (σ : Nat �
 theorem args_sub {t : Term} {h : Head} (ht : headOf T t = some h) (σ : Nat → Term) : (t.sub σ).args = t.args.map (Term.sub σ) :=
   (Term.head_sub (by intro i hi; unfold headOf at ht; rw [hi] at ht; cases ht) σ).2
 
-theorem inside_sub (a : Term) (σ : Nat → Term) (b : Term) : Term.inside T a b = true → Term.inside T (a.sub σ) (b.sub σ) = true := by
-  induction b with
-  | app f x hf hx =>
-    intro h
-    simp only [Term.inside, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at h
-    show ((headOf T (f.sub σ)).isSome && ((x.sub σ == a.sub σ) || Term.inside T (a.sub σ) (f.sub σ) || Term.inside T (a.sub σ) (x.sub σ))) = true
-    simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq]
-    refine ⟨?_, ?_⟩
-    · cases hh : headOf T f with
-      | none => rw [hh] at h; cases h.1
-      | some k => rw [headOf_sub hh σ]; rfl
-    · rcases h.2 with (h | h) | h
-      · exact .inl (.inl (by rw [h]))
-      · exact .inl (.inr (hf h))
-      · exact .inr (hx h)
-  | _ => intro h; cases h
-
 /-- Equality of types, or of terms. -/
 def Rel (J : Equality T) (type : Bool) (a b : Term) : Prop := if type then J.TEq a b else J.Eqv a b
 
@@ -321,60 +304,53 @@ theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
       · exact ⟨asg, rfl, h⟩
       · next hne =>
         split
-        · next hin =>
-          exfalso
-          simp only [Bool.and_eq_true, Bool.or_eq_true] at hin
-          have ht : J.TEq (a.sub σ) (b.sub σ) := by have := hab; rw [hin.1] at this; exact this
-          rcases hin.2 with hin | hin
-          · have := inside_sub a σ b hin; rw [J.apart ht] at this; cases this
-          · have := inside_sub b σ a hin; rw [J.apart (J.tsymm ht)] at this; cases this
+        · next i b _ => exact ⟨_, rfl, h.set hab.eqv⟩
+        · next i _ => exact ⟨_, rfl, h.set (J.symm hab.eqv)⟩
+        · next n m => exact absurd (by rw [J.num hab.eqv]) hne
+        · next s t => exact absurd (by rw [J.str hab.eqv]) hne
         · split
-          · next i b _ => exact ⟨_, rfl, h.set hab.eqv⟩
-          · next i _ => exact ⟨_, rfl, h.set (J.symm hab.eqv)⟩
-          · next n m => exact absurd (by rw [J.num hab.eqv]) hne
-          · next s t => exact absurd (by rw [J.str hab.eqv]) hne
-          · split
-            · next hh hh' ha hb =>
-              have ha' := headOf_sub ha σ
-              have hb' := headOf_sub hb σ
+          · next hh hh' ha hb =>
+            have ha' := headOf_sub ha σ
+            have hb' := headOf_sub hb σ
+            split
+            · next hty =>
+              have heq : hh = hh' := by
+                cases type with
+                | true => exact J.clash hab ha' hb'
+                | false => exact J.former hab.eqv ha' hb' (by simpa using hty)
+              subst heq
+              rw [ite_eq_left rfl]
               split
-              · next hty =>
-                have heq : hh = hh' := by
+              · next =>
+                rename_i k d r k' d' r' _ _ _ _
+                have h1 : Rel J type (d.sub σ) (d'.sub σ) := by
                   cases type with
-                  | true => exact J.clash hab ha' hb'
-                  | false => exact J.former hab.eqv ha' hb' (by simpa using hty)
-                subst heq
-                rw [ite_eq_left rfl]
-                split
-                · next k d r k' d' r' _ _ _ _ _ =>
-                  have h1 : Rel J type (d.sub σ) (d'.sub σ) := by
-                    cases type with
-                    | true => exact J.tdom hab
-                    | false => exact J.dom hab
-                  obtain ⟨asg₁, e₁, s₁⟩ := ih type asg d d' h h1
-                  rw [e₁]
-                  have h2 : Rel J type ((r.inst (.free (probe fuel))).sub σ) ((r'.inst (.free (probe fuel))).sub σ) := by
-                    rw [Term.sub_inst hσ, Term.sub_inst hσ]
-                    cases type with
-                    | true => exact J.tcod hab fuel
-                    | false => exact J.cod hab fuel
-                  exact ih type asg₁ _ _ s₁ h2
-                · split
-                  · exact ⟨asg, rfl, h⟩
-                  · next hpi =>
-                    refine ihs _ asg _ _ h fun i x y hx hy => ?_
-                    have hx' : (a.sub σ).args[i]? = some (x.sub σ) := by rw [args_sub ha σ, List.getElem?_map, hx]; rfl
-                    have hy' : (b.sub σ).args[i]? = some (y.sub σ) := by rw [args_sub hb σ, List.getElem?_map, hy]; rfl
-                    cases type with
-                    | true =>
-                      have := J.targs hab ha' hb' hpi i _ _ hx' hy'
-                      simp only [ite_true]
-                      cases hk : (kindsOf T _).getD i false with
-                      | true => rw [hk] at this; exact this
-                      | false => rw [hk] at this; exact this
-                    | false => exact J.args hab ha' hb' (by simpa using hty) hpi i _ _ hx' hy'
-              · exact ⟨asg, rfl, h⟩
+                  | true => exact J.tdom hab
+                  | false => exact J.dom hab
+                obtain ⟨asg₁, e₁, s₁⟩ := ih type asg d d' h h1
+                rw [e₁]
+                have h2 : Rel J type ((r.inst (.free (probe fuel))).sub σ) ((r'.inst (.free (probe fuel))).sub σ) := by
+                  rw [Term.sub_inst hσ, Term.sub_inst hσ]
+                  cases type with
+                  | true => exact J.tcod hab fuel
+                  | false => exact J.cod hab fuel
+                exact ih type asg₁ _ _ s₁ h2
+              · split
+                · exact ⟨asg, rfl, h⟩
+                · next hpi =>
+                  refine ihs _ asg _ _ h fun i x y hx hy => ?_
+                  have hx' : (a.sub σ).args[i]? = some (x.sub σ) := by rw [args_sub ha σ, List.getElem?_map, hx]; rfl
+                  have hy' : (b.sub σ).args[i]? = some (y.sub σ) := by rw [args_sub hb σ, List.getElem?_map, hy]; rfl
+                  cases type with
+                  | true =>
+                    have := J.targs hab ha' hb' hpi i _ _ hx' hy'
+                    simp only [ite_true]
+                    cases hk : (kindsOf T _).getD i false with
+                    | true => rw [hk] at this; exact this
+                    | false => rw [hk] at this; exact this
+                  | false => exact J.args hab ha' hb' (by simpa using hty) hpi i _ _ hx' hy'
             · exact ⟨asg, rfl, h⟩
+          · exact ⟨asg, rfl, h⟩
     · intro ks asg xs ys h hall
       cases xs with
       | nil => exact ⟨asg, by unfold unifyAll; rfl, h⟩

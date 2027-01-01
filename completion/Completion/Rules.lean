@@ -84,8 +84,6 @@ structure Equality (T : Table) where
   tcod : ∀ {k k' d d' r r'}, TEq (.pi k d r) (.pi k' d' r') → ∀ n, TEq (r.inst (.free (probe n))) (r'.inst (.free (probe n)))
   /-- equal function types return the same of an argument -/
   tinst : ∀ {k k' d d' r r' u}, TEq (.pi k d r) (.pi k' d' r') → Ty u d' → Eqv (r.inst u) (r'.inst u)
-  /-- no type stands inside itself -/
-  apart : ∀ {a b}, TEq a b → Term.inside T a b = false
 
 variable {T : Table} (J : Equality T)
 
