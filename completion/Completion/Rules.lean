@@ -56,6 +56,11 @@ structure Equality (T : Table) where
   lamOf : ∀ {Γ x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.lamOf x d b) (.lamOf x d b) → Eqv Γ (.lamOf x d b) (.lamOf x d' b')
   /-- and by a function type that does -/
   piOf : ∀ {Γ k x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.piOf k x d b) (.piOf k x d b) → Eqv Γ (.piOf k x d b) (.piOf k x d' b')
+  /-- and by a function type over a variable that is bound -/
+  pic : ∀ {Γ k x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.pi k d (b.close x)) (.pi k d (b.close x)) →
+    Eqv Γ (.pi k d (b.close x)) (.pi k d' (b'.close x))
+  /-- and by one that binds none -/
+  arrow : ∀ {Γ k d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.pi k d b) (.pi k d b) → Eqv Γ (.pi k d b) (.pi k d' b')
   /-- a definition is equal to its value -/
   delta : ∀ {Γ n c v}, T.const n = some c → c.value = some v → Eqv Γ (.const n) (.const n) → Eqv Γ (.const n) v
   /-- of a closed argument: `inst` puts it under binders as it is -/
@@ -100,6 +105,10 @@ structure Equality (T : Table) where
   tyl : ∀ {Γ u d}, Ty Γ u d → Eqv Γ u u
   /-- and so is the type -/
   tyr : ∀ {Γ u d}, Ty Γ u d → Eqv Γ d d
+  /-- a term of a type is of any equal type -/
+  tyc : ∀ {Γ u d d'}, Ty Γ u d → TEq Γ d d' → Ty Γ u d'
+  /-- equal function types return equal types of an argument -/
+  ttinst : ∀ {Γ k k' d d' r r' u}, TEq Γ (.pi k d r) (.pi k' d' r') → Ty Γ u d' → TEq Γ (r.inst u) (r'.inst u)
   /-- equal function types return the same of an argument -/
   tinst : ∀ {Γ k k' d d' r r' u}, TEq Γ (.pi k d r) (.pi k' d' r') → Ty Γ u d' → Eqv Γ (r.inst u) (r'.inst u)
 
@@ -163,12 +172,12 @@ inductive Completes (Θ : Scope) (σ : Nat → Term) : Scope → Reading → Lis
   /-- a λ, its body under one variable more -/
   | lam {Γ x q₁ q₂ π t B C u B' C₁} :
       Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ →
-      J.Ty Θ (.lamOf x t u) (.pi .plain t (B'.close x)) →
+      J.Ty Θ (.free x) t → J.Ty Θ (.lamOf x t u) (.pi .plain t (B'.close x)) →
       Completes Θ σ Γ (.lam x q₁ q₂) π (.lamOf x t u) (.pi .plain t (B'.close x)) (C ++ C₁)
   /-- a function type that names its variable -/
   | pi {Γ κ x q₁ q₂ π t B C u B' C₁} :
       Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ → J.TEq Θ B' .sort →
-      J.Ty Θ (.piOf κ x t u) .sort →
+      J.Ty Θ (.free x) t → J.Ty Θ (.piOf κ x t u) .sort →
       Completes Θ σ Γ (.pi κ x q₁ q₂) π (.piOf κ x t u) .sort (C ++ C₁)
   /-- a function type that does not, or an implication -/
   | imp {Γ κ q₁ q₂ π t B C u B' C₁} :

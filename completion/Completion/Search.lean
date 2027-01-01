@@ -98,7 +98,7 @@ structure Covers (J : Equality T) (Θ : Scope) (σ : Nat → Term) (exact : Bool
 theorem beats_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) {w v : Way} (h : w.beats true keep v = true)
     {t A : Term} {C : List Site} (hv : Covers J Θ σ true v t A C) : Covers J Θ σ true w t A C := by
   unfold Way.beats at h
-  simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true', List.all_eq_true, Prod.forall, hall,
+  simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, List.all_eq_true, Prod.forall, hall,
     Bool.not_true, Bool.false_and, Bool.false_eq_true, or_false, false_or, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   have h1 := within_iff.mp h1
@@ -254,9 +254,9 @@ theorem Completes.closed (hσ : Closed σ) {Δ : Scope} {e : Reading} {path : Li
   | gap hA => exact ⟨hσ _, hA⟩
   | hid k d r _ _ _ hr _ _ ih => exact ⟨by simp only [Term.closed, Bool.and_eq_true]; exact ⟨ih.1, hσ _⟩, hr⟩
   | app k d r _ _ _ hc _ _ hr _ ih ih' => exact ⟨by simp only [Term.closed, Bool.and_eq_true]; exact ⟨ih.1, hc.closed ih'.1⟩, hr⟩
-  | @lam Γ x d b path t S C u B C₁ _ _ _ _ ih ih' =>
+  | @lam Γ x d b path t S C u B C₁ _ _ _ _ _ ih ih' =>
     exact ⟨(both ih.1 ih'.1 _).1, by simp only [Term.closed, Bool.and_eq_true]; exact ⟨ih.1, Term.closed_close x B 0 ih'.2⟩⟩
-  | pi _ _ _ _ _ ih ih' => exact ⟨(both ih.1 ih'.1 _).2.1 _, rfl⟩
+  | pi _ _ _ _ _ _ ih ih' => exact ⟨(both ih.1 ih'.1 _).2.1 _, rfl⟩
   | imp _ _ _ _ _ ih ih' => exact ⟨(both ih.1 ih'.1 0).2.2 _, rfl⟩
   | asc _ _ _ hc _ ih ih' => exact ⟨hc.closed ih'.1, ih.1⟩
 
@@ -276,12 +276,12 @@ theorem Completes.congr {τ : Nat → Term} {Δ : Scope} {e : Reading} {path : L
   | app k d r _ h1 _ h2 h3 h4 h5 ty ih ih' =>
     intro hi
     exact .app k d r (ih fun i h => hi i (List.mem_append_left _ h)) h1 (ih' fun i h => hi i (List.mem_append_right _ h)) h2 h3 h4 h5 ty
-  | lam _ h1 _ ty ih ih' =>
+  | lam _ h1 _ tx ty ih ih' =>
     intro hi
-    exact .lam (ih fun i h => hi i (List.mem_append_left _ h)) h1 (ih' fun i h => hi i (List.mem_append_right _ h)) ty
-  | pi _ h1 _ h2 ty ih ih' =>
+    exact .lam (ih fun i h => hi i (List.mem_append_left _ h)) h1 (ih' fun i h => hi i (List.mem_append_right _ h)) tx ty
+  | pi _ h1 _ h2 tx ty ih ih' =>
     intro hi
-    exact .pi (ih fun i h => hi i (List.mem_append_left _ h)) h1 (ih' fun i h => hi i (List.mem_append_right _ h)) h2 ty
+    exact .pi (ih fun i h => hi i (List.mem_append_left _ h)) h1 (ih' fun i h => hi i (List.mem_append_right _ h)) h2 tx ty
   | imp _ h1 _ h2 ty ih ih' =>
     intro hi
     exact .imp (ih fun i h => hi i (List.mem_append_left _ h)) h1 (ih' fun i h => hi i (List.mem_append_right _ h)) h2 ty
@@ -785,25 +785,27 @@ theorem Term.back_none (p : Nat) (v t : Term) : ∀ k, t.closed k = true → t.b
   | asc t e hf ha => intro k h hb; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.big] at hb; simp only [Term.close, Term.inst, hf k h.1 (by omega), ha k h.2 (by omega)]
   | _ => intro k _ _; rfl
 
-theorem Equality.put (J : Equality T) {a b : Term} (h : J.Eqv Θ a b) (u : Term) (hu : u.closed = true) : J.Eqv Θ (a.inst u) (b.inst u) :=
-  J.trans (J.symm (J.beta .sort a u hu)) (J.trans (J.app (J.lam (J.refl _) h) (J.refl _)) (J.beta .sort b u hu))
+theorem Term.inst_close (x : Nat) (t : Term) : ∀ k, t.closed k = true → (t.close x k).inst (.free x) k = t := by
+  induction t with
+  | free i => intro k _; simp only [Term.close]; split <;> simp_all [Term.inst]
+  | var i => intro k h; simp only [Term.closed, decide_eq_true_eq] at h; simp only [Term.close]; rw [ite_eq_right (by omega)]; simp only [Term.inst]; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+  | app f a hf ha => intro k h; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.close, Term.inst, hf k h.1, ha k h.2]
+  | lam d b hf ha => intro k h; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.close, Term.inst, hf k h.1, ha _ h.2]
+  | pi c d b hf ha => intro k h; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.close, Term.inst, hf k h.1, ha _ h.2]
+  | proj s i e he => intro k h; simp only [Term.close, Term.inst, he k h]
+  | asc t e hf ha => intro k h; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.close, Term.inst, hf k h.1, ha k h.2]
+  | _ => intro k _; rfl
 
 /-- What a function's body is, where its type does not depend on the variable. -/
-theorem body_type {x : Nat} {t B a r : Term} {k : Kind} (hB : B.closed = true) (hr : r.closed = true)
+theorem body_type {x : Nat} {t B a r : Term} {k : Kind} (hB : B.closed = true) (hr : r.closed = true) (hx : J.Ty Θ (.free x) t)
     (h : J.TEq Θ (.pi .plain t (B.close x)) (.pi k a r)) : J.TEq Θ B r := by
-  let p := probe (max B.big r.big)
-  have hp : max B.big r.big ≤ p := by show _ ≤ 1000000000 + _; omega
-  have h1 := J.tcod h (max B.big r.big)
-  rw [Term.inst_closed hr] at h1
-  have h2 : J.Eqv Θ B r := by
-    have := J.put (J.bind p (J.terms h1)) (.free x) rfl
-    rwa [show probe (max B.big r.big) = p from rfl, Term.back x p B 0 hB (by omega), Term.back_none p (.free x) r 0 hr (by omega)] at this
-  exact J.resp (J.trans (J.terms h1) (J.symm h2)) h1
+  have := J.ttinst h (J.tyc hx (J.tdom h))
+  rwa [Term.inst_close x B 0 hB, Term.inst_closed hr] at this
 
 theorem functions_ok (hT : T.Clean) {w : Way} {ds : List Term} {d t R : Term} {σ₁ : Nat → Term} (c₁ : Closed σ₁) (hs : Sat J Θ σ₁ w.asg)
     (hd : d ∈ ds) (h : J.TEq Θ (.pi .plain t R) (d.sub σ₁)) : d ∈ functions T w ds := by
   refine List.mem_filter.mpr ⟨hd, ?_⟩
-  have hw := J.trans (fill_eqv hs depth d) (whnf_eqv hT c₁ hs depth (fill w.asg depth d))
+  have hw := J.next (fill_eqv hs depth d (J.right (J.terms h))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d))
   have h1 := J.tsymm (J.resp hw (J.tsymm h))
   split
   · rfl
@@ -817,7 +819,7 @@ theorem functions_ok (hT : T.Clean) {w : Way} {ds : List Term} {d t R : Term} {�
       subst this; exact hne e
 
 theorem inner_ok (hT : T.Clean) {want : Want} {w : Way} {t B : Term} {x : Nat} {σ₁ : Nat → Term} (c₁ : Closed σ₁) (hs : Sat J Θ σ₁ w.asg)
-    (hB : B.closed = true) (hW : Wanted J Θ σ₁ (.pi .plain t (B.close x)) want) : Wanted J Θ σ₁ B (inner T want w) := by
+    (hB : B.closed = true) (hx : J.Ty Θ (.free x) t) (hW : Wanted J Θ σ₁ (.pi .plain t (B.close x)) want) : Wanted J Θ σ₁ B (inner T want w) := by
   unfold inner
   split
   · next ds =>
@@ -834,11 +836,12 @@ theorem inner_ok (hT : T.Clean) {want : Want} {w : Way} {t B : Term} {x : Nat} {
       · next k a r he =>
         split
         · next hr =>
-          have hw := J.trans (fill_eqv hs depth d') (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
+          have hw := J.next (fill_eqv hs depth d' (J.right (J.terms h))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
           rw [he] at hw
           have h1 : J.TEq Θ (.pi .plain t (B.close x)) (.pi k (a.sub σ₁) (r.sub σ₁)) :=
             J.tsymm (J.resp hw (J.tsymm (J.resp (J.symm hp) h)))
-          exact ⟨[], B, rfl, J.refl _, r, List.mem_singleton.mpr rfl, body_type hB (sub_closed c₁ r 0 hr) h1⟩
+          have hb := body_type hB (sub_closed c₁ r 0 hr) hx h1
+          exact ⟨[], B, rfl, J.left (J.terms hb), r, List.mem_singleton.mpr rfl, hb⟩
         · trivial
       · trivial
     · trivial
@@ -880,7 +883,7 @@ theorem learn_ok (hT : T.Clean) {want : Want} {w : Way} {t R : Term} {σ₁ : Na
       subst this
       split
       · next k a r he =>
-        have hw := J.trans (fill_eqv hs depth d') (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
+        have hw := J.next (fill_eqv hs depth d' (J.right (J.terms hB))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
         rw [he] at hw
         have h1 : J.TEq Θ (.pi .plain t R) (.pi k (a.sub σ₁) (r.sub σ₁)) :=
           J.tsymm (J.resp hw (J.tsymm (J.resp (J.symm hp) hB)))
@@ -895,11 +898,11 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
-  | @lam _ _ _ _ _ t S C u B C₁ h1 h2 h3 =>
+  | @lam _ _ _ _ _ t S C u B C₁ h1 h2 h3 hx hty =>
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨w₀, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hex hall hσ hs hΓ hk hnd hnb hΓk h1 h2
+    obtain ⟨w₀, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds rfl hall hσ hs hΓ hk hnd hnb hΓk h1 h2
     replace t₁ := t₁ (.inl rfl)
     have hW₁ : Wanted J Θ σ₁ (.pi .plain t (B.close x)) want := by
       cases want with
@@ -926,7 +929,7 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
     have rd : Ready J Θ σ₁ Γ Δ keep n w ((x, w.term) :: Γ) ((x, t) :: Δ) :=
       ⟨.cons t₁ (h1.closed hσ).1 (hΓ.congr fun i hi => k₁ i (hΓk i hi)),
         fun i hi => (List.mem_append.mp hi).elim (fun h => List.mem_append_left _ (w.term_holes h)) fun h => List.mem_append_right _ h⟩
-    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_wanted hb rd hus hex hall c₁ s₁ hk hnb hΓk (inner_ok hT c₁ s₁ (h3.closed hσ).2 hW₁) (h3.congr fun i hi => kb i hi)
+    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_wanted hb rd hus hex hall c₁ s₁ hk hnb hΓk (inner_ok hT c₁ s₁ (h3.closed hσ).2 hx hW₁) (h3.congr fun i hi => kb i hi)
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     suffices ∃ w' ∈ outs.flatten, ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧
         Covers J Θ σ' exact w' (.lamOf x t u) (.pi .plain t (B.close x)) (C ++ C₁) by
@@ -946,13 +949,13 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
           rw [this, Term.sub_hole]
         show J.Eqv Θ (.pi .plain (w.term.sub σ₂) (((fill v.asg depth v.type).close x).sub σ₂)) _
         rw [close_still x _ 0 still, hterm]
-        refine J.pi t₁ (J.bind x ?_)
-        have := J.trans (J.symm (fill_eqv cov.sat depth v.type)) cov.type
+        refine J.symm (J.pic (J.symm t₁) (J.symm ?_) (J.tyr hty))
+        have := J.trans (J.symm (fill_eqv cov.sat depth v.type (J.left cov.type))) cov.type
         rwa [still] at this
       · obtain ⟨_, p2⟩ := under_terms a₁ cov.among ht
-        exact J.lamOf x (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁) (cov.term p2)
+        exact J.symm (J.lamOf (J.symm (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁)) (J.symm (cov.term p2)) (J.tyl hty))
     · let N := above (above n w.asg (w.holes ++ (inner T want w).holes)) v.asg v.holes
-      have hAc : (Term.pi .plain t (B.close x)).closed = true := (Completes.closed hσ (.lam h1 h2 h3)).2
+      have hAc : (Term.pi .plain t (B.close x)).closed = true := (Completes.closed hσ (.lam h1 h2 h3 hx hty)).2
       have hb' := extend_below σ₂ N fun _ => .pi .plain t (B.close x)
       have hnN : n ≤ N := Nat.le_trans (le_above ..) (le_above ..)
       refine ⟨extend σ₂ N fun _ => .pi .plain t (B.close x), extend_closed c₂ N fun _ => hAc, fun i hi => ?_, cov.sat.below hb' (bound_above ..), ?_,
@@ -962,9 +965,9 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
       · dsimp only
         rw [ite_eq_right hr]
         show J.Eqv Θ (extend σ₂ N _ N) _
-        rw [show extend σ₂ N (fun _ => Term.pi .plain t (B.close x)) N = _ from extend_new σ₂ N _ 0]; exact J.refl _
+        rw [show extend σ₂ N (fun _ => Term.pi .plain t (B.close x)) N = _ from extend_new σ₂ N _ 0]; exact J.tyr hty
       · obtain ⟨_, p2⟩ := under_terms a₁ cov.among ht
-        refine J.lamOf x ?_ ?_
+        refine J.symm (J.lamOf (J.symm ?_) (J.symm ?_) (J.tyl hty))
         · show J.Eqv Θ (w.term.sub _) t
           rw [hb'.sub fun i hi => Nat.lt_of_lt_of_le (mem_above (List.mem_append_left _ (w.term_holes hi))) (le_above ..), hterm]; exact t₁
         · show J.Eqv Θ (v.term.sub _) u
@@ -975,11 +978,11 @@ theorem finds_pi (hT : T.Clean) (k : Kind) (x : Nat) {d b : Reading} (hd : Finds
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
-  | @pi _ _ _ _ _ _ t S C u B C₁ h1 h2 h3 h4 =>
+  | @pi _ _ _ _ _ _ t S C u B C₁ h1 h2 h3 h4 hx hty =>
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hex hall hσ hs hΓ hk hnd hnb hΓk h1 h2
+    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds rfl hall hσ hs hΓ hk hnd hnb hΓk h1 h2
     have t₁ := t₁ (.inl rfl)
     obtain ⟨vs, hvs, ho⟩ := mapM_some ho w hw
     obtain ⟨us, hus, ho⟩ := Option.bind_eq_some_iff.mp ho
@@ -991,7 +994,7 @@ theorem finds_pi (hT : T.Clean) (k : Kind) (x : Nat) {d b : Reading} (hd : Finds
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     obtain ⟨asg₃, e₃, s₃⟩ := (unify_ok hT c₂ depth).1 true v.asg v.type .sort cov.sat (show J.TEq Θ _ _ from J.resp (J.symm cov.type) h4)
     have cov' : Covers J Θ σ₂ exact { type := .sort, term := .piOf k x w.term v.term, asg := asg₃, sites := w.sites ++ v.sites } (.piOf k x t u) .sort (C ++ C₁) :=
-      ⟨s₃, J.refl _, Among.append a₁ cov.among, fun ht => J.piOf k x (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁) (cov.term (under_terms a₁ cov.among ht).2)⟩
+      ⟨s₃, J.tyr hty, Among.append a₁ cov.among, fun ht => J.symm (J.piOf (J.symm (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁)) (J.symm (cov.term (under_terms a₁ cov.among ht).2)) (J.tyl hty))⟩
     obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) (ws := outs.flatten) c₂ hex hall
       (List.mem_flatten.mpr ⟨_, hvs, List.mem_filterMap.mpr ⟨v, hv, by rw [e₃]; rfl⟩⟩) cov'
     have := cap_some h; subst this
@@ -1002,7 +1005,7 @@ theorem finds_imp (hT : T.Clean) (k : Kind) {d b : Reading} (hd : Finds J Θ d) 
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
-  | @imp _ _ _ _ _ t S C u B C₁ h1 h2 h3 h4 =>
+  | @imp _ _ _ _ _ t S C u B C₁ h1 h2 h3 h4 hty =>
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
@@ -1015,9 +1018,9 @@ theorem finds_imp (hT : T.Clean) (k : Kind) {d b : Reading} (hd : Finds J Θ d) 
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     obtain ⟨asg₃, e₃, s₃⟩ := (unify_ok hT c₂ depth).1 true v.asg v.type .sort cov.sat (show J.TEq Θ _ _ from J.resp (J.symm cov.type) h4)
     have cov' : Covers J Θ σ₂ exact { type := .sort, term := .pi k w.term v.term, asg := asg₃, sites := w.sites ++ v.sites } (.pi k t u) .sort (C ++ C₁) :=
-      ⟨s₃, J.refl _, Among.append a₁ cov.among, fun ht => by
+      ⟨s₃, J.tyr hty, Among.append a₁ cov.among, fun ht => by
         obtain ⟨p1, p2⟩ := under_terms a₁ cov.among ht
-        exact J.pi (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁ p1) (cov.term p2)⟩
+        exact J.symm (J.arrow (J.symm (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁ p1)) (J.symm (cov.term p2)) (J.tyl hty))⟩
     obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) (ws := outs.flatten) c₂ hex hall
       (List.mem_flatten.mpr ⟨_, hvs, List.mem_filterMap.mpr ⟨v, hv, by rw [e₃]; rfl⟩⟩) cov'
     have := cap_some h; subst this
@@ -1028,11 +1031,11 @@ theorem finds_asc (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) (hb : Finds
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
-  | @asc _ _ _ _ t' S C s B C₁ u C₂ h1 h2 h3 h4 =>
+  | @asc _ _ _ _ t' S C s B C₁ u C₂ h1 h2 h3 h4 hty =>
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hex hall hσ hs hΓ hk hnd hnb hΓk h1 h2
+    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds rfl hall hσ hs hΓ hk hnd hnb hΓk h1 h2
     have t₁ := t₁ (.inl rfl)
     obtain ⟨vs, hvs, ho⟩ := mapM_some ho w hw
     obtain ⟨us, hus, ho⟩ := Option.bind_eq_some_iff.mp ho
@@ -1061,16 +1064,22 @@ theorem finds (hT : T.Clean) (e : Reading) : Finds J Θ e := by
   | const c => exact finds_const hT c
   | sort =>
     intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs _ _ _ _ _ _ hc
-    cases hc; unfold ways at h; cases h
-    exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.refl _, .refl _, fun _ => J.refl _⟩
+    cases hc with
+    | sort ty =>
+      unfold ways at h; cases h
+      exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.tyr ty, .refl _, fun _ => J.tyl ty⟩
   | num k =>
     intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs _ _ _ _ _ _ hc
-    cases hc; unfold ways at h; cases h
-    exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.refl _, .refl _, fun _ => J.refl _⟩
+    cases hc with
+    | num ty =>
+      unfold ways at h; cases h
+      exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.tyr ty, .refl _, fun _ => J.tyl ty⟩
   | str k =>
     intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs _ _ _ _ _ _ hc
-    cases hc; unfold ways at h; cases h
-    exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.refl _, .refl _, fun _ => J.refl _⟩
+    cases hc with
+    | str ty =>
+      unfold ways at h; cases h
+      exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.tyr ty, .refl _, fun _ => J.tyl ty⟩
   | gap i => exact finds_gap i
   | hid f i hf => exact finds_hid hT hf i
   | app f a hf ha => exact finds_app hT hf ha
