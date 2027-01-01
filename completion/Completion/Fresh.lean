@@ -217,7 +217,7 @@ theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ Θ : Scope} (hΓ : Scop
       rcases ha with ha | ha
       · omega
       have ed : J.Eqv Θ (d.sub σ) ((whnf T w.asg depth (fill w.asg depth d)).sub σ) :=
-        J.next (fill_eqv hw depth d (J.right (J.terms ht))) (whnf_eqv hT hσ hw depth _)
+        J.next (fill_eqv hσ hw depth d (J.right (J.terms ht))) (whnf_eqv hT hσ hw depth _)
       exact apart_no ha (J.resp ed (J.tsymm (J.resp (J.symm e) ht)))
     · simp only [e₁, e₂, Option.bind_some, Option.map_some]
   | table g t ρ hg hρ hd hu =>
@@ -231,7 +231,7 @@ theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ Θ : Scope} (hΓ : Scop
     have hd' : (d.sub (extend σ m ρ)) = d.sub σ := hm.sub fun j hj => mem_above (List.mem_append_left _ (List.mem_cons_of_mem _ hj))
     have hi : extend σ m ρ i = σ i := hm i (mem_above (List.mem_append_left _ (List.mem_cons_self ..)))
     have ed : J.Eqv Θ (d.sub σ) ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) := by
-      rw [← hd']; exact J.next (fill_eqv hs depth d (by rw [hd']; exact J.left (J.terms hd))) (whnf_eqv hT hc hs depth _)
+      rw [← hd']; exact J.next (fill_eqv hc hs depth d (by rw [hd']; exact J.left (J.terms hd))) (whnf_eqv hT hc hs depth _)
     have hg' : J.TEq Θ ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) ((g.mapHoles fun j => .hole (m + j)).sub (extend σ m ρ)) := by
       rw [up]; exact J.resp ed hd
     obtain ⟨asg₁, e₁, s₁⟩ := (unify_ok hT hc depth).1 true w.asg _ _ hs hg'

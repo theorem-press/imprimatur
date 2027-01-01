@@ -148,15 +148,15 @@ theorem Equality.apps (J : Equality T) (as : List Term) : ∀ {f f' : Term}, J.E
     have hfa : J.Eqv Γ (.app f a) (.app f a) := J.head as w
     exact ih (J.app h (J.arg hfa) hfa) w
 
-theorem fill_eqv {asg : Asg} (h : Sat J Γ σ asg) : ∀ n (t : Term), J.Eqv Γ (t.sub σ) (t.sub σ) → J.Eqv Γ (t.sub σ) ((fill asg n t).sub σ)
+theorem fill_eqv (hσ : Closed σ) {asg : Asg} (h : Sat J Γ σ asg) : ∀ n (t : Term), J.Eqv Γ (t.sub σ) (t.sub σ) → J.Eqv Γ (t.sub σ) ((fill asg n t).sub σ)
   | 0, _, w => w
   | n + 1, t, w => by
     unfold fill
     rw [Term.sub_sub]
     refine J.fills t (fun i hi => ?_) w
-    have wi := J.filler t w i hi
+    have wi := J.filler t (fun i _ => hσ i) w i hi
     split
-    · next v hv => have e := h i v hv; exact J.trans e (fill_eqv h n v (J.right e))
+    · next v hv => have e := h i v hv; exact J.trans e (fill_eqv hσ h n v (J.right e))
     · exact wi
 
 theorem Term.head_sub {t : Term} (h : ∀ i, t.head ≠ .hole i) (σ : Nat → Term) :
@@ -330,7 +330,7 @@ theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
     constructor
     · intro type asg a b h hab
       have hab : Rel J Γ type ((whnf T asg depth (fill asg depth a)).sub σ) ((whnf T asg depth (fill asg depth b)).sub σ) :=
-        hab.both (J.next (fill_eqv h depth a (J.left hab.eqv)) (whnf_eqv hT hσ h depth _)) (J.next (fill_eqv h depth b (J.right hab.eqv)) (whnf_eqv hT hσ h depth _))
+        hab.both (J.next (fill_eqv hσ h depth a (J.left hab.eqv)) (whnf_eqv hT hσ h depth _)) (J.next (fill_eqv hσ h depth b (J.right hab.eqv)) (whnf_eqv hT hσ h depth _))
       unfold unify
       dsimp only
       generalize whnf T asg depth (fill asg depth a) = a at hab ⊢

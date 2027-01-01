@@ -45,8 +45,10 @@ structure Equality (T : Table) where
   app : ∀ {Γ f f' a a'}, Eqv Γ f f' → Eqv Γ a a' → Eqv Γ (.app f a) (.app f a) → Eqv Γ (.app f a) (.app f' a')
   /-- it is kept by fields -/
   proj : ∀ {Γ s i e e'}, Eqv Γ e e' → Eqv Γ (.proj s i e) (.proj s i e) → Eqv Γ (.proj s i e) (.proj s i e')
-  /-- what fills a hole of a typed term is typed -/
-  filler : ∀ {Γ} {σ : Nat → Term} (t : Term), Eqv Γ (t.mapHoles σ) (t.mapHoles σ) → ∀ i ∈ t.holes [], Eqv Γ (σ i) (σ i)
+  /-- what fills a hole of a typed term is typed, where what fills its holes is closed: a
+  filler with a loose variable may be typed only under the binders of the term -/
+  filler : ∀ {Γ} {σ : Nat → Term} (t : Term), (∀ i ∈ t.holes [], (σ i).closed = true) → Eqv Γ (t.mapHoles σ) (t.mapHoles σ) →
+    ∀ i ∈ t.holes [], Eqv Γ (σ i) (σ i)
   /-- it is kept where equal terms fill the holes of one term -/
   fills : ∀ {Γ} {σ τ : Nat → Term} (t : Term), (∀ i ∈ t.holes [], Eqv Γ (σ i) (τ i)) →
     Eqv Γ (t.mapHoles σ) (t.mapHoles σ) → Eqv Γ (t.mapHoles σ) (t.mapHoles τ)
@@ -56,8 +58,9 @@ structure Equality (T : Table) where
   lamOf : ∀ {Γ x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.lamOf x d b) (.lamOf x d b) → Eqv Γ (.lamOf x d b) (.lamOf x d' b')
   /-- and by a function type that does -/
   piOf : ∀ {Γ k x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.piOf k x d b) (.piOf k x d b) → Eqv Γ (.piOf k x d b) (.piOf k x d' b')
-  /-- and by a function type over a variable that is bound -/
-  pic : ∀ {Γ k x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.pi k d (b.close x)) (.pi k d (b.close x)) →
+  /-- and by a function type over a variable that is bound, where it is the type of a `fun`
+  that names the variable: that says that `b` is typed with the variable a `d` -/
+  pic : ∀ {Γ k x d d' b b' u}, Eqv Γ d d' → Eqv Γ b b' → Ty Γ (.lamOf x d u) (.pi k d (b.close x)) →
     Eqv Γ (.pi k d (b.close x)) (.pi k d' (b'.close x))
   /-- and by one that binds none -/
   arrow : ∀ {Γ k d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.pi k d b) (.pi k d b) → Eqv Γ (.pi k d b) (.pi k d' b')

@@ -270,7 +270,7 @@ theorem source_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped
   obtain ⟨K, ds, r, q, S, σ₁, hK, ht, hS, hl, hl', hat, hc, hb, new, hR', hAS, htop, hrtop, hi⟩ := h.open (J := J) hT hσ m
   obtain ⟨asg₁, e₁, s₁⟩ := (unify_ok hT hc depth).1 true asg r d (hs.below hb hm)
     (show J.TEq Θ _ _ by rw [hR', hb.sub hd]; exact hR)
-  refine ⟨fill asg₁ depth S, σ₁, ?_, hc, hb, J.tsymm (J.resp (fill_eqv s₁ depth S (J.right (J.terms hAS))) (J.tsymm hAS))⟩
+  refine ⟨fill asg₁ depth S, σ₁, ?_, hc, hb, J.tsymm (J.resp (fill_eqv hc s₁ depth S (J.right (J.terms hAS))) (J.tsymm hAS))⟩
   unfold source
   simp only [hK, ht, hS, e₁, bind, Option.bind]
   rw [ite_eq_left]
@@ -329,7 +329,7 @@ theorem expect_ok (hT : T.Clean) {d : Term} : ∀ (us : List Term) {σ : Nat →
     obtain ⟨asg', e, s⟩ := (unify_ok hT hσ depth).1 true asg t d hs (show J.TEq Θ _ _ from J.resp (J.symm (J.trans ht hp)) hB)
     exact ⟨asg', σ, e, hσ, .refl _ _, s⟩
   | u :: us, σ, m, asg, t, A, B, hσ, hs, ht, ⟨k, dd, rr, h1, h2, hu, hp⟩, hB, hd => by
-    have hw := J.next (fill_eqv hs depth t (J.left ht)) (whnf_eqv hT hσ hs depth (fill asg depth t))
+    have hw := J.next (fill_eqv hσ hs depth t (J.left ht)) (whnf_eqv hT hσ hs depth (fill asg depth t))
     simp only [List.length_cons]
     unfold expect
     split

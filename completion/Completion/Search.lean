@@ -95,7 +95,7 @@ structure Covers (J : Equality T) (Θ : Scope) (σ : Nat → Term) (exact : Bool
   /-- its term is the term, where that matters -/
   term : exact = true ∨ Among C w.sites → J.Eqv Θ (w.term.sub σ) t
 
-theorem beats_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) {w v : Way} (h : w.beats true keep v = true)
+theorem beats_ok (hσ : Closed σ) {keep : Nat → Bool} (hall : ∀ i, keep i = true) {w v : Way} (h : w.beats true keep v = true)
     {t A : Term} {C : List Site} (hv : Covers J Θ σ true v t A C) : Covers J Θ σ true w t A C := by
   unfold Way.beats at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, List.all_eq_true, Prod.forall, hall,
@@ -119,13 +119,13 @@ theorem beats_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) {w v : Way}
     have e : g i = (fill v.asg depth (.hole i)).sub σ := by show (fill w.asg depth (.hole i)).sub σ = _; rw [same i]
     rw [e] at wi ⊢
     cases hv' : v.asg.map[i]? with
-    | some y => exact fill_eqv hv.sat depth (.hole i) (J.left (hv.sat i y hv'))
+    | some y => exact fill_eqv hσ hv.sat depth (.hole i) (J.left (hv.sat i y hv'))
     | none => rw [fill_hole_none hv'] at wi ⊢; exact wi
   -- a term is equal to itself filled, if that is typed
   have wb : ∀ x : Term, J.Eqv Θ ((fill w.asg depth x).sub σ) ((fill w.asg depth x).sub σ) → J.Eqv Θ (x.sub σ) ((fill w.asg depth x).sub σ) := by
     intro x wx
     rw [hg] at wx ⊢
-    exact J.symm (J.fills x (fun i hi => J.symm (back i (J.filler x wx i hi))) wx)
+    exact J.symm (J.fills x (fun i hi => J.symm (back i (J.filler x (fun i _ => sub_closed hσ _ 0 (fill_closed depth (.hole i) rfl)) wx i hi))) wx)
   refine ⟨?_, ?_, fun s => Nat.le_trans (h1 s) (hv.among s), fun _ => ?_⟩
   · intro i x hx
     have hfill : fill w.asg depth (.hole i) = fill w.asg depth x := by
@@ -137,19 +137,19 @@ theorem beats_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) {w v : Way}
       have e : g i = (fill v.asg depth (.hole i)).sub σ := by show (fill w.asg depth (.hole i)).sub σ = _; rw [same i]
       rw [e]
       cases hv' : v.asg.map[i]? with
-      | some y => exact J.right (fill_eqv hv.sat depth (.hole i) (J.left (hv.sat i y hv')))
+      | some y => exact J.right (fill_eqv hσ hv.sat depth (.hole i) (J.left (hv.sat i y hv')))
       | none => exact absurd ((same i).trans (fill_hole_none hv' depth)) (h7 i x (Asg.mem_list.mpr hx))
     have e1 : J.Eqv Θ (x.sub σ) (g i) := by rw [gx] at wg ⊢; exact wb x wg
     exact J.trans (back i wg) (J.symm e1)
-  · have e := fill_eqv hv.sat depth v.type (J.left hv.type)
+  · have e := fill_eqv hσ hv.sat depth v.type (J.left hv.type)
     rw [← h2] at e
     exact J.trans (wb w.type (J.right e)) (J.trans (J.symm e) hv.type)
   · have ht := hv.term (.inl rfl)
-    have e := fill_eqv hv.sat depth v.term (J.left ht)
+    have e := fill_eqv hσ hv.sat depth v.term (J.left ht)
     rw [← h3] at e
     exact J.trans (wb w.term (J.right e)) (J.trans (J.symm e) ht)
 
-theorem pruneInto_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) : ∀ (vs kept : List Way) {w : Way} {t A : Term} {C : List Site},
+theorem pruneInto_ok (hσ : Closed σ) {keep : Nat → Bool} (hall : ∀ i, keep i = true) : ∀ (vs kept : List Way) {w : Way} {t A : Term} {C : List Site},
     w ∈ kept ∨ w ∈ vs → Covers J Θ σ true w t A C →
     ∃ w' ∈ pruneInto true keep kept vs, Covers J Θ σ true w' t A C
   | [], kept, w, t, A, C, hw, h => ⟨w, hw.elim id fun h => absurd h List.not_mem_nil, h⟩
@@ -158,13 +158,13 @@ theorem pruneInto_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) : ∀ (
     split
     · next hb =>
       rcases hw with hw | hw
-      · exact pruneInto_ok hall vs kept (.inl hw) h
+      · exact pruneInto_ok hσ hall vs kept (.inl hw) h
       · cases hw with
         | head =>
           obtain ⟨x, hx, hb⟩ := List.any_eq_true.mp hb
-          exact pruneInto_ok hall vs kept (.inl hx) (beats_ok hall hb h)
-        | tail _ hw => exact pruneInto_ok hall vs kept (.inr hw) h
-    · refine pruneInto_ok hall vs (kept ++ [v]) ?_ h
+          exact pruneInto_ok hσ hall vs kept (.inl hx) (beats_ok hσ hall hb h)
+        | tail _ hw => exact pruneInto_ok hσ hall vs kept (.inr hw) h
+    · refine pruneInto_ok hσ hall vs (kept ++ [v]) ?_ h
       rcases hw with hw | hw
       · exact .inl (List.mem_append_left _ hw)
       · cases hw with
@@ -181,7 +181,7 @@ theorem prune_ok (hσ : Closed σ) {exact : Bool} (hex : exact = true) {keep : N
   split
   · exact ⟨w, hw, σ, hσ, fun _ _ => rfl, h⟩
   · exact ⟨w, hw, σ, hσ, fun _ _ => rfl, h⟩
-  · obtain ⟨w', m, c⟩ := pruneInto_ok hall _ _ (.inr (List.mem_mergeSort.mpr hw)) h
+  · obtain ⟨w', m, c⟩ := pruneInto_ok hσ hall _ _ (.inr (List.mem_mergeSort.mpr hw)) h
     exact ⟨w', m, σ, hσ, fun _ _ => rfl, c⟩
 
 theorem cap_some {ws ws' : List Way} (h : cap ws = some ws') : ws' = ws := by
@@ -293,7 +293,7 @@ theorem Completes.congr {τ : Nat → Term} {Δ : Scope} {e : Reading} {path : L
 theorem takes_ok (hT : T.Clean) (hσ : Closed σ) {n : Nat} {w : Way} (hs : Sat J Θ σ w.asg) {F : Term} (hF : J.Eqv Θ (w.type.sub σ) F)
     {k : Kind} {d r : Term} (h : J.TEq Θ F (.pi k d r)) :
     takes T n w = some none ∨ ∃ q e s, takes T n w = some (some (q, e, s)) ∧ J.TEq Θ F (.pi q (e.sub σ) (s.sub σ)) ∧ J.TEq Θ (.pi q (e.sub σ) (s.sub σ)) (.pi k d r) := by
-  have hw := J.next (fill_eqv hs depth w.type (J.left hF)) (whnf_eqv hT hσ hs depth (fill w.asg depth w.type))
+  have hw := J.next (fill_eqv hσ hs depth w.type (J.left hF)) (whnf_eqv hT hσ hs depth (fill w.asg depth w.type))
   have hw := J.trans (J.symm hF) hw
   unfold takes
   split
@@ -344,7 +344,7 @@ theorem contains_or {l : List Nat} {keep : Nat → Bool} {i : Nat} : (l.contains
 theorem sorted_ok (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (hs : Sat J Θ σ asg) {B l : Term} (h : J.TEq Θ (B.sub σ) (.app .sort l)) :
     sorted T asg B = true := by
   have w := J.left (J.terms h)
-  have e₁ := fill_eqv hs depth B w
+  have e₁ := fill_eqv hσ hs depth B w
   have e₂ := whnf_eqv hT hσ hs depth (fill asg depth B) (J.right e₁)
   have h' : J.TEq Θ ((whnf T asg depth (fill asg depth B)).sub σ) (.app .sort l) := J.resp (J.trans e₁ e₂) h
   unfold sorted
@@ -819,7 +819,7 @@ theorem body_type {x : Nat} {t B a r : Term} {k : Kind} (hB : B.closed = true) (
 theorem functions_ok (hT : T.Clean) {w : Way} {ds : List Term} {d t R : Term} {σ₁ : Nat → Term} (c₁ : Closed σ₁) (hs : Sat J Θ σ₁ w.asg)
     (hd : d ∈ ds) (h : J.TEq Θ (.pi .plain t R) (d.sub σ₁)) : d ∈ functions T w ds := by
   refine List.mem_filter.mpr ⟨hd, ?_⟩
-  have hw := J.next (fill_eqv hs depth d (J.right (J.terms h))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d))
+  have hw := J.next (fill_eqv c₁ hs depth d (J.right (J.terms h))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d))
   have h1 := J.tsymm (J.resp hw (J.tsymm h))
   split
   · rfl
@@ -850,7 +850,7 @@ theorem inner_ok (hT : T.Clean) {want : Want} {w : Way} {t B : Term} {x : Nat} {
       · next k a r he =>
         split
         · next hr =>
-          have hw := J.next (fill_eqv hs depth d' (J.right (J.terms h))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
+          have hw := J.next (fill_eqv c₁ hs depth d' (J.right (J.terms h))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
           rw [he] at hw
           have h1 : J.TEq Θ (.pi .plain t (B.close x)) (.pi k (a.sub σ₁) (r.sub σ₁)) :=
             J.tsymm (J.resp hw (J.tsymm (J.resp (J.symm hp) h)))
@@ -897,7 +897,7 @@ theorem learn_ok (hT : T.Clean) {want : Want} {w : Way} {t R : Term} {σ₁ : Na
       subst this
       split
       · next k a r he =>
-        have hw := J.next (fill_eqv hs depth d' (J.right (J.terms hB))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
+        have hw := J.next (fill_eqv c₁ hs depth d' (J.right (J.terms hB))) (whnf_eqv hT c₁ hs depth (fill w.asg depth d'))
         rw [he] at hw
         have h1 : J.TEq Θ (.pi .plain t R) (.pi k (a.sub σ₁) (r.sub σ₁)) :=
           J.tsymm (J.resp hw (J.tsymm (J.resp (J.symm hp) hB)))
@@ -963,8 +963,8 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
           rw [this, Term.sub_hole]
         show J.Eqv Θ (.pi .plain (w.term.sub σ₂) (((fill v.asg depth v.type).close x).sub σ₂)) _
         rw [close_still x _ 0 still, hterm]
-        refine J.symm (J.pic (J.symm t₁) (J.symm ?_) (J.tyr hty))
-        have := J.trans (J.symm (fill_eqv cov.sat depth v.type (J.left cov.type))) cov.type
+        refine J.symm (J.pic (J.symm t₁) (J.symm ?_) hty)
+        have := J.trans (J.symm (fill_eqv c₂ cov.sat depth v.type (J.left cov.type))) cov.type
         rwa [still] at this
       · obtain ⟨_, p2⟩ := under_terms a₁ cov.among ht
         exact J.symm (J.lamOf (J.symm (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁)) (J.symm (cov.term p2)) (J.tyl hty))

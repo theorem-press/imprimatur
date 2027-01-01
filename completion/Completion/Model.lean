@@ -378,12 +378,12 @@ def conversion (hT : T.Sane) : Equality T where
   whole _ := .refl _
   app h h' _ := .map₂ .app h h'
   proj h _ := h.map .proj
-  filler _ _ _ _ := .refl _
+  filler _ _ _ _ _ := .refl _
   fills t h _ := Conv'.fills t [] h
   inst r h _ := h.put_arg r 0
   lamOf hd hb _ := .map₂ .lam (.map₂ .asc (.refl _) hd) hb
   piOf hd hb _ := .map₂ .pi (.map₂ .asc (.refl _) hd) hb
-  pic {_ _ x _ _ _ _} hd hb _ := .map₂ .pi hd (hb.map (g := fun t => t.close x 0) fun h => h.close hT x 0)
+  pic {_ _ x _ _ _ _ _} hd hb _ := .map₂ .pi hd (hb.map (g := fun t => t.close x 0) fun h => h.close hT x 0)
   arrow hd hb _ := .map₂ .pi hd hb
   delta hn hv _ := .par (.delta hn hv)
   beta d b a ha _ := by rw [← put_eq_inst ha b 0]; exact .par (.beta (.refl b) (.refl a))

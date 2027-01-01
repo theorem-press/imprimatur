@@ -124,7 +124,7 @@ theorem least (hT : T.Clean) {Γ : Scope} {e : Reading} {τ : Option Term} (hp :
       obtain ⟨w', hw, σ', c, s, a, ht⟩ := completions_ok hT hp hΘ hv hσ hr
       have : w' = w := by simpa using hw
       subst this
-      exact ⟨a, σ', c, J.trans (J.symm ht) (fill_eqv s depth _ (J.left ht))⟩
+      exact ⟨a, σ', c, J.trans (J.symm ht) (fill_eqv c s depth _ (J.left ht))⟩
   · cases h
 
 theorem decode_error {Γ : Scope} {e : Reading} {τ : Option Term} {v : Verdict} (h : decode T Γ e τ = .error v) : v.isOne = false := by
