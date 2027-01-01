@@ -39,6 +39,8 @@ structure File where
   /-- the constants by which literals are typed: ℕ, strings, `OfNat.ofNat`, its instance
   for ℕ, and its class -/
   literals : Nat × Nat × Nat × Nat × Nat := (0, 0, 0, 0, 0)
+  /-- the constants that levels are written with: their type, zero, and the successor -/
+  levels : Nat × Nat × Nat := (0, 0, 0)
   /-- the constants that the words of a block stand for -/
   words : Words := { and := 0, iff := 0, exists_ := 0, false_ := 0, row := 0, gives := 0 }
   /-- the notations of the document -/
@@ -172,8 +174,8 @@ def File.line (d : File) (l : String) : Option File := do
   | "D" :: ws => return { d with rows := (← get (do return (← d.term, ← d.term)) ws) :: d.rows }
   | "S" :: ws => get (do
       let next ← Tok.num
-      let [nat, str, _, ofNat, ofNatNat, ofNatC, and, iff, ex, no, row, gives] ← (List.range 12).mapM fun _ => Tok.num | failure
-      return { d with next, lex := { d.lex with ofNat }, literals := (nat, str, ofNat, ofNatNat, ofNatC), words := { and, iff, exists_ := ex, false_ := no, row, gives } }) ws
+      let [nat, str, _, ofNat, ofNatNat, ofNatC, and, iff, ex, no, row, gives, level, lzero, lsucc] ← (List.range 15).mapM fun _ => Tok.num | failure
+      return { d with next, levels := (level, lzero, lsucc), lex := { d.lex with ofNat }, literals := (nat, str, ofNat, ofNatNat, ofNatC), words := { and, iff, exists_ := ex, false_ := no, row, gives } }) ws
   | ["G", _] => return { d with notns := d.notns.push {} }
   | "P" :: ws => do
     let p ← get Tok.prod ws
@@ -207,7 +209,9 @@ def File.ofText (text : String) : Except Nat File := File.parse (text.splitOn "\
 /-- The tables, with `rows` for instances. -/
 def File.table (d : File) (rows : List (Term × Term)) : Table :=
   let (nat, string, ofNat, ofNatNat, _) := d.literals
-  { const := (d.consts[·]?), ctor := (d.ctors[·]?), convs := d.convs, nat, string, insts := rows, strict := d.strict.contains, ofNat, ofNatNat }
+  let (level, lzero, lsucc) := d.levels
+  { const := (d.consts[·]?), ctor := (d.ctors[·]?), convs := d.convs, nat, string, insts := rows, strict := d.strict.contains, ofNat, ofNatNat,
+    level, lzero, lsucc }
 
 /-- Whether the instance `t` of `g` has `t'` of `g'` for a case. -/
 def covers (T : Table) (g t g' t' : Term) : Bool :=

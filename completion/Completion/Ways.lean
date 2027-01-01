@@ -102,6 +102,12 @@ structure Table where
   ofNat : Nat := 0
   /-- the instance for ℕ -/
   ofNatNat : Nat := 0
+  /-- the type of universe levels, which is no type of Lean's -/
+  level : Nat := 0
+  /-- the level zero -/
+  lzero : Nat := 0
+  /-- the successor of a level -/
+  lsucc : Nat := 0
 
 /-! ## Terms -/
 
@@ -278,7 +284,7 @@ def headOf (T : Table) (t : Term) : Option Head :=
 
 /-- Which of a function's arguments are types, by its type. -/
 def Term.typeArgs : Term → List Bool
-  | .pi _ d b => (d == .sort) :: b.typeArgs
+  | .pi _ d b => (match d.head with | .sort => true | _ => false) :: b.typeArgs
   | _ => []
 
 /-- Which arguments of a type former are types. -/
@@ -486,6 +492,15 @@ def prune (exact : Bool) (keep : Nat → Bool) (ws : List Way) : List Way :=
   | [] | [_] => ws
   | ws => pruneInto exact keep [] (ws.mergeSort fun a b => a.sites.length ≤ b.sites.length)
 
+/-- The type of `Sort`, which takes a level: `Sort ℓ` is a `Sort (ℓ + 1)`. -/
+def Table.sortType (T : Table) : Term := .pi .plain (.const T.level) (.app .sort (.app (.const T.lsucc) (.var 0)))
+
+/-- Whether a type may be a sort: its head is `Sort`, or is not known. -/
+def sorted (T : Table) (asg : Asg) (t : Term) : Bool :=
+  match headOf T (whnf T asg depth (fill asg depth t)) with
+  | some h => h == .sort
+  | none => true
+
 /-- The ways, if they are not too many. -/
 def cap (ws : List Way) : Option (List Way) := if ws.length ≤ width then some ws else none
 
@@ -692,7 +707,7 @@ def ways (T : Table) : Reading → (exact : Bool) → (Γ : Scope) → (keep : N
     match T.const c with
     | some k => some [{ type := k.type, term := .const c, asg }]
     | none => some [{ type := .hole (max n asg.bound), term := .const c, asg }]
-  | .sort, _, _, _, _, asg, _, _ => some [{ type := .sort, term := .sort, asg }]
+  | .sort, _, _, _, _, asg, _, _ => some [{ type := T.sortType, term := .sort, asg }]
   | .num k, _, _, _, _, asg, _, _ => some [{ type := .const T.nat, term := .num k, asg }]
   | .str s, _, _, _, _, asg, _, _ => some [{ type := .const T.string, term := .str s, asg }]
   | .gap i, _, _, _, n, asg, _, _ => some [{ type := .hole (max n asg.bound), term := .hole i, asg }]
@@ -740,16 +755,18 @@ def ways (T : Table) : Reading → (exact : Bool) → (Γ : Scope) → (keep : N
       let m := above n w.asg w.holes
       let mine := w.holes ++ Γ.holes
       return (← ways T b exact ((x, w.term) :: Γ) (fun j => mine.contains j || keep j) m w.asg (1 :: path) none).filterMap fun v =>
-        (unify T depth true v.asg v.type .sort).map fun asg =>
-          { type := .sort, term := .piOf k x w.term v.term, asg, sites := w.sites ++ v.sites }
+        if sorted T v.asg v.type then
+          some { type := .app .sort (.hole (above m v.asg v.holes)), term := .piOf k x w.term v.term, asg := v.asg, sites := w.sites ++ v.sites }
+        else none
     cap (prune exact keep outs.flatten)
   | .imp k d b, exact, Γ, keep, n, asg, path, _ => do
     let outs ← (← domain T d b exact Γ keep n asg path).mapM fun w => do
       let m := above n w.asg w.holes
       let mine := w.holes ++ Γ.holes
       return (← ways T b exact Γ (fun j => mine.contains j || keep j) m w.asg (1 :: path) none).filterMap fun v =>
-        (unify T depth true v.asg v.type .sort).map fun asg =>
-          { type := .sort, term := .pi k w.term v.term, asg, sites := w.sites ++ v.sites }
+        if sorted T v.asg v.type then
+          some { type := .app .sort (.hole (above m v.asg v.holes)), term := .pi k w.term v.term, asg := v.asg, sites := w.sites ++ v.sites }
+        else none
     cap (prune exact keep outs.flatten)
   | .asc t e, exact, Γ, keep, n, asg, path, _ => do
     let outs ← (← domain T t e true Γ keep n asg path).mapM fun w => do
@@ -764,4 +781,4 @@ where
   domain (T : Table) (d b : Reading) (exact : Bool) (Γ : Scope) (keep : Nat → Bool) (n : Nat) (asg : Asg) (path : List Nat) :
       Option (List Way) := do
     let ds ← ways T d exact Γ (fun j => b.holes.contains j || keep j) n asg (0 :: path) none
-    return ds.filterMap fun w => (unify T depth true w.asg w.type .sort).map fun asg => { w with asg }
+    return ds.filter fun w => sorted T w.asg w.type

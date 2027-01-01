@@ -115,6 +115,21 @@ partial def settled (env : Environment) (d : Expr) : Bool :=
       | none => false
     | _ => false
 
+/-- The constants that levels are written with. They are no constants of Lean's. -/
+def levelNames : List Name := [`_level, `_level.zero, `_level.succ, `_level.max, `_level.imax]
+
+/-- A universe level, as a term: the checker never compares two. A parameter is a constant
+of its name; what is not known is a hole. -/
+partial def level : Level → D Nat
+  | .zero => do row s!"c {← name `_level.zero}"
+  | .succ l => do let f ← row s!"c {← name `_level.succ}"; let a ← level l; row s!"a {f} {a}"
+  | .max a b => do
+    let f ← row s!"c {← name `_level.max}"; let a ← level a; let f ← row s!"a {f} {a}"; let b ← level b; row s!"a {f} {b}"
+  | .imax a b => do
+    let f ← row s!"c {← name `_level.imax}"; let a ← level a; let f ← row s!"a {f} {a}"; let b ← level b; row s!"a {f} {b}"
+  | .param n => do row s!"c {← name (`_level.param ++ n)}"
+  | .mvar _ => do row s!"h {← fresh}"
+
 /-- A term; `ctx` holds the binders' types, for telling proofs. -/
 partial def term (env : Environment) (ctx : Array Expr) (e : Expr) : D Nat := do
   let key := (e, !ctx.isEmpty && e.hasLooseBVars)
@@ -134,7 +149,7 @@ partial def term (env : Environment) (ctx : Array Expr) (e : Expr) : D Nat := do
         | none => do let i ← fresh; modify fun st => { st with free := st.free.insert f i }; pure i
       row s!"x {i}"
     | .bvar i => row s!"v {i}"
-    | .sort _ => row "s"
+    | .sort l => do let s ← row "s"; let l ← level l; row s!"a {s} {l}"
     | .const c _ => do row s!"c {← name c}"
     | .app f a => do let f ← term env ctx f; let a ← term env ctx a; row s!"a {f} {a}"
     | .lam _ d b _ => do let d' ← term env ctx d; let b ← term env (ctx.push d) b; row s!"l {d'} {b}"
@@ -230,6 +245,16 @@ def constants (env : Environment) (last : Std.HashMap Name (Array Nat × Expr)) 
   repeat
     let some n := (← get).queue[i]? | break
     i := i + 1
+    -- a level, or what levels are made with: of no type of Lean's
+    if n == `_level || (`_level).isPrefixOf n then
+      let me := (← get).names[n]!
+      let lv ← row s!"c {← name `_level}"
+      let t ← if n == `_level then row "s"
+        else if n == `_level.succ then row s!"p e {lv} {lv}"
+        else if n == `_level.max || n == `_level.imax then do let r ← row s!"p e {lv} {lv}"; row s!"p e {lv} {r}"
+        else pure lv
+      emit s!"K {me} {t} - 0"
+      continue
     if let some t := caseTypes.lookup n then
       if n == `_case.of || n == `_case.alt || n == `_case.row then emit s!"Q {(← get).names[n]!}"
       emit s!"K {(← get).names[n]!} {← term env #[] t} - 1"
@@ -751,7 +776,7 @@ def write (env : Environment) (coe : NameMap (Nat × Nat)) (shown : Array Shown)
       ds ← chosen env coe stmt ds
     for n in [``Membership.mem, ``List.nil, ``List.cons, ``Prod.mk] ++ caseTypes.map (·.1) do discard <| name n
     let words ← [``Nat, ``String, ``CoeFun, ``OfNat.ofNat, ``instOfNatNat, ``OfNat, ``And, ``Iff, ``Exists, ``False,
-      `_case.row, `_case.gives].mapM name
+      `_case.row, `_case.gives, `_level, `_level.zero, `_level.succ].mapM name
     let mut vs := #[]
     for (g, a) in ds.toList ++ (← neighbours env (← get).types ds.toList) do vs := vs.push s!"D {← term env #[] g} {← term env #[] a}"
     for (n, (num, k)) in coe.toList do
