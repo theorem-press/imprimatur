@@ -11,17 +11,20 @@ notation, and tables of the types of the constants used. It reads the TeX itself
 two questions of each formula:
 
 1. Has the formula exactly one reading?
-2. What is the least that completes that reading, and is it the statement?
+2. What completes that reading, and is it the statement?
 
-A reading leaves out what the page does: types, instances, and conversions. To *complete*
-it is to fill those in so that the whole is well typed. The page determines the statement
-when only one completion is least, and that one is the statement.
+A reading leaves out what the page does: types and instances. To *complete* it is to fill
+those in so that the whole is well typed. The page determines the statement when the
+reading has one completion, and that one is the statement.
 
-An example, with `a b : ℕ` and `c : ℤ`. The formula `a - b = c` has two completions, and
-neither has less than the other: subtract in ℕ and convert the result, or convert both and
-subtract in ℤ. They differ: with 2, 3 and 0 for `a`, `b` and `c`, the
-first is true and the second false. The check refuses it. Where the page writes
-`(a : ℤ) - (b : ℤ) = c`, there is one, and it passes.
+**The page hides no conversion.** A conversion is made only where the page shows the type
+that it leads to, as in `(a : ℤ)`, and only one there. An example, with `a b : ℕ` and
+`c : ℤ`. The formula `a - b = c` could mean two things: subtract in ℕ and convert the
+result, or convert both and subtract in ℤ. They differ: with 2, 3 and 0 for `a`, `b` and
+`c`, the first is true and the second false. Each needs a conversion that the page does
+not show, so the formula has no completion, and the check refuses it. Where the page
+writes `(a : ℤ) - (b : ℤ) = c`, there is one, and it passes. So does a formula whose
+statement converts nothing.
 
 ## Running it
 
@@ -65,10 +68,10 @@ Lean's three standard axioms (`lint/axioms`), and assume nothing of Lean's elabo
   it. The theorem supposes nothing: what the others ask of the tables, the verifier checks
   (`File.faults_ok`).
 - **`passes_fixes`** (`Question.lean`) says what that is, for a formula or a whole block. One
-  reading of the text says something. It has a least completion, found without the
-  statement: any other completion that the rules of `Rules.lean` allow has every conversion
-  of it, and one that has no more is the same term, up to conversion. That least completion
-  is the statement. And no other reading of the text says anything.
+  reading of the text says something. It has a completion, found without the statement,
+  and any other completion that the rules of `Rules.lean` allow is the same term, up to
+  conversion. That completion is the statement. And no other reading of the text says
+  anything.
 - **`one_statement`** (`Question.lean`): if one text fixes two statements, they are alike. This is
   what Pollack asks of a printer, of the text and not of the printer.
 - **`trees_all`** (`model/Model/Page.lean`): every tree that the published grammar has of a
@@ -77,10 +80,26 @@ Lean's three standard axioms (`lint/axioms`), and assume nothing of Lean's elabo
 
 `Rules.lean` says what a completion is, with no algorithm. `Ways.lean` and `Check.lean`
 are the search. `Unify.lean`, `Fresh.lean`, `Convert.lean`, and `Search.lean` prove that
-it misses nothing. Two terms are equal there when they convert: by β for closed arguments,
-the unfolding of definitions, and the fields of a structure that is written out.
-`Reduce.lean` and `Model.lean` prove that this obeys the laws that the search relies on.
-It is less than Lean's equality, so the rules allow less than Lean does.
+it misses nothing, for any equality that meets the laws of `Completion.Equality`.
+
+**The laws are asked of typed terms only.** An equality there is partial: it holds in a
+scope, and a term is equal to itself only if it is typed. The rules say that each term
+they build has its type. So the laws are ones that an equality of a typed calculus can
+meet: that the parts of a typed term are typed, that equal terms may be put for one
+another in a typed term, β and the unfolding of definitions for typed terms, and that type
+formers are apart. No law speaks of a term that is not typed. An equality on all terms
+cannot both meet such laws for every term and include Lean's: in Lean the identity on
+`True` is equal to a constant function, and applying both to two types would make the
+types equal.
+
+The search drops a way only for another with the same term, type, and assignment, so
+every way that it goes on with is backed by a completion.
+
+Theorem `fixesAt_sound` is at one such equality, conversion: two terms are equal when they
+convert, by β for closed arguments, the unfolding of definitions, and the fields of a
+structure that is written out. It relates all terms, typed or not, so it meets each law
+(`Reduce.lean`, `Model.lean`). It is less than Lean's equality, so the rules at conversion
+allow less than Lean does. That the laws hold of Lean's equality is not proved here.
 
 **Not proved, and so trusted:**
 
@@ -127,7 +146,8 @@ Without them, `a - b = c` would pass in a document that never subtracts in ℤ.
 
 ## Limits
 
-- At most two conversions at one place, and none that makes a value a function.
+- No conversion where the page does not show the type, one where it does, and none that
+  makes a value a function.
 - Terms are unfolded at most 40 deep; beyond that, what is not known is taken to fit. At
   most 1,024 ways are kept, and 1,024 choices of readings for a block. Beyond that there
   is no answer, which is a refusal.

@@ -64,7 +64,7 @@ def Question.passes (T : Table) (q : Question) : Bool :=
 
 /-- The rules at the equality of a table: conversion, which the table has if it is sane. -/
 def ReadsBy (T : Table) (σ : Nat → Term) (Γ : Scope) (r : Reading) (B : Option Term) (t : Term) (C : List Site) : Prop :=
-  ∃ hS : T.Sane, Reads (conversion hS) σ Γ r B t C
+  ∃ hS : T.Sane, Reads (conversion hS) [] σ Γ r B t C
 
 /-- The term `t` completes the reading `r`, with the conversions `C`: the rules allow it, for
 some filling of the holes. -/
@@ -78,15 +78,15 @@ def Is (T : Table) (t s : Term) : Prop := ∃ asg u, t = fill asg depth u ∧ sa
 /-- Two completions are equal: they are convertible, for some filling of what is left open. -/
 def Alike (T : Table) (t' t : Term) : Prop := ∃ σ, Closed σ ∧ Conv' T t' (t.sub σ)
 
-/-- The term `t` is the least that the reading `r` says: it completes it; any other completion
-has every conversion of it; and one that has no more is the same. -/
+/-- The term `t` is all that the reading `r` says: it completes it, and any other completion
+is the same, and has every conversion of it. -/
 def Question.Least (T : Table) (q : Question) (r : Reading) (t : Term) (C : List Site) : Prop :=
-  q.Says T r t C ∧ ∀ t' C', q.Says T r t' C' → Among C C' ∧ (Among C' C → Alike T t' t)
+  q.Says T r t C ∧ ∀ t' C', q.Says T r t' C' → Among C C' ∧ Alike T t' t
 
 /-- A reading says nothing: no term completes it. -/
 def Question.Silent (T : Table) (q : Question) (r : Reading) : Prop := ∀ t C, ¬ q.Says T r t C
 
-/-- **The text fixes the statement.** One of its readings says something, and the least that
+/-- **The text fixes the statement.** One of its readings says something, and all that
 it says is the statement. Its other readings say nothing. -/
 def Question.Fixes (T : Table) (q : Question) : Prop :=
   ∃ a ∈ q.asks, ∃ s t C, a.stmt = some s ∧ q.Least T a.says t C ∧ Is T t s ∧
@@ -125,9 +125,9 @@ theorem Question.passes_fixes (hS : T.Sane) (hT : T.Clean) {q : Question} (h : q
       refine ⟨⟨r, some s⟩, (List.mem_filter.mp ((mem _).mpr rfl)).1, s, _, C, rfl, ⟨⟨σ, hσ, hS, hr⟩, ?_⟩, ⟨w.asg, w.term, rfl, his⟩, ?_⟩
       · rintro t' C₁ ⟨σ₁, hσ₁, _, hr₁⟩
         obtain ⟨h1, h2⟩ := hl σ₁ t' C₁ hσ₁ hr₁
-        exact ⟨hC.trans h1, fun h3 => h2 (h3.trans hC)⟩
-      · rintro a' ha' hne t' C₁ ⟨σ₁, hσ₁, _, hr₁⟩
-        refine refused hT hp ?_ ⟨σ₁, t', C₁, hσ₁, hr₁⟩
+        exact ⟨hC.trans h1, h2⟩
+      · rintro a' ha' hne t' C₁ ⟨σ₁, hσ₁, hS₁, hr₁⟩
+        refine refused (J := conversion hS₁) (Θ := []) hT hp (fun _ _ _ => .refl _) ?_ ⟨σ₁, t', C₁, hσ₁, hr₁⟩
         have hd : q.live T a' = false := by
           cases hv : q.live T a' with
           | false => rfl
@@ -155,7 +155,7 @@ theorem Question.one_statement {Γ : Scope} {B : Option Term} {qs : List Reading
   cases hs'
   by_cases e : r' = r
   · subst e
-    exact ⟨t, t', his, his', (hl t' C' hsay').2 (hl' t C hsay).1⟩
+    exact ⟨t, t', his, his', (hl t' C' hsay').2⟩
   · exact absurd hsay' (hno ⟨r', some s⟩ (List.mem_map.mpr ⟨r', hr', rfl⟩) (fun h => e (by cases h; rfl)) t' C')
 
 end Completion

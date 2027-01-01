@@ -321,28 +321,65 @@ theorem Ends.pi {k : Kind} {d r : Term} : Ends T (.pi k d r) → Ends T d ∧ En
 
 /-! ## The model -/
 
-/-- **Conversion has all that is assumed of Lean's equality.** Two types are equal when
-they are convertible, and unfold to an end. -/
+theorem Conv'.refl (a : Term) : Conv' T a a := ⟨a, .refl, .refl⟩
+
+/-- Conversion is kept where convertible terms fill the holes of one term. -/
+theorem Conv'.fills {σ τ : Nat → Term} (t : Term) : ∀ acc, (∀ i ∈ t.holes acc, Conv' T (σ i) (τ i)) → Conv' T (t.sub σ) (t.sub τ) := by
+  induction t with
+  | hole j =>
+    intro acc h
+    refine h j ?_
+    simp only [Term.holes]; split
+    · next c => exact List.contains_iff_mem.mp c
+    · simp
+  | app f a hf ha => intro acc h; exact .map₂ .app (hf acc fun i hi => h i (a.holes_acc _ i hi)) (ha _ h)
+  | lam d b hd hb => intro acc h; exact .map₂ .lam (hd acc fun i hi => h i (b.holes_acc _ i hi)) (hb _ h)
+  | pi c d b hd hb => intro acc h; exact .map₂ .pi (hd acc fun i hi => h i (b.holes_acc _ i hi)) (hb _ h)
+  | proj s j e he => intro acc h; exact .map .proj (he _ h)
+  | asc t e ht he => intro acc h; exact .map₂ .asc (ht acc fun i hi => h i (e.holes_acc _ i hi)) (he _ h)
+  | _ => intros; exact .refl _
+
+/-- Conversion is kept where convertible terms are put for a bound variable. -/
+theorem Conv'.put_arg {u u' : Term} (h : Conv' T u u') (r : Term) : ∀ k, Conv' T (r.inst u k) (r.inst u' k) := by
+  induction r with
+  | var i => intro k; simp only [Term.inst]; split
+             · exact h
+             · split <;> exact .refl _
+  | app f a hf ha => intro k; exact .map₂ .app (hf k) (ha k)
+  | lam d b hd hb => intro k; exact .map₂ .lam (hd k) (hb _)
+  | pi c d b hd hb => intro k; exact .map₂ .pi (hd k) (hb _)
+  | proj s i e he => intro k; exact .map .proj (he k)
+  | asc t e ht he => intro k; exact .map₂ .asc (ht k) (he k)
+  | _ => intro k; exact .refl _
+
+/-- **Conversion is an equality that meets the laws.** It relates all terms, typed or not,
+in any scope: so each law that asks for a typed term holds of all. -/
 def conversion (hT : T.Sane) : Equality T where
-  Eqv := Conv' T
-  TEq a b := Conv' T a b ∧ Ends T a
-  Ty u _ := u.closed = true
-  refl a := ⟨a, .refl, .refl⟩
+  Eqv _ := Conv' T
+  TEq _ a b := Conv' T a b ∧ Ends T a
+  Ty _ u _ := u.closed = true
   symm := .symm
   trans := .trans hT
-  app := .map₂ .app
-  lam := .map₂ .lam
-  pi := .map₂ .pi
-  proj := .map .proj
-  asc := .map₂ .asc
-  bind x h := h.map (g := fun t => t.close x 0) fun h => h.close hT x 0
-  delta hn hv := .par (.delta hn hv)
-  beta d b a ha := by rw [← put_eq_inst ha b 0]; exact .par (.beta (.refl b) (.refl a))
-  field hc hn hv := .par (.field (.refl _) hc hn hv)
+  fn _ := .refl _
+  arg _ := .refl _
+  whole _ := .refl _
+  app h h' _ := .map₂ .app h h'
+  proj h _ := h.map .proj
+  filler _ _ _ _ := .refl _
+  fills t h _ := Conv'.fills t [] h
+  inst r h _ := h.put_arg r 0
+  lamOf hd hb _ := .map₂ .lam (.map₂ .asc (.refl _) hd) hb
+  piOf hd hb _ := .map₂ .pi (.map₂ .asc (.refl _) hd) hb
+  pic {_ _ x _ _ _ _} hd hb _ := .map₂ .pi hd (hb.map (g := fun t => t.close x 0) fun h => h.close hT x 0)
+  arrow hd hb _ := .map₂ .pi hd hb
+  delta hn hv _ := .par (.delta hn hv)
+  beta d b a ha _ := by rw [← put_eq_inst ha b 0]; exact .par (.beta (.refl b) (.refl a))
+  field hc hn hv _ := .par (.field (.refl _) hc hn hv)
   former h ha hb _ := h.clash hT ha hb
   args h ha hb _ _ i x y hx hy := h.args hT ha hb hx hy
   dom h := h.pi.1
-  cod h n := h.pi.2.inst hT rfl
+  cod {_ _ _ _ _ r r'} h h1 h2 u := by
+    rw [Term.inst_unused r u .sort 0 h1, Term.inst_unused r' u .sort 0 h2]; exact h.pi.2.inst hT rfl
   num := fun ⟨c, h, h'⟩ => by have := h.num; rw [h'.num] at this; injection this with this; exact this.symm
   str := fun ⟨c, h, h'⟩ => by have := h.str; rw [h'.str] at this; injection this with this; exact this.symm
   tsymm := fun ⟨h, e⟩ => by obtain ⟨n, _, h2, h3⟩ := e.conv hT h; exact ⟨h.symm, n, h2, h3⟩
@@ -355,16 +392,22 @@ def conversion (hT : T.Sane) : Equality T where
     · exact ⟨this, h.2.args hT ha hx⟩
     · exact this
   tdom h := ⟨h.1.pi.1, h.2.pi.1⟩
-  tcod h n := ⟨h.1.pi.2.inst hT rfl, h.2.pi.2.open hT _⟩
+  tcod {_ _ _ _ _ r r'} h h1 h2 u := by
+    rw [Term.inst_unused r u (.free 0) 0 h1, Term.inst_unused r' u (.free 0) 0 h2]
+    exact ⟨h.1.pi.2.inst hT rfl, h.2.pi.2.open hT _⟩
+  tyl _ := .refl _
+  tyr _ := .refl _
+  tyc h _ := h
+  ttinst h _ := ⟨h.1.pi.2.inst hT rfl, h.2.pi.2.open hT _⟩
   tinst h hu := h.1.pi.2.inst hT hu
 
 /-- **The page determines the statement**, with nothing assumed: where types are compared
-by conversion, what passes is the least completion of the formula's reading. -/
+by conversion, what passes is the one completion of the formula's reading. -/
 theorem determined_by_conversion (hS : T.Sane) (hT : T.Clean) {Γ : Scope} {e : Reading} {s : Term} {τ : Option Term} (hp : Plain Γ τ)
     (h : (check T Γ e s τ).isOne = true) :
     ∃ w, decode T Γ e τ = .ok w ∧ same T w.asg 10000 false w.term s = true ∧
-    ∀ σ t C, Closed σ → Reads (conversion hS) σ Γ e τ t C →
-      Among w.sites C ∧ (Among C w.sites → ∃ σ', Closed σ' ∧ Conv' T t ((fill w.asg depth w.term).sub σ')) :=
-  determined (J := conversion hS) hT hp h
+    ∀ σ t C, Closed σ → Reads (conversion hS) [] σ Γ e τ t C →
+      Among w.sites C ∧ ∃ σ', Closed σ' ∧ Conv' T t ((fill w.asg depth w.term).sub σ') :=
+  determined (J := conversion hS) (Θ := []) hT hp (fun _ _ _ => .refl _) h
 
 end Completion

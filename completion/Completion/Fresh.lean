@@ -125,7 +125,7 @@ theorem Below.mono {n m : Nat} {σ σ' : Nat → Term} (h : Below m σ σ') (hm 
 theorem Below.sub {n : Nat} {σ σ' : Nat → Term} (h : Below n σ σ') {t : Term} (ht : ∀ i ∈ t.holes [], i < n) : t.sub σ' = t.sub σ :=
   Term.sub_holes t [] fun i hi => h i (ht i hi)
 
-theorem Sat.below {n : Nat} {σ σ' : Nat → Term} {asg : Asg} (hs : Sat J σ asg) (h : Below n σ σ') (hn : asg.bound ≤ n) : Sat J σ' asg := by
+theorem Sat.below {Θ : Scope} {n : Nat} {σ σ' : Nat → Term} {asg : Asg} (hs : Sat J Θ σ asg) (h : Below n σ σ') (hn : asg.bound ≤ n) : Sat J Θ σ' asg := by
   intro i v hv
   have ok := asg.ok i v hv
   rw [h i (by omega), Term.sub_congr (σ := σ') (τ := σ) v fun j hj => h j (by omega)]
@@ -147,14 +147,14 @@ theorem extend_closed {ρ : Nat → Term} (hσ : Closed σ) (m : Nat) (hρ : Clo
 /-! ## Instances -/
 
 /-- The scope of the algorithm is that of the rules. -/
-inductive Scoped (J : Equality T) (σ : Nat → Term) : Scope → Scope → Prop where
+inductive Scoped (J : Equality T) (σ : Nat → Term) (Θ : Scope) : Scope → Scope → Prop where
   /-- nothing in scope -/
-  | nil : Scoped J σ [] []
+  | nil : Scoped J σ Θ [] []
   /-- one variable more, its types equal -/
-  | cons {x t t' Γ Δ} : J.Eqv (t.sub σ) t' → t'.closed = true → Scoped J σ Γ Δ → Scoped J σ ((x, t) :: Γ) ((x, t') :: Δ)
+  | cons {x t t' Γ Δ} : J.Eqv Θ (t.sub σ) t' → t'.closed = true → Scoped J σ Θ Γ Δ → Scoped J σ Θ ((x, t) :: Γ) ((x, t') :: Δ)
 
-theorem Scoped.mem {Γ Δ : Scope} (h : Scoped J σ Γ Δ) {x : Nat} {t' : Term} (hx : (x, t') ∈ Δ) :
-    ∃ t, (x, t) ∈ Γ ∧ J.Eqv (t.sub σ) t' := by
+theorem Scoped.mem {Γ Δ Θ : Scope} (h : Scoped J σ Θ Γ Δ) {x : Nat} {t' : Term} (hx : (x, t') ∈ Δ) :
+    ∃ t, (x, t) ∈ Γ ∧ J.Eqv Θ (t.sub σ) t' := by
   induction h with
   | nil => cases hx
   | cons e _ _ ih =>
@@ -162,8 +162,8 @@ theorem Scoped.mem {Γ Δ : Scope} (h : Scoped J σ Γ Δ) {x : Nat} {t' : Term}
     | head => exact ⟨_, List.mem_cons_self .., e⟩
     | tail _ hx => obtain ⟨t, ht, e⟩ := ih hx; exact ⟨t, List.mem_cons_of_mem _ ht, e⟩
 
-theorem Scoped.find {Γ Δ : Scope} (h : Scoped J σ Γ Δ) (x : Nat) :
-    (Γ.find x = none ∧ Δ.find x = none) ∨ ∃ t t', Γ.find x = some t ∧ Δ.find x = some t' ∧ J.Eqv (t.sub σ) t' ∧ t'.closed = true := by
+theorem Scoped.find {Γ Δ Θ : Scope} (h : Scoped J σ Θ Γ Δ) (x : Nat) :
+    (Γ.find x = none ∧ Δ.find x = none) ∨ ∃ t t', Γ.find x = some t ∧ Δ.find x = some t' ∧ J.Eqv Θ (t.sub σ) t' ∧ t'.closed = true := by
   induction h with
   | nil => exact .inl ⟨rfl, rfl⟩
   | @cons y t t' Γ Δ e c _ ih =>
@@ -182,7 +182,7 @@ theorem Scope.mem_holes {Γ : Scope} {x : Nat} {t : Term} (h : (x, t) ∈ Γ) {i
     | head => exact List.mem_append_left _ hi
     | tail _ h => exact List.mem_append_right _ (ih h)
 
-theorem Scoped.congr {σ' : Nat → Term} {Γ Δ : Scope} (h : Scoped J σ Γ Δ) (hk : ∀ i ∈ Γ.holes, σ' i = σ i) : Scoped J σ' Γ Δ := by
+theorem Scoped.congr {σ' : Nat → Term} {Γ Δ Θ : Scope} (h : Scoped J σ Θ Γ Δ) (hk : ∀ i ∈ Γ.holes, σ' i = σ i) : Scoped J σ' Θ Γ Δ := by
   induction h with
   | nil => exact .nil
   | cons e c _ ih =>
@@ -190,7 +190,7 @@ theorem Scoped.congr {σ' : Nat → Term} {Γ Δ : Scope} (h : Scoped J σ Γ Δ
     rw [Term.sub_holes _ [] fun i hi => hk i (List.mem_append_left _ hi)]
     exact e
 
-theorem apart_no {a b : Term} (h : apart T a b = true) (hab : J.TEq (a.sub σ) (b.sub σ)) : False := by
+theorem apart_no {Θ : Scope} {a b : Term} (h : apart T a b = true) (hab : J.TEq Θ (a.sub σ) (b.sub σ)) : False := by
   unfold apart at h
   split at h
   · next ha hb =>
@@ -198,9 +198,9 @@ theorem apart_no {a b : Term} (h : apart T a b = true) (hab : J.TEq (a.sub σ) (
     subst this; simp at h
   · cases h
 
-theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped J σ Γ Δ) {n : Nat} {w : Way} (hw : Sat J σ w.asg)
-    {i : Nat} {d : Term} (h : Inst J Δ (d.sub σ) (σ i)) :
-    ∃ asg σ', { w with asg } ∈ solve T Γ n w i d ∧ Closed σ' ∧ Below (above n w.asg (i :: d.holes [] ++ w.holes)) σ σ' ∧ Sat J σ' asg := by
+theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ Θ : Scope} (hΓ : Scoped J σ Θ Γ Δ) {n : Nat} {w : Way} (hw : Sat J Θ σ w.asg)
+    {i : Nat} {d : Term} (h : Inst J Θ Δ (d.sub σ) (σ i)) :
+    ∃ asg σ', { w with asg } ∈ solve T Γ n w i d ∧ Closed σ' ∧ Below (above n w.asg (i :: d.holes [] ++ w.holes)) σ σ' ∧ Sat J Θ σ' asg := by
   cases h with
   | scope x t' hx hq ht hu =>
     obtain ⟨t, hx, e⟩ := hΓ.mem hx
@@ -216,27 +216,27 @@ theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped 
       rw [Bool.or_eq_true, decide_eq_true_eq] at ha
       rcases ha with ha | ha
       · omega
-      have ed : J.Eqv (d.sub σ) ((whnf T w.asg depth (fill w.asg depth d)).sub σ) :=
-        J.trans (fill_eqv hw depth d) (whnf_eqv hT hσ hw depth _)
+      have ed : J.Eqv Θ (d.sub σ) ((whnf T w.asg depth (fill w.asg depth d)).sub σ) :=
+        J.next (fill_eqv hw depth d (J.right (J.terms ht))) (whnf_eqv hT hσ hw depth _)
       exact apart_no ha (J.resp ed (J.tsymm (J.resp (J.symm e) ht)))
     · simp only [e₁, e₂, Option.bind_some, Option.map_some]
   | table g t ρ hg hρ hd hu =>
     let m := above n w.asg (i :: d.holes [] ++ w.holes)
     have hm : Below m σ (extend σ m ρ) := extend_below σ m ρ
     have hc : Closed (extend σ m ρ) := extend_closed hσ m hρ
-    have hs : Sat J (extend σ m ρ) w.asg := hw.below hm (bound_above ..)
+    have hs : Sat J Θ (extend σ m ρ) w.asg := hw.below hm (bound_above ..)
     have up : ∀ t : Term, (t.mapHoles fun j => .hole (m + j)).sub (extend σ m ρ) = t.sub ρ := by
       intro t; rw [Term.sub_sub]
       exact Term.sub_congr t fun j _ => extend_new σ m ρ j
     have hd' : (d.sub (extend σ m ρ)) = d.sub σ := hm.sub fun j hj => mem_above (List.mem_append_left _ (List.mem_cons_of_mem _ hj))
     have hi : extend σ m ρ i = σ i := hm i (mem_above (List.mem_append_left _ (List.mem_cons_self ..)))
-    have ed : J.Eqv (d.sub σ) ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) := by
-      rw [← hd']; exact J.trans (fill_eqv hs depth d) (whnf_eqv hT hc hs depth _)
-    have hg' : J.TEq ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) ((g.mapHoles fun j => .hole (m + j)).sub (extend σ m ρ)) := by
+    have ed : J.Eqv Θ (d.sub σ) ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) := by
+      rw [← hd']; exact J.next (fill_eqv hs depth d (by rw [hd']; exact J.left (J.terms hd))) (whnf_eqv hT hc hs depth _)
+    have hg' : J.TEq Θ ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) ((g.mapHoles fun j => .hole (m + j)).sub (extend σ m ρ)) := by
       rw [up]; exact J.resp ed hd
     obtain ⟨asg₁, e₁, s₁⟩ := (unify_ok hT hc depth).1 true w.asg _ _ hs hg'
     obtain ⟨asg₂, e₂, s₂⟩ := (unify_ok hT hc depth).1 false asg₁ (.hole i) (t.mapHoles fun j => .hole (m + j)) s₁
-      (show J.Eqv (extend σ m ρ i) _ by rw [up, hi]; exact hu)
+      (show J.Eqv Θ (extend σ m ρ i) _ by rw [up, hi]; exact hu)
     refine ⟨asg₂, _, ?_, hc, hm, s₂⟩
     unfold solve
     refine List.mem_append_right _ (List.mem_filterMap.mpr ⟨(g, t), hg, ?_⟩)
@@ -244,7 +244,7 @@ theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped 
     split
     · next ha =>
       exfalso
-      have hgρ : J.TEq ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) (g.sub ρ) := J.resp ed hd
+      have hgρ : J.TEq Θ ((whnf T w.asg depth (fill w.asg depth d)).sub (extend σ m ρ)) (g.sub ρ) := J.resp ed hd
       unfold apart at ha
       split at ha
       · next h1 h2 =>
@@ -253,10 +253,10 @@ theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped 
       · cases ha
     · simp only [show above n w.asg (i :: d.holes [] ++ w.holes) = m from rfl, e₁, e₂, Option.bind_some, Option.map_some]
 
-theorem settle_ok (hT : T.Clean) {Γ Δ : Scope} {n : Nat} (hn : ∀ i ∈ Γ.holes, i < n) (gs : List (Nat × Term)) :
-    ∀ {σ : Nat → Term} {w : Way}, Closed σ → Scoped J σ Γ Δ → Sat J σ w.asg → (∀ g ∈ gs, g.1 < n ∧ ∀ i ∈ g.2.holes [], i < n) →
-    (∀ g ∈ gs, Inst J Δ (g.2.sub σ) (σ g.1)) →
-    ∃ asg σ', { w with asg } ∈ settle T Γ n gs w ∧ Closed σ' ∧ Below n σ σ' ∧ (∀ i ∈ w.holes, σ' i = σ i) ∧ Sat J σ' asg := by
+theorem settle_ok (hT : T.Clean) {Γ Δ Θ : Scope} {n : Nat} (hn : ∀ i ∈ Γ.holes, i < n) (gs : List (Nat × Term)) :
+    ∀ {σ : Nat → Term} {w : Way}, Closed σ → Scoped J σ Θ Γ Δ → Sat J Θ σ w.asg → (∀ g ∈ gs, g.1 < n ∧ ∀ i ∈ g.2.holes [], i < n) →
+    (∀ g ∈ gs, Inst J Θ Δ (g.2.sub σ) (σ g.1)) →
+    ∃ asg σ', { w with asg } ∈ settle T Γ n gs w ∧ Closed σ' ∧ Below n σ σ' ∧ (∀ i ∈ w.holes, σ' i = σ i) ∧ Sat J Θ σ' asg := by
   induction gs with
   | nil => intro σ w hσ _ hw _ _; exact ⟨w.asg, σ, List.mem_singleton.mpr rfl, hσ, .refl _ _, fun _ _ => rfl, hw⟩
   | cons g gs ih =>

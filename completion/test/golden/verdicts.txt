@@ -41,8 +41,8 @@ formula Pages.one_cast/prose | {a}: it is the statement
 formula Pages.one_cast/prose | \mathbb{N}: it is the statement
 formula Pages.one_cast/prose | {c}: it is the statement
 formula Pages.one_cast/prose | \mathbb{Z}: it is the statement
-formula Pages.one_cast/prose | {a} = {c}: it is the statement
-formula Pages.one_cast/prose | {a} = {c}: it is the statement
+formula Pages.one_cast/prose | {a} = {c}: it says nothing
+formula Pages.one_cast/prose | {a} = {c}: it says nothing
 formula Pages.sealed/prose | {s}: it is the statement
 formula Pages.sealed/prose | \LeanMathConst{Sealed}: it is the statement
 formula Pages.sealed/prose | {\mathsf{kept}(}{s}): it is the statement
@@ -57,8 +57,8 @@ formula Pages.sub_then/prose | {b}: it is the statement
 formula Pages.sub_then/prose | \mathbb{N}: it is the statement
 formula Pages.sub_then/prose | {c}: it is the statement
 formula Pages.sub_then/prose | \mathbb{Z}: it is the statement
-formula Pages.sub_then/prose | {a} - {b} = {c}: it says several things
-formula Pages.sub_then/prose | {a} - {b} = {c}: it says several things
+formula Pages.sub_then/prose | {a} - {b} = {c}: it says nothing
+formula Pages.sub_then/prose | {a} - {b} = {c}: it says nothing
 formula Pages.then_sub/prose | {a}: it is the statement
 formula Pages.then_sub/prose | {b}: it is the statement
 formula Pages.then_sub/prose | \mathbb{N}: it is the statement
@@ -82,8 +82,8 @@ block Pages.head/clauses | Pages.head: it is the statement, where no row above a
 block Pages.hidden/prose | Pages.hidden: it leaves something open
 block Pages.named/prose | Pages.named: it may be read in several ways
 block Pages.numerals/prose | Pages.numerals: it says several things
-block Pages.one_cast/prose | Pages.one_cast: it is the statement
+block Pages.one_cast/prose | Pages.one_cast: it says nothing
 block Pages.sealed/prose | Pages.sealed: it is the statement
 block Pages.stuck/prose | Pages.stuck: it is the statement
-block Pages.sub_then/prose | Pages.sub_then: it says several things
+block Pages.sub_then/prose | Pages.sub_then: it says nothing
 block Pages.then_sub/prose | Pages.then_sub: it is the statement

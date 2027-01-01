@@ -12,7 +12,7 @@ namespace Completion
 
 open Std (HashMap)
 
-variable {T : Table} {J : Equality T} {σ : Nat → Term}
+variable {T : Table} {J : Equality T} {σ : Nat → Term} {Θ : Scope}
 
 /-! ## A function's type, opened -/
 
@@ -83,22 +83,24 @@ theorem tele_given (hσ : Closed σ) : ∀ (us : List Term) m (t : Term) ds r, T
   | u :: us, _, .str _, _, _, h, _ | u :: us, _, .proj _ _ _, _, _, h, _ | u :: us, _, .asc _ _, _, _, h, _ => by simp [Term.tele] at h
 
 /-- One conversion, as the rules have it. -/
-structure Step (J : Equality T) (Δ : Scope) (c : Conv) (t A : Term) (us : List Term) (R : Term) : Prop where
+structure Step (J : Equality T) (Θ Δ : Scope) (c : Conv) (t A : Term) (us : List Term) (R : Term) : Prop where
   /-- the conversion is the table's -/
   mem : c ∈ T.convs
   /-- its arguments fit its type, the instances among them found -/
   data : ∃ K ds q S, T.const c.fn = some K ∧ us.length = c.args ∧ (∀ u ∈ us, u.closed = true) ∧
     Term.given us K.type = some (ds, R) ∧ us[c.at_]? = some t ∧ ds[c.at_]? = some (q, S) ∧
-    J.TEq A S ∧ ∀ (j : Nat) g u, ds[j]? = some (Kind.inst, g) → us[j]? = some u → Inst J Δ g u
+    J.TEq Θ A S ∧ ∀ (j : Nat) g u, ds[j]? = some (Kind.inst, g) → us[j]? = some u → Inst J Θ Δ g u
+  /-- what it gives has its type -/
+  typed : J.Ty Θ ((Term.const c.fn).apps us) R
 
 /-- The holes of a conversion, filled as the rules fill them. -/
 theorem Step.open (hT : T.Clean) (hσ : Closed σ) {Δ : Scope} {c : Conv} {t A : Term} {us : List Term} {R : Term}
-    (h : Step J Δ c t A us R) (m : Nat) :
+    (h : Step J Θ Δ c t A us R) (m : Nat) :
     ∃ K ds r q S σ', T.const c.fn = some K ∧ Term.tele c.args m K.type = some (ds, r) ∧ ds[c.at_]? = some (q, S) ∧
       ds.length = c.args ∧ us.length = c.args ∧ us[c.at_]? = some t ∧
       Closed σ' ∧ Below m σ σ' ∧ (∀ (j : Nat) u, us[j]? = some u → σ' (m + j) = u) ∧
-      r.sub σ' = R ∧ J.TEq A (S.sub σ') ∧ (∀ p ∈ ds, p.2.top ≤ m + c.args) ∧ r.top ≤ m + c.args ∧
-      ∀ (j : Nat) g, ds[j]? = some (Kind.inst, g) → Inst J Δ (g.sub σ') (σ' (m + j)) := by
+      r.sub σ' = R ∧ J.TEq Θ A (S.sub σ') ∧ (∀ p ∈ ds, p.2.top ≤ m + c.args) ∧ r.top ≤ m + c.args ∧
+      ∀ (j : Nat) g, ds[j]? = some (Kind.inst, g) → Inst J Θ Δ (g.sub σ') (σ' (m + j)) := by
   obtain ⟨K, ds', q, S', hK, hl, hc, hg, ht, hS, hA, hi⟩ := h.data
   obtain ⟨⟨ds, r⟩, hd⟩ := tele_some c.args m K.type (hT.convs c K h.mem hK)
   have top := tele_top c.args m K.type ds r hd (by have := (hT.type _ _ hK).1; omega)
@@ -146,23 +148,28 @@ theorem Among.append {C D C' D' : List Site} (h : Among C D) (h' : Among C' D') 
 theorem Among.parts {C D C' D' : List Site} (h : Among C D) (h' : Among C' D') (e : Among (D ++ D') (C ++ C')) : Among D C ∧ Among D' C' := by
   constructor <;> intro s <;> have := h s <;> have := h' s <;> have := e s <;> simp only [List.count_append] at this <;> omega
 
-theorem Equality.apps_all (J : Equality T) : ∀ (as bs : List Term) {f f' : Term}, J.Eqv f f' → as.length = bs.length →
-    (∀ (i : Nat) (a b : Term), as[i]? = some a → bs[i]? = some b → J.Eqv a b) → J.Eqv (f.apps as) (f'.apps bs)
-  | [], [], _, _, h, _, _ => h
-  | a :: as, b :: bs, _, _, h, hl, hs =>
-    J.apps_all as bs (J.app h (hs 0 a b rfl rfl)) (by simpa using hl) fun i x y hx hy => hs (i + 1) x y hx hy
-  | [], _ :: _, _, _, _, hl, _ | _ :: _, [], _, _, _, hl, _ => by simp at hl
+theorem Equality.apps_all (J : Equality T) {Θ : Scope} : ∀ (as bs : List Term) {f f' : Term}, J.Eqv Θ f f' → as.length = bs.length →
+    (∀ (i : Nat) (a b : Term), as[i]? = some a → bs[i]? = some b → J.Eqv Θ a b) → J.Eqv Θ (f.apps as) (f.apps as) → J.Eqv Θ (f.apps as) (f'.apps bs)
+  | [], [], _, _, h, _, _, _ => h
+  | a :: as, b :: bs, _, _, h, hl, hs, w =>
+    J.apps_all as bs (J.app h (hs 0 a b rfl rfl) (J.head as w)) (by simpa using hl) (fun i x y hx hy => hs (i + 1) x y hx hy) w
 
-theorem convert_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped J σ Γ Δ) {path : List Nat} {m : Nat} {w : Way}
+/-- The arguments of a typed application are typed. -/
+theorem Equality.arg_of (J : Equality T) {Θ : Scope} : ∀ (as : List Term) {f : Term}, J.Eqv Θ (f.apps as) (f.apps as) →
+    ∀ (i : Nat) (a : Term), as[i]? = some a → J.Eqv Θ a a
+  | a :: as, f, w, 0, _, h => by cases h; exact J.arg (J.head as (f := .app f a) w)
+  | _ :: as, _, w, i + 1, b, h => Equality.arg_of J as w i b h
+
+theorem convert_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped J σ Θ Γ Δ) {path : List Nat} {m : Nat} {w : Way}
     (hm : w.asg.bound ≤ m) (hw' : ∀ i ∈ w.holes, i < m) (hΓ' : ∀ i ∈ Γ.holes, i < m)
-    (hw : Sat J σ w.asg) {A : Term} (hA : J.Eqv (w.type.sub σ) A) {c : Conv} {t : Term} {us : List Term} {R : Term} (h : Step J Δ c t A us R) :
-    ∃ ws w' σ', convert T Γ path m w c = some ws ∧ w' ∈ ws ∧ Closed σ' ∧ Below m σ σ' ∧ Sat J σ' w'.asg ∧
-      J.Eqv (w'.type.sub σ') R ∧ w'.sites = ⟨path, c.fn⟩ :: w.sites ∧
-      (J.Eqv (w.term.sub σ) t → J.Eqv (w'.term.sub σ') ((Term.const c.fn).apps us)) := by
+    (hw : Sat J Θ σ w.asg) {A : Term} (hA : J.Eqv Θ (w.type.sub σ) A) {c : Conv} {t : Term} {us : List Term} {R : Term} (h : Step J Θ Δ c t A us R) :
+    ∃ ws w' σ', convert T Γ path m w c = some ws ∧ w' ∈ ws ∧ Closed σ' ∧ Below m σ σ' ∧ Sat J Θ σ' w'.asg ∧
+      J.Eqv Θ (w'.type.sub σ') R ∧ w'.sites = ⟨path, c.fn⟩ :: w.sites ∧
+      (J.Eqv Θ (w.term.sub σ) t → J.Eqv Θ (w'.term.sub σ') ((Term.const c.fn).apps us)) := by
   obtain ⟨K, ds, r, q, S, σ₁, hK, hd, hS, hl, hl', hat, hc, hb, new, hR, hAS, htop, hrtop, hi⟩ := h.open (J := J) hT hσ m
   have wt : w.type.sub σ₁ = w.type.sub σ := hb.sub fun i hi => hw' i (List.mem_append_left _ hi)
   obtain ⟨asg₁, e₁, s₁⟩ := (unify_ok hT hc depth).1 true w.asg w.type S (hw.below hb hm)
-    (show J.TEq _ _ by rw [wt]; exact J.resp (J.symm hA) hAS)
+    (show J.TEq Θ _ _ by rw [wt]; exact J.resp (J.symm hA) hAS)
   let args := (List.range c.args).map fun j => if j = c.at_ then w.term else Term.hole (m + j)
   let goals := ds.zipIdx.filterMap fun ((k, d), j) => if k = Kind.inst then some (m + j, d) else none
   let v : Way := { asg := asg₁, type := r, term := (Term.const c.fn).apps args, sites := ⟨path, c.fn⟩ :: w.sites }
@@ -176,7 +183,7 @@ theorem convert_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scope
       have := List.mem_zipIdx_iff_getElem?.mp hmem
       exact ⟨j, rfl, this⟩
     · cases hf
-  obtain ⟨asg₂, σ₂, m₂, c₂, b₂, k₂, s₂⟩ := settle_ok (J := J) hT (Γ := Γ) (Δ := Δ) (n := m + c.args)
+  obtain ⟨asg₂, σ₂, m₂, c₂, b₂, k₂, s₂⟩ := settle_ok (J := J) hT (Γ := Γ) (Θ := Θ) (Δ := Δ) (n := m + c.args)
     (fun i hi => by have := hΓ' i hi; omega) goals (σ := σ₁) (w := v) hc
     (hΓ.congr fun i hi => hb i (hΓ' i hi)) s₁
     (fun g hg => by
@@ -194,13 +201,14 @@ theorem convert_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scope
   refine ⟨settle T Γ (m + c.args) goals v, { v with asg := asg₂ }, σ₂, ?_, m₂, c₂, hb.trans b₂ (by omega), s₂, ?_, rfl, fun ht => ?_⟩
   · unfold convert
     simp only [hK, hd, hS, e₁, bind, Option.bind, pure, v, args, goals]
-  · show J.Eqv (r.sub σ₂) R
+  · show J.Eqv Θ (r.sub σ₂) R
     rw [← hR]
     rw [b₂.sub fun i hi => (r.holes_top [] i hi).elim (fun h => by cases h) fun h => by omega]
-    exact J.refl _
-  · show J.Eqv (((Term.const c.fn).apps args).sub σ₂) _
+    rw [hR]; exact J.tyr h.typed
+  · show J.Eqv Θ (((Term.const c.fn).apps args).sub σ₂) _
     rw [Term.sub_apps]
-    refine J.apps_all _ _ (J.refl _) (by simp [args, hl']) fun i a b ha hb' => ?_
+    have W := J.tyl h.typed
+    refine J.symm (J.apps_all _ _ (J.head _ W) (by simp [args, hl']) (fun i b a hb' ha => J.symm ?_) W)
     rw [List.getElem?_map, List.getElem?_map] at ha
     cases hr : (List.range c.args)[i]? with
     | none => rw [hr] at ha; cases ha
@@ -210,7 +218,7 @@ theorem convert_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scope
       rw [List.getElem_range] at hj; subst hj
       have hlt : i < c.args := by simpa using hlt
       cases ha
-      show J.Eqv ((if i = c.at_ then w.term else Term.hole (m + i)).sub σ₂) b
+      show J.Eqv Θ ((if i = c.at_ then w.term else Term.hole (m + i)).sub σ₂) b
       split
       · next h =>
         subst h
@@ -218,51 +226,51 @@ theorem convert_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scope
         have : w.term.sub σ₂ = w.term.sub σ := (hb.trans b₂ (by omega)).sub fun i hi => hw' i (List.mem_append_right _ hi)
         rw [this]; exact ht
       · have : σ₂ (m + i) = b := by rw [b₂ _ (by omega)]; exact new i b hb'
-        show J.Eqv (σ₂ (m + i)) b
-        rw [this]; exact J.refl _
+        show J.Eqv Θ (σ₂ (m + i)) b
+        rw [this]; exact J.arg_of _ (J.tyl h.typed) i b hb'
 
 theorem fit_ok (hT : T.Clean) {Γ Δ : Scope} {path : List Nat} {d d' : Term} {n : Nat} (hΓ' : ∀ i ∈ Γ.holes, i < n) (hd : ∀ i ∈ d.holes [], i < n)
-    {k : Nat} {t A : Term} {C : List Site} {u : Term} {D : List Site} (h : Converted J Δ path d' k t A C u D) (exact : Prop) :
-    ∀ {σ : Nat → Term} {w : Way}, Closed σ → Scoped J σ Γ Δ → d.sub σ = d' → Sat J σ w.asg → J.Eqv (w.type.sub σ) A → Among w.sites C →
-    (exact ∨ Among C w.sites → J.Eqv (w.term.sub σ) t) →
-    ∃ w' ∈ fit T Γ path d n k w, ∃ σ', Closed σ' ∧ Below n σ σ' ∧ Sat J σ' w'.asg ∧ Among w'.sites D ∧
-      (exact ∨ Among D w'.sites → J.Eqv (w'.term.sub σ') u) := by
+    {k : Nat} {t A : Term} {C : List Site} {u : Term} {D : List Site} (h : Converted J Θ Δ path d' k t A C u D) (exact : Prop) :
+    ∀ {σ : Nat → Term} {w : Way}, Closed σ → Scoped J σ Θ Γ Δ → d.sub σ = d' → Sat J Θ σ w.asg → J.Eqv Θ (w.type.sub σ) A → Among w.sites C →
+    (exact ∨ Among C w.sites → J.Eqv Θ (w.term.sub σ) t) →
+    ∃ w' ∈ fit T Γ path d n k w, ∃ σ', Closed σ' ∧ Below n σ σ' ∧ Sat J Θ σ' w'.asg ∧ Among w'.sites D ∧
+      (exact ∨ Among D w'.sites → J.Eqv Θ (w'.term.sub σ') u) ∧ J.Eqv Θ (w'.type.sub σ') d' := by
   induction h with
   | @done k t A C hA =>
     intro σ w hσ _ hd' hw hA' hC ht
-    obtain ⟨asg, e, s⟩ := (unify_ok hT hσ depth).1 true w.asg w.type d hw (show J.TEq _ _ by rw [hd']; exact J.resp (J.symm hA') hA)
-    refine ⟨{ w with asg, type := d }, ?_, σ, hσ, .refl _ _, s, hC, ht⟩
+    obtain ⟨asg, e, s⟩ := (unify_ok hT hσ depth).1 true w.asg w.type d hw (show J.TEq Θ _ _ by rw [hd']; exact J.resp (J.symm hA') hA)
+    refine ⟨{ w with asg, type := d }, ?_, σ, hσ, .refl _ _, s, hC, ht, by show J.Eqv Θ (d.sub σ) _; rw [hd']; exact J.right (J.terms hA)⟩
     unfold fit
     cases k <;> simp [e]
-  | @step k t A C u D c K us ds R q S hc hK hl hcl hg hat hS hA hi _ ih =>
+  | @step k t A C u D c K us ds R q S hc hK hl hcl hg hty hat hS hA hi _ ih =>
     intro σ w hσ hΓ hd' hw hA' hC ht
-    have st : Step J Δ c t A us R := ⟨hc, K, ds, q, S, hK, hl, hcl, hg, hat, hS, hA, hi⟩
+    have st : Step J Θ Δ c t A us R := ⟨hc, ⟨K, ds, q, S, hK, hl, hcl, hg, hat, hS, hA, hi⟩, hty⟩
     obtain ⟨ws, w₁, σ₁, e, m₁, c₁, b₁, s₁, r₁, site, t₁⟩ := convert_ok (path := path) hT hσ hΓ (m := above n w.asg w.holes) (bound_above ..)
       (fun i hi => mem_above hi) (fun i hi => Nat.lt_of_lt_of_le (hΓ' i hi) (le_above ..)) hw hA' st
     have bn := b₁.mono (le_above n w.asg w.holes)
-    obtain ⟨w₂, m₂, σ₂, c₂, b₂, s₂, a₂, t₂⟩ := ih c₁ (hΓ.congr fun i hi => bn i (hΓ' i hi)) (by rw [bn.sub hd]; exact hd') s₁ r₁
+    obtain ⟨w₂, m₂, σ₂, c₂, b₂, s₂, a₂, t₂, y₂⟩ := ih c₁ (hΓ.congr fun i hi => bn i (hΓ' i hi)) (by rw [bn.sub hd]; exact hd') s₁ r₁
       (by rw [site]; exact (Among.cons _).mp hC)
       (fun h => t₁ (ht (h.imp id fun h => by rw [site] at h; exact (Among.cons _).mpr h)))
-    refine ⟨w₂, ?_, σ₂, c₂, bn.trans b₂ (Nat.le_refl _), s₂, a₂, t₂⟩
+    refine ⟨w₂, ?_, σ₂, c₂, bn.trans b₂ (Nat.le_refl _), s₂, a₂, t₂, y₂⟩
     unfold fit
     refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨w₁, List.mem_flatten.mpr ⟨ws, List.mem_filterMap.mpr ⟨c, hc, e⟩, m₁⟩, m₂⟩)
 
-theorem Converted.target {Δ : Scope} {path : List Nat} {d d' : Term} (e : J.Eqv d d') {k : Nat} {t A : Term} {C : List Site} {u : Term} {D : List Site}
-    (h : Converted J Δ path d k t A C u D) : Converted J Δ path d' k t A C u D := by
+theorem Converted.target {Δ : Scope} {path : List Nat} {d d' : Term} (e : J.Eqv Θ d d') {k : Nat} {t A : Term} {C : List Site} {u : Term} {D : List Site}
+    (h : Converted J Θ Δ path d k t A C u D) : Converted J Θ Δ path d' k t A C u D := by
   induction h with
   | done h => exact .done (J.tsymm (J.resp e (J.tsymm h)))
-  | step c K us ds R q S h1 h2 h3 h4 h5 h6 h7 h8 h9 _ ih => exact .step c K us ds R q S h1 h2 h3 h4 h5 h6 h7 h8 h9 ih
+  | step c K us ds R q S h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 _ ih => exact .step c K us ds R q S h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 ih
 
 /-! ## What a type must be -/
 
-theorem source_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped J σ Γ Δ) {m : Nat} (hΓ' : ∀ i ∈ Γ.holes, i < m)
-    {asg : Asg} (hm : asg.bound ≤ m) (hs : Sat J σ asg) {d : Term} (hd : ∀ i ∈ d.holes [], i < m)
-    {c : Conv} {t A : Term} {us : List Term} {R : Term} (h : Step J Δ c t A us R) (hR : J.TEq R (d.sub σ)) :
-    ∃ s σ', source T Γ m asg d c = some s ∧ Closed σ' ∧ Below m σ σ' ∧ J.TEq A (s.sub σ') := by
+theorem source_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped J σ Θ Γ Δ) {m : Nat} (hΓ' : ∀ i ∈ Γ.holes, i < m)
+    {asg : Asg} (hm : asg.bound ≤ m) (hs : Sat J Θ σ asg) {d : Term} (hd : ∀ i ∈ d.holes [], i < m)
+    {c : Conv} {t A : Term} {us : List Term} {R : Term} (h : Step J Θ Δ c t A us R) (hR : J.TEq Θ R (d.sub σ)) :
+    ∃ s σ', source T Γ m asg d c = some s ∧ Closed σ' ∧ Below m σ σ' ∧ J.TEq Θ A (s.sub σ') := by
   obtain ⟨K, ds, r, q, S, σ₁, hK, ht, hS, hl, hl', hat, hc, hb, new, hR', hAS, htop, hrtop, hi⟩ := h.open (J := J) hT hσ m
   obtain ⟨asg₁, e₁, s₁⟩ := (unify_ok hT hc depth).1 true asg r d (hs.below hb hm)
-    (show J.TEq _ _ by rw [hR', hb.sub hd]; exact hR)
-  refine ⟨fill asg₁ depth S, σ₁, ?_, hc, hb, J.tsymm (J.resp (fill_eqv s₁ depth S) (J.tsymm hAS))⟩
+    (show J.TEq Θ _ _ by rw [hR', hb.sub hd]; exact hR)
+  refine ⟨fill asg₁ depth S, σ₁, ?_, hc, hb, J.tsymm (J.resp (fill_eqv s₁ depth S (J.right (J.terms hAS))) (J.tsymm hAS))⟩
   unfold source
   simp only [hK, ht, hS, e₁, bind, Option.bind]
   rw [ite_eq_left]
@@ -279,49 +287,49 @@ theorem source_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ : Scope} (hΓ : Scoped
     exact List.ne_nil_of_mem hm₂
 
 theorem sources_ok (hT : T.Clean) {Γ Δ : Scope} {n : Nat} (hΓ' : ∀ i ∈ Γ.holes, i < n) {asg : Asg} {d d' : Term} {path : List Nat}
-    {k : Nat} {t A : Term} {C : List Site} {u : Term} {D : List Site} (h : Converted J Δ path d' k t A C u D) :
-    ∀ {σ : Nat → Term}, Closed σ → Scoped J σ Γ Δ → Sat J σ asg → d.sub σ = d' →
-    ∃ s ∈ sources T Γ n asg d k, ∃ σ', Closed σ' ∧ Below n σ σ' ∧ Sat J σ' asg ∧ J.TEq A (s.sub σ') := by
+    {k : Nat} {t A : Term} {C : List Site} {u : Term} {D : List Site} (h : Converted J Θ Δ path d' k t A C u D) :
+    ∀ {σ : Nat → Term}, Closed σ → Scoped J σ Θ Γ Δ → Sat J Θ σ asg → d.sub σ = d' →
+    ∃ s ∈ sources T Γ n asg d k, ∃ σ', Closed σ' ∧ Below n σ σ' ∧ Sat J Θ σ' asg ∧ J.TEq Θ A (s.sub σ') := by
   have mono : ∀ k, d ∈ sources T Γ n asg d k := by
     intro k; induction k with
     | zero => exact List.mem_singleton.mpr rfl
     | succ k ih => unfold sources; exact List.mem_append_left _ ih
   induction h with
   | done h => intro σ hσ _ hs hd; exact ⟨d, mono _, σ, hσ, .refl _ _, hs, by rw [hd]; exact h⟩
-  | @step k t A C u D c K us ds R q S hc hK hl hcl hg hat hS hA hi _ ih =>
+  | @step k t A C u D c K us ds R q S hc hK hl hcl hg hty hat hS hA hi _ ih =>
     intro σ hσ hΓ hs hd
     obtain ⟨s₁, m₁, σ₁, c₁, b₁, sat₁, t₁⟩ := ih hσ hΓ hs hd
     let m := above n asg ((sources T Γ n asg d k).flatMap (·.holes []))
     obtain ⟨s₂, σ₂, e₂, c₂, b₂, t₂⟩ := source_ok (J := J) hT c₁ (hΓ.congr fun i hi => b₁ i (hΓ' i hi)) (m := m)
       (fun i hi => Nat.lt_of_lt_of_le (hΓ' i hi) (le_above ..)) (bound_above ..) sat₁
-      (fun i hi => mem_above (List.mem_flatMap.mpr ⟨s₁, m₁, hi⟩)) ⟨hc, K, ds, q, S, hK, hl, hcl, hg, hat, hS, hA, hi⟩ t₁
+      (fun i hi => mem_above (List.mem_flatMap.mpr ⟨s₁, m₁, hi⟩)) ⟨hc, ⟨K, ds, q, S, hK, hl, hcl, hg, hat, hS, hA, hi⟩, hty⟩ t₁
     refine ⟨s₂, ?_, σ₂, c₂, b₁.trans b₂ (le_above ..), sat₁.below b₂ (bound_above ..), t₂⟩
     unfold sources
     exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨s₁, m₁, List.mem_filterMap.mpr ⟨c, hc, e₂⟩⟩)
 
 /-- A type, given arguments, comes to another. -/
-def Peels (J : Equality T) : List Term → Term → Term → Prop
-  | [], A, B => J.Eqv A B
-  | u :: us, A, B => ∃ k d r, J.TEq A (.pi k d r) ∧ J.Ty u d ∧ u.closed = true ∧ Peels J us (r.inst u) B
+def Peels (J : Equality T) (Θ : Scope) : List Term → Term → Term → Prop
+  | [], A, B => J.Eqv Θ A B
+  | u :: us, A, B => ∃ k d r, J.TEq Θ A (.pi k d r) ∧ J.Ty Θ u d ∧ u.closed = true ∧ Peels J Θ us (r.inst u) B
 
 /-- What is wanted of a type holds of it. -/
-def Wanted (J : Equality T) (σ : Nat → Term) (A : Term) : Want → Prop
+def Wanted (J : Equality T) (Θ : Scope) (σ : Nat → Term) (A : Term) : Want → Prop
   | none => True
-  | some (k, ds) => ∃ us B, us.length = k ∧ Peels J us A B ∧ ∃ d ∈ ds, J.TEq B (d.sub σ)
+  | some (k, ds) => ∃ us B, us.length = k ∧ Peels J Θ us A B ∧ ∃ d ∈ ds, J.TEq Θ B (d.sub σ)
 
-theorem Peels.left {us : List Term} {A A' B : Term} (e : J.Eqv A' A) (h : Peels J us A B) : Peels J us A' B := by
+theorem Peels.left {us : List Term} {A A' B : Term} (e : J.Eqv Θ A' A) (h : Peels J Θ us A B) : Peels J Θ us A' B := by
   cases us with
   | nil => exact J.trans e h
   | cons u us => obtain ⟨k, d, r, h1, h2⟩ := h; exact ⟨k, d, r, J.resp (J.symm e) h1, h2⟩
 
 theorem expect_ok (hT : T.Clean) {d : Term} : ∀ (us : List Term) {σ : Nat → Term} {m : Nat} {asg : Asg} {t A B : Term},
-    Closed σ → Sat J σ asg → J.Eqv (t.sub σ) A → Peels J us A B → J.TEq B (d.sub σ) → (∀ i ∈ d.holes [], i < m) →
-    ∃ asg' σ', expect T d us.length m asg t = some asg' ∧ Closed σ' ∧ Below m σ σ' ∧ Sat J σ' asg'
+    Closed σ → Sat J Θ σ asg → J.Eqv Θ (t.sub σ) A → Peels J Θ us A B → J.TEq Θ B (d.sub σ) → (∀ i ∈ d.holes [], i < m) →
+    ∃ asg' σ', expect T d us.length m asg t = some asg' ∧ Closed σ' ∧ Below m σ σ' ∧ Sat J Θ σ' asg'
   | [], σ, m, asg, t, A, B, hσ, hs, ht, hp, hB, _ => by
-    obtain ⟨asg', e, s⟩ := (unify_ok hT hσ depth).1 true asg t d hs (show J.TEq _ _ from J.resp (J.symm (J.trans ht hp)) hB)
+    obtain ⟨asg', e, s⟩ := (unify_ok hT hσ depth).1 true asg t d hs (show J.TEq Θ _ _ from J.resp (J.symm (J.trans ht hp)) hB)
     exact ⟨asg', σ, e, hσ, .refl _ _, s⟩
   | u :: us, σ, m, asg, t, A, B, hσ, hs, ht, ⟨k, dd, rr, h1, h2, hu, hp⟩, hB, hd => by
-    have hw := J.trans (fill_eqv hs depth t) (whnf_eqv hT hσ hs depth (fill asg depth t))
+    have hw := J.next (fill_eqv hs depth t (J.left ht)) (whnf_eqv hT hσ hs depth (fill asg depth t))
     simp only [List.length_cons]
     unfold expect
     split
@@ -332,21 +340,21 @@ theorem expect_ok (hT : T.Clean) {d : Term} : ∀ (us : List Term) {σ : Nat →
       have hc : Closed (extend σ m' ρ) := extend_closed hσ m' fun _ => hu
       have hb : Below m' σ (extend σ m' ρ) := extend_below σ m' ρ
       rw [hr] at hw
-      have hpi : J.TEq (.pi q (e.sub σ) (r.sub σ)) (.pi k dd rr) := J.resp (J.trans (J.symm ht) hw) h1
+      have hpi : J.TEq Θ (.pi q (e.sub σ) (r.sub σ)) (.pi k dd rr) := J.resp (J.trans (J.symm ht) hw) h1
       have hr' : (r.inst (.hole m')).sub (extend σ m' ρ) = (r.sub σ).inst u := by
         rw [Term.sub_inst hc, hb.sub fun i hi => mem_above hi]
         congr 1
         exact extend_new σ m' ρ 0
       obtain ⟨asg', σ', e', c', b', s'⟩ := expect_ok hT us (m := m' + 1) hc (hs.below hb (bound_above ..))
-        (show J.Eqv ((r.inst (.hole m')).sub (extend σ m' ρ)) (rr.inst u) by rw [hr']; exact J.tinst hpi h2) hp
+        (show J.Eqv Θ ((r.inst (.hole m')).sub (extend σ m' ρ)) (rr.inst u) by rw [hr']; exact J.tinst hpi h2) hp
         (by rw [hb.sub fun i hi => Nat.lt_of_lt_of_le (hd i hi) (le_above ..)]; exact hB)
         (fun i hi => Nat.lt_succ_of_lt (Nat.lt_of_lt_of_le (hd i hi) (le_above ..)))
       exact ⟨asg', σ', e', c', (hb.mono (le_above ..)).trans b' (Nat.le_succ_of_le (le_above ..)), s'⟩
     · exact ⟨asg, σ, rfl, hσ, .refl _ _, hs⟩
 
-theorem Way.expect_ok (hT : T.Clean) (hσ : Closed σ) {n : Nat} {want : Want} {w : Way} {A : Term} (hs : Sat J σ w.asg)
-    (hA : J.Eqv (w.type.sub σ) A) (h : Wanted J σ A want) :
-    ∃ asg σ', w.expect T n want = some { w with asg } ∧ Closed σ' ∧ Below n σ σ' ∧ (∀ i ∈ w.holes, σ' i = σ i) ∧ Sat J σ' asg := by
+theorem Way.expect_ok (hT : T.Clean) (hσ : Closed σ) {n : Nat} {want : Want} {w : Way} {A : Term} (hs : Sat J Θ σ w.asg)
+    (hA : J.Eqv Θ (w.type.sub σ) A) (h : Wanted J Θ σ A want) :
+    ∃ asg σ', w.expect T n want = some { w with asg } ∧ Closed σ' ∧ Below n σ σ' ∧ (∀ i ∈ w.holes, σ' i = σ i) ∧ Sat J Θ σ' asg := by
   unfold Way.expect
   cases want with
   | none => exact ⟨w.asg, σ, rfl, hσ, .refl _ _, fun _ _ => rfl, hs⟩
@@ -354,8 +362,8 @@ theorem Way.expect_ok (hT : T.Clean) (hσ : Closed σ) {n : Nat} {want : Want} {
     obtain ⟨k, ds⟩ := p
     obtain ⟨us, B, hl, hp, d, hd, hB⟩ := h
     subst hl
-    have ask : ∀ d ∈ ds, J.TEq B (d.sub σ) → ∃ asg' σ', Completion.expect T d us.length (above n w.asg (d.holes [] ++ w.holes)) w.asg w.type = some asg' ∧
-        Closed σ' ∧ Below (above n w.asg (d.holes [] ++ w.holes)) σ σ' ∧ Sat J σ' asg' := fun d _ hB =>
+    have ask : ∀ d ∈ ds, J.TEq Θ B (d.sub σ) → ∃ asg' σ', Completion.expect T d us.length (above n w.asg (d.holes [] ++ w.holes)) w.asg w.type = some asg' ∧
+        Closed σ' ∧ Below (above n w.asg (d.holes [] ++ w.holes)) σ σ' ∧ Sat J Θ σ' asg' := fun d _ hB =>
       Completion.expect_ok hT us hσ hs hA hp hB fun i hi => mem_above (List.mem_append_left _ hi)
     cases ds with
     | nil => cases hd
@@ -378,8 +386,8 @@ theorem Way.expect_ok (hT : T.Clean) (hσ : Closed σ) {n : Nat} {want : Want} {
         · exact ⟨w.asg, σ, rfl, hσ, .refl _ _, fun _ _ => rfl, hs⟩
         · exact ⟨asg', σ', rfl, c, b.mono (le_above ..), fun i hi => b i (mem_above (List.mem_append_right _ hi)), s⟩
 
-theorem merge_ok (hT : T.Clean) (hσ : Closed σ) : ∀ (l : List (Nat × Term)) {asg : Asg}, Sat J σ asg →
-    (∀ p ∈ l, J.Eqv (σ p.1) (p.2.sub σ)) → ∃ asg', merge T asg l = some asg' ∧ Sat J σ asg'
+theorem merge_ok (hT : T.Clean) (hσ : Closed σ) : ∀ (l : List (Nat × Term)) {asg : Asg}, Sat J Θ σ asg →
+    (∀ p ∈ l, J.Eqv Θ (σ p.1) (p.2.sub σ)) → ∃ asg', merge T asg l = some asg' ∧ Sat J Θ σ asg'
   | [], asg, hs, _ => ⟨asg, rfl, hs⟩
   | (i, t) :: l, asg, hs, h => by
     unfold merge

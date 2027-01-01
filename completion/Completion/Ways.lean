@@ -316,7 +316,9 @@ def unify (T : Table) : (fuel : Nat) → (type : Bool) → Asg → Term → Term
             match a, b with
             | .pi _ d r, .pi _ d' r' =>
               match unify T fuel type asg d d' with
-              | some asg => unify T fuel type asg (r.inst (.free (probe fuel))) (r'.inst (.free (probe fuel)))
+              | some asg =>
+                if r.uses 0 || r'.uses 0 then some asg else
+                unify T fuel type asg (r.inst (.free (probe fuel))) (r'.inst (.free (probe fuel)))
               | none => none
             | a, b =>
               if h = .pi then some asg else
@@ -460,7 +462,8 @@ def within (a b : List Site) : Bool := a.all fun s => a.count s ≤ b.count s
 
 /-- Whether `v` may be left out for `w`: it says the same of the type and
 of the holes that matter elsewhere (`keep`), and `w` has
-fewer conversions, or is the same term. `exact` asks for the same term. -/
+fewer conversions, or is the same term. `exact` asks for the same term. No hole of `w`
+is assigned to itself. -/
 def Way.beats (exact : Bool) (keep : Nat → Bool) (w v : Way) : Bool :=
   let same (t t' : Term) : Bool := fill w.asg depth t == fill v.asg depth t'
   within w.sites v.sites && same w.type v.type
@@ -468,6 +471,7 @@ def Way.beats (exact : Bool) (keep : Nat → Bool) (w v : Way) : Bool :=
     && (w.asg.map.toList.all fun (i, _) => !keep i || same (.hole i) (.hole i))
     && (v.asg.map.toList.all fun (i, _) => !keep i || same (.hole i) (.hole i))
     && w.asg.sound
+    && (w.asg.map.toList.all fun (i, _) => fill w.asg depth (.hole i) != .hole i)
 
 /-- Keep the ways that none before them beats. -/
 def pruneInto (exact : Bool) (keep : Nat → Bool) : List Way → List Way → List Way
@@ -548,8 +552,11 @@ abbrev Want := Option (Nat × List Term)
 /-- What is wanted of a function, whose application this is wanted of. -/
 def Want.under : Want → Want := Option.map fun (k, ds) => (k + 1, ds)
 
-/-- How many conversions there may be at one place. -/
-def convs : Nat := 2
+/-- How many conversions there may be at one place where the page shows the type. -/
+def convs : Nat := 1
+
+/-- How many there may be where it does not: none. The page hides no conversion. -/
+def hidden : Nat := 0
 
 /-- The constant that a reading applies; 0 for none. -/
 def Reading.lead : Reading → Nat
@@ -558,7 +565,7 @@ def Reading.lead : Reading → Nat
   | _ => 0
 
 /-- How many conversions there may be of an argument of `f`. -/
-def allow (T : Table) (f : Reading) : Nat := if T.strict f.lead then 0 else convs
+def allow (T : Table) (f : Reading) : Nat := if T.strict f.lead then 0 else hidden
 
 /-- What a value may be if the conversion `c` is to make a `d` of it. -/
 def source (T : Table) (Γ : Scope) (m : Nat) (asg : Asg) (d : Term) (c : Conv) : Option Term := do
@@ -580,7 +587,7 @@ def sources (T : Table) (Γ : Scope) (n : Nat) (asg : Asg) (d : Term) : (k : Nat
     ds ++ ds.flatMap fun d => T.convs.filterMap (source T Γ m asg d)
 
 /-- What is wanted of a value where a `d` is, if the head of `d` is known. -/
-def wants (T : Table) (Γ : Scope) (n : Nat) (asg : Asg) (d : Term) (c : Nat := convs) : Want :=
+def wants (T : Table) (Γ : Scope) (n : Nat) (asg : Asg) (d : Term) (c : Nat := hidden) : Want :=
   if (headOf T (whnf T asg depth (fill asg depth d))).isSome then some (0, sources T Γ n asg d c)
   else none
 

@@ -10,7 +10,7 @@ import Imprimatur.Export
 `imprimatur-export --completion FILE` writes, for the checker in `completion/`, what
 each block of a document says and what the notation lets a reader make of it: the
 readings of its formulas, as terms with holes where the page shows nothing, and the
-tables by which the holes are filled. The checker then finds the least completion of
+tables by which the holes are filled. The checker then finds the completion of
 the page, with no Lean, and compares it with the statement (docs/completion.md).
 
 It is a pass of its own over the requests: it changes nothing of the bundle.
