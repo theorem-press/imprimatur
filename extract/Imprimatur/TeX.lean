@@ -24,12 +24,14 @@ def escape (s : String) : String :=
     | c => c.toString) ""
 
 /-- The text of a string literal, escaped. A space that TeX would drop or a reader could
-not count, at an end or beside another, is written as a visible one: `"  {"` is not `"{"`. -/
+not count, at an end or beside another, is written as a visible one: `"  {"` is not `"{"`.
+So is the end of a line, which TeX would set as a space. -/
 def literal (s : String) : String :=
   let rec go : List Char → (before : Bool) → String
     | [], _ => ""
     | ' ' :: cs, before =>
       (if before || cs.isEmpty || cs.head? == some ' ' then "\\textvisiblespace{}" else " ") ++ go cs true
+    | '\n' :: cs, _ => "\\ensuremath{\\hookleftarrow}" ++ go cs true
     | c :: cs, _ => escape c.toString ++ go cs false
   go s.toList true
 

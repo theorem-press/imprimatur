@@ -62,10 +62,14 @@ def Question.passes (T : Table) (q : Question) : Bool :=
 
 /-! ## What that shows -/
 
+/-- The rules at the equality of a table: conversion, which the table has if it is sane. -/
+def ReadsBy (T : Table) (σ : Nat → Term) (Γ : Scope) (r : Reading) (B : Option Term) (t : Term) (C : List Site) : Prop :=
+  ∃ hS : T.Sane, Reads (conversion hS) σ Γ r B t C
+
 /-- The term `t` completes the reading `r`, with the conversions `C`: the rules allow it, for
 some filling of the holes. -/
-def Question.Says (hS : T.Sane) (q : Question) (r : Reading) (t : Term) (C : List Site) : Prop :=
-  ∃ σ, Closed σ ∧ Reads (conversion hS) σ q.scope r q.type t C
+def Question.Says (T : Table) (q : Question) (r : Reading) (t : Term) (C : List Site) : Prop :=
+  ∃ σ, Closed σ ∧ ReadsBy T σ q.scope r q.type t C
 
 /-- The term `t` is the statement `s`: what the page shows is the same, and what it hides is
 the same once abbreviations are unfolded (`same`). -/
@@ -76,17 +80,17 @@ def Alike (T : Table) (t' t : Term) : Prop := ∃ σ, Closed σ ∧ Conv' T t' (
 
 /-- The term `t` is the least that the reading `r` says: it completes it; any other completion
 has every conversion of it; and one that has no more is the same. -/
-def Question.Least (hS : T.Sane) (q : Question) (r : Reading) (t : Term) (C : List Site) : Prop :=
-  q.Says hS r t C ∧ ∀ t' C', q.Says hS r t' C' → Among C C' ∧ (Among C' C → Alike T t' t)
+def Question.Least (T : Table) (q : Question) (r : Reading) (t : Term) (C : List Site) : Prop :=
+  q.Says T r t C ∧ ∀ t' C', q.Says T r t' C' → Among C C' ∧ (Among C' C → Alike T t' t)
 
 /-- A reading says nothing: no term completes it. -/
-def Question.Silent (hS : T.Sane) (q : Question) (r : Reading) : Prop := ∀ t C, ¬ q.Says hS r t C
+def Question.Silent (T : Table) (q : Question) (r : Reading) : Prop := ∀ t C, ¬ q.Says T r t C
 
 /-- **The text fixes the statement.** One of its readings says something, and the least that
 it says is the statement. Its other readings say nothing. -/
-def Question.Fixes (hS : T.Sane) (q : Question) : Prop :=
-  ∃ a ∈ q.asks, ∃ s t C, a.stmt = some s ∧ q.Least hS a.says t C ∧ Is T t s ∧
-    ∀ a' ∈ q.asks, a' ≠ a → q.Silent hS a'.says
+def Question.Fixes (T : Table) (q : Question) : Prop :=
+  ∃ a ∈ q.asks, ∃ s t C, a.stmt = some s ∧ q.Least T a.says t C ∧ Is T t s ∧
+    ∀ a' ∈ q.asks, a' ≠ a → q.Silent T a'.says
 
 /-- The question of a formula: the types of its variables, its own type, its readings, and
 the statement. -/
@@ -105,7 +109,7 @@ theorem Among.trans {A B C : List Site} (h : Among A B) (h' : Among B C) : Among
   fun s => Nat.le_trans (h s) (h' s)
 
 /-- **Where the check passes, the text fixes the statement.** -/
-theorem Question.passes_fixes (hS : T.Sane) (hT : T.Clean) {q : Question} (h : q.passes T = true) : q.Fixes hS := by
+theorem Question.passes_fixes (hS : T.Sane) (hT : T.Clean) {q : Question} (h : q.passes T = true) : q.Fixes T := by
   unfold Question.passes at h
   rw [Bool.and_eq_true] at h
   have hp := q.plain_ok h.1
@@ -118,11 +122,11 @@ theorem Question.passes_fixes (hS : T.Sane) (hT : T.Clean) {q : Question} (h : q
       cases ha
       have mem : ∀ a', a' ∈ q.asks.filter (q.live T) ↔ a' = ⟨r, some s⟩ := fun a' => by rw [hf]; simp
       obtain ⟨w, _, his, ⟨σ, C, hσ, hr, hC, hC'⟩, _, hl⟩ := page_determines hS hT hp h
-      refine ⟨⟨r, some s⟩, (List.mem_filter.mp ((mem _).mpr rfl)).1, s, _, C, rfl, ⟨⟨σ, hσ, hr⟩, ?_⟩, ⟨w.asg, w.term, rfl, his⟩, ?_⟩
-      · rintro t' C₁ ⟨σ₁, hσ₁, hr₁⟩
+      refine ⟨⟨r, some s⟩, (List.mem_filter.mp ((mem _).mpr rfl)).1, s, _, C, rfl, ⟨⟨σ, hσ, hS, hr⟩, ?_⟩, ⟨w.asg, w.term, rfl, his⟩, ?_⟩
+      · rintro t' C₁ ⟨σ₁, hσ₁, _, hr₁⟩
         obtain ⟨h1, h2⟩ := hl σ₁ t' C₁ hσ₁ hr₁
         exact ⟨hC.trans h1, fun h3 => h2 (h3.trans hC)⟩
-      · rintro a' ha' hne t' C₁ ⟨σ₁, hσ₁, hr₁⟩
+      · rintro a' ha' hne t' C₁ ⟨σ₁, hσ₁, _, hr₁⟩
         refine refused hT hp ?_ ⟨σ₁, t', C₁, hσ₁, hr₁⟩
         have hd : q.live T a' = false := by
           cases hv : q.live T a' with
@@ -138,8 +142,8 @@ theorem Question.passes_fixes (hS : T.Sane) (hT : T.Clean) {q : Question} (h : q
 /-- **One text, one statement:** what Pollack asks of a printer. If the same readings, in the
 same scope and at the same type, fix `s`, and fix `s'`, then the two are alike: each is the
 least that the text says. -/
-theorem Question.one_statement (hS : T.Sane) {Γ : Scope} {B : Option Term} {qs : List Reading} {s s' : Term}
-    (h : (Question.of Γ B qs s).Fixes hS) (h' : (Question.of Γ B qs s').Fixes hS) :
+theorem Question.one_statement {Γ : Scope} {B : Option Term} {qs : List Reading} {s s' : Term}
+    (h : (Question.of Γ B qs s).Fixes T) (h' : (Question.of Γ B qs s').Fixes T) :
     ∃ t t', Is T t s ∧ Is T t' s' ∧ Alike T t' t := by
   obtain ⟨a, ha, s₁, t, C, hs, ⟨hsay, hl⟩, his, hno⟩ := h
   obtain ⟨a', ha', s₂, t', C', hs', ⟨hsay', hl'⟩, his', _⟩ := h'

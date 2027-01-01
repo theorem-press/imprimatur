@@ -140,7 +140,7 @@ def reportFixes (opts : Splice.ApplyOpts) (extra : Array String) (Φ : FileSyste
   let b ← match Bundle.parse json with
     | .ok b => pure b
     | .error e => IO.println s!"the bundle: {e}"; return
-  let D ← match _root_.Completion.File.parse (text.splitOn "\n").toArray with
+  let D ← match _root_.Completion.File.ofText text with
     | .ok D => pure D
     | .error n => IO.println s!"the tables: line {n} is not one that the extractor writes"; return
   for f in D.faults D.instances do IO.println s!"the tables: {f} is not as the theorem asks"

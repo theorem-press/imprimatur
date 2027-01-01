@@ -52,17 +52,22 @@ def fixes (opts : ApplyOpts) (extra : Array String) (doc : Splice.Doc) (b : File
     doc.files.all fun f => f.scan.items.all fun it => !shown doc it ||
       (textOf doc b it).any (D.acceptsBy T ls (sourceOf doc it))
 
-/-- The file at a path holds tables: there is a file there, and its lines parse to them. -/
+/-- The file at a path holds tables: there is a file there, and its text parses to them. -/
 def HoldsTables (Φ : FileSystem) (path : String) (D : Completion.File) : Prop :=
-  ∃ text, Φ path = some text ∧ Completion.File.parse (text.splitOn "\n").toArray = .ok D
+  ∃ text, Φ path = some text ∧ Completion.File.ofText text = .ok D
+
+/-- The configuration in the file at a path, if there is one and it parses. -/
+def FileSystem.config (Φ : FileSystem) (path : String) : Option Splice.Config := (Φ path).bind fun c => (Config.parse c).toOption
+/-- The bundle in the file at a path, if there is one and it parses. -/
+def FileSystem.bundle (Φ : FileSystem) (path : String) : Option FileBundle := (Φ path).bind fun t => (Bundle.parse t).toOption
+/-- The tables in the file at a path, if there is one and it parses. -/
+def FileSystem.tables (Φ : FileSystem) (path : String) : Option Completion.File := (Φ path).bind fun t => (Completion.File.ofText t).toOption
 
 /-- The verifier, of a file system: of the paper's directory `root`, the configuration
 under it, the bundle, and the tables. -/
 def fixesAt (opts : ApplyOpts) (extra : Array String) (Φ : FileSystem) (root config bundle tables : String) : Bool :=
-  match (Φ.under root) config, Φ bundle, Φ tables with
-  | some c, some json, some text => match Config.parse c, Bundle.parse json, Completion.File.parse (text.splitOn "\n").toArray with
-    | .ok cfg, .ok b, .ok D => fixes opts extra (docOf cfg (Φ.under root)) b D
-    | _, _, _ => false
+  match (Φ.under root).config config, Φ.bundle bundle, Φ.tables tables with
+  | some cfg, some b, some D => fixes opts extra (docOf cfg (Φ.under root)) b D
   | _, _, _ => false
 
 /-- **Each block holds the bundle's text.** Each block and inline rendering of the document
@@ -99,6 +104,11 @@ theorem copies_of_check {doc : Splice.Doc} {b : FileBundle} {opts : ApplyOpts} {
   · rintro ⟨hc', _⟩; rcases hk with hk | hk <;> rw [hk] at hc' <;> cases hc'
   · unfold textOf; rw [he]; exact hv
 
+private theorem ok_of_toOption {ε α : Type} {x : Except ε α} {a : α} (h : x.toOption = some a) : x = .ok a := by
+  cases x with
+  | error e => cases h
+  | ok b => cases h; rfl
+
 /-- **The page fixes its statements.** If the verifier answers `true` of a file system at
 four paths, the files there hold a configuration, a bundle, a document, and tables; each
 block of the document holds the bundle's text; and that text, where it is typeset in a view
@@ -110,20 +120,21 @@ theorem fixesAt_sound (opts : ApplyOpts) (extra : Array String) (Φ : FileSystem
       HoldsTables Φ tables D ∧ Copies doc b opts ∧ Determined doc b D := by
   unfold fixesAt at h
   split at h
-  · next c json text hc hj ht =>
-    split at h
-    · next cfg b D hcfg hb hD =>
-      unfold fixes at h
-      simp only [Bool.and_eq_true, List.isEmpty_iff, Array.isEmpty_iff, Array.all_eq_true_iff_forall_mem] at h
-      obtain ⟨⟨hf, hchk⟩, hall⟩ := h
-      refine ⟨cfg, b, _, D, ⟨c, hc, hcfg⟩, ⟨json, hj, hb⟩, rfl, ⟨text, ht, hD⟩, copies_of_check hchk, ?_⟩
-      intro f hfm it hi hs
-      have := hall f hfm it hi
-      rw [hs] at this
-      simp only [Bool.not_true, Bool.false_or, Option.any_eq_true] at this
-      obtain ⟨t, h1, h2⟩ := this
-      exact ⟨t, h1, Completion.File.accepts_fixes hf h2⟩
-    · cases h
+  · next cfg b D hc hj ht =>
+    obtain ⟨c, hc, hcfg⟩ := Option.bind_eq_some_iff.mp hc
+    obtain ⟨json, hj, hb⟩ := Option.bind_eq_some_iff.mp hj
+    obtain ⟨text, ht, hD⟩ := Option.bind_eq_some_iff.mp ht
+    unfold fixes at h
+    simp only [Bool.and_eq_true, List.isEmpty_iff, Array.isEmpty_iff, Array.all_eq_true_iff_forall_mem] at h
+    obtain ⟨⟨hf, hchk⟩, hall⟩ := h
+    refine ⟨cfg, b, _, D, ⟨c, hc, ok_of_toOption hcfg⟩, ⟨json, hj, ok_of_toOption hb⟩, rfl,
+      ⟨text, ht, ok_of_toOption hD⟩, copies_of_check hchk, ?_⟩
+    intro f hfm it hi hs
+    have := hall f hfm it hi
+    rw [hs] at this
+    simp only [Bool.not_true, Bool.false_or, Option.any_eq_true] at this
+    obtain ⟨t, h1, h2⟩ := this
+    exact ⟨t, h1, Completion.File.accepts_fixes hf h2⟩
   · cases h
 
 end Imprimatur.Model

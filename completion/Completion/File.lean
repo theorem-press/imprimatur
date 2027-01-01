@@ -201,6 +201,9 @@ def File.parse (ls : Array String) : Except Nat File :=
     | some d => .ok d
     | none => .error (i + 1)
 
+/-- Read a file's text, line by line. -/
+def File.ofText (text : String) : Except Nat File := File.parse (text.splitOn "\n").toArray
+
 /-- The tables, with `rows` for instances. -/
 def File.table (d : File) (rows : List (Term × Term)) : Table :=
   let (nat, string, ofNat, ofNatNat, _) := d.literals
@@ -536,11 +539,13 @@ def File.acceptsBy (d : File) (T : Table) (ls : List Line) (src text : String) :
 /-- **The check of a view's text:** the file is about it, and every line of it passes. -/
 def File.accepts (d : File) (src text : String) : Bool := d.acceptsBy d.tables d.lines src text
 
+/-- A line of the file asks a question. -/
+def File.Asks (d : File) (l : Line) (q : Question) : Prop := ∃ s, d.ask d.tables l = some (.ok q, s)
+
 /-- **A view's text fixes what it shows.** The file is about it, and for each of its blocks,
 and for each of its formulas, the text fixes the statement that the file has. -/
 def File.Fixes (d : File) (src text : String) : Prop :=
-  ∃ hS : d.tables.Sane, d.holds src text = true ∧ ∀ l ∈ d.lines, l.source = src →
-    ∃ q s, d.ask d.tables l = some (.ok q, s) ∧ q.Fixes hS
+  d.holds src text = true ∧ ∀ l ∈ d.lines, l.source = src → ∃ q, d.Asks l q ∧ q.Fixes d.tables
 
 /-- **What the check of a view's text shows.** -/
 theorem File.accepts_fixes {d : File} {src text : String} (hf : d.faults d.instances = []) (h : d.accepts src text = true) :
@@ -548,12 +553,12 @@ theorem File.accepts_fixes {d : File} {src text : String} (hf : d.faults d.insta
   obtain ⟨hS, hT⟩ := File.faults_ok hf
   unfold File.accepts File.acceptsBy at h
   rw [Bool.and_eq_true, List.all_eq_true] at h
-  refine ⟨hS, h.1, fun l hl hs => ?_⟩
+  refine ⟨h.1, fun l hl hs => ?_⟩
   have hp := h.2 l hl
   simp only [hs, bne_self_eq_false, Bool.false_or] at hp
   unfold File.passes at hp
   split at hp
-  · next q s hq => exact ⟨q, s, hq, Question.passes_fixes hS hT hp⟩
+  · next q s hq => exact ⟨q, ⟨s, hq⟩, Question.passes_fixes hS hT hp⟩
   · cases hp
 
 /-- A term, to be read: `at_` is 1 for what is applied, 2 for an argument, and else 0. -/
