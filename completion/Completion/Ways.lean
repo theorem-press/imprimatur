@@ -316,7 +316,9 @@ def unify (T : Table) : (fuel : Nat) → (type : Bool) → Asg → Term → Term
             match a, b with
             | .pi _ d r, .pi _ d' r' =>
               match unify T fuel type asg d d' with
-              | some asg => unify T fuel type asg (r.inst (.free (probe fuel))) (r'.inst (.free (probe fuel)))
+              | some asg =>
+                if r.uses 0 || r'.uses 0 then some asg else
+                unify T fuel type asg (r.inst (.free (probe fuel))) (r'.inst (.free (probe fuel)))
               | none => none
             | a, b =>
               if h = .pi then some asg else

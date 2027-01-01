@@ -109,13 +109,23 @@ theorem Term.head_apps (t : Term) : t.head.apps t.args = t := by
 
 /-! ## Assignments -/
 
-variable {T : Table} {J : Equality T} {σ : Nat → Term}
+variable {T : Table} {J : Equality T} {σ : Nat → Term} {Γ : Scope}
+
+/-- What is equal to something is typed. -/
+theorem Equality.left (J : Equality T) {a b : Term} (h : J.Eqv Γ a b) : J.Eqv Γ a a := J.trans h (J.symm h)
+
+/-- What something is equal to is typed. -/
+theorem Equality.right (J : Equality T) {a b : Term} (h : J.Eqv Γ a b) : J.Eqv Γ b b := J.trans (J.symm h) h
+
+/-- One step, and then the rest, of what the step gave. -/
+theorem Equality.next (J : Equality T) {a b c : Term} (s : J.Eqv Γ a b) (k : J.Eqv Γ b b → J.Eqv Γ b c) : J.Eqv Γ a c :=
+  J.trans s (k (J.right s))
 
 /-- What an assignment says holds of `σ`. -/
-def Sat (J : Equality T) (σ : Nat → Term) (asg : Asg) : Prop :=
-  ∀ i v, asg.map[i]? = some v → J.Eqv (σ i) (v.sub σ)
+def Sat (J : Equality T) (Γ : Scope) (σ : Nat → Term) (asg : Asg) : Prop :=
+  ∀ i v, asg.map[i]? = some v → J.Eqv Γ (σ i) (v.sub σ)
 
-theorem Sat.set {asg : Asg} (h : Sat J σ asg) {i : Nat} {v : Term} (hv : J.Eqv (σ i) (v.sub σ)) : Sat J σ (asg.set i v) := by
+theorem Sat.set {asg : Asg} (h : Sat J Γ σ asg) {i : Nat} {v : Term} (hv : J.Eqv Γ (σ i) (v.sub σ)) : Sat J Γ σ (asg.set i v) := by
   unfold Asg.set
   split
   · intro j w hw
@@ -125,30 +135,28 @@ theorem Sat.set {asg : Asg} (h : Sat J σ asg) {i : Nat} {v : Term} (hv : J.Eqv 
     · exact h j w hw
   · exact h
 
-theorem Equality.sub_congr (J : Equality T) {σ τ : Nat → Term} (h : ∀ i, J.Eqv (σ i) (τ i)) (t : Term) : J.Eqv (t.sub σ) (t.sub τ) := by
-  induction t with
-  | hole i => exact h i
-  | app f a hf ha => exact J.app hf ha
-  | lam d b hd hb => exact J.lam hd hb
-  | pi c d b hd hb => exact J.pi hd hb
-  | proj s i e he => exact J.proj he
-  | asc t e ht he => exact J.asc ht he
-  | _ => exact J.refl _
+/-- The head of a typed application is typed. -/
+theorem Equality.head (J : Equality T) : ∀ (as : List Term) {f : Term}, J.Eqv Γ (f.apps as) (f.apps as) → J.Eqv Γ f f
+  | [], _, h => h
+  | a :: as, f, h => J.fn (Equality.head J as (f := .app f a) h)
 
-theorem Equality.apps (J : Equality T) (as : List Term) : ∀ {f f' : Term}, J.Eqv f f' → J.Eqv (f.apps as) (f'.apps as) := by
+theorem Equality.apps (J : Equality T) (as : List Term) : ∀ {f f' : Term}, J.Eqv Γ f f' → J.Eqv Γ (f.apps as) (f.apps as) → J.Eqv Γ (f.apps as) (f'.apps as) := by
   induction as with
-  | nil => intro f f' h; exact h
-  | cons a as ih => intro f f' h; exact ih (J.app h (J.refl a))
+  | nil => intro f f' h _; exact h
+  | cons a as ih =>
+    intro f f' h w
+    have hfa : J.Eqv Γ (.app f a) (.app f a) := J.head as w
+    exact ih (J.app h (J.arg hfa) hfa) w
 
-theorem fill_eqv {asg : Asg} (h : Sat J σ asg) : ∀ n (t : Term), J.Eqv (t.sub σ) ((fill asg n t).sub σ)
-  | 0, t => J.refl _
-  | n + 1, t => by
+theorem fill_eqv {asg : Asg} (h : Sat J Γ σ asg) : ∀ n (t : Term), J.Eqv Γ (t.sub σ) (t.sub σ) → J.Eqv Γ (t.sub σ) ((fill asg n t).sub σ)
+  | 0, _, w => w
+  | n + 1, t, w => by
     unfold fill
     rw [Term.sub_sub]
-    refine J.sub_congr (fun i => ?_) t
+    refine J.fills t (fun i => ?_) w
     split
-    · next v hv => exact J.trans (h i v hv) (fill_eqv h n v)
-    · exact J.refl _
+    · next v hv => exact .inr (J.trans (h i v hv) (fill_eqv h n v (J.right (h i v hv))))
+    · exact .inl rfl
 
 theorem Term.head_sub {t : Term} (h : ∀ i, t.head ≠ .hole i) (σ : Nat → Term) :
     (t.sub σ).head = t.head.sub σ ∧ (t.sub σ).args = t.args.map (Term.sub σ) := by
@@ -171,10 +179,30 @@ theorem sub_closed (hσ : Closed σ) (t : Term) : ∀ k, t.closed k = true → (
   | asc t e hg ha => intro k h; simp only [Term.sub, Term.closed, Term.mapHoles, Bool.and_eq_true] at *; exact ⟨hg k h.1, ha k h.2⟩
   | _ => intro k h; exact h
 
-theorem whnf_eqv (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (h : Sat J σ asg) :
-    ∀ n (t : Term), J.Eqv (t.sub σ) ((whnf T asg n t).sub σ)
-  | 0, t => J.refl _
-  | n + 1, t => by
+theorem Term.unused_closed (t : Term) : ∀ k j, t.closed k = true → k ≤ j → t.uses j = false := by
+  induction t with
+  | var i => intro k j h hj; simp only [Term.closed, decide_eq_true_eq] at h; simp only [Term.uses, decide_eq_false_iff_not]; omega
+  | app f a hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha k j h.2 hj⟩
+  | lam d b hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha _ _ h.2 (by omega)⟩
+  | pi c d b hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha _ _ h.2 (by omega)⟩
+  | proj s i e he => intro k j h hj; exact he k j h hj
+  | asc t e hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha k j h.2 hj⟩
+  | _ => intros; rfl
+
+theorem Term.unused_sub (hσ : Closed σ) (t : Term) : ∀ k, t.uses k = false → (t.sub σ).uses k = false := by
+  induction t with
+  | hole i => intro k _; exact Term.unused_closed _ 0 k (hσ i) (Nat.zero_le _)
+  | app f a hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha k h.2⟩
+  | lam d b hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha _ h.2⟩
+  | pi c d b hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha _ h.2⟩
+  | proj s i e he => intro k h; exact he k h
+  | asc t e hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha k h.2⟩
+  | _ => intro k h; exact h
+
+theorem whnf_eqv (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (h : Sat J Γ σ asg) :
+    ∀ n (t : Term), J.Eqv Γ (t.sub σ) (t.sub σ) → J.Eqv Γ (t.sub σ) ((whnf T asg n t).sub σ)
+  | 0, _, w => w
+  | n + 1, t, w => by
     have split_t : ∀ f : Term, t.head = f → t.sub σ = (f.sub σ).apps (t.args.map (Term.sub σ)) := by
       intro f hf
       conv => lhs; rw [← Term.head_apps t, hf]
@@ -184,43 +212,49 @@ theorem whnf_eqv (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (h : Sat J σ asg)
     · next i hi =>
       split
       · next v hv =>
-        refine J.trans ?_ (whnf_eqv hT hσ h n _)
-        rw [split_t _ hi, Term.sub_apps]
-        exact J.apps _ (h i v hv)
-      · exact J.refl _
+        refine J.next ?_ (whnf_eqv hT hσ h n _)
+        rw [split_t _ hi] at w ⊢
+        rw [Term.sub_apps]
+        exact J.apps _ (h i v hv) w
+      · exact w
     · next d b hb =>
       split
       · next a as ha =>
         split
         · next hca =>
-          refine J.trans ?_ (whnf_eqv hT hσ h n _)
-          rw [split_t _ hb, Term.sub_apps, Term.sub_inst hσ, ha]
-          exact J.apps _ (J.beta _ _ _ (sub_closed hσ a 0 hca))
-        · exact J.refl _
-      · exact J.refl _
+          refine J.next ?_ (whnf_eqv hT hσ h n _)
+          rw [split_t _ hb] at w ⊢
+          rw [Term.sub_apps, Term.sub_inst hσ]
+          rw [ha] at w ⊢
+          exact J.apps _ (J.beta _ _ _ (sub_closed hσ a 0 hca) (J.head _ w)) w
+        · exact w
+      · exact w
     · next c hc =>
       split
       · next v hv =>
-        refine J.trans ?_ (whnf_eqv hT hσ h n _)
-        rw [split_t _ hc, Term.sub_apps]
+        refine J.next ?_ (whnf_eqv hT hσ h n _)
+        rw [split_t _ hc] at w ⊢
+        rw [Term.sub_apps]
         cases hk : T.const c with
         | none => rw [hk] at hv; cases hv
         | some k =>
           rw [hk] at hv
           have hv : k.value = some v := hv
           rw [Term.sub_none (hT.value c k v hk hv).1]
-          exact J.apps _ (J.delta hk hv)
-      · exact J.refl _
+          exact J.apps _ (J.delta hk hv (J.head _ w)) w
+      · exact w
     · next s i e he =>
-      have key : J.Eqv (t.sub σ) (((Term.proj s i (whnf T asg n e)).sub σ).apps (t.args.map (Term.sub σ))) := by
+      rw [split_t _ he] at w
+      have wp : J.Eqv Γ (.proj s i (e.sub σ)) (.proj s i (e.sub σ)) := J.head _ w
+      have key : J.Eqv Γ (t.sub σ) (((Term.proj s i (whnf T asg n e)).sub σ).apps (t.args.map (Term.sub σ))) := by
         rw [split_t _ he]
-        exact J.apps _ (J.proj (whnf_eqv hT hσ h n e))
+        exact J.apps _ (J.proj (whnf_eqv hT hσ h n e (J.whole wp)) wp) w
       dsimp only
       split
       · next v hv =>
-        refine J.trans key (J.trans ?_ (whnf_eqv hT hσ h n _))
+        refine J.trans key (J.next ?_ (whnf_eqv hT hσ h n _))
         rw [Term.sub_apps]
-        refine J.apps _ ?_
+        refine J.apps _ ?_ (J.right key)
         split at hv
         · next c hc =>
           cases hk : T.ctor c with
@@ -229,11 +263,11 @@ theorem whnf_eqv (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (h : Sat J σ asg)
             rw [hk] at hv
             have hv : (whnf T asg n e).args[m + i]? = some v := hv
             have hh := Term.head_sub (t := whnf T asg n e) (by intro j; rw [hc]; intro hj; cases hj) σ
-            refine J.field (c := c) (n := m) (e := (whnf T asg n e).sub σ) (by rw [hh.1, hc]; rfl) hk ?_
+            refine J.field (c := c) (n := m) (e := (whnf T asg n e).sub σ) (by rw [hh.1, hc]; rfl) hk ?_ (J.head _ (J.right key))
             rw [hh.2, List.getElem?_map, hv]; rfl
         · cases hv
       · rw [Term.sub_apps]; exact key
-    · exact J.refl _
+    · exact w
 
 /-! ## Unification -/
 
@@ -262,31 +296,31 @@ theorem args_sub {t : Term} {h : Head} (ht : headOf T t = some h) (σ : Nat → 
   (Term.head_sub (by intro i hi; unfold headOf at ht; rw [hi] at ht; cases ht) σ).2
 
 /-- Equality of types, or of terms. -/
-def Rel (J : Equality T) (type : Bool) (a b : Term) : Prop := if type then J.TEq a b else J.Eqv a b
+def Rel (J : Equality T) (Γ : Scope) (type : Bool) (a b : Term) : Prop := if type then J.TEq Γ a b else J.Eqv Γ a b
 
-theorem Rel.symm {type : Bool} {a b : Term} (h : Rel J type a b) : Rel J type b a := by
+theorem Rel.symm {type : Bool} {a b : Term} (h : Rel J Γ type a b) : Rel J Γ type b a := by
   cases type
   · exact J.symm h
   · exact J.tsymm h
 
-theorem Rel.left {type : Bool} {a a' b : Term} (e : J.Eqv a a') (h : Rel J type a b) : Rel J type a' b := by
+theorem Rel.left {type : Bool} {a a' b : Term} (e : J.Eqv Γ a a') (h : Rel J Γ type a b) : Rel J Γ type a' b := by
   cases type
   · exact J.trans (J.symm e) h
   · exact J.resp e h
 
-theorem Rel.both {type : Bool} {a a' b b' : Term} (e : J.Eqv a a') (e' : J.Eqv b b') (h : Rel J type a b) : Rel J type a' b' :=
+theorem Rel.both {type : Bool} {a a' b b' : Term} (e : J.Eqv Γ a a') (e' : J.Eqv Γ b b') (h : Rel J Γ type a b) : Rel J Γ type a' b' :=
   (((h.left e).symm).left e').symm
 
-theorem Rel.eqv {type : Bool} {a b : Term} (h : Rel J type a b) : J.Eqv a b := by
+theorem Rel.eqv {type : Bool} {a b : Term} (h : Rel J Γ type a b) : J.Eqv Γ a b := by
   cases type
   · exact h
   · exact J.terms h
 
 theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
-    (∀ type asg a b, Sat J σ asg → Rel J type (a.sub σ) (b.sub σ) → ∃ asg', unify T fuel type asg a b = some asg' ∧ Sat J σ asg') ∧
-    (∀ ks asg xs ys, Sat J σ asg →
-      (∀ (i : Nat) (x y : Term), xs[i]? = some x → ys[i]? = some y → Rel J (ks.getD i false) (x.sub σ) (y.sub σ)) →
-      ∃ asg', unifyAll T fuel ks asg xs ys = some asg' ∧ Sat J σ asg') := by
+    (∀ type asg a b, Sat J Γ σ asg → Rel J Γ type (a.sub σ) (b.sub σ) → ∃ asg', unify T fuel type asg a b = some asg' ∧ Sat J Γ σ asg') ∧
+    (∀ ks asg xs ys, Sat J Γ σ asg →
+      (∀ (i : Nat) (x y : Term), xs[i]? = some x → ys[i]? = some y → Rel J Γ (ks.getD i false) (x.sub σ) (y.sub σ)) →
+      ∃ asg', unifyAll T fuel ks asg xs ys = some asg' ∧ Sat J Γ σ asg') := by
   intro fuel
   induction fuel with
   | zero => exact ⟨fun _ asg _ _ h _ => ⟨asg, by unfold unify; rfl, h⟩, fun _ asg _ _ h _ => ⟨asg, by unfold unifyAll; rfl, h⟩⟩
@@ -294,8 +328,8 @@ theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
     obtain ⟨ih, ihs⟩ := ih
     constructor
     · intro type asg a b h hab
-      have hab : Rel J type ((whnf T asg depth (fill asg depth a)).sub σ) ((whnf T asg depth (fill asg depth b)).sub σ) :=
-        hab.both (J.trans (fill_eqv h depth a) (whnf_eqv hT hσ h depth _)) (J.trans (fill_eqv h depth b) (whnf_eqv hT hσ h depth _))
+      have hab : Rel J Γ type ((whnf T asg depth (fill asg depth a)).sub σ) ((whnf T asg depth (fill asg depth b)).sub σ) :=
+        hab.both (J.next (fill_eqv h depth a (J.left hab.eqv)) (whnf_eqv hT hσ h depth _)) (J.next (fill_eqv h depth b (J.right hab.eqv)) (whnf_eqv hT hσ h depth _))
       unfold unify
       dsimp only
       generalize whnf T asg depth (fill asg depth a) = a at hab ⊢
@@ -323,18 +357,23 @@ theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
               split
               · next =>
                 rename_i k d r k' d' r' _ _ _ _
-                have h1 : Rel J type (d.sub σ) (d'.sub σ) := by
+                have h1 : Rel J Γ type (d.sub σ) (d'.sub σ) := by
                   cases type with
                   | true => exact J.tdom hab
                   | false => exact J.dom hab
                 obtain ⟨asg₁, e₁, s₁⟩ := ih type asg d d' h h1
                 rw [e₁]
-                have h2 : Rel J type ((r.inst (.free (probe fuel))).sub σ) ((r'.inst (.free (probe fuel))).sub σ) := by
-                  rw [Term.sub_inst hσ, Term.sub_inst hσ]
-                  cases type with
-                  | true => exact J.tcod hab fuel
-                  | false => exact J.cod hab fuel
-                exact ih type asg₁ _ _ s₁ h2
+                dsimp only
+                by_cases hu : (r.uses 0 || r'.uses 0) = true
+                · rw [ite_eq_left hu]; exact ⟨asg₁, rfl, s₁⟩
+                · rw [ite_eq_right hu]
+                  simp only [Bool.or_eq_true, not_or, Bool.not_eq_true] at hu
+                  have h2 : Rel J Γ type ((r.inst (.free (probe fuel))).sub σ) ((r'.inst (.free (probe fuel))).sub σ) := by
+                    rw [Term.sub_inst hσ, Term.sub_inst hσ]
+                    cases type with
+                    | true => exact J.tcod hab (Term.unused_sub hσ r 0 hu.1) (Term.unused_sub hσ r' 0 hu.2) _
+                    | false => exact J.cod hab (Term.unused_sub hσ r 0 hu.1) (Term.unused_sub hσ r' 0 hu.2) _
+                  exact ih type asg₁ _ _ s₁ h2
               · split
                 · exact ⟨asg, rfl, h⟩
                 · next hpi =>

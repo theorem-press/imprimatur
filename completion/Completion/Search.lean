@@ -221,26 +221,6 @@ theorem Term.inst_unused (r u u' : Term) : ∀ k, r.uses k = false → r.inst u 
   | asc t e hf ha => intro k h; simp only [Term.uses, Bool.or_eq_false_iff] at h; simp only [Term.inst, hf k h.1, ha k h.2]
   | _ => intros; rfl
 
-theorem Term.unused_closed (t : Term) : ∀ k j, t.closed k = true → k ≤ j → t.uses j = false := by
-  induction t with
-  | var i => intro k j h hj; simp only [Term.closed, decide_eq_true_eq] at h; simp only [Term.uses, decide_eq_false_iff_not]; omega
-  | app f a hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha k j h.2 hj⟩
-  | lam d b hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha _ _ h.2 (by omega)⟩
-  | pi c d b hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha _ _ h.2 (by omega)⟩
-  | proj s i e he => intro k j h hj; exact he k j h hj
-  | asc t e hf ha => intro k j h hj; simp only [Term.closed, Bool.and_eq_true] at h; simp only [Term.uses, Bool.or_eq_false_iff]; exact ⟨hf k j h.1 hj, ha k j h.2 hj⟩
-  | _ => intros; rfl
-
-theorem Term.unused_sub (hσ : Closed σ) (t : Term) : ∀ k, t.uses k = false → (t.sub σ).uses k = false := by
-  induction t with
-  | hole i => intro k _; exact Term.unused_closed _ 0 k (hσ i) (Nat.zero_le _)
-  | app f a hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha k h.2⟩
-  | lam d b hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha _ h.2⟩
-  | pi c d b hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha _ h.2⟩
-  | proj s i e he => intro k h; exact he k h
-  | asc t e hf ha => intro k h; simp only [Term.uses, Term.sub, Term.mapHoles, Bool.or_eq_false_iff] at *; exact ⟨hf k h.1, ha k h.2⟩
-  | _ => intro k h; exact h
-
 theorem Term.closed_close (x : Nat) (t : Term) : ∀ k, t.closed k = true → (t.close x k).closed (k + 1) = true := by
   induction t with
   | var i => intro k h; simp only [Term.closed, decide_eq_true_eq] at h; simp only [Term.close]; rw [ite_eq_right (by omega)]; simp only [Term.closed, decide_eq_true_eq]; omega
