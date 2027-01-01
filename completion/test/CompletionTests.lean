@@ -40,9 +40,9 @@ where
 
 /-- A line for each item: what it is, and what the check says. -/
 def report (d : File) (T : Table) : String :=
-  String.join (d.items.toList.map fun (ws, said) => match d.item T ws with
-    | some (r, _) => s!"{if ws.head? == some "F" then "formula" else "block"} {plain said}: {r.verdict}\n"
-    | none => s!"unreadable {said}\n")
+  String.join (d.lines.map fun l => match d.says T l with
+    | some (r, _) => s!"{if l.block then "block" else "formula"} {plain l.said}: {r.verdict}\n"
+    | none => s!"unreadable {l.said}\n")
 
 /-- A term with the constant `a` replaced by `b`; but in a rule or a definition, whose
 variables have the statement's own types, not in those. -/
@@ -68,22 +68,39 @@ def altered (d : File) (T : Table) : Nat × List String := Id.run do
   let mut n := 0
   let mut out := []
   let all := (d.consts.toList.map (·.1)).mergeSort
-  for (ws, said) in d.items do
-    let block := ws.head? == some "B"
+  for l in d.lines do
     -- where the statement stands among the words
-    let stated := 2
-    let some i := (ws[stated]?).bind (·.toNat?) | continue
+    let stated := if l.block then 2 else 3
+    let some i := (l.words[stated]?).bind (·.toNat?) | continue
     let some s := d.terms[i]? | continue
-    let some (r, _) := d.item T ws | continue
+    let some (r, _) := d.says T l | continue
     unless r.ok do continue
     for (a, k) in (constsOf s []).zipIdx do
       let some b := (all.filter (· ≠ a))[(7 * k + 3 * i) % (all.length - 1)]? | continue
-      let s' := replace a b (!block || ws[1]? == some "prose") s
+      let s' := replace a b (!l.block || l.words[1]? == some "prose") s
       if s' == s then continue
       n := n + 1
       let d' := { d with terms := d.terms.push s' }
-      if let some (r, _) := d'.item T (ws.set stated (toString d.terms.size)) then
-        if r.ok then out := s!"{plain said}: {d.names.getD a ""} altered: {r.verdict}" :: out
+      if let some (r, _) := d'.says T { l with words := l.words.set stated (toString d.terms.size) } then
+        if r.ok then out := s!"{plain l.said}: {d.names.getD a ""} altered: {r.verdict}" :: out
+  return (n, out.reverse)
+
+/-- Leave out of each formula's text that passes one sign at a time, and leave the
+statement: those that still pass. The first number is of all that were altered. -/
+def shortened (d : File) (T : Table) : Nat × List String := Id.run do
+  let mut n := 0
+  let mut out := []
+  for l in d.lines do
+    if l.block then continue
+    let some (r, _) := d.says T l | continue
+    unless r.ok do continue
+    let [src, tex] := l.said.splitOn " | " | continue
+    let signs := (Imprimatur.Validate.tokenize tex).toList
+    for i in List.range signs.length do
+      let tex' := " ".intercalate (signs.eraseIdx i)
+      n := n + 1
+      if let some (r, _) := d.says T { l with said := s!"{src} | {tex'}" } then
+        if r.ok then out := s!"{src}: {tex'}: {r.verdict}" :: out
   return (n, out.reverse)
 
 /-- Entry point. -/
@@ -95,7 +112,7 @@ def main : IO UInt32 := runSuite do
     | .error n => fail "completion/file/reads" s!"line {n}"
     | .ok d =>
       checkEq "completion/file/reads" (d.items.size, d.consts.size) (0, 1)
-      check "completion/file/bad-item" (d.item (d.table []) ["F", "0", "7"]).isNone
+      check "completion/file/bad-item" (d.item (d.table []) ["F", "0", "7"] "" none).isNone
     match File.parse #["N 0 a", "T v 0", "K 0 0 - 0"] with
     | .error n => fail "completion/file/faults" s!"line {n}"
     | .ok d => checkEq "completion/file/faults" (d.faults []) ["a"]
@@ -109,6 +126,18 @@ def main : IO UInt32 := runSuite do
         checkEq "completion/document/exported" (d.faults rows) []
         let T := d.table rows
         golden "completion/document/verdicts" ("golden" / "verdicts.txt") (report d T)
+        -- the texts are those of a bundle that has them, and not of one that has others
+        let views := d.texts.foldl (fun m (src, _, text) => m.insert src text) ({} : Std.HashMap String String)
+        let blocks := { d with items := d.items.filter fun (_, said) => d.texts.any fun (src, _) => src == (said.splitOn " | ").headD "" }
+        checkEq "completion/document/bundle" (blocks.strays views) []
+        checkEq "completion/document/bundle-other" (blocks.strays (views.insert "Pages.stuck/prose" "other")) ["Pages.stuck/prose"]
+        -- a figure that says more than the file has: none of it is taken
+        let more := { d with texts := d.texts.map fun ((src, kind, text) : String × String × String) =>
+          (src, kind, if src == "Pages.Value/rules" then text.replace "\\end{mathpar}" "\\and\n  \\inferrule[More]\n    { }\n    {x}\n\\end{mathpar}" else text) }
+        check "completion/document/more" <| more.lines.all fun l => !l.said.startsWith "Pages.Value/rules" || !l.block || l.text.isNone
+        let (n, still) := shortened d T
+        check "completion/document/shortened-many" (n > 100) s!"{n}"
+        checkEq "completion/document/shortened" still []
         let (n, still) := altered d T
         check "completion/document/altered-many" (n > 100) s!"{n}"
         golden "completion/document/altered" ("golden" / "altered.txt") (String.join (still.map (· ++ "\n")))

@@ -1945,8 +1945,8 @@ which side condition 2 excludes.
 
 **The completion check**, an experiment beside all of this
 ([docs/completion.md](docs/completion.md)), asks for no answers of Lean's about a
-reading's type: it finds the least completion of what the page shows from the types
-of the constants used, and compares it with the statement. `imprimatur-export
+reading's type: it reads the page's TeX by the published notation, finds the least completion
+of what that shows from the types of the constants used, and compares it with the statement. `imprimatur-export
 --completion FILE` writes what it reads, and `imprimatur-complete FILE` (`completion/`)
 checks it. It changes nothing of the bundle, and no verdict of `check`.
 

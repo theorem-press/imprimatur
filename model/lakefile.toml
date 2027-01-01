@@ -2,7 +2,8 @@
 # development and the notation read off Lean's environment and the notation
 # rules, the extractor's pure function over a pure host, and the adequacy of
 # the running extractor to it. It imports the extractor (extract/) and the
-# splicer's model (SpliceModel, in splice/), which share the bundle package
+# splicer's model (SpliceModel, in splice/), and the completion check
+# (completion/), which share the bundle package
 # (bundle/). Not shipped; CI builds it.
 name = "imprimatur-model"
 version = "0.5.1"
@@ -20,6 +21,10 @@ path = "../extract"
 [[require]]
 name = "imprimatur-splice"
 path = "../splice"
+
+[[require]]
+name = "imprimatur-completion"
+path = "../completion"
 
 [[lean_lib]]
 name = "Model"

@@ -41,10 +41,6 @@ structure Inputs where
   rules : Array NotationRule
   /-- The formula's atoms. -/
   atoms : Array Atom
-  /-- Whether an ascription, a λ over a pattern and a case analysis are written out,
-  for the completion checker (`Imprimatur.Completion`), and not as what they denote or
-  a hole. -/
-  forms : Bool := false
 
 /-- Fresh holes and bound variables, by a counter each. -/
 structure St where
@@ -283,31 +279,10 @@ mutual
       let ty ← denoteF fuel t bound
       let x ← fresh
       return lam (Name.mkSimple v) x ty (← denoteF fuel body ((v, x) :: bound))
-    -- A λ over a pattern and a case analysis stand for any subterm; for the
-    -- completion checker they are written out by their patterns.
-    | "λ", [pat, body] => do
-      unless (← inputs).forms do return ← hole
-      let x ← fresh
-      return lam `x x (← hole) (← caseOf x (← branchF fuel [pat] body bound))
-    | "case", kids => do
-      unless (← inputs).forms do return ← hole
-      -- the reading does not say how many terms are looked at
-      let n ← choose <| (List.range kids.length).filter fun n => n > 0 && kids.length > n && (kids.length - n) % (n + 1) == 0
-      let ds ← (kids.take n).mapM (denoteF fuel · bound)
-      let mut alts := #[]
-      let mut rest := kids.drop n
-      for _ in List.range ((kids.length - n) / (n + 1)) do
-        let some body := rest[n]? | fail
-        alts := alts.push (← branchF fuel (rest.take n) body bound)
-        rest := rest.drop (n + 1)
-      let some last := alts.back? | fail
-      let all ← alts.pop.foldrM (init := last) fun a b => return mkAppN (.const `_case.or []) #[← hole, ← hole, a, b]
-      caseOf (← tuple ds) all
-    | "λ", _ => hole
+    -- A λ over a pattern and a case analysis stand for any subterm.
+    | "λ", _ | "case", _ => hole
     -- A cast shown: the term, which the elaborator coerces or not.
-    | "ascription", [a, t] => do
-      unless (← inputs).forms do return ← denoteF fuel a bound
-      return mkApp2 (.const `_asc []) (← denoteF fuel t bound) (← denoteF fuel a bound)
+    | "ascription", [a, _] => denoteF fuel a bound
     | "list", elems =>
       let es ← elems.mapM (denoteF fuel · bound)
       let u ← levelHole
@@ -315,62 +290,6 @@ mutual
       let nil := mkApp (mkConst ``List.nil [u]) α
       return es.foldr (init := nil) fun e acc => mkApp3 (mkConst ``List.cons [u]) α e acc
     | _, _ => ruleNodeF fuel name kids bound
-
-  /-- Terms side by side, as a tuple. -/
-  def tuple (ds : List Expr) : M Expr := do
-    let some last := ds.getLast? | fail
-    ds.dropLast.foldrM (init := last) fun a b => return mkAppN (← const ``Prod.mk) #[← hole, ← hole, a, b]
-
-  /-- A case analysis of `d`. -/
-  def caseOf (d alts : Expr) : M Expr := return mkAppN (.const `_case.of []) #[← hole, ← hole, d, alts]
-
-  /-- A branch: its patterns' variables bound, in the order they are read. -/
-  def branchF (fuel : Nat) (pats : List Reading) (body : Reading) (bound : List (String × Expr)) : M Expr := match fuel with
-  | 0 => fail
-  | fuel + 1 => do
-    let i ← inputs
-    let isVar (n : String) : Bool := !(i.atoms.any fun a => a.tex == n && a.fvar.isNone && !a.isVar && a.expr.isSome) &&
-      !(i.rules.any fun r => r.pat.shape == n)
-    let mut xs : List (String × Expr) := []
-    let mut ds := []
-    for p in pats do
-      let (p, new) ← namesF fuel isVar p
-      xs := xs ++ new
-      let d ← denoteF fuel p (new ++ bound)
-      -- a pattern is a variable, a literal, or what a constructor makes
-      let e ← env
-      let ok := match d.getAppFn with
-        | .const c _ => c == ``OfNat.ofNat || (e.find? c matches some (.ctorInfo _))
-        | .fvar _ | .lit _ => true
-        | _ => false
-      unless ok do fail
-      ds := ds ++ [d]
-    let b ← denoteF fuel body (xs.reverse ++ bound)
-    let env ← env
-    let pat := (← tuple ds).replace fun
-      | .const c us => if env.find? c matches some (.ctorInfo _) then some (.const (c ++ `_pat) us) else none
-      | _ => none
-    let alt := mkAppN (.const `_case.alt []) #[← hole, ← hole, pat, mkAppN (.const `_case.gives []) #[← hole, b]]
-    xs.foldrM (init := alt) fun (n, x) b => return mkAppN (.const `_case.bind []) #[← hole, ← hole, ← hole, lam (Name.mkSimple n) x (← hole) b]
-
-  /-- The variables of a pattern, each `_` renamed to be one of its own. -/
-  def namesF (fuel : Nat) (isVar : String → Bool) (p : Reading) : M (Reading × List (String × Expr)) := match fuel with
-  | 0 => fail
-  | fuel + 1 => do
-    match p with
-    | .node n [] =>
-      unless isVar n do return (p, [])
-      let x ← fresh
-      let n := if n == "\\_" then s!"_ {(repr x).pretty}" else n
-      return (.node n [], [(n, x)])
-    | .node n kids =>
-      let mut out := []
-      let mut xs := []
-      for k in kids do
-        let (k, new) ← namesF fuel isVar k
-        out := out ++ [k]
-        xs := xs ++ new
-      return (.node n out, xs)
 
   /-- A rule's node: every rule whose pattern has this shape, synonyms only
   where no other does (`Denote.ruleNode`). -/
