@@ -113,7 +113,7 @@ def Sentence.reading (T : Table) (W : Words) (s : Sentence Reading) (m : Nat) : 
     if W.classes.contains h.lead then .pi .plain (m + 60000 + i) h b else .imp .plain h b) c
   let vs ← match s.given with
     -- a variable that ranges over nothing is a type, of a sort that the page does not say
-    | none => s.vars.mapM fun (x, t) => match x with | .free x => some (x, t.getD (.app .sort (.gap (m + 70000 + x)))) | _ => none
+    | none => s.vars.mapM fun (x, t) => match x with | .free x => some (x, t.getD (.hid .sort (m + 70000 + x))) | _ => none
     | some ts =>
       -- those that the formulas use, and those that their types use
       let need := ts.foldr (fun (x, t) xs => if xs.contains x then t.frees xs else xs) body.frees

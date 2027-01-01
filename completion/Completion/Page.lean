@@ -88,6 +88,8 @@ structure Lexicon where
   signs : Array Prod := #[]
   /-- `OfNat.ofNat` -/
   ofNat : Nat := 0
+  /-- how many universe levels a constant takes, before its other arguments -/
+  levels : HashMap Nat Nat := {}
 deriving Inhabited
 
 /-- The lexicon with one text more, of this sort, and what it stands for. -/
@@ -141,6 +143,16 @@ def hole : Rd Term := Term.hole <$> fresh
 def const (c : String) : Rd Term := do
   let some i := (← env).lex.named[c]? | fail
   return .const i
+
+/-- A constant with a hole for each of its universe levels: no page writes one. -/
+def leveled (c : Nat) : Rd Term := do
+  let k := ((← env).lex.levels[c]?).getD 0
+  return Term.apps (.const c) (← (List.range k).mapM fun _ => hole)
+
+/-- A constant, by name, with a hole for each of its levels. -/
+def named (c : String) : Rd Term := do
+  let some i := (← env).lex.named[c]? | fail
+  leveled i
 
 end Rd
 
@@ -207,10 +219,10 @@ where
 def tuple : List Term → Rd Term
   | [] => fail
   | [t] => return t
-  | t :: ts => do return Term.apps (← const "Prod.mk") [← hole, ← hole, t, ← tuple ts]
+  | t :: ts => do return Term.apps (← named "Prod.mk") [← hole, ← hole, t, ← tuple ts]
 
 /-- A case analysis of `d`. -/
-def caseOf (d alts : Term) : Rd Term := do return Term.apps (← const "_case.of") [← hole, ← hole, d, alts]
+def caseOf (d alts : Term) : Rd Term := do return Term.apps (← named "_case.of") [← hole, ← hole, d, alts]
 
 /-- The names that a tree holds, each `_` made one of its own; what is no name of a
 constant or of the notation is a variable. -/
@@ -237,9 +249,11 @@ def meant : (fuel : Nat) → Tree → (bound : List (String × Nat)) → Rd Term
     let ts := (e.lex.atoms[n]?).getD []
     if !ts.isEmpty then
       match ← choose ts with
-      | .num k => return Term.apps (.const e.lex.ofNat) [← hole, .num k, ← hole]
-      | .const c => return ← applyTo e.lex.shown (.const c) []
-      | t => return t
+      | .num k => return Term.apps (← leveled e.lex.ofNat) [← hole, .num k, ← hole]
+      | t => match t.head with
+        -- a constant at its levels, and no more: what else the page does not write is holes
+        | .const c => if t.args.length = (e.lex.levels[c]?).getD 0 then return ← applyTo e.lex.shown t [] else return t
+        | _ => return t
     rule fuel n [] bound
   | fuel + 1, .node n ks, bound => do
     let e ← env
@@ -256,21 +270,21 @@ def meant : (fuel : Nat) → Tree → (bound : List (String × Nat)) → Rd Term
     | "bounded ∀", [.node v [], s, b] =>
       let s ← here s
       let x ← fresh
-      let mem ← applyTo e.lex.shown (← const "Membership.mem") [s, .free x]
+      let mem ← applyTo e.lex.shown (← named "Membership.mem") [s, .free x]
       return .pi .plain (← hole) (.pi .plain (close x mem) ((close x (← under v x b)).raise 1))
     | "∃", [.node v [], b] =>
       let x ← fresh
-      applyTo e.lex.shown (← const "Exists") [.lam (← hole) (close x (← under v x b))]
+      applyTo e.lex.shown (← named "Exists") [.lam (← hole) (close x (← under v x b))]
     | "∃", [.node v [], t, b] =>
       let t ← here t
       let x ← fresh
-      applyTo e.lex.shown (← const "Exists") [.lam t (close x (← under v x b))]
+      applyTo e.lex.shown (← named "Exists") [.lam t (close x (← under v x b))]
     | "bounded ∃", [.node v [], s, b] =>
       let s ← here s
       let x ← fresh
-      let mem ← applyTo e.lex.shown (← const "Membership.mem") [s, .free x]
-      let both := Term.apps (← const "And") [mem, ← under v x b]
-      applyTo e.lex.shown (← const "Exists") [.lam (← hole) (close x both)]
+      let mem ← applyTo e.lex.shown (← named "Membership.mem") [s, .free x]
+      let both := Term.apps (← named "And") [mem, ← under v x b]
+      applyTo e.lex.shown (← named "Exists") [.lam (← hole) (close x both)]
     | "λ", [.node v [], b] =>
       let x ← fresh
       return .lam (← hole) (close x (← under v x b))
@@ -291,14 +305,14 @@ def meant : (fuel : Nat) → Tree → (bound : List (String × Nat)) → Rd Term
         branch fuel (row.take m) b bound
       let some l := alts.getLast? | fail
       caseOf (← tuple ds) (← alts.dropLast.foldrM (init := l) fun a b => do
-        return Term.apps (← const "_case.or") [← hole, ← hole, a, b])
+        return Term.apps (← named "_case.or") [← hole, ← hole, a, b])
     | "λ", _ => hole
     | "ascription", [a, t] => do return .asc (← here t) (← here a)
     | "list", as => do
       let as ← as.mapM here
       let α ← hole
-      let nil := Term.app (← const "List.nil") α
-      let cons ← const "List.cons"
+      let nil := Term.app (← named "List.nil") α
+      let cons ← named "List.cons"
       return as.foldr (init := nil) fun a l => Term.apps cons [α, a, l]
     | n, ks => rule fuel n ks bound
 where
@@ -356,9 +370,9 @@ where
         if ok then return d else fail
       let b ← meant fuel b (xs.reverse ++ bound)
       let p := pats e.lex (← tuple ds)
-      let alt := Term.apps (← const "_case.alt") [← hole, ← hole, p, Term.apps (← const "_case.gives") [← hole, b]]
+      let alt := Term.apps (← named "_case.alt") [← hole, ← hole, p, Term.apps (← named "_case.gives") [← hole, b]]
       xs.foldrM (init := alt) fun (_, x) b => do
-        return Term.apps (← const "_case.bind") [← hole, ← hole, ← hole, .lam (← hole) (b.close x)]
+        return Term.apps (← named "_case.bind") [← hole, ← hole, ← hole, .lam (← hole) (b.close x)]
   /-- A pattern, its constructors so named. -/
   pats (l : Lexicon) : Term → Term
     | .const c => .const (l.pattern[c]?.getD c)

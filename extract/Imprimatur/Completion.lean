@@ -78,6 +78,11 @@ structure St where
   next : Nat := 0
   /-- the types that the document converts from or to -/
   types : Array Expr := #[]
+  /-- the level parameters of the constant that is being described, the outermost first:
+  its type and value are written under a binder for each -/
+  lparams : List Name := []
+  /-- holes for levels -/
+  lhole : Std.HashMap LMVarId Nat := {}
 
 /-- Writing the export. -/
 abbrev D := StateT St IO
@@ -118,21 +123,39 @@ partial def settled (env : Environment) (d : Expr) : Bool :=
 /-- The constants that levels are written with. They are no constants of Lean's. -/
 def levelNames : List Name := [`_level, `_level.zero, `_level.succ, `_level.max, `_level.imax]
 
-/-- A universe level, as a term: the checker never compares two. A parameter is a constant
-of its name; what is not known is a hole. -/
-partial def level : Level → D Nat
+/-- The level parameters of a constant, or of the constant that one of ours is made from. -/
+def lparamsOf (env : Environment) (n : Name) : List Name :=
+  match env.find? n with
+  | some ci => ci.levelParams
+  | none => match n with
+    | .str c "_pat" | .str c "_last" => ((env.find? c).map (·.levelParams)).getD []
+    | _ => []
+
+/-- A universe level, as a term. A parameter of the constant that is being described is
+the variable of its binder, `depth` binders in; any other is a constant of its name; what
+is not known is a hole. -/
+partial def level (depth : Nat) : Level → D Nat
   | .zero => do row s!"c {← name `_level.zero}"
-  | .succ l => do let f ← row s!"c {← name `_level.succ}"; let a ← level l; row s!"a {f} {a}"
+  | .succ l => do let f ← row s!"c {← name `_level.succ}"; let a ← level depth l; row s!"a {f} {a}"
   | .max a b => do
-    let f ← row s!"c {← name `_level.max}"; let a ← level a; let f ← row s!"a {f} {a}"; let b ← level b; row s!"a {f} {b}"
+    let f ← row s!"c {← name `_level.max}"; let a ← level depth a; let f ← row s!"a {f} {a}"; let b ← level depth b; row s!"a {f} {b}"
   | .imax a b => do
-    let f ← row s!"c {← name `_level.imax}"; let a ← level a; let f ← row s!"a {f} {a}"; let b ← level b; row s!"a {f} {b}"
-  | .param n => do row s!"c {← name (`_level.param ++ n)}"
-  | .mvar _ => do row s!"h {← fresh}"
+    let f ← row s!"c {← name `_level.imax}"; let a ← level depth a; let f ← row s!"a {f} {a}"; let b ← level depth b; row s!"a {f} {b}"
+  | .param n => do
+    let ps := (← get).lparams
+    match ps.idxOf? n with
+    | some i => row s!"v {depth + (ps.length - 1 - i)}"
+    | none => row s!"c {← name (`_level.param ++ n)}"
+  | .mvar m => do
+    let i ← match (← get).lhole[m]? with
+      | some i => pure i
+      | none => do let i ← fresh; modify fun st => { st with lhole := st.lhole.insert m i }; pure i
+    row s!"h {i}"
 
 /-- A term; `ctx` holds the binders' types, for telling proofs. -/
 partial def term (env : Environment) (ctx : Array Expr) (e : Expr) : D Nat := do
-  let key := (e, !ctx.isEmpty && e.hasLooseBVars)
+  -- what depends on the binders around it is written anew each time
+  let key := (e, (!ctx.isEmpty && e.hasLooseBVars) || (!(← get).lparams.isEmpty && e.hasLevelParam))
   unless key.2 do if let some i := (← get).memo[key]? then return i
   let gen : Gather.Env := { find? := fun n => env.find? n }
   let i ← match e with
@@ -149,8 +172,15 @@ partial def term (env : Environment) (ctx : Array Expr) (e : Expr) : D Nat := do
         | none => do let i ← fresh; modify fun st => { st with free := st.free.insert f i }; pure i
       row s!"x {i}"
     | .bvar i => row s!"v {i}"
-    | .sort l => do let s ← row "s"; let l ← level l; row s!"a {s} {l}"
-    | .const c _ => do row s!"c {← name c}"
+    | .sort l => do let s ← row "s"; let l ← level ctx.size l; row s!"a {s} {l}"
+    | .const c us => do
+      -- a constant takes its levels first; where they are not given, holes
+      let mut f ← row s!"c {← name c}"
+      let k := (lparamsOf env c).length
+      for j in [0:k] do
+        let l ← if us.length == k then level ctx.size us[j]! else do row s!"h {← fresh}"
+        f ← row s!"a {f} {l}"
+      pure f
     | .app f a => do let f ← term env ctx f; let a ← term env ctx a; row s!"a {f} {a}"
     | .lam _ d b _ => do let d' ← term env ctx d; let b ← term env (ctx.push d) b; row s!"l {d'} {b}"
     | .forallE _ d b bi => do
@@ -238,6 +268,17 @@ def caseTypes : List (Name × Expr) :=
 /-- What a function returns. -/
 partial def bodyOf : Expr → Expr | .lam _ _ b _ => bodyOf b | e => e
 
+/-- A constant's type or value, under a binder for each of its level parameters: `bind` is
+`p q` for a type, which takes them as arguments that no page shows, and `l` for a value. -/
+def underLevels (env : Environment) (n : Name) (bind : String) (e : Expr) : D Nat := do
+  let ps := lparamsOf env n
+  modify fun st => { st with lparams := ps }
+  let mut t ← term env #[] e
+  modify fun st => { st with lparams := [] }
+  let lv ← row s!"c {← name `_level}"
+  for _ in ps do t ← row s!"{bind} {lv} {t}"
+  return t
+
 /-- Describe every constant that is spoken of: its type, its value if it is a type, and
 what the checker is told of it besides. -/
 def constants (env : Environment) (last : Std.HashMap Name (Array Nat × Expr)) : D Unit := do
@@ -260,12 +301,15 @@ def constants (env : Environment) (last : Std.HashMap Name (Array Nat × Expr)) 
       if n == `_case.of || n == `_case.alt || n == `_case.row then emit s!"Q {(← get).names[n]!}"
       emit s!"K {(← get).names[n]!} {← term env #[] t} - 1"
       continue
+    -- how many levels it takes
+    let k := (lparamsOf env n).length
+    if k > 0 then emit s!"U {(← get).names[n]!} {k}"
     if let .str c "_pat" := n then if let some ci := env.find? c then
       emit s!"Q {(← get).names[n]!}"
-      emit s!"K {(← get).names[n]!} {← term env #[] ci.type} - 1"
+      emit s!"K {(← get).names[n]!} {← underLevels env n "p q" ci.type} - 1"
       continue
     if let .str c "_last" := n then if let some (_, t) := last[c]? then
-      emit s!"K {(← get).names[n]!} {← term env #[] t} - 0"
+      emit s!"K {(← get).names[n]!} {← underLevels env n "p q" t} - 0"
       continue
     let some ci := env.find? n | continue
     -- a class, or what abbreviates one: an assumption of it is an instance
@@ -274,9 +318,9 @@ def constants (env : Environment) (last : Std.HashMap Name (Array Nat × Expr)) 
           (match concl (bodyOf d.value) with | e => e.getAppFn.constName?.any (isClass env))
       | _ => false
     if cls then emit s!"M {(← get).names[n]!}"
-    let t ← term env #[] ci.type
+    let t ← underLevels env n "p q" ci.type
     let v ← match ci with
-      | .defnInfo d => if (concl d.type).isSort || holdsType env (concl d.type) then toString <$> term env #[] d.value else pure "-"
+      | .defnInfo d => if (concl d.type).isSort || holdsType env (concl d.type) then toString <$> underLevels env n "l" d.value else pure "-"
       | _ => pure "-"
     -- a type former, or one of several constructors of data: equal to no other
     let r := match ci with
@@ -286,7 +330,7 @@ def constants (env : Environment) (last : Std.HashMap Name (Array Nat × Expr)) 
         | _ => "0"
       | _ => "0"
     if let .ctorInfo c := ci then
-      if isStructure env c.induct then emit s!"C {(← get).names[n]!} {c.numParams}"
+      if isStructure env c.induct then emit s!"C {(← get).names[n]!} {k + c.numParams}"
     emit s!"K {(← get).names[n]!} {t} {v} {r}"
 
 /-- The table's neighbours: each goal with one of its types replaced by another type
@@ -781,17 +825,23 @@ def write (env : Environment) (coe : NameMap (Nat × Nat)) (shown : Array Shown)
     let mut vs := #[]
     for (g, a) in ds.toList ++ (← neighbours env (← get).types ds.toList) do vs := vs.push s!"D {← term env #[] g} {← term env #[] a}"
     for (n, (num, k)) in coe.toList do
-      if (env.find? n).isSome then vs := vs.push s!"V {← name n} {num} {k}"
+      if (env.find? n).isSome then
+        let lv := (lparamsOf env n).length
+        vs := vs.push s!"V {← name n} {lv + num} {lv + k}"
     constants env last
     for v in vs do emit v
     -- what a page writes of each constant's arguments, and patterns' constructors
     let names := (← get).names.toList
     for (n, i) in names do
-      if let some ci := env.find? n then emit s!"A {i} {word (← meta' (shownArgs ci))}"
+      if let some ci := env.find? n then
+        emit s!"A {i} {word (String.join (ci.levelParams.map fun _ => "i") ++ (← meta' (shownArgs ci)))}"
       if let .str c "_pat" := n then if let some j := (← get).names[c]? then emit s!"E {j} {i}"
     for (c, (order, _)) in last.toList do
       if let (some i, some j) := ((← get).names[c]?, (← get).names[c ++ `_last]?) then
-        emit s!"L {i} {j} {order.size} {" ".intercalate (order.toList.map toString)}"
+        -- the levels come first, in either order
+        let lv := (lparamsOf env c).length
+        let order := (List.range lv) ++ order.toList.map (· + lv)
+        emit s!"L {i} {j} {order.length} {" ".intercalate (order.map toString)}"
     for l in told do emit l
     emit s!"S {(← get).next} {" ".intercalate (words.map toString)}"
     for f in fs do emit f

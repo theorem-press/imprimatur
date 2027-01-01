@@ -13,7 +13,7 @@ namespace Completion
 /-- The number that a term is, as a literal or by ℕ's `OfNat`. -/
 def Term.literal (T : Table) : Term → Option Nat
   | .num n => some n
-  | .app (.app (.app (.const c) (.const t)) (.num n)) (.app (.const i) (.num m)) =>
+  | .app (.app (.app (.app (.const c) _) (.const t)) (.num n)) (.app (.const i) (.num m)) =>
     if c = T.ofNat && t = T.nat && i = T.ofNatNat && n = m then some n else none
   | _ => none
 
@@ -28,6 +28,8 @@ where
   /-- `ps` says which of the arguments to come are proofs -/
   spine : Term → List Nat × List Bool
     | .const n => ([], ((T.const n).map fun (c : Const) => c.type.proofArgs).getD [])
+    -- a sort's level is as a proof is: the page shows none
+    | .sort => ([], [true])
     | .app f a =>
       let (hs, ps) := spine f
       (if ps.headD false then hs else hs ++ go a [], ps.tail)
@@ -110,6 +112,7 @@ def same (T : Table) (asg : Asg) : (fuel : Nat) → (hidden : Bool) → (a s : T
       if a = s then true else
       let proofs := match a.head with
         | .const n => ((T.const n).map fun (c : Const) => c.type.proofArgs).getD []
+        | .sort => [true]
         | _ => []
       let here := a.args.length = s.args.length && !a.args.isEmpty && same T asg fuel hidden a.head s.head &&
         (a.args.zip s.args).zipIdx.all fun ((x, y), i) => proofs.getD i false || same T asg fuel hidden x y
@@ -213,12 +216,15 @@ def row (T : Table) (lit : Nat) (g t : Term) : Term × Term :=
   let g := normal T depth g
   let t := normal T depth t
   let (g, t) := match g with
-    | .app (.app (.const c) _) (.num n) =>
+    | .app (.app (.app (.const c) _) _) (.num n) =>
       let f (k : Nat) : Term := if k = n then .free 0xffffffff else .num k
       if c = lit then (g.mapNums f, t.mapNums f) else (g, t)
     | _ => (g, t)
+  -- the levels that Lean left open are holes already: they are numbered first
+  let hs := (t.holes (g.holes [])).eraseDups
   let xs := t.parts (g.parts [])
-  let f := Term.general fun x => .hole (xs.findIdx (· == x))
+  let f (e : Term) : Term :=
+    (e.mapHoles fun j => .hole (hs.findIdx (· == j))).general fun x => .hole (hs.length + xs.findIdx (· == x))
   (f g, f t)
 
 end Completion

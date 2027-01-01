@@ -169,6 +169,7 @@ def File.line (d : File) (l : String) : Option File := do
     return { d with consts := d.consts.insert (← n.toNat?) { type := ← get d.term [t], value, rigid := r = "1" } }
   | ["C", c, n] => return { d with ctors := d.ctors.insert (← c.toNat?) (← n.toNat?) }
   | ["V", f, a, i] => return { d with convs := d.convs ++ [⟨← f.toNat?, ← a.toNat?, ← i.toNat?⟩] }
+  | ["U", c, k] => return { d with lex := { d.lex with levels := d.lex.levels.insert (← c.toNat?) (← k.toNat?) } }
   | ["Q", c] => return { d with strict := (← c.toNat?) :: d.strict }
   | ["M", c] => return { d with classes := (← c.toNat?) :: d.classes }
   | "D" :: ws => return { d with rows := (← get (do return (← d.term, ← d.term)) ws) :: d.rows }
@@ -226,7 +227,7 @@ another has for a case; and that of a numeral of ℕ, whether or not one is writ
 def File.instances (d : File) : List (Term × Term) :=
   let T := d.table []
   let (nat, _, _, ofNatNat, ofNatC) := d.literals
-  let rows := ((.app (.app (.const ofNatC) (.const nat)) (.hole 0), .app (.const ofNatNat) (.hole 0)) ::
+  let rows := ((.app (.app (.app (.const ofNatC) (.const d.levels.2.1)) (.const nat)) (.hole 0), .app (.const ofNatNat) (.hole 0)) ::
     d.rows.map fun (g, t) => row T ofNatC g t).eraseDups
   rows.zipIdx.filterMap fun ((g, t), i) =>
     if rows.zipIdx.any fun ((g', t'), j) => i != j && covers T g' t' g t && (j < i || !covers T g t g' t') then none else some (g, t)

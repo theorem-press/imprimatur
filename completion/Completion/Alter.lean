@@ -60,6 +60,8 @@ def altered (d : File) (T : Table) : Nat × List String := Id.run do
     let some ⟨r, some s⟩ := q.alone T | continue
     let .ok w := decode T q.scope r q.type | continue
     for (a, k) in (constsOf s []).zipIdx do
+      -- a universe level is not altered: no page shows one, and the check does not compare them
+      if (d.names.getD a "").startsWith "_level" then continue
       let some b := (all.filter (· ≠ a))[(7 * k + 3 * i) % (all.length - 1)]? | continue
       let s' := replace a b (!l.block || l.words[1]? == some "prose") s
       if s' == s then continue
