@@ -1,0 +1,182 @@
+{
+ "schema": "imprimatur-requests/1",
+ "config": {
+  "imports": [
+   "Pages"
+  ],
+  "open_scoped": [],
+  "strip_namespaces": [
+   "Pages"
+  ],
+  "trusted_prefixes": [
+   "Std",
+   "Lean",
+   "Init"
+  ],
+  "challenges": {},
+  "notation": [
+   "notation/Pages.lean"
+  ]
+ },
+ "document": {
+  "blocks": [
+   {
+    "key": "Pages.sub_then",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 1
+   },
+   {
+    "key": "Pages.then_sub",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 2
+   },
+   {
+    "key": "Pages.half_int",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 3
+   },
+   {
+    "key": "Pages.one_cast",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 4
+   },
+   {
+    "key": "Pages.hidden",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 5
+   },
+   {
+    "key": "Pages.compared",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 6
+   },
+   {
+    "key": "Pages.stuck",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 7
+   },
+   {
+    "key": "Pages.Value",
+    "env": "leanlemma",
+    "view": "rules",
+    "order": 8
+   },
+   {
+    "key": "Pages.Step",
+    "env": "leanlemma",
+    "view": "rules",
+    "order": 9
+   },
+   {
+    "key": "Pages.depth",
+    "env": "leanlemma",
+    "view": "clauses",
+    "order": 10
+   },
+   {
+    "key": "Pages.head",
+    "env": "leanlemma",
+    "view": "clauses",
+    "order": 11
+   },
+   {
+    "key": "Pages.both",
+    "env": "leanlemma",
+    "view": "clauses",
+    "order": 12
+   },
+   {
+    "key": "Pages.Tm",
+    "env": "leanlemma",
+    "view": "grammar|display",
+    "order": 13
+   },
+   {
+    "key": "Pages.numerals",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 14
+   }
+  ],
+  "labels": []
+ },
+ "requests": {
+  "Pages.sub_then": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.then_sub": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.half_int": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.one_cast": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.hidden": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.compared": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.stuck": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.Value": {
+   "views": [
+    "rules"
+   ]
+  },
+  "Pages.Step": {
+   "views": [
+    "rules"
+   ]
+  },
+  "Pages.depth": {
+   "views": [
+    "clauses"
+   ]
+  },
+  "Pages.head": {
+   "views": [
+    "clauses"
+   ]
+  },
+  "Pages.both": {
+   "views": [
+    "clauses"
+   ]
+  },
+  "Pages.Tm": {
+   "views": [
+    "grammar|display"
+   ]
+  },
+  "Pages.numerals": {
+   "views": [
+    "prose"
+   ]
+  }
+ }
+}

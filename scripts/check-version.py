@@ -5,7 +5,7 @@
 
 A release is a tag `vX.Y.Z` on main, and the same number is in each place
 the code states its version (DESIGN §13): the `version` of the shipped Lake
-packages (the root, extract/, splice/, bundle/, model/), `Imprimatur.version`
+packages (the root, extract/, splice/, bundle/, model/, completion/), `Imprimatur.version`
 (a bundle's `producer.version`), `Splice.version` (`imprimatur --version`),
 and `\\ProvidesPackage` in tex/imprimatur.sty. The test packages' versions
 are not checked.
@@ -36,6 +36,7 @@ PLACES = [
     ("splice/lakefile.toml", LAKEFILE),
     ("bundle/lakefile.toml", LAKEFILE),
     ("model/lakefile.toml", LAKEFILE),
+    ("completion/lakefile.toml", LAKEFILE),
     ("extract/Imprimatur/Version.lean", LEAN),
     ("splice/Splice/Version.lean", LEAN),
     ("tex/imprimatur.sty", STY),

@@ -1,0 +1,6 @@
+Pages.depth/clauses: Pages.depth: Pages.Tm altered: it is the statement, where no row above applies
+Pages.depth/clauses: Pages.depth: Eq altered: it is the statement, where no row above applies
+Pages.depth/clauses: Pages.depth: Pages.Tm.app altered: it is the statement, where no row above applies
+Pages.head/clauses: Pages.head: Eq altered: it is the statement, where no row above applies
+Pages.head/clauses: Pages.head: Pages.Tm.app altered: it is the statement, where no row above applies
+Pages.head/clauses: Pages.head: Pages.Tm.unit altered: it is the statement, where no row above applies

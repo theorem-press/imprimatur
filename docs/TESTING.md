@@ -15,6 +15,7 @@ them, and keeps the traceability matrix.*
 | **Golden: splicer** | pairs of TeX files before and after `apply`, `check` reports, `strip` output | `lake test` in `splice/` | seconds |
 | **Trust (negative)** | each trust failure ([CONTRIBUTING.md](../CONTRIBUTING.md), principle 5) on purpose-built fixtures | runs with the extractor golden tests | about a minute |
 | **End-to-end** | the `imprimatur build` command line on the example projects in all three modes, then `latexmk` with pdflatex and lualatex: no LaTeX errors, `check`'s warnings and errors match golden text, and `pdftotext` output matches golden text | `scripts/e2e.sh`, in CI | a few minutes |
+| **Completion check** | what the completion check says of a fixture, and of its statements altered ([completion.md](completion.md)); its theorems' axioms | `scripts/test-all.sh --only completion` | under a minute |
 | **Cross-toolchain** | the same fixture gives byte-identical bundles, apart from the `producer` field, and identical `stmtHash` values, on every supported toolchain, but for the fixtures a toolchain has golden files of its own for | CI matrix job comparing bundles | a few minutes |
 
 ### Fixtures
@@ -34,6 +35,7 @@ part of the design:
 | `Trust` | `sorry` directly in a proof, and three levels deep in the cone; a custom `axiom`; `partial` and `unsafe` definitions; a theorem whose hypothesis definition exists in two versions (`Weak := True`, `Strong := …`), switched by a build option | D§7.7, and the drift tests of D§10.3 |
 | `ModuleSys` | files with `module` headers, private proofs, and `import` with and without `all` | the `private`-level import (D§4, constraint 7) on the toolchains that have the module system |
 | `Categories` | two notation modules over one small language: `Strict`, with `latex_style categories := strict`, and `Clash`, which gives two types one letter | strict metavariables and their errors (D§7.5, D§18.3, condition 5) |
+| `Completion` | a theorem, rule or definition for each verdict of the completion check: conversions, a hidden type, numerals of no type, an instance assumed, cases | [completion.md](completion.md) |
 | `Manifests` | a comparator-style `ChallengeX.lean` plus a JSON manifest; a mini blueprint `.tex` using `\lean{}` and `\leanok` | D§10.5, D§9.3 |
 
 The TeX fixtures live under `test/tex/`. Each is a small document exercising
@@ -100,6 +102,7 @@ for every block, which made scanning quadratic.
 | `splice` | one toolchain | build with warnings as errors; unit, property and golden tests |
 | `extract` | v4.28.0-rc1, v4.31.0, v4.34.1 (the three motivating projects), v4.35.0 (the pinned one) and v4.37.1 (the newest supported) | build the fixtures; unit, golden and trust tests |
 | `cross-toolchain` | needs `extract` | compare bundles and `stmtHash` values across the matrix |
+| `completion` | one toolchain | build the completion check with its theorems; its tests, and `lint/axioms` |
 | `e2e` | one toolchain, with TeX Live (`pdflatex` and `lualatex`) | `scripts/e2e.sh` on `examples/` in all three modes |
 | `lint` | — | markdown links, JSON schema validation of golden bundles, the traceability matrix has no orphan entries |
 
@@ -118,6 +121,7 @@ with it, in their own repositories.
 | one part of the extractor's fixture tests (`drift`, `index`, `categories`, `challenges`, or a fixture such as `Semantics`) | `lake test -- --part NAME` | `extract/test/` |
 | end-to-end examples (needs TeX Live) | `scripts/e2e.sh` | repository root |
 | splicer tests | `lake test` | `splice/test/` |
+| the completion check's tests (build the extractor and the fixture first) | `lake test` | `completion/test/` |
 | the extractor on another toolchain | `scripts/test-all.sh --toolchain v4.31.0` | repository root |
 | lint (links, schema, the root package, the version, this matrix) | `scripts/lint.sh` | repository root |
 
@@ -263,6 +267,7 @@ does not list; `scripts/gen-std-macros.py` regenerates the list.
 | D§18.4 | the extractor's decision on a formula read back is sound for the validator the transcript gives: a part printed under validation whose decision finds no problem is accepted by that validator as its text (a text that prints as nothing, or with two free variables printing alike, is a problem the decision names) (`model/`, `Model.Verdict`: `accepts_of_decide`); the proofs rest on the standard axioms | `model`, `lint/axioms` | M6 |
 | D§18.4 | a view that reports no problem is one the transcript's validator accepts: the `math`, `prose`, `rules`, `clauses` or `grammar|display` view of a declaration (the `clauses` and `grammar|display` views of a display too), run over the pure host from any state and answering with no problem logged, has every part the model's development says it shows accepted by the validator read off the transcript as the text the model's notation prints, and the sentence or rules plain (`model/`, `Model.Clean`, `Model.Accepted`: `accepts_of_clean`, `math_accepts`, `prose_accepts`, `rules_accepts`, `clauses_accepts`, `grammar_accepts`; the `clauses` view is its parts, each printed, and `Layout.clausesLayout`, as the `math` view is, and says nothing of a signature row or a type's metavariable; the `grammar|display` view is its parts, each printed, and `Layout.displayGrammarLayout`, and says nothing of a row it sets as text; the parts' texts with tokens, no two free variables printing alike); the renderer's rendering and reading back run framed (`Host.framed`), the identity on every example's replay; the proofs rest on the standard axioms | `model`, `lint/axioms`, `e2e` | M6 |
 | D§18.4 | the formula's grammar reads as the notation's: a formula the validator accepts in the grammar of the notation's productions present in it and its atoms (`Validate.formulaGrammar`) reads only as its part in the notation's grammar with the atoms (`splice/SpliceModel/GrammarPruning.lean`: `Reads.prune`, `prunes_formulaGrammar`, `Validator.accepts_readsOnly_unpruned`; `model/`, `Model.Verdict`: `readsOnly_unpruned`, for a notation whose productions are `Prunable`: none a variable's name, a coercion one hole); the proofs rest on the standard axioms | `splice` (SpliceModel), `model`, `lint/axioms` | M6 |
+| D§18.4 | the completion check ([completion.md](completion.md)): a line that the extractor does not write, an item that cannot be read and a table that the theorems do not allow are refused; each verdict has a statement in the fixture that gets it; a statement altered in one constant passes only where the page's order of rows says what was altered; the theorems rest on the standard axioms | `completion/file/bad-line`, `completion/file/bad-item`, `completion/file/reads`, `completion/file/faults`, `completion/document/exported`, `completion/document/verdicts`, `completion/document/altered`, `completion/document/altered-many`, `lint/axioms`, `lint/verified`, `lint/no-deps` | M6 |
 | D§18.3 | side condition 5: a variable that prints as another type's category letter is reported | `extract/golden/Semantics` (`Stlc.size_pos`) | M5 |
 | D§18.4 | the bundle records each view read back, its problems or an empty list, and no entry for a view not read back; `check` warns at typeset blocks only, for the view they show | `extract/golden/Notation`, `extract/golden/Semantics`, `splice/golden/validation` | M5 |
 | D§18.4 | a template that drops a pattern variable is a warning | the `#guard_msgs` test in `extract/test/ExtractTest/Validate.lean` | M5 |

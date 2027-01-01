@@ -7,7 +7,8 @@
 #
 #   scripts/test-all.sh                       everything, on the pinned toolchains
 #   scripts/test-all.sh --toolchain v4.31.0   the extractor on another toolchain
-#   scripts/test-all.sh --only extract        one of: testkit splice extract model lint e2e
+#   scripts/test-all.sh --only extract        one of: testkit splice extract model
+#                                             completion lint e2e
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -18,7 +19,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --toolchain) toolchain="$2"; shift 2 ;;
     --only) only="$2"; shift 2 ;;
-    *) echo "usage: $0 [--toolchain vX.Y.Z] [--only testkit|splice|extract|model|lint|e2e]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--toolchain vX.Y.Z] [--only testkit|splice|extract|model|completion|lint|e2e]" >&2; exit 2 ;;
   esac
 done
 
@@ -95,6 +96,17 @@ json.dump(b, open("entries-only.json", "w"))')
   if (cd "$work" && "$ROOT/splice/.lake/build/bin/imprimatur" audit --bundle entries-only.json); then
     echo "FAIL: the audit accepted a bundle without its transcript" >&2; exit 1
   fi
+fi
+if want completion; then
+  # The completion check (docs/completion.md), not shipped: its tests run it on what the
+  # extractor writes of a fixture.
+  step "the extractor, and the fixture test/fixtures/Completion"
+  (cd extract && lake build -q --wfail imprimatur-export)
+  (cd test/fixtures/Completion && ELAN_TOOLCHAIN="$(cat "$ROOT/extract/lean-toolchain")" lake build -q -R)
+  lean_tests completion
+  # lint/axioms: its theorems rest on Lean's standard axioms only.
+  step "completion theorems' axioms"
+  (cd completion && lake env lean --run ../scripts/check-axioms.lean Completion Completion)
 fi
 if want lint; then
   step lint

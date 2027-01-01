@@ -1,0 +1,81 @@
+formula Pages.Step/rules: {e} {\longrightarrow} {e'}: it is the statement
+formula Pages.Step/rules: {e}\; {f} {\longrightarrow} {e'}\; {f}: it is the statement
+formula Pages.Step/rules: {f} {\longrightarrow} {f'}: it is the statement
+formula Pages.Step/rules: {V}\; {f} {\longrightarrow} {V}\; {f'}: it is the statement
+formula Pages.Step/rules: {()}\; {e} {\longrightarrow} {e}: it is the statement
+formula Pages.Tm/grammar|display: {()}: it is the statement
+formula Pages.Tm/grammar|display: {\lambda.\,} {e}: it is the statement
+formula Pages.Tm/grammar|display: {e_{1}}\; {e_{2}}: it is the statement
+formula Pages.Value/rules: {()} {\in \mathit{Val}}: it is the statement
+formula Pages.Value/rules: ({\lambda.\,} {e}) {\in \mathit{Val}}: it is the statement
+formula Pages.both/clauses: {\mathsf{both}(}{a}, {b}): it is the statement
+formula Pages.both/clauses: \mathsf{case}\ {(}{a}, {b}{)}\ \mathsf{of}\ {(}{\mathsf{some}(}{\_}), {\mathsf{some}(}{\_}){)} \Rightarrow \mathrm{true} \mid {\_} \Rightarrow \mathrm{false}: it is the statement
+formula Pages.compared/prose: {X}: it is the statement
+formula Pages.compared/prose: {x}: it is the statement
+formula Pages.compared/prose: {X}: it is the statement
+formula Pages.compared/prose: {n}: it is the statement
+formula Pages.compared/prose: \mathbb{N}: it is the statement
+formula Pages.compared/prose: {\mathsf{DecidableEq}(}{X}): it is the statement
+formula Pages.compared/prose: ({\mathsf{if}\ }{x} = {x}{\ \mathsf{then}\ }{n}{\ \mathsf{else}\ }2) = {n}: it is the statement
+formula Pages.depth/clauses: {\mathsf{depth}(}{e}\; {\_}): it is the statement
+formula Pages.depth/clauses: {\mathsf{depth}(}{e}) + 1: it is the statement
+formula Pages.depth/clauses: {\mathsf{depth}(}{x}): it is the statement
+formula Pages.depth/clauses: 0: it is the statement
+formula Pages.half_int/prose: {a}: it is the statement
+formula Pages.half_int/prose: \mathbb{Z}: it is the statement
+formula Pages.half_int/prose: {a} = 0: it is the statement
+formula Pages.half_int/prose: {a} / 2 = 0: it is the statement
+formula Pages.head/clauses: {\mathsf{head}(}{f}\; {\_}): it is the statement
+formula Pages.head/clauses: {\mathsf{map}(}\lambda {(}{g}, {n}{)}.\,{(}{g}, {n} + 1{)}, {\mathsf{head}(}{f})): it is the statement
+formula Pages.head/clauses: {\mathsf{head}(}{()}): it is the statement
+formula Pages.head/clauses: {\mathsf{none}}: it is the statement
+formula Pages.head/clauses: {\mathsf{head}(}{e}): it is the statement
+formula Pages.head/clauses: {\mathsf{some}(}{(}{e}, 0{)}): it is the statement
+formula Pages.hidden/prose: {X}: it is the statement
+formula Pages.hidden/prose: {\bullet} {\parallel} {\bullet}: it leaves something open
+formula Pages.numerals/prose: 0 = 0: it says several things
+formula Pages.one_cast/prose: {a}: it is the statement
+formula Pages.one_cast/prose: \mathbb{N}: it is the statement
+formula Pages.one_cast/prose: {c}: it is the statement
+formula Pages.one_cast/prose: \mathbb{Z}: it is the statement
+formula Pages.one_cast/prose: {a} = {c}: it is the statement
+formula Pages.one_cast/prose: {a} = {c}: it is the statement
+formula Pages.stuck/prose: {V}: it is the statement
+formula Pages.stuck/prose: {\mathit{Val}}: it is the statement
+formula Pages.stuck/prose: {e}: it is the statement
+formula Pages.stuck/prose: {\mathit{Tm}}: it is the statement
+formula Pages.stuck/prose: {V} {\longrightarrow} {e}: it is the statement
+formula Pages.stuck/prose: \bot: it is the statement
+formula Pages.sub_then/prose: {a}: it is the statement
+formula Pages.sub_then/prose: {b}: it is the statement
+formula Pages.sub_then/prose: \mathbb{N}: it is the statement
+formula Pages.sub_then/prose: {c}: it is the statement
+formula Pages.sub_then/prose: \mathbb{Z}: it is the statement
+formula Pages.sub_then/prose: {a} - {b} = {c}: it says several things
+formula Pages.sub_then/prose: {a} - {b} = {c}: it says several things
+formula Pages.then_sub/prose: {a}: it is the statement
+formula Pages.then_sub/prose: {b}: it is the statement
+formula Pages.then_sub/prose: \mathbb{N}: it is the statement
+formula Pages.then_sub/prose: {c}: it is the statement
+formula Pages.then_sub/prose: \mathbb{Z}: it is the statement
+formula Pages.then_sub/prose: ({a} : \mathbb{Z}) - ({b} : \mathbb{Z}) = {c}: it is the statement
+formula Pages.then_sub/prose: ({a} : \mathbb{Z}) - ({b} : \mathbb{Z}) = {c}: it is the statement
+block Pages.Step/rules: Pages.Step.left: it is the statement
+block Pages.Step/rules: Pages.Step.right: it is the statement
+block Pages.Step/rules: Pages.Step.done: it says something else
+block Pages.Value/rules: Pages.Value.unit: it is the statement
+block Pages.Value/rules: Pages.Value.lam: it is the statement
+block Pages.both/clauses: Pages.both: it is the statement
+block Pages.compared/prose: Pages.compared: it is the statement
+block Pages.depth/clauses: Pages.depth: it is the statement
+block Pages.depth/clauses: Pages.depth: it is the statement, where no row above applies
+block Pages.half_int/prose: Pages.half_int: it is the statement
+block Pages.head/clauses: Pages.head: it is the statement
+block Pages.head/clauses: Pages.head: it is the statement
+block Pages.head/clauses: Pages.head: it is the statement, where no row above applies
+block Pages.hidden/prose: Pages.hidden: it leaves something open
+block Pages.numerals/prose: Pages.numerals: it says several things
+block Pages.one_cast/prose: Pages.one_cast: it is the statement
+block Pages.stuck/prose: Pages.stuck: it is the statement
+block Pages.sub_then/prose: Pages.sub_then: it says several things
+block Pages.then_sub/prose: Pages.then_sub: it is the statement
