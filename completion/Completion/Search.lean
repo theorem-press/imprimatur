@@ -95,124 +95,94 @@ structure Covers (J : Equality T) (Θ : Scope) (σ : Nat → Term) (exact : Bool
   /-- its term is the term, where that matters -/
   term : exact = true ∨ Among C w.sites → J.Eqv Θ (w.term.sub σ) t
 
-theorem beats_ok (hσ : Closed σ) {exact : Bool} {keep : Nat → Bool} {w v : Way} (h : w.beats exact keep v = true)
-    {t A : Term} {C : List Site} (hv : Covers J Θ σ exact v t A C) :
-    ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧ Covers J Θ σ' exact w t A C := by
+theorem beats_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) {w v : Way} (h : w.beats true keep v = true)
+    {t A : Term} {C : List Site} (hv : Covers J Θ σ true v t A C) : Covers J Θ σ true w t A C := by
   unfold Way.beats at h
-  simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true', List.all_eq_true, Prod.forall] at h
-  obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
+  simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, Bool.not_eq_true', List.all_eq_true, Prod.forall, hall,
+    Bool.not_true, Bool.false_and, Bool.false_eq_true, or_false, false_or, bne_iff_ne, ne_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   have h1 := within_iff.mp h1
   let g : Nat → Term := fun i => (fill w.asg depth (.hole i)).sub σ
-  let σ' : Nat → Term := fun i => if keep i then σ i else g i
-  have hc : Closed σ' := by
-    intro i; show (if keep i then σ i else g i).closed = true
-    split
-    · exact hσ i
-    · exact sub_closed hσ _ 0 (fill_closed depth _ rfl)
-  have same : ∀ i, keep i = true → fill w.asg depth (.hole i) = fill v.asg depth (.hole i) := by
-    intro i hi
+  have same : ∀ i, fill w.asg depth (.hole i) = fill v.asg depth (.hole i) := by
+    intro i
     cases hw : w.asg.map[i]? with
-    | some x => rcases h4 i x (Asg.mem_list.mpr hw) with h | h; · rw [hi] at h; cases h
-                exact h
+    | some x => exact h4 i x (Asg.mem_list.mpr hw)
     | none =>
       cases hv' : v.asg.map[i]? with
-      | some x => rcases h5 i x (Asg.mem_list.mpr hv') with h | h; · rw [hi] at h; cases h
-                  exact h
+      | some x => exact h5 i x (Asg.mem_list.mpr hv')
       | none => rw [fill_hole_none hw, fill_hole_none hv']
   have hg : ∀ x : Term, (fill w.asg depth x).sub σ = x.sub g := by
     intro x; rw [show depth = 39 + 1 from rfl, fill_map, Term.sub_sub]; rfl
-  have gv : ∀ i, keep i = true → g i = (fill v.asg depth (.hole i)).sub σ := by
-    intro i hi; show (fill w.asg depth (.hole i)).sub σ = _; rw [same i hi]
-  -- of a hole that is kept: what fills it is equal to it filled, if either is typed
-  have back : ∀ i, keep i = true → J.Eqv Θ (g i) (g i) → J.Eqv Θ (σ i) (g i) := by
-    intro i hi w; rw [gv i hi] at w ⊢; exact fill_back hv.sat depth (.hole i) w
-  -- a term under `σ'` is the term filled, under `σ`, if that is typed
-  have full : ∀ x : Term, J.Eqv Θ ((fill w.asg depth x).sub σ) ((fill w.asg depth x).sub σ) → J.Eqv Θ (x.sub σ') ((fill w.asg depth x).sub σ) := by
+  -- what fills a hole is equal to the hole filled, if that is typed
+  have back : ∀ i, J.Eqv Θ (g i) (g i) → J.Eqv Θ (σ i) (g i) := by
+    intro i wi
+    have e : g i = (fill v.asg depth (.hole i)).sub σ := by show (fill w.asg depth (.hole i)).sub σ = _; rw [same i]
+    rw [e] at wi ⊢
+    cases hv' : v.asg.map[i]? with
+    | some y => exact fill_eqv hv.sat depth (.hole i) (J.left (hv.sat i y hv'))
+    | none => rw [fill_hole_none hv'] at wi ⊢; exact wi
+  -- a term is equal to itself filled, if that is typed
+  have wb : ∀ x : Term, J.Eqv Θ ((fill w.asg depth x).sub σ) ((fill w.asg depth x).sub σ) → J.Eqv Θ (x.sub σ) ((fill w.asg depth x).sub σ) := by
     intro x wx
     rw [hg] at wx ⊢
-    refine J.symm (J.fills x (fun i hi => ?_) wx)
-    have wi := J.filler x wx i hi
-    show J.Eqv Θ (g i) (if keep i then σ i else g i)
-    split
-    · next hk => exact J.symm (back i hk wi)
-    · exact wi
-  -- and the other way, if the term under `σ'` is typed
-  have full' : ∀ x : Term, J.Eqv Θ (x.sub σ') (x.sub σ') → J.Eqv Θ (x.sub σ') ((fill w.asg depth x).sub σ) := by
-    intro x wx
-    rw [hg]
-    refine J.fills x (fun i hi => ?_) wx
-    have wi : J.Eqv Θ (if keep i then σ i else g i) (if keep i then σ i else g i) := J.filler x wx i hi
-    show J.Eqv Θ (if keep i then σ i else g i) (g i)
-    by_cases hk : keep i = true
-    · rw [ite_eq_left hk] at wi ⊢; rw [gv i hk]; exact fill_eqv hv.sat depth (.hole i) wi
-    · rw [ite_eq_right hk] at wi ⊢; exact wi
-  refine ⟨σ', hc, fun i hi => by show (if keep i then σ i else g i) = _; rw [ite_eq_left hi], ?_, ?_, fun s => Nat.le_trans (h1 s) (hv.among s), fun ht => ?_⟩
-  · intro i x hx hw
+    exact J.symm (J.fills x (fun i hi => J.symm (back i (J.filler x wx i hi))) wx)
+  refine ⟨?_, ?_, fun s => Nat.le_trans (h1 s) (hv.among s), fun _ => ?_⟩
+  · intro i x hx
     have hfill : fill w.asg depth (.hole i) = fill w.asg depth x := by
       unfold Asg.sound at h6
       simp only [List.all_eq_true, Prod.forall, beq_iff_eq] at h6
       exact h6 i x (Asg.mem_list.mpr hx)
     have gx : g i = (fill w.asg depth x).sub σ := by show (fill w.asg depth (.hole i)).sub σ = _; rw [hfill]
     have wg : J.Eqv Θ (g i) (g i) := by
-      rcases hw with hw | hw
-      · have hw : J.Eqv Θ (if keep i then σ i else g i) (if keep i then σ i else g i) := hw
-        split at hw
-        · next hk => rw [gv i hk]; exact J.right (fill_eqv hv.sat depth (.hole i) hw)
-        · exact hw
-      · rw [gx]; exact J.right (full' x hw)
-    have e1 : J.Eqv Θ (x.sub σ') (g i) := by rw [gx] at wg ⊢; exact full x wg
-    have e2 : J.Eqv Θ (σ' i) (g i) := by
-      show J.Eqv Θ (if keep i then σ i else g i) (g i)
-      split
-      · next hk => exact back i hk wg
-      · exact wg
-    exact J.trans e2 (J.symm e1)
+      have e : g i = (fill v.asg depth (.hole i)).sub σ := by show (fill w.asg depth (.hole i)).sub σ = _; rw [same i]
+      rw [e]
+      cases hv' : v.asg.map[i]? with
+      | some y => exact J.right (fill_eqv hv.sat depth (.hole i) (J.left (hv.sat i y hv')))
+      | none => exact absurd ((same i).trans (fill_hole_none hv' depth)) (h7 i x (Asg.mem_list.mpr hx))
+    have e1 : J.Eqv Θ (x.sub σ) (g i) := by rw [gx] at wg ⊢; exact wb x wg
+    exact J.trans (back i wg) (J.symm e1)
   · have e := fill_eqv hv.sat depth v.type (J.left hv.type)
     rw [← h2] at e
-    exact J.trans (full w.type (J.right e)) (J.trans (J.symm e) hv.type)
-  · rcases h3 with h3 | ⟨h3, h3'⟩
-    · have := hv.term (ht.imp id fun h s => Nat.le_trans (h s) (h1 s))
-      have e := fill_eqv hv.sat depth v.term (J.left this)
-      rw [← h3] at e
-      exact J.trans (full w.term (J.right e)) (J.trans (J.symm e) this)
-    · exfalso
-      rcases ht with ht | ht
-      · rw [h3] at ht; cases ht
-      · have : within v.sites w.sites = true := within_iff.mpr fun s => Nat.le_trans (hv.among s) (ht s)
-        rw [h3'] at this; cases this
+    exact J.trans (wb w.type (J.right e)) (J.trans (J.symm e) hv.type)
+  · have ht := hv.term (.inl rfl)
+    have e := fill_eqv hv.sat depth v.term (J.left ht)
+    rw [← h3] at e
+    exact J.trans (wb w.term (J.right e)) (J.trans (J.symm e) ht)
 
-theorem pruneInto_ok {exact : Bool} {keep : Nat → Bool} : ∀ (vs kept : List Way) {w : Way} {σ : Nat → Term} {t A : Term} {C : List Site},
-    w ∈ kept ∨ w ∈ vs → Closed σ → Covers J Θ σ exact w t A C →
-    ∃ w' ∈ pruneInto exact keep kept vs, ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧ Covers J Θ σ' exact w' t A C
-  | [], kept, w, σ, t, A, C, hw, hσ, h => ⟨w, hw.elim id fun h => absurd h List.not_mem_nil, σ, hσ, fun _ _ => rfl, h⟩
-  | v :: vs, kept, w, σ, t, A, C, hw, hσ, h => by
+theorem pruneInto_ok {keep : Nat → Bool} (hall : ∀ i, keep i = true) : ∀ (vs kept : List Way) {w : Way} {t A : Term} {C : List Site},
+    w ∈ kept ∨ w ∈ vs → Covers J Θ σ true w t A C →
+    ∃ w' ∈ pruneInto true keep kept vs, Covers J Θ σ true w' t A C
+  | [], kept, w, t, A, C, hw, h => ⟨w, hw.elim id fun h => absurd h List.not_mem_nil, h⟩
+  | v :: vs, kept, w, t, A, C, hw, h => by
     unfold pruneInto
     split
     · next hb =>
       rcases hw with hw | hw
-      · exact pruneInto_ok vs kept (.inl hw) hσ h
+      · exact pruneInto_ok hall vs kept (.inl hw) h
       · cases hw with
         | head =>
           obtain ⟨x, hx, hb⟩ := List.any_eq_true.mp hb
-          obtain ⟨σ₁, c₁, k₁, h₁⟩ := beats_ok hσ hb h
-          obtain ⟨w', m', σ₂, c₂, k₂, h₂⟩ := pruneInto_ok vs kept (.inl hx) c₁ h₁
-          exact ⟨w', m', σ₂, c₂, fun i hi => (k₂ i hi).trans (k₁ i hi), h₂⟩
-        | tail _ hw => exact pruneInto_ok vs kept (.inr hw) hσ h
-    · refine pruneInto_ok vs (kept ++ [v]) ?_ hσ h
+          exact pruneInto_ok hall vs kept (.inl hx) (beats_ok hall hb h)
+        | tail _ hw => exact pruneInto_ok hall vs kept (.inr hw) h
+    · refine pruneInto_ok hall vs (kept ++ [v]) ?_ h
       rcases hw with hw | hw
       · exact .inl (List.mem_append_left _ hw)
       · cases hw with
         | head => exact .inl (List.mem_append_right _ (List.mem_singleton.mpr rfl))
         | tail _ hw => exact .inr hw
 
-theorem prune_ok (hσ : Closed σ) {exact : Bool} {keep : Nat → Bool} {ws : List Way} {w : Way} {t A : Term} {C : List Site}
+/-- Pruning loses no completion: a way is dropped only for one that is the same. The
+filling of the holes is not changed. -/
+theorem prune_ok (hσ : Closed σ) {exact : Bool} (hex : exact = true) {keep : Nat → Bool} (hall : ∀ i, keep i = true) {K : Nat → Prop} {ws : List Way} {w : Way} {t A : Term} {C : List Site}
     (hw : w ∈ ws) (h : Covers J Θ σ exact w t A C) :
-    ∃ w' ∈ prune exact keep ws, ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧ Covers J Θ σ' exact w' t A C := by
+    ∃ w' ∈ prune exact keep ws, ∃ σ', Closed σ' ∧ (∀ i, K i → σ' i = σ i) ∧ Covers J Θ σ' exact w' t A C := by
+  subst hex
   unfold prune
   split
   · exact ⟨w, hw, σ, hσ, fun _ _ => rfl, h⟩
   · exact ⟨w, hw, σ, hσ, fun _ _ => rfl, h⟩
-  · exact pruneInto_ok _ _ (.inr (List.mem_mergeSort.mpr hw)) hσ h
+  · obtain ⟨w', m, c⟩ := pruneInto_ok hall _ _ (.inr (List.mem_mergeSort.mpr hw)) h
+    exact ⟨w', m, σ, hσ, fun _ _ => rfl, c⟩
 
 theorem cap_some {ws ws' : List Way} (h : cap ws = some ws') : ws' = ws := by
   unfold cap at h; split at h <;> cases h; rfl
@@ -346,9 +316,9 @@ theorem takes_ok (hT : T.Clean) (hσ : Closed σ) {n : Nat} {w : Way} (hs : Sat 
 /-- The search finds every completion of `e`: whatever `σ` fills the holes, some way that
 is found covers it, once the holes that matter to nothing else are filled anew. -/
 def Finds (J : Equality T) (Θ : Scope) (e : Reading) : Prop :=
-  ∀ {exact : Bool} {Γ Δ : Scope} {keep : Nat → Bool} {n : Nat} {asg : Asg} {path : List Nat} {want : Want} {ws : List Way}
+  ∀ {exact : Bool} {Γ Δ : Scope} {kp keep : Nat → Bool} {n : Nat} {asg : Asg} {path : List Nat} {want : Want} {ws : List Way}
     {σ : Nat → Term} {t A : Term} {C : List Site},
-    ways T e exact Γ keep n asg path want = some ws → Closed σ → Sat J Θ σ asg → Scoped J σ Θ Γ Δ →
+    ways T e exact Γ kp n asg path want = some ws → exact = true → (∀ i, kp i = true) → Closed σ → Sat J Θ σ asg → Scoped J σ Θ Γ Δ →
     (∀ i, keep i = true → i < n) → (∀ i ∈ e.holes, i < n) → (∀ i ∈ Γ.holes, keep i = true) →
     (∀ k ds, want = some (k, ds) → ∀ d ∈ ds, ∀ i ∈ d.holes [], keep i = true) → Wanted J Θ σ A want →
     Completes J Θ σ Δ e path t A C →
@@ -370,8 +340,8 @@ theorem fresh_type (hσ : Closed σ) {keep : Nat → Bool} {n : Nat} {asg : Asg}
 theorem contains_or {l : List Nat} {keep : Nat → Bool} {i : Nat} : (l.contains i || keep i) = true ↔ i ∈ l ∨ keep i = true := by
   simp only [Bool.or_eq_true, List.contains_iff_mem]
 
-theorem domain_ok (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) {exact : Bool} {Γ Δ : Scope} {keep : Nat → Bool} {n : Nat}
-    {asg : Asg} {path : List Nat} {ws : List Way} (h : ways.domain T d b exact Γ keep n asg path = some ws) (hσ : Closed σ) (hs : Sat J Θ σ asg)
+theorem domain_ok (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) {exact : Bool} {Γ Δ : Scope} {kp keep : Nat → Bool} {n : Nat}
+    {asg : Asg} {path : List Nat} {ws : List Way} (h : ways.domain T d b exact Γ kp n asg path = some ws) (hex : exact = true) (hall : ∀ i, kp i = true) (hσ : Closed σ) (hs : Sat J Θ σ asg)
     (hΓ : Scoped J σ Θ Γ Δ) (hk : ∀ i, keep i = true → i < n) (hn : ∀ i ∈ d.holes, i < n) (hb : ∀ i ∈ b.holes, i < n)
     (hΓk : ∀ i ∈ Γ.holes, keep i = true) {t S : Term} {C : List Site} (hc : Completes J Θ σ Δ d (0 :: path) t S C) (hS : J.TEq Θ S .sort) :
     ∃ w ∈ ws, ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧ (∀ i ∈ b.holes, σ' i = σ i) ∧ Sat J Θ σ' w.asg ∧ Among w.sites C ∧
@@ -379,7 +349,7 @@ theorem domain_ok (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) {exact : Bo
   unfold ways.domain at h
   obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
   injection h with h; subst h
-  obtain ⟨w, hw, σ₁, c₁, k₁, cov⟩ := hd hds hσ hs hΓ
+  obtain ⟨w, hw, σ₁, c₁, k₁, cov⟩ := hd (keep := fun j => b.holes.contains j || keep j) hds hex (fun j => by simp [hall]) hσ hs hΓ
     (fun i hi => (contains_or.mp hi).elim (hb i) (hk i)) hn (fun i hi => contains_or.mpr (.inr (hΓk i hi)))
     (fun _ _ h => by cases h) trivial hc
   obtain ⟨asg₂, e₂, s₂⟩ := (unify_ok hT c₁ depth).1 true w.asg w.type .sort cov.sat (show J.TEq Θ _ _ from J.resp (J.symm cov.type) hS)
@@ -395,7 +365,7 @@ theorem Way.type_holes (w : Way) {i : Nat} (h : i ∈ w.type.holes []) : i ∈ w
 theorem Way.term_holes (w : Way) {i : Nat} (h : i ∈ w.term.holes []) : i ∈ w.holes := List.mem_append_right _ h
 
 theorem finds_free (x : Nat) : Finds J Θ (.free x) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk _ _ _ _ hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk _ _ _ _ hc
   cases hc with
   | free hA hx ty =>
     unfold ways at h
@@ -408,7 +378,7 @@ theorem finds_free (x : Nat) : Finds J Θ (.free x) := by
       rw [← hx a' h2]; exact e
 
 theorem finds_const (hT : T.Clean) (c : Nat) : Finds J Θ (.const c) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk _ _ _ _ hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk _ _ _ _ hc
   cases hc with
   | const hA hx ty =>
     unfold ways at h
@@ -424,7 +394,7 @@ theorem finds_const (hT : T.Clean) (c : Nat) : Finds J Θ (.const c) := by
       rw [Term.sub_none (hT.type c K hc).1, hx K hc]; exact J.tyr ty
 
 theorem finds_gap (i : Nat) : Finds J Θ (.gap i) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk hn _ _ _ hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk hn _ _ _ hc
   cases hc with
   | gap hA ty =>
     unfold ways at h; cases h
@@ -450,13 +420,13 @@ theorem Wanted.under {want : Want} {F A : Term} {k : Kind} {d r u : Term} (h : W
     exact ⟨u :: us, B, by simp [hl], ⟨k, d, r, hF, hu, hc, hp⟩, hd⟩
 
 theorem finds_hid (hT : T.Clean) {f : Reading} (hf : Finds J Θ f) (i : Nat) : Finds J Θ (.hid f i) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk hn hΓk hw hW hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk hn hΓk hw hW hc
   cases hc with
   | @hid _ _ _ _ t F C k d r h1 h2 h3 h4 h5 h6 =>
     unfold ways at h
     obtain ⟨fs, hfs, h⟩ := Option.bind_eq_some_iff.mp h
     have hi : i < n := hn i (List.mem_cons_self ..)
-    obtain ⟨w, hwm, σ₁, c₁, k₁, cov⟩ := hf hfs hσ hs hΓ
+    obtain ⟨w, hwm, σ₁, c₁, k₁, cov⟩ := hf (keep := fun j => decide (j = i) || keep j) hfs hex (fun j => by simp [hall]) hσ hs hΓ
       (fun j hj => by simp only [Bool.or_eq_true, decide_eq_true_eq] at hj; exact hj.elim (fun e => e ▸ hi) (hk j))
       (fun j hj => hn j (List.mem_cons_of_mem _ hj)) (fun j hj => by simp [hΓk j hj])
       (fun k ds e d hd j hj => by obtain ⟨_, e⟩ := want_under e; simp [hw _ ds e d hd j hj])
@@ -475,7 +445,7 @@ theorem finds_hid (hT : T.Clean) {f : Reading} (hf : Finds J Θ f) (i : Nat) : F
         | some none => [{ w with type := .hole (above n w.asg w.holes), term := .app w.term (.hole i) }]),
         ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧ Covers J Θ σ' exact w' (.app t (σ i)) (r.inst (σ i)) C by
       obtain ⟨w', m', σ', c', k', cov'⟩ := this
-      obtain ⟨w₂, m₂, σ₂, c₂, k₂, cov₂⟩ := prune_ok (keep := keep) c' m' cov'
+      obtain ⟨w₂, m₂, σ₂, c₂, k₂, cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) c' hex hall m' cov'
       have := cap_some h; subst this
       exact ⟨w₂, m₂, σ₂, c₂, fun j hj => (k₂ j hj).trans (k' j hj), cov₂⟩
     rcases takes_ok hT c₁ (n := n) cov.sat cov.type h2 with e | ⟨q, e, s, et, t1, t2⟩
@@ -571,9 +541,9 @@ theorem mem_mine {asg : Asg} {Γ : Scope} {fs : List Way} {w : Way} (hw : w ∈ 
     fun _ h => List.mem_append_right _ (List.mem_flatMap.mpr ⟨w, hw, h⟩)⟩
 
 theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds J Θ a) : Finds J Θ (.app f a) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk hn hΓk hw hW hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk hn hΓk hw hW hc
   cases hc with
-  | @app _ _ _ _ t F C s S C₁ u C₂ k d r h1 h2 h3 h4 h5 h6 h7 =>
+  | @app _ _ _ _ t F C s S C₁ u C₂ k d r h1 h2 h3 h4 h5 h6 h7 h8 =>
     unfold ways at h
     obtain ⟨all, hfs, h⟩ := Option.bind_eq_some_iff.mp h
     have hcu : u.closed = true := h4.closed (h3.closed hσ).1
@@ -600,7 +570,7 @@ theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds
       have := this asg.map.toList (fun p hp => by
         have := asg.ok p.1 p.2 (Asg.mem_list.mp hp); exact ⟨this.1, this.2.1⟩) hi
       omega
-    obtain ⟨w, hwm, σ₁, c₁, k₁, cov⟩ := hf hfs hσ hs hΓ
+    obtain ⟨w, hwm, σ₁, c₁, k₁, cov⟩ := hf (keep := fun j => (a.holes ++ asg.holes).contains j || keep j) hfs hex (fun j => by simp [hall]) hσ hs hΓ
       (fun j hj => (contains_or.mp hj).elim (fun h => (List.mem_append.mp h).elim (fun h => by have := hna j h; omega) (hnasg j)) fun h => by have := hk j h; omega)
       (fun j hj => by have := hn j (List.mem_append_left _ hj); omega)
       (fun j hj => contains_or.mpr (.inr (hΓk j hj)))
@@ -637,7 +607,7 @@ theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds
     have ltn : ∀ i, i < n → i < above (above n asg mine) {} mine' := fun i hi => Nat.lt_of_lt_of_le hi (Nat.le_trans (le_above ..) (le_above ..))
     have hs₂ : Sat J Θ σ₂ asg := hs₁.below b₂ (bound_above ..)
     have e₂ : ∀ j, j < n → σ₂ j = σ₁ j := fun j hj => b₂ j (Nat.lt_of_lt_of_le hj (le_above ..))
-    obtain ⟨v, hvm, σ₃, c₃, k₃, cov₃⟩ := ha has c₂ hs₂ (hΓ₁.congr fun j hj => e₂ j (hk j (hΓk j hj)))
+    obtain ⟨v, hvm, σ₃, c₃, k₃, cov₃⟩ := ha (keep := fun j => mine'.contains j || keep j) has (by rw [← hx, hex]; rfl) (fun j => by simp [hall]) c₂ hs₂ (hΓ₁.congr fun j hj => e₂ j (hk j (hΓk j hj)))
       (fun j hj => (contains_or.mp hj).elim (fun h => mem_above h) fun h => ltn j (hk j h)) (fun j hj => ltn j (hna j hj))
       (fun j hj => contains_or.mpr (.inr (hΓk j hj))) (fun k ds e d hd j hj => contains_or.mpr (.inl (aim' k ds e d hd j hj))) hwant
       (h3.congr fun j hj => by rw [e₂ j (hna j hj), ka j hj])
@@ -653,7 +623,7 @@ theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds
     suffices ∃ w' ∈ (fs.map fun w => (w, takes T n w)).flatMap fun p => as.flatMap (apply T Γ (allow T f) path (above (above n asg mine) {} mine') p.1 p.2),
         ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧ Covers J Θ σ' exact w' (.app t u) (r.inst u) (C ++ C₂) by
       obtain ⟨w', m', σ', c', k', cov'⟩ := this
-      obtain ⟨w₂, m₂, σ₂, c₂, k₂, cov₂⟩ := prune_ok (keep := keep) c' (List.mem_flatten.mpr ⟨_, hout, h ▸ m'⟩) cov'
+      obtain ⟨w₂, m₂, σ₂, c₂, k₂, cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) c' hex hall (List.mem_flatten.mpr ⟨_, hout, h ▸ m'⟩) cov'
       have := cap_some hend; subst this
       exact ⟨w₂, m₂, σ₂, c₂, fun j hj => (k₂ j hj).trans (k' j hj), cov₂⟩
     generalize hM : above (above n asg mine) {} mine' = M at ltn ⊢
@@ -676,7 +646,7 @@ theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds
       · have := hk i hi
         rw [b₅ i (by omega), k₄ i this, kk i hi]
       · obtain ⟨p1, p2⟩ := under_terms cov.among a₅ h
-        refine J.app ?_ (t₅ (p2.imp hexact id))
+        refine J.app_r ?_ (t₅ (p2.imp hexact id)) (J.tyl h8)
         show J.Eqv Θ (w.term.sub σ₅) t
         rw [b₅.sub hwK, q3, ew]; exact cov.term p1
     rcases takes_ok hT c₃ (n := n) sw (tw ▸ cov.type) h2 with e | ⟨q, e, s', et, t1, t2⟩
@@ -696,10 +666,10 @@ theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds
         (fun i hi => by have : i = K + 1 := by simpa [Term.holes] using hi
                         omega)
         (fun i hi => by have := hlt i (List.mem_append_left _ (w.term_holes hi)); omega)
-        (show J.Eqv Θ d (extend σ₃ K ρ K) by rw [e0]; exact J.refl _)
+        (show J.Eqv Θ d (extend σ₃ K ρ K) by rw [e0]; exact J.tyr h5)
         (fun x σ₅ _ hh _ => by
           show J.Eqv Θ ((Term.hole (K + 1)).sub σ₅) _
-          rw [hh]; show J.Eqv Θ (extend σ₃ K ρ (K + 1)) _; rw [e1]; exact J.refl _)
+          rw [hh]; show J.Eqv Θ (extend σ₃ K ρ (K + 1)) _; rw [e1]; exact J.tyr h8)
       refine ⟨_, List.mem_flatMap.mpr ⟨(w, takes T n w), List.mem_map.mpr ⟨w, hwm, rfl⟩, List.mem_flatMap.mpr ⟨v, hvm, ?_⟩⟩, σ', c', k', cov'⟩
       dsimp only
       unfold apply
@@ -717,9 +687,9 @@ theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds
           refine J.trans ?_ (J.tinst t2 h5)
           rw [Term.sub_inst c₅, hh]
           cases hu : s'.uses with
-          | false => rw [Term.inst_unused (s'.sub σ₃) (x.sub σ₅) u 0 (Term.unused_sub c₃ s' 0 hu)]; exact J.refl _
+          | false => rw [Term.inst_unused (s'.sub σ₃) (x.sub σ₅) u 0 (Term.unused_sub c₃ s' 0 hu)]; exact J.left (J.tinst t2 h5)
           | true =>
-            refine Term.inst_eqv J _ (hxu ?_) 0
+            refine J.symm (J.inst _ (J.symm (hxu ?_)) (J.left (J.tinst t2 h5)))
             rw [← hx, Bool.or_eq_true]; right
             exact List.any_eq_true.mpr ⟨(w, takes T n w), List.mem_map.mpr ⟨w, hwm, rfl⟩, by dsimp only; rw [et]; exact hu⟩)
       refine ⟨_, List.mem_flatMap.mpr ⟨(w, takes T n w), List.mem_map.mpr ⟨w, hwm, rfl⟩, List.mem_flatMap.mpr ⟨v, hvm, ?_⟩⟩, σ', c', k', cov'⟩
@@ -748,13 +718,14 @@ structure Ready (J : Equality T) (Θ : Scope) (σ₁ : Nat → Term) (Γ Δ : Sc
   /-- the new holes are those of the type -/
   holes : ∀ i ∈ Γ'.holes, i ∈ w.holes ++ Γ.holes
 
-theorem body_ok {b : Reading} (hb : Finds J Θ b) {exact : Bool} {Γ Δ Γ' Δ' : Scope} {keep : Nat → Bool} {n : Nat} {w : Way} {path : List Nat}
+theorem body_ok {b : Reading} (hb : Finds J Θ b) {exact : Bool} {Γ Δ Γ' Δ' : Scope} {kp keep : Nat → Bool} {n : Nat} {w : Way} {path : List Nat}
     {ws : List Way} {σ₁ : Nat → Term} (r : Ready J Θ σ₁ Γ Δ keep n w Γ' Δ')
-    (h : ways T b exact Γ' (fun j => (w.holes ++ Γ.holes).contains j || keep j) (above n w.asg w.holes) w.asg path none = some ws)
+    (h : ways T b exact Γ' (fun j => (w.holes ++ Γ.holes).contains j || kp j) (above n w.asg w.holes) w.asg path none = some ws)
+    (hex : exact = true) (hall : ∀ i, kp i = true)
     (c₁ : Closed σ₁) (hs : Sat J Θ σ₁ w.asg) (hk : ∀ i, keep i = true → i < n) (hn : ∀ i ∈ b.holes, i < n) (hΓk : ∀ i ∈ Γ.holes, keep i = true)
     {u B : Term} {C : List Site} (hc : Completes J Θ σ₁ Δ' b path u B C) :
     ∃ v ∈ ws, ∃ σ₂, Closed σ₂ ∧ (∀ i, keep i = true → σ₂ i = σ₁ i) ∧ (∀ i ∈ w.holes, σ₂ i = σ₁ i) ∧ Covers J Θ σ₂ exact v u B C := by
-  obtain ⟨v, hv, σ₂, c₂, k₂, cov⟩ := hb h c₁ hs r.scope
+  obtain ⟨v, hv, σ₂, c₂, k₂, cov⟩ := hb (keep := fun j => (w.holes ++ Γ.holes).contains j || keep j) h hex (fun j => by simp [hall]) c₁ hs r.scope
     (fun i hi => (contains_or.mp hi).elim (fun h => (List.mem_append.mp h).elim mem_above fun h => Nat.lt_of_lt_of_le (hk i (hΓk i h)) (le_above ..))
       fun h => Nat.lt_of_lt_of_le (hk i h) (le_above ..))
     (fun i hi => Nat.lt_of_lt_of_le (hn i hi) (le_above ..)) (fun i hi => contains_or.mpr (.inl (r.holes i hi))) (fun _ _ h => by cases h) trivial hc
@@ -874,13 +845,14 @@ theorem inner_ok (hT : T.Clean) {want : Want} {w : Way} {t B : Term} {x : Nat} {
   · trivial
 
 /-- `body_ok`, where something is wanted of the body. -/
-theorem body_wanted {b : Reading} (hb : Finds J Θ b) {exact : Bool} {Γ Δ Γ' Δ' : Scope} {keep : Nat → Bool} {n : Nat} {w : Way} {path : List Nat}
+theorem body_wanted {b : Reading} (hb : Finds J Θ b) {exact : Bool} {Γ Δ Γ' Δ' : Scope} {kp keep : Nat → Bool} {n : Nat} {w : Way} {path : List Nat}
     {aim : Want} {ws : List Way} {σ₁ : Nat → Term} (r : Ready J Θ σ₁ Γ Δ keep n w Γ' Δ')
-    (h : ways T b exact Γ' (fun j => (w.holes ++ Γ.holes ++ aim.holes).contains j || keep j) (above n w.asg (w.holes ++ aim.holes)) w.asg path aim = some ws)
+    (h : ways T b exact Γ' (fun j => (w.holes ++ Γ.holes ++ aim.holes).contains j || kp j) (above n w.asg (w.holes ++ aim.holes)) w.asg path aim = some ws)
+    (hex : exact = true) (hall : ∀ i, kp i = true)
     (c₁ : Closed σ₁) (hs : Sat J Θ σ₁ w.asg) (hk : ∀ i, keep i = true → i < n) (hn : ∀ i ∈ b.holes, i < n) (hΓk : ∀ i ∈ Γ.holes, keep i = true)
     {u B : Term} {C : List Site} (hW : Wanted J Θ σ₁ B aim) (hc : Completes J Θ σ₁ Δ' b path u B C) :
     ∃ v ∈ ws, ∃ σ₂, Closed σ₂ ∧ (∀ i, keep i = true → σ₂ i = σ₁ i) ∧ (∀ i ∈ w.holes, σ₂ i = σ₁ i) ∧ Covers J Θ σ₂ exact v u B C := by
-  obtain ⟨v, hv, σ₂, c₂, k₂, cov⟩ := hb h c₁ hs r.scope
+  obtain ⟨v, hv, σ₂, c₂, k₂, cov⟩ := hb (keep := fun j => (w.holes ++ Γ.holes ++ aim.holes).contains j || keep j) h hex (fun j => by simp [hall]) c₁ hs r.scope
     (fun i hi => (contains_or.mp hi).elim (fun h => (List.mem_append.mp h).elim
         (fun h => (List.mem_append.mp h).elim (fun h => mem_above (List.mem_append_left _ h)) fun h => Nat.lt_of_lt_of_le (hk i (hΓk i h)) (le_above ..))
         fun h => mem_above (List.mem_append_right _ h))
@@ -919,7 +891,7 @@ theorem learn_ok (hT : T.Clean) {want : Want} {w : Way} {t R : Term} {σ₁ : Na
   · exact ⟨w.asg, rfl, hs⟩
 
 theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (hb : Finds J Θ b) : Finds J Θ (.lam x d b) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk hn hΓk hw₀ hW hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk hn hΓk hw₀ hW hc
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
@@ -927,7 +899,7 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨w₀, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hσ hs hΓ hk hnd hnb hΓk h1 h2
+    obtain ⟨w₀, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hex hall hσ hs hΓ hk hnd hnb hΓk h1 h2
     replace t₁ := t₁ (.inl rfl)
     have hW₁ : Wanted J Θ σ₁ (.pi .plain t (B.close x)) want := by
       cases want with
@@ -954,12 +926,12 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
     have rd : Ready J Θ σ₁ Γ Δ keep n w ((x, w.term) :: Γ) ((x, t) :: Δ) :=
       ⟨.cons t₁ (h1.closed hσ).1 (hΓ.congr fun i hi => k₁ i (hΓk i hi)),
         fun i hi => (List.mem_append.mp hi).elim (fun h => List.mem_append_left _ (w.term_holes h)) fun h => List.mem_append_right _ h⟩
-    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_wanted hb rd hus c₁ s₁ hk hnb hΓk (inner_ok hT c₁ s₁ (h3.closed hσ).2 hW₁) (h3.congr fun i hi => kb i hi)
+    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_wanted hb rd hus hex hall c₁ s₁ hk hnb hΓk (inner_ok hT c₁ s₁ (h3.closed hσ).2 hW₁) (h3.congr fun i hi => kb i hi)
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     suffices ∃ w' ∈ outs.flatten, ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧
         Covers J Θ σ' exact w' (.lamOf x t u) (.pi .plain t (B.close x)) (C ++ C₁) by
       obtain ⟨w', m', σ', c', k', cov'⟩ := this
-      obtain ⟨w₂, m₂, σ₂, c₂, k₂, cov₂⟩ := prune_ok (keep := keep) c' m' cov'
+      obtain ⟨w₂, m₂, σ₂, c₂, k₂, cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) c' hex hall m' cov'
       have := cap_some h; subst this
       exact ⟨w₂, m₂, σ₂, c₂, fun j hj => (k₂ j hj).trans (k' j hj), cov₂⟩
     have hmem := fun y (hy : y ∈ us.map _) => List.mem_flatten.mpr ⟨_, hvs, hy⟩
@@ -999,7 +971,7 @@ theorem finds_lam (hT : T.Clean) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (
           rw [hb'.sub fun i hi => mem_above (v.term_holes hi)]; exact cov.term p2
 
 theorem finds_pi (hT : T.Clean) (k : Kind) (x : Nat) {d b : Reading} (hd : Finds J Θ d) (hb : Finds J Θ b) : Finds J Θ (.pi k x d b) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk hn hΓk _ _ hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk hn hΓk _ _ hc
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
@@ -1007,7 +979,7 @@ theorem finds_pi (hT : T.Clean) (k : Kind) (x : Nat) {d b : Reading} (hd : Finds
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hσ hs hΓ hk hnd hnb hΓk h1 h2
+    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hex hall hσ hs hΓ hk hnd hnb hΓk h1 h2
     have t₁ := t₁ (.inl rfl)
     obtain ⟨vs, hvs, ho⟩ := mapM_some ho w hw
     obtain ⟨us, hus, ho⟩ := Option.bind_eq_some_iff.mp ho
@@ -1015,18 +987,18 @@ theorem finds_pi (hT : T.Clean) (k : Kind) (x : Nat) {d b : Reading} (hd : Finds
     have rd : Ready J Θ σ₁ Γ Δ keep n w ((x, w.term) :: Γ) ((x, t) :: Δ) :=
       ⟨.cons t₁ (h1.closed hσ).1 (hΓ.congr fun i hi => k₁ i (hΓk i hi)),
         fun i hi => (List.mem_append.mp hi).elim (fun h => List.mem_append_left _ (w.term_holes h)) fun h => List.mem_append_right _ h⟩
-    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_ok hb rd hus c₁ s₁ hk hnb hΓk (h3.congr fun i hi => kb i hi)
+    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_ok hb rd hus hex hall c₁ s₁ hk hnb hΓk (h3.congr fun i hi => kb i hi)
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     obtain ⟨asg₃, e₃, s₃⟩ := (unify_ok hT c₂ depth).1 true v.asg v.type .sort cov.sat (show J.TEq Θ _ _ from J.resp (J.symm cov.type) h4)
     have cov' : Covers J Θ σ₂ exact { type := .sort, term := .piOf k x w.term v.term, asg := asg₃, sites := w.sites ++ v.sites } (.piOf k x t u) .sort (C ++ C₁) :=
       ⟨s₃, J.refl _, Among.append a₁ cov.among, fun ht => J.piOf k x (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁) (cov.term (under_terms a₁ cov.among ht).2)⟩
-    obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := keep) (ws := outs.flatten) c₂
+    obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) (ws := outs.flatten) c₂ hex hall
       (List.mem_flatten.mpr ⟨_, hvs, List.mem_filterMap.mpr ⟨v, hv, by rw [e₃]; rfl⟩⟩) cov'
     have := cap_some h; subst this
     exact ⟨w₂, m₂, σ', c', fun j hj => by rw [k' j hj, k₂ j hj, k₁ j hj], cov₂⟩
 
 theorem finds_imp (hT : T.Clean) (k : Kind) {d b : Reading} (hd : Finds J Θ d) (hb : Finds J Θ b) : Finds J Θ (.imp k d b) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk hn hΓk _ _ hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk hn hΓk _ _ hc
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
@@ -1034,25 +1006,25 @@ theorem finds_imp (hT : T.Clean) (k : Kind) {d b : Reading} (hd : Finds J Θ d) 
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hσ hs hΓ hk hnd hnb hΓk h1 h2
+    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hex hall hσ hs hΓ hk hnd hnb hΓk h1 h2
     obtain ⟨vs, hvs, ho⟩ := mapM_some ho w hw
     obtain ⟨us, hus, ho⟩ := Option.bind_eq_some_iff.mp ho
     injection ho with ho; subst ho
     have rd : Ready J Θ σ₁ Γ Δ keep n w Γ Δ := ⟨hΓ.congr fun i hi => k₁ i (hΓk i hi), fun i hi => List.mem_append_right _ hi⟩
-    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_ok hb rd hus c₁ s₁ hk hnb hΓk (h3.congr fun i hi => kb i hi)
+    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_ok hb rd hus hex hall c₁ s₁ hk hnb hΓk (h3.congr fun i hi => kb i hi)
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     obtain ⟨asg₃, e₃, s₃⟩ := (unify_ok hT c₂ depth).1 true v.asg v.type .sort cov.sat (show J.TEq Θ _ _ from J.resp (J.symm cov.type) h4)
     have cov' : Covers J Θ σ₂ exact { type := .sort, term := .pi k w.term v.term, asg := asg₃, sites := w.sites ++ v.sites } (.pi k t u) .sort (C ++ C₁) :=
       ⟨s₃, J.refl _, Among.append a₁ cov.among, fun ht => by
         obtain ⟨p1, p2⟩ := under_terms a₁ cov.among ht
         exact J.pi (by show J.Eqv Θ (w.term.sub σ₂) t; rw [hterm]; exact t₁ p1) (cov.term p2)⟩
-    obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := keep) (ws := outs.flatten) c₂
+    obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) (ws := outs.flatten) c₂ hex hall
       (List.mem_flatten.mpr ⟨_, hvs, List.mem_filterMap.mpr ⟨v, hv, by rw [e₃]; rfl⟩⟩) cov'
     have := cap_some h; subst this
     exact ⟨w₂, m₂, σ', c', fun j hj => by rw [k' j hj, k₂ j hj, k₁ j hj], cov₂⟩
 
 theorem finds_asc (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) (hb : Finds J Θ b) : Finds J Θ (.asc d b) := by
-  intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs hΓ hk hn hΓk _ _ hc
+  intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs hΓ hk hn hΓk _ _ hc
   have hnd : ∀ i ∈ d.holes, i < n := fun i hi => hn i (List.mem_append_left _ hi)
   have hnb : ∀ i ∈ b.holes, i < n := fun i hi => hn i (List.mem_append_right _ hi)
   cases hc with
@@ -1060,13 +1032,13 @@ theorem finds_asc (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) (hb : Finds
     unfold ways at h
     obtain ⟨ds, hds, h⟩ := Option.bind_eq_some_iff.mp h
     obtain ⟨outs, ho, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hσ hs hΓ hk hnd hnb hΓk h1 h2
+    obtain ⟨w, hw, σ₁, c₁, k₁, kb, s₁, a₁, t₁⟩ := domain_ok hT hd hds hex hall hσ hs hΓ hk hnd hnb hΓk h1 h2
     have t₁ := t₁ (.inl rfl)
     obtain ⟨vs, hvs, ho⟩ := mapM_some ho w hw
     obtain ⟨us, hus, ho⟩ := Option.bind_eq_some_iff.mp ho
     injection ho with ho; subst ho
     have rd : Ready J Θ σ₁ Γ Δ keep n w Γ Δ := ⟨hΓ.congr fun i hi => k₁ i (hΓk i hi), fun i hi => List.mem_append_right _ hi⟩
-    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_ok hb rd hus c₁ s₁ hk hnb hΓk (h3.congr fun i hi => kb i hi)
+    obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_ok hb rd hus hex hall c₁ s₁ hk hnb hΓk (h3.congr fun i hi => kb i hi)
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     have hwt : ∀ i ∈ w.term.holes [], i < above n w.asg w.holes := fun i hi => mem_above (w.term_holes hi)
     obtain ⟨v', mv, σ₃, c₃, b₃, s₃, a₃, t₃⟩ := fit_ok (J := J) (Δ := Δ) hT (Γ := Γ) (n := above n w.asg w.holes)
@@ -1076,7 +1048,7 @@ theorem finds_asc (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) (hb : Finds
     have cov' : Covers J Θ σ₃ exact { v' with type := w.term, sites := w.sites ++ v'.sites } t A (C ++ C₂) :=
       ⟨s₃, by show J.Eqv Θ (w.term.sub σ₃) A; rw [b₃.sub hwt, hterm]; exact t₁, Among.append a₁ a₃,
         fun ht => t₃ (under_terms a₁ a₃ ht).2⟩
-    obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := keep) (ws := outs.flatten) c₃
+    obtain ⟨w₂, m₂, σ', c', k', cov₂⟩ := prune_ok (keep := kp) (K := fun i => keep i = true) (ws := outs.flatten) c₃ hex hall
       (List.mem_flatten.mpr ⟨_, hvs, List.mem_map.mpr ⟨v', List.mem_flatMap.mpr ⟨v, hv, mv⟩, rfl⟩⟩) cov'
     have := cap_some h; subst this
     exact ⟨w₂, m₂, σ', c', fun j hj => by
@@ -1088,15 +1060,15 @@ theorem finds (hT : T.Clean) (e : Reading) : Finds J Θ e := by
   | free x => exact finds_free x
   | const c => exact finds_const hT c
   | sort =>
-    intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs _ _ _ _ _ _ hc
+    intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs _ _ _ _ _ _ hc
     cases hc; unfold ways at h; cases h
     exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.refl _, .refl _, fun _ => J.refl _⟩
   | num k =>
-    intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs _ _ _ _ _ _ hc
+    intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs _ _ _ _ _ _ hc
     cases hc; unfold ways at h; cases h
     exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.refl _, .refl _, fun _ => J.refl _⟩
   | str k =>
-    intro exact Γ Δ keep n asg path want ws σ t A C h hσ hs _ _ _ _ _ _ hc
+    intro exact Γ Δ kp keep n asg path want ws σ t A C h hex hall hσ hs _ _ _ _ _ _ hc
     cases hc; unfold ways at h; cases h
     exact ⟨_, List.mem_singleton.mpr rfl, σ, hσ, fun _ _ => rfl, hs, J.refl _, .refl _, fun _ => J.refl _⟩
   | gap i => exact finds_gap i

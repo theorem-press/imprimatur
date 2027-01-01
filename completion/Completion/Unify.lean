@@ -117,28 +117,15 @@ theorem Equality.left (J : Equality T) {a b : Term} (h : J.Eqv Γ a b) : J.Eqv �
 /-- What something is equal to is typed. -/
 theorem Equality.right (J : Equality T) {a b : Term} (h : J.Eqv Γ a b) : J.Eqv Γ b b := J.trans (J.symm h) h
 
-/-- Equal if either is typed. This relates every term to itself, typed or not. -/
-def Equality.Weak (J : Equality T) (Γ : Scope) (a b : Term) : Prop := J.Eqv Γ a a ∨ J.Eqv Γ b b → J.Eqv Γ a b
-
-theorem Equality.Weak.refl (J : Equality T) (a : Term) : J.Weak Γ a a := fun h => h.elim id id
-
-theorem Equality.Weak.of {a b : Term} (h : J.Eqv Γ a b) : J.Weak Γ a b := fun _ => h
-
-theorem Equality.Weak.symm {a b : Term} (h : J.Weak Γ a b) : J.Weak Γ b a := fun w => J.symm (h w.symm)
-
-theorem Equality.Weak.trans {a b c : Term} (h : J.Weak Γ a b) (h' : J.Weak Γ b c) : J.Weak Γ a c := fun w =>
-  w.elim (fun w => have e := h (.inl w); J.trans e (h' (.inl (J.right e))))
-    fun w => have e := h' (.inr w); J.trans (h (.inr (J.left e))) e
-
 /-- One step, and then the rest, of what the step gave. -/
 theorem Equality.next (J : Equality T) {a b c : Term} (s : J.Eqv Γ a b) (k : J.Eqv Γ b b → J.Eqv Γ b c) : J.Eqv Γ a c :=
   J.trans s (k (J.right s))
 
 /-- What an assignment says holds of `σ`. -/
 def Sat (J : Equality T) (Γ : Scope) (σ : Nat → Term) (asg : Asg) : Prop :=
-  ∀ i v, asg.map[i]? = some v → J.Weak Γ (σ i) (v.sub σ)
+  ∀ i v, asg.map[i]? = some v → J.Eqv Γ (σ i) (v.sub σ)
 
-theorem Sat.set {asg : Asg} (h : Sat J Γ σ asg) {i : Nat} {v : Term} (hv : J.Weak Γ (σ i) (v.sub σ)) : Sat J Γ σ (asg.set i v) := by
+theorem Sat.set {asg : Asg} (h : Sat J Γ σ asg) {i : Nat} {v : Term} (hv : J.Eqv Γ (σ i) (v.sub σ)) : Sat J Γ σ (asg.set i v) := by
   unfold Asg.set
   split
   · intro j w hw
@@ -169,23 +156,8 @@ theorem fill_eqv {asg : Asg} (h : Sat J Γ σ asg) : ∀ n (t : Term), J.Eqv Γ 
     refine J.fills t (fun i hi => ?_) w
     have wi := J.filler t w i hi
     split
-    · next v hv => have e := h i v hv (.inl wi); exact J.trans e (fill_eqv h n v (J.right e))
+    · next v hv => have e := h i v hv; exact J.trans e (fill_eqv h n v (J.right e))
     · exact wi
-
-/-- The same from the other side: if the term filled is typed, the term is. -/
-theorem fill_back {asg : Asg} (h : Sat J Γ σ asg) : ∀ n (t : Term), J.Eqv Γ ((fill asg n t).sub σ) ((fill asg n t).sub σ) → J.Eqv Γ (t.sub σ) ((fill asg n t).sub σ)
-  | 0, _, w => w
-  | n + 1, t, w => by
-    unfold fill at w ⊢
-    rw [Term.sub_sub] at w ⊢
-    refine J.symm (J.fills t (fun i hi => ?_) w)
-    have wi := J.filler t w i hi
-    cases hv : asg.map[i]? with
-    | some v =>
-      rw [hv] at wi
-      have e := fill_back h n v wi
-      exact J.symm (J.trans (h i v hv (.inr (J.left e))) e)
-    | none => rw [hv] at wi; exact wi
 
 theorem Term.head_sub {t : Term} (h : ∀ i, t.head ≠ .hole i) (σ : Nat → Term) :
     (t.sub σ).head = t.head.sub σ ∧ (t.sub σ).args = t.args.map (Term.sub σ) := by
@@ -244,7 +216,7 @@ theorem whnf_eqv (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (h : Sat J Γ σ a
         refine J.next ?_ (whnf_eqv hT hσ h n _)
         rw [split_t _ hi] at w ⊢
         rw [Term.sub_apps]
-        exact J.apps _ (h i v hv (.inl (J.head _ w))) w
+        exact J.apps _ (h i v hv) w
       · exact w
     · next d b hb =>
       split
@@ -367,8 +339,8 @@ theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
       · exact ⟨asg, rfl, h⟩
       · next hne =>
         split
-        · next i b _ => exact ⟨_, rfl, h.set (.of hab.eqv)⟩
-        · next i _ => exact ⟨_, rfl, h.set (.of (J.symm hab.eqv))⟩
+        · next i b _ => exact ⟨_, rfl, h.set hab.eqv⟩
+        · next i _ => exact ⟨_, rfl, h.set (J.symm hab.eqv)⟩
         · next n m => exact absurd (by rw [J.num hab.eqv]) hne
         · next s t => exact absurd (by rw [J.str hab.eqv]) hne
         · split

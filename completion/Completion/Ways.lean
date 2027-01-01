@@ -462,7 +462,8 @@ def within (a b : List Site) : Bool := a.all fun s => a.count s ≤ b.count s
 
 /-- Whether `v` may be left out for `w`: it says the same of the type and
 of the holes that matter elsewhere (`keep`), and `w` has
-fewer conversions, or is the same term. `exact` asks for the same term. -/
+fewer conversions, or is the same term. `exact` asks for the same term. No hole of `w`
+is assigned to itself. -/
 def Way.beats (exact : Bool) (keep : Nat → Bool) (w v : Way) : Bool :=
   let same (t t' : Term) : Bool := fill w.asg depth t == fill v.asg depth t'
   within w.sites v.sites && same w.type v.type
@@ -470,6 +471,7 @@ def Way.beats (exact : Bool) (keep : Nat → Bool) (w v : Way) : Bool :=
     && (w.asg.map.toList.all fun (i, _) => !keep i || same (.hole i) (.hole i))
     && (v.asg.map.toList.all fun (i, _) => !keep i || same (.hole i) (.hole i))
     && w.asg.sound
+    && (w.asg.map.toList.all fun (i, _) => fill w.asg depth (.hole i) != .hole i)
 
 /-- Keep the ways that none before them beats. -/
 def pruneInto (exact : Bool) (keep : Nat → Bool) : List Way → List Way → List Way
