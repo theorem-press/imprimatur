@@ -637,7 +637,7 @@ theorem finds_app (hT : T.Clean) {f a : Reading} (hf : Finds J Θ f) (ha : Finds
         ∃ v' ∈ fit T Γ (3 :: path) e K (allow T f) { v with asg := both }, ∃ σ', Closed σ' ∧ (∀ i, keep i = true → σ' i = σ i) ∧
           Covers J Θ σ' exact { type := s'.inst v'.term, term := .app w.term v'.term, asg := v'.asg, sites := w.sites ++ v'.sites } (.app t u) (r.inst u) (C ++ C₂) := by
       intro e s' K σ₄ c₄ k₄ s₄ q1 q2 q3 hK he hs' hwK hd ht'
-      obtain ⟨v', mv, σ₅, c₅, b₅, s₅, a₅, t₅⟩ := fit_ok (J := J) (Δ := Δ) hT (Γ := Γ) (fun i hi => Nat.lt_of_lt_of_le (hk i (hΓk i hi)) hK) he
+      obtain ⟨v', mv, σ₅, c₅, b₅, s₅, a₅, t₅, _⟩ := fit_ok (J := J) (Δ := Δ) hT (Γ := Γ) (fun i hi => Nat.lt_of_lt_of_le (hk i (hΓk i hi)) hK) he
         (h4.target hd) (exact' = true) (w := { v with asg := both }) c₄
         (hΓ.congr fun j hj => by rw [k₄ j (hk j (hΓk j hj)), kk j (hΓk j hj)]) rfl s₄
         (show J.Eqv Θ (v.type.sub σ₄) S by rw [q1]; exact cov₃.type) cov₃.among
@@ -1044,7 +1044,7 @@ theorem finds_asc (hT : T.Clean) {d b : Reading} (hd : Finds J Θ d) (hb : Finds
     obtain ⟨v, hv, σ₂, c₂, k₂, kw, cov⟩ := body_ok hb rd hus hex hall c₁ s₁ hk hnb hΓk (h3.congr fun i hi => kb i hi)
     have hterm : w.term.sub σ₂ = w.term.sub σ₁ := Term.sub_holes _ [] fun i hi => kw i (w.term_holes hi)
     have hwt : ∀ i ∈ w.term.holes [], i < above n w.asg w.holes := fun i hi => mem_above (w.term_holes hi)
-    obtain ⟨v', mv, σ₃, c₃, b₃, s₃, a₃, t₃⟩ := fit_ok (J := J) (Δ := Δ) hT (Γ := Γ) (n := above n w.asg w.holes)
+    obtain ⟨v', mv, σ₃, c₃, b₃, s₃, a₃, t₃, _⟩ := fit_ok (J := J) (Δ := Δ) hT (Γ := Γ) (n := above n w.asg w.holes)
       (fun i hi => Nat.lt_of_lt_of_le (hk i (hΓk i hi)) (le_above ..)) hwt
       (h4.target (J.symm (show J.Eqv Θ (w.term.sub σ₂) A by rw [hterm]; exact t₁))) (exact = true) c₂
       (hΓ.congr fun i hi => by rw [k₂ i (hΓk i hi), k₁ i (hΓk i hi)]) rfl cov.sat cov.type cov.among cov.term

@@ -234,12 +234,12 @@ theorem fit_ok (hT : T.Clean) {Γ Δ : Scope} {path : List Nat} {d d' : Term} {n
     ∀ {σ : Nat → Term} {w : Way}, Closed σ → Scoped J σ Θ Γ Δ → d.sub σ = d' → Sat J Θ σ w.asg → J.Eqv Θ (w.type.sub σ) A → Among w.sites C →
     (exact ∨ Among C w.sites → J.Eqv Θ (w.term.sub σ) t) →
     ∃ w' ∈ fit T Γ path d n k w, ∃ σ', Closed σ' ∧ Below n σ σ' ∧ Sat J Θ σ' w'.asg ∧ Among w'.sites D ∧
-      (exact ∨ Among D w'.sites → J.Eqv Θ (w'.term.sub σ') u) := by
+      (exact ∨ Among D w'.sites → J.Eqv Θ (w'.term.sub σ') u) ∧ J.Eqv Θ (w'.type.sub σ') d' := by
   induction h with
   | @done k t A C hA =>
     intro σ w hσ _ hd' hw hA' hC ht
     obtain ⟨asg, e, s⟩ := (unify_ok hT hσ depth).1 true w.asg w.type d hw (show J.TEq Θ _ _ by rw [hd']; exact J.resp (J.symm hA') hA)
-    refine ⟨{ w with asg, type := d }, ?_, σ, hσ, .refl _ _, s, hC, ht⟩
+    refine ⟨{ w with asg, type := d }, ?_, σ, hσ, .refl _ _, s, hC, ht, by show J.Eqv Θ (d.sub σ) _; rw [hd']; exact J.right (J.terms hA)⟩
     unfold fit
     cases k <;> simp [e]
   | @step k t A C u D c K us ds R q S hc hK hl hcl hg hty hat hS hA hi _ ih =>
@@ -248,10 +248,10 @@ theorem fit_ok (hT : T.Clean) {Γ Δ : Scope} {path : List Nat} {d d' : Term} {n
     obtain ⟨ws, w₁, σ₁, e, m₁, c₁, b₁, s₁, r₁, site, t₁⟩ := convert_ok (path := path) hT hσ hΓ (m := above n w.asg w.holes) (bound_above ..)
       (fun i hi => mem_above hi) (fun i hi => Nat.lt_of_lt_of_le (hΓ' i hi) (le_above ..)) hw hA' st
     have bn := b₁.mono (le_above n w.asg w.holes)
-    obtain ⟨w₂, m₂, σ₂, c₂, b₂, s₂, a₂, t₂⟩ := ih c₁ (hΓ.congr fun i hi => bn i (hΓ' i hi)) (by rw [bn.sub hd]; exact hd') s₁ r₁
+    obtain ⟨w₂, m₂, σ₂, c₂, b₂, s₂, a₂, t₂, y₂⟩ := ih c₁ (hΓ.congr fun i hi => bn i (hΓ' i hi)) (by rw [bn.sub hd]; exact hd') s₁ r₁
       (by rw [site]; exact (Among.cons _).mp hC)
       (fun h => t₁ (ht (h.imp id fun h => by rw [site] at h; exact (Among.cons _).mpr h)))
-    refine ⟨w₂, ?_, σ₂, c₂, bn.trans b₂ (Nat.le_refl _), s₂, a₂, t₂⟩
+    refine ⟨w₂, ?_, σ₂, c₂, bn.trans b₂ (Nat.le_refl _), s₂, a₂, t₂, y₂⟩
     unfold fit
     refine List.mem_append_right _ (List.mem_flatMap.mpr ⟨w₁, List.mem_flatten.mpr ⟨ws, List.mem_filterMap.mpr ⟨c, hc, e⟩, m₁⟩, m₂⟩)
 

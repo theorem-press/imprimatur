@@ -64,19 +64,21 @@ def Verdict.isOne : Verdict → Bool
   | .one => true
   | _ => false
 
-/-- The ways to complete a reading at the type `τ`, no one of which another beats.
-`Γ` gives the types of the variables. -/
+/-- The ways to complete a reading at the type `τ`. `Γ` gives the types of the variables.
+A way is dropped only for another that is the same: the same term, type, and assignment.
+So every way that the search goes on with is one that it found, and none stands for
+another with more conversions. -/
 def completions (T : Table) (Γ : Scope) (e : Reading) (τ : Option Term) : Option (List Way) := do
   let hs := match τ with | some τ => τ.holes [] | none => []
   let n := above 0 {} (e.holes ++ Γ.holes ++ hs)
   let want : Want := τ.bind (wants T Γ n {})
   let hs := want.holes ++ hs
   let n := above n {} hs
-  let ws ← ways T e false Γ (fun j => hs.contains j) n {} [] want
+  let ws ← ways T e true Γ (fun _ => true) n {} [] want
   let ws := match τ with
     | some τ => ws.flatMap (fit T Γ [] τ n convs)
     | none => ws
-  cap (prune false (fun _ => false) ws)
+  cap (prune true (fun _ => true) ws)
 
 /-- **What the page says**, found from the page and the tables: the statement is not
 asked. -/
