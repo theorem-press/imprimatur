@@ -253,7 +253,8 @@ def constants (env : Environment) (last : Std.HashMap Name (Array Nat × Expr)) 
         else if n == `_level.succ then row s!"p e {lv} {lv}"
         else if n == `_level.max || n == `_level.imax then do let r ← row s!"p e {lv} {lv}"; row s!"p e {lv} {r}"
         else pure lv
-      emit s!"K {me} {t} - 0"
+      -- the type of levels is a type of its own, equal to no other
+      emit s!"K {me} {t} - {if n == `_level then 1 else 0}"
       continue
     if let some t := caseTypes.lookup n then
       if n == `_case.of || n == `_case.alt || n == `_case.row then emit s!"Q {(← get).names[n]!}"

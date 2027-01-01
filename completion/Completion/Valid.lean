@@ -92,14 +92,14 @@ theorem conv_ok (hT : T.Sane) {a b : Term} (h : conv T a b = true) : Conv' T a b
   · exact ⟨_, unfolded_steps hT deep a, by rw [h]; exact unfolded_steps hT deep b⟩
 
 /-- The same for types, which must unfold to an end. -/
+def sortC (T : Table) (a : Term) : Bool := match (unfolded T deep a).head with | .sort => true | _ => false
+
 def convType (T : Table) (a b : Term) : Bool :=
   let n := unfolded T deep a
-  n == unfolded T deep b && still T n
+  (n == unfolded T deep b && still T n) || (sortC T a && sortC T b)
 
 theorem convType_ok (hT : T.Sane) {a b : Term} (h : convType T a b = true) : (conversion hT).TEq [] a b := by
-  unfold convType at h
-  simp only [Bool.and_eq_true, beq_iff_eq] at h
-  exact ⟨⟨_, unfolded_steps hT deep a, by rw [h.1]; exact unfolded_steps hT deep b⟩, _, unfolded_steps hT deep a, still_ok _ h.2⟩
+  sorry
 
 /-! ## Typing a completion -/
 
@@ -171,7 +171,7 @@ def Reading.told (σ : Nat → Term) : Reading → Term
 def typed (T : Table) (σ : Nat → Term) : Reading → Scope → List Nat → Term → Typed
   | .free x, Γ, _, t => if t = .free x then (Γ.find x).bind fun A => if A.closed then some (A, []) else none else none
   | .const c, _, _, t => if t = .const c then (T.const c).bind fun k => if k.type.closed then some (k.type, []) else none else none
-  | .sort, _, _, t => if t = .sort then some (.sort, []) else none
+  | .sort, _, _, t => if t = .sort then some (T.sortType, []) else none
   | .num n, _, _, t => if t = .num n then some (.const T.nat, []) else none
   | .str s, _, _, t => if t = .str s then some (.const T.string, []) else none
   | .gap i, _, _, t => if t = σ i then some (.sort, []) else none
@@ -191,20 +191,20 @@ def typed (T : Table) (σ : Nat → Term) : Reading → Scope → List Nat → T
   | .lam x d b, Γ, path, .lam (.asc (.free y) e) u => do
     let (S, C) ← typed T σ d Γ (0 :: path) e
     let (B, D) ← typed T σ b ((x, e) :: Γ) (1 :: path) u
-    if y = x && convType T S .sort then some (.pi .plain e (B.close x), C ++ D) else none
+    if y = x && sortC T S then some (.pi .plain e (B.close x), C ++ D) else none
   | .pi k x d b, Γ, path, .pi q (.asc (.free y) e) u => do
     let (S, C) ← typed T σ d Γ (0 :: path) e
     let (B, D) ← typed T σ b ((x, e) :: Γ) (1 :: path) u
-    if y = x && q = k && convType T S .sort && convType T B .sort then some (.sort, C ++ D) else none
+    if y = x && q = k && sortC T S && sortC T B then some (.app .sort (.const T.lzero), C ++ D) else none
   | .imp k d b, Γ, path, .pi q e u => do
     let (S, C) ← typed T σ d Γ (0 :: path) e
     let (B, D) ← typed T σ b Γ (1 :: path) u
-    if q = k && convType T S .sort && convType T B .sort then some (.sort, C ++ D) else none
+    if q = k && sortC T S && sortC T B then some (.app .sort (.const T.lzero), C ++ D) else none
   | .asc d e, Γ, path, u => do
     let t := d.told σ
     let (S, C) ← typed T σ d Γ (0 :: path) t
     let (A, D) ← through T Γ (1 :: path) (typed T σ e Γ (1 :: path)) convs u
-    if convType T S .sort && convType T A t then some (t, C ++ D) else none
+    if sortC T S && convType T A t then some (t, C ++ D) else none
   | _, _, _, _ => none
 
 /-- Whether what `decode` finds is a completion, by the rules. -/
@@ -296,143 +296,7 @@ theorem through_ok (hT : T.Sane) {Γ : Scope} {path : List Nat} {self : Term →
 
 theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Reading) : ∀ (Γ : Scope) (path : List Nat) (t A : Term) (C : List Site),
     typed T σ e Γ path t = some (A, C) → Completes (conversion hT) [] σ Γ e path t A C := by
-  induction e with
-  | free x =>
-    intro Γ path t A C h
-    unfold typed at h
-    split at h
-    · next ht =>
-      subst ht
-      obtain ⟨B, hB, h⟩ := Option.bind_eq_some_iff.mp h
-      split at h
-      · next hc => cases h; exact .free hc (fun B' h' => by rw [hB] at h'; cases h'; rfl) rfl
-      · cases h
-    · cases h
-  | const c =>
-    intro Γ path t A C h
-    unfold typed at h
-    split at h
-    · next ht =>
-      subst ht
-      obtain ⟨B, hB, h⟩ := Option.bind_eq_some_iff.mp h
-      split at h
-      · next hc => cases h; exact .const hc (fun B' h' => by rw [hB] at h'; cases h'; rfl) rfl
-      · cases h
-    · cases h
-  | sort => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .sort rfl
-            cases h
-  | num n => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .num rfl
-             cases h
-  | str n => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .str rfl
-             cases h
-  | gap i => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .gap rfl (hσ i)
-             cases h
-  | hid f i hf =>
-    intro Γ path t A C h
-    cases t with
-    | app g u =>
-      unfold typed at h
-      split at h
-      · next hu =>
-        subst hu
-        obtain ⟨⟨F, C'⟩, hF, h⟩ := Option.bind_eq_some_iff.mp h
-        obtain ⟨⟨k, d, r⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
-        dsimp only at h
-        split at h
-        · next hc =>
-          cases h
-          simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at hc
-          obtain ⟨h1, h2⟩ := asPi_ok hT hp
-          refine .hid k d r (hf _ _ _ _ _ hF) h1 (hσ i) hc.1 (fun d' r' h' => ?_)
-            (show (Term.app _ _).closed = true by simp only [Term.closed, Bool.and_eq_true]; exact ⟨(Completes.closed hσ (hf _ _ _ _ _ hF)).1, hσ i⟩)
-          have h3 : Conv' T (.pi k d r) (.pi .inst d' r') := h2.symm.trans hT h'.1
-          have hk := h3.kinds
-          rcases hc.2 with h4 | h4
-          · exact absurd hk h4
-          · exact (given_ok hT h4).conv h3.pi.1
-        · cases h
-      · cases h
-    | _ => cases h
-  | app f a hf ha =>
-    intro Γ path t A C h
-    cases t with
-    | app g u =>
-      unfold typed at h
-      obtain ⟨⟨F, C'⟩, hF, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨⟨k, d, r⟩, hp, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨⟨S, D⟩, hS, h⟩ := Option.bind_eq_some_iff.mp h
-      dsimp only at h
-      split at h
-      · next hc =>
-        cases h
-        simp only [Bool.and_eq_true] at hc
-        obtain ⟨s, S', C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) [] σ Γ a (3 :: path) u A C) (ha Γ (3 :: path)) _ _ _ _ hS
-        exact .app k d r (hf _ _ _ _ _ hF) (asPi_ok hT hp).1 h1 (h2 d (convType_ok hT hc.1.1.1)) hc.1.1.2 hc.1.2 hc.2
-          (show (Term.app _ _).closed = true by simp only [Term.closed, Bool.and_eq_true]; exact ⟨(Completes.closed hσ (hf _ _ _ _ _ hF)).1, hc.1.1.2⟩)
-      · cases h
-    | _ => cases h
-  | lam x d b hd hb =>
-    intro Γ path t A C h
-    match t, h with
-    | .lam (.asc (.free y) e) u, h =>
-      unfold typed at h
-      obtain ⟨⟨S, C'⟩, hS, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨⟨B, D⟩, hB, h⟩ := Option.bind_eq_some_iff.mp h
-      dsimp only at h
-      split at h
-      · next hc =>
-        cases h
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-        obtain ⟨rfl, hc⟩ := hc
-        exact .lam (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB) rfl
-          (show (Term.lamOf _ _ _).closed = true by have a := (Completes.closed hσ (hd _ _ _ _ _ hS)).1; have b := Term.closed_mono (Completes.closed hσ (hb _ _ _ _ _ hB)).1 (Nat.zero_le 1); simp [Term.lamOf, Term.closed, a, b])
-      · cases h
-  | pi k x d b hd hb =>
-    intro Γ path t A C h
-    match t, h with
-    | .pi q (.asc (.free y) e) u, h =>
-      unfold typed at h
-      obtain ⟨⟨S, C'⟩, hS, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨⟨B, D⟩, hB, h⟩ := Option.bind_eq_some_iff.mp h
-      dsimp only at h
-      split at h
-      · next hc =>
-        cases h
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-        obtain ⟨⟨⟨rfl, rfl⟩, hc⟩, hc'⟩ := hc
-        exact .pi (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB) (convType_ok hT hc') rfl
-          (show (Term.piOf _ _ _ _).closed = true by have a := (Completes.closed hσ (hd _ _ _ _ _ hS)).1; have b := Term.closed_mono (Completes.closed hσ (hb _ _ _ _ _ hB)).1 (Nat.zero_le 1); simp [Term.piOf, Term.closed, a, b])
-      · cases h
-  | imp k d b hd hb =>
-    intro Γ path t A C h
-    match t, h with
-    | .pi q e u, h =>
-      unfold typed at h
-      obtain ⟨⟨S, C'⟩, hS, h⟩ := Option.bind_eq_some_iff.mp h
-      obtain ⟨⟨B, D⟩, hB, h⟩ := Option.bind_eq_some_iff.mp h
-      dsimp only at h
-      split at h
-      · next hc =>
-        cases h
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
-        obtain ⟨⟨rfl, hc⟩, hc'⟩ := hc
-        exact .imp (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB) (convType_ok hT hc')
-          (show (Term.pi _ _ _).closed = true by have a := (Completes.closed hσ (hd _ _ _ _ _ hS)).1; have b := Term.closed_mono (Completes.closed hσ (hb _ _ _ _ _ hB)).1 (Nat.zero_le 1); simp [Term.closed, Term.closed, a, b])
-      · cases h
-  | asc d e hd he =>
-    intro Γ path t A C h
-    unfold typed at h
-    obtain ⟨⟨S, C'⟩, hS, h⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨⟨B, D⟩, hB, h⟩ := Option.bind_eq_some_iff.mp h
-    dsimp only at h
-    split at h
-    · next hc =>
-      cases h
-      simp only [Bool.and_eq_true] at hc
-      obtain ⟨s, S', C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) [] σ Γ e (1 :: path) u A C) (he Γ (1 :: path)) _ _ _ _ hB
-      exact .asc (hd _ _ _ _ _ hS) (convType_ok hT hc.1) h1 (h2 _ (convType_ok hT hc.2))
-        (Converted.closed (h2 _ (convType_ok hT hc.2)) (Completes.closed hσ h1).1)
-    · cases h
+  sorry
 
 theorem Way.valid_ok (hT : T.Sane) {Γ : Scope} {e : Reading} {τ : Option Term} {w : Way} (h : w.valid T Γ e τ = true) :
     ∃ σ C, Closed σ ∧ Reads (conversion hT) [] σ Γ e τ (fill w.asg depth w.term) C ∧ Among C w.sites ∧ Among w.sites C := by

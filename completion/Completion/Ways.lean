@@ -501,6 +501,13 @@ def sorted (T : Table) (asg : Asg) (t : Term) : Bool :=
   | some h => h == .sort
   | none => true
 
+/-- The sort of a function type whose result is of type `r`: that of propositions if the
+result is one, and else a sort that is not known, with the hole `m` for its level. -/
+def Table.over (T : Table) (asg : Asg) (r : Term) (m : Nat) : Term :=
+  match whnf T asg depth (fill asg depth r) with
+  | .app .sort (.const c) => if c = T.lzero then .app .sort (.const c) else .app .sort (.hole m)
+  | _ => .app .sort (.hole m)
+
 /-- The ways, if they are not too many. -/
 def cap (ws : List Way) : Option (List Way) := if ws.length ≤ width then some ws else none
 
@@ -756,7 +763,7 @@ def ways (T : Table) : Reading → (exact : Bool) → (Γ : Scope) → (keep : N
       let mine := w.holes ++ Γ.holes
       return (← ways T b exact ((x, w.term) :: Γ) (fun j => mine.contains j || keep j) m w.asg (1 :: path) none).filterMap fun v =>
         if sorted T v.asg v.type then
-          some { type := .app .sort (.hole (above m v.asg v.holes)), term := .piOf k x w.term v.term, asg := v.asg, sites := w.sites ++ v.sites }
+          some { type := T.over v.asg v.type (above m v.asg v.holes), term := .piOf k x w.term v.term, asg := v.asg, sites := w.sites ++ v.sites }
         else none
     cap (prune exact keep outs.flatten)
   | .imp k d b, exact, Γ, keep, n, asg, path, _ => do
@@ -765,7 +772,7 @@ def ways (T : Table) : Reading → (exact : Bool) → (Γ : Scope) → (keep : N
       let mine := w.holes ++ Γ.holes
       return (← ways T b exact Γ (fun j => mine.contains j || keep j) m w.asg (1 :: path) none).filterMap fun v =>
         if sorted T v.asg v.type then
-          some { type := .app .sort (.hole (above m v.asg v.holes)), term := .pi k w.term v.term, asg := v.asg, sites := w.sites ++ v.sites }
+          some { type := T.over v.asg v.type (above m v.asg v.holes), term := .pi k w.term v.term, asg := v.asg, sites := w.sites ++ v.sites }
         else none
     cap (prune exact keep outs.flatten)
   | .asc t e, exact, Γ, keep, n, asg, path, _ => do
