@@ -123,6 +123,33 @@ def Sentence.reading (T : Table) (W : Words) (s : Sentence Reading) (m : Nat) : 
   let body := vs'.foldr (fun (x, t, o) b => if o then .imp .plain (.app t (.free x)) b else b) body
   return (vs'.foldr (fun (x, t, o) b => .pi .plain x (if o then .gap (m + 50000 + x) else t) b) body, vs.map (·.1))
 
+/-! ## A formula of several readings -/
+
+/-- The one reading of `rs` that anything completes, if there is one and no other. -/
+def alone (T : Table) (Γ : Scope) (τ : Option Term) (rs : List Reading) : Option Reading :=
+  match rs.filter fun r => match completions T Γ r τ with | some [] => false | _ => true with
+  | [r] => some r
+  | _ => none
+
+/-- Of the readings of a formula, all but the one that `alone` finds say nothing. With
+`page_determines`, which is of that one, the formula determines its statement. -/
+theorem alone_ok (hS : T.Sane) (hT : T.Clean) {Γ : Scope} {τ : Option Term} {rs : List Reading} {r : Reading} (hp : Plain Γ τ)
+    (h : alone T Γ τ rs = some r) :
+    r ∈ rs ∧ ∀ r' ∈ rs, r' ≠ r → ¬ ∃ σ t C, Closed σ ∧ Reads (conversion hS) σ Γ r' τ t C := by
+  unfold alone at h
+  split at h
+  · next r₀ hf =>
+    cases h
+    have mem : ∀ r', r' ∈ rs.filter _ ↔ r' = r := fun r' => by rw [hf]; simp
+    refine ⟨(List.mem_filter.mp ((mem r).mpr rfl)).1, fun r' hr hne => ?_⟩
+    apply refused hT hp
+    cases hc : completions T Γ r' τ with
+    | none => exact absurd ((mem r').mp (List.mem_filter.mpr ⟨hr, by simp [hc]⟩)) hne
+    | some ws => cases ws with
+      | nil => rfl
+      | cons w ws => exact absurd ((mem r').mp (List.mem_filter.mpr ⟨hr, by simp [hc]⟩)) hne
+  · cases h
+
 /-! ## The statement, as a block shows it -/
 
 /-- A statement opened: its variables, what it assumes, and its conclusion. -/

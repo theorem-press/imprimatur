@@ -6,8 +6,9 @@ of the bundle, nor of any verdict of `imprimatur`.*
 
 Reading back asks Lean which of a formula's readings is well typed, and what it denotes.
 Lean's answers are kept in the bundle's transcript, and whoever checks the paper relies on
-them. This check asks for no such answers. It takes a printed formula, the grammar of the
-notation, and tables of the types of the constants used, and asks two questions:
+them. This check asks for no such answers. It takes the TeX of the page, the grammar of the
+notation, and tables of the types of the constants used. It reads the TeX itself, and asks
+two questions of each formula:
 
 1. Has the formula exactly one reading?
 2. What is the least that completes that reading, and is it the statement?
@@ -27,13 +28,24 @@ first is true and the second false. The check refuses it. Where the page writes
 In the Lean project, with the requests that `imprimatur build` writes:
 
     lake env imprimatur-export --requests .imprimatur/requests.json --completion FILE
-    imprimatur-complete [--verbose] FILE
+    imprimatur-complete [--verbose] --bundle .imprimatur/bundle.json FILE
 
 The first is the extractor, and needs the development. The second is
 `completion/.lake/build/bin/imprimatur-complete`, after `lake build` in `completion/`. It
 loads no Lean development and calls no elaborator. It prints each formula and each block
 that does not pass, and exits with 0 when all pass, 1 when one does not, and 2 when the
 file cannot be read. With `--verbose` it prints what the page says, too, and what Lean has.
+
+With `--bundle`, every text that it reads must be one of the bundle's: the whole text of a
+view with blocks, and each other formula as a part of its view's text. `imprimatur check`
+compares the bundle with the document, so what is read is then what the paper says. Without
+`--bundle` the texts are taken from `FILE`. The views of the bundle that `FILE` says nothing
+of are listed, but for `lean` and `meta`: nothing is checked of those.
+
+The reading goes as a reader's would. The words of a sentence, a figure of rules, or the
+rows of a definition are taken apart (`ImprimaturBundle.Layout`, and `rowsOf` in
+`File.lean`). Each formula is parsed (`ImprimaturBundle.ReadBack`), and each tree gives a
+term by what the published productions stand for (`Page.lean`).
 
 ## What is proved
 
@@ -48,8 +60,12 @@ Lean's three standard axioms (`lint/axioms`), and assume nothing of Lean's elabo
 - **`block_determines`** (`Block.lean`), for a block of prose, a rule, or a row of a
   definition. One choice of readings for its formulas makes of it a closed statement, and
   that is the theorem's. By no other choice does the block say anything.
-- **`refused`** (`Search.lean`): where the search finds no way, the rules allow no
-  completion.
+- **`refused`** (`Determined.lean`): where the search finds no way, the rules allow no
+  completion. So where a formula has several trees, all but the one that passes say nothing
+  (`alone_ok`, `Block.lean`).
+- **`trees_all`** (`model/Model/Page.lean`): every tree that the published grammar has of a
+  formula's text is one that the check looks at. Where the parser gives up, the formula is
+  refused.
 
 `Rules.lean` says what a completion is, with no algorithm. `Ways.lean` and `Check.lean`
 are the search. `Unify.lean`, `Fresh.lean`, `Convert.lean`, and `Search.lean` prove that
@@ -65,6 +81,10 @@ these, and stops if one does not hold.
 **Not proved, and so trusted:**
 
 - that the extractor's tables are right, and that they hold every instance that matters;
+- that the published productions stand for what they are said to, and that their sorts, and
+  those of constants and variables, are right: the parser drops a tree whose sorts clash;
+- that `Page.lean` puts a tree's parts together as a reader would: it is the definition of
+  what a tree means;
 - that a term which follows the rules is well typed in Lean;
 - that the words of a block mean what `Claim.reading` says, and that a statement says the
   same with its variables in the page's order;
@@ -89,8 +109,11 @@ the statement.
   block assumes it, though the rule does not print it.
 - *An assumption that is an instance*, such as that `X` has decidable equality, may be used
   as one in what follows. A variable that a λ binds without a type is never one.
-- *A synonym* is applied to a reading only where Lean finds the reading ill typed without
-  it. This is the one question that the extractor still asks of Lean about a reading.
+- *A synonym* is applied to a tree only where nothing completes the tree without it:
+  `v ∈ Val`, where `Val` is a predicate, says what the synonym says that it says.
+- *Every constant and literal of the document* is in the lexicon that each formula is read
+  by, and not those of that formula alone. So two that print alike make an ambiguity, such
+  as two strings that differ only in spaces, which are no signs of the page.
 
 Beside the instances that the document uses, the extractor asks Lean for their
 neighbours: if it subtracts in ℕ and converts to ℤ, the table has subtraction in ℤ too.
@@ -110,9 +133,9 @@ Without them, `a - b = c` would pass in a document that never subtracts in ℤ.
 - Where a row of a definition holds only if no row above it applies, Lean's statement
   assumes that, and the page says it by the order of the rows. Such a row passes as "the
   statement, where no row above applies": those assumptions are not compared.
-- The readings are those that `ImprimaturBundle.ReadBack` finds.
 - A grammar, and a definition printed as an equation, are checked by the formula, not as
-  blocks. Views that are not read back are not checked.
+  blocks. Views that are not read back are not checked, nor is the row that `types=` adds to
+  a definition.
 
 ## The examples
 
@@ -131,7 +154,8 @@ theorem hides an argument that nothing on the page settles.
 `completion/test/golden/verdicts.txt` is what the check says of them. The tests also
 replace each constant of each statement that passes by another, and leave the page as it
 is; `completion/test/golden/altered.txt` lists the altered statements that still pass. All
-are rows of definitions where the change is in the assumption that no row above applies.
+are rows of definitions where the change is in the assumption that no row above applies. And
+they leave each sign out of each formula that passes, and leave the statement: none passes.
 
 ## The file
 
@@ -152,7 +176,16 @@ length, and then its items.
 | `D t t` | an instance: what it is of, and the instance |
 | `M c`, `Q c` | a class; a constant whose arguments are never converted |
 | `S …` | the first number free for the checker, and the constants by which literals and the words of a block are written |
-| `F t t LIST SCOPE \| TEX` | a formula: its type, the statement's term, its readings, and the variables in scope with their types |
-| `B KIND t … \| NAME` | a block of kind `prose`, `rule`, or `clause`, and its statement; then what it shows (`File.block` in `Completion/File.lean`) |
+| `L c c LIST` | a constant that takes its arguments in another order: its name there, and the order |
+| `A c WORD`, `E c c` | which of a constant's arguments the page writes, `e` or `i` for each; a constructor's name in a pattern |
+| `G NAME` | a notation: what follows belongs to it |
+| `P n n n NAME SORT ORDER SIGNS` | a production: whether it is a conversion, whether a chain, its precedence; its signs are `t WORD`, `h SORT n` for a formula at a precedence, `v` for a name, and `l …` for a list |
+| `R NAME SHAPE n PARTS t` | what a production stands for: how its parts are put together, whether it is a synonym, and the term, with a variable for each part |
+| `Y NAME LIST TREE` | the text of a synonym, as a tree |
+| `O WORD SORT t` | a constant or a literal: its text, its sort, and the term |
+| `F n t t SCOPE LETTERS \| SOURCE \| TEX` | a formula: its notation, its type, the statement's term, the variables in scope with their types, and what its letters stand for |
+| `X SOURCE KIND \| TEX` | the text of a view that has blocks of kind `prose`, `rule`, or `clause` |
+| `B KIND t n … \| SOURCE \| NAME` | the next block of that text: its statement, its notation, the numbers of the statement's variables, what the letters of conventions say, the order of what is assumed, and what its letters stand for |
 
-The formulas and blocks come last, and `File.parse` refuses any line that is none of these.
+In a word, `␣` is a space. `File.parse` refuses any line that is none of these. The blocks of
+a text are as many as its lines `B`, or none of them passes.

@@ -2,7 +2,7 @@
 Copyright (c) 2026 The imprimatur authors.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Completion.Block
+import Completion.Page
 
 /-!
 # The file that the extractor writes
@@ -41,6 +41,12 @@ structure File where
   literals : Nat × Nat × Nat × Nat × Nat := (0, 0, 0, 0, 0)
   /-- the constants that the words of a block stand for -/
   words : Words := { and := 0, iff := 0, exists_ := 0, false_ := 0, row := 0, gives := 0 }
+  /-- the notations of the document -/
+  notns : Array Notn := #[]
+  /-- what is known of constants, for reading -/
+  lex : Lexicon := {}
+  /-- the texts of the views, each with its name and its kind -/
+  texts : Array (String × String × String) := #[]
   /-- the lines of the formulas and of the blocks -/
   items : Array (List String × String) := #[]
 deriving Inhabited
@@ -82,17 +88,80 @@ def File.termLine (d : File) : Tok Term := do
   | "u" => fun ws => some (.str (" ".intercalate ws), [])
   | _ => failure
 
+/-- A word of the page, which was written without spaces. -/
+def unword (w : String) : String := if w == "␀" then "" else ((w.replace "␣" " ").replace "⏎" "\n").replace "¦" "|"
+
+/-- A word of the page. -/
+def Tok.text : Tok String := unword <$> Tok.word
+
+open Imprimatur.Validate (Prod Sym) in
+/-- A symbol of a production. -/
+def Tok.sym : (fuel : Nat) → Tok Sym
+  | 0 => failure
+  | fuel + 1 => do
+    match ← Tok.word with
+    | "t" => return .tok (← Tok.text)
+    | "h" => return .hole (← Tok.text) (← Tok.num)
+    | "v" => return .var
+    | "l" => return .list (← Tok.many (Tok.sym fuel)) (← Tok.many Tok.text) (← Tok.num)
+    | _ => failure
+
+open Imprimatur.Validate (Prod) in
+/-- A production. -/
+def Tok.prod : Tok Prod := do
+  let coercion := (← Tok.num) == 1
+  let chain := (← Tok.num) == 1
+  let prec ← Tok.num
+  let name ← Tok.text
+  let sort ← Tok.text
+  let order ← fun
+    | "-" :: ws => some (none, ws)
+    | ws => (Tok.many Tok.num ws).map fun (o, ws) => (some o.toArray, ws)
+  return { name, sort, prec, coercion, chain, order, syms := ← Tok.many (Tok.sym 50) }
+
+/-- A tree. -/
+def Tok.tree : (fuel : Nat) → Tok Tree
+  | 0 => failure
+  | fuel + 1 => do return .node (← Tok.text) (← Tok.many (Tok.tree fuel))
+
+/-- What a production stands for, with its name. -/
+def File.meaning (d : File) : Tok (String × Meaning) := do
+  let name ← Tok.text
+  let shape ← match ← Tok.word with
+    | "plain" => pure Shape.plain | "chain" => pure .chain | "fold" => pure .fold | "none" => pure .none | _ => failure
+  let synonym := (← Tok.num) == 1
+  let parts ← Tok.many do
+    match ← Tok.word with
+    | "b" => return Part.binder
+    | "e" => return .term (← Tok.num) (← Tok.many Tok.num)
+    | _ => failure
+  if shape = .none then let _ ← Tok.num; return (name, { shape, synonym, parts, term := .sort })
+  return (name, { shape, synonym, parts, term := ← d.term })
+
+/-- What a formula's letters stand for. -/
+def File.letters (d : File) : Tok Letters := do
+  let ls ← Tok.many do
+    match ← Tok.word with
+    | "n" => do let t ← Tok.text; let s ← Tok.text; let x ← Tok.num; return fun (l : Letters) => { l with vars := l.vars ++ [(t, s, x)] }
+    | "b" => do let t ← Tok.text; return fun l => { l with bound := l.bound ++ [t] }
+    | "o" => do let t ← Tok.text; let s ← Tok.text; let e ← d.term; return fun l => { l with code := l.code ++ [(t, s, e)] }
+    | _ => failure
+  return ls.foldl (fun l f => f l) {}
+
+/-- Change the last notation. -/
+def File.notn (d : File) (f : Notn → Notn) : File := { d with notns := d.notns.modify (d.notns.size - 1) f }
+
 /-- A line, whatever it is. -/
 def File.line (d : File) (l : String) : Option File := do
   let (ws, said) := match l.splitOn " | " with
-    | w :: rest => (w.splitOn " ", " | ".intercalate rest)
+    | w :: rest => ((w.splitOn " ").filter (· ≠ ""), " | ".intercalate rest)
     | [] => ([], "")
   let get {α : Type} (p : Tok α) (ws : List String) : Option α := do
     let (a, []) ← p.run ws | none
     return a
   match ws with
   | "T" :: _ => return { d with terms := d.terms.push (← get d.termLine ((l.splitOn " ").drop 1)) }
-  | "N" :: i :: n => return { d with names := d.names.insert (← i.toNat?) (" ".intercalate n) }
+  | "N" :: i :: n => return { d with lex := { d.lex with named := d.lex.named.insert (" ".intercalate n) (← i.toNat?) }, names := d.names.insert (← i.toNat?) (" ".intercalate n) }
   | ["K", n, t, v, r] =>
     let value ← if v = "-" then pure none else some <$> get d.term [v]
     return { d with consts := d.consts.insert (← n.toNat?) { type := ← get d.term [t], value, rigid := r = "1" } }
@@ -104,9 +173,26 @@ def File.line (d : File) (l : String) : Option File := do
   | "S" :: ws => get (do
       let next ← Tok.num
       let [nat, str, _, ofNat, ofNatNat, ofNatC, and, iff, ex, no, row, gives] ← (List.range 12).mapM fun _ => Tok.num | failure
-      return { d with next, literals := (nat, str, ofNat, ofNatNat, ofNatC), words := { and, iff, exists_ := ex, false_ := no, row, gives } }) ws
-  | "F" :: _ | "B" :: _ => return { d with items := d.items.push (ws.filter (· ≠ ""), said) }
-  | [""] => return d
+      return { d with next, lex := { d.lex with ofNat }, literals := (nat, str, ofNat, ofNatNat, ofNatC), words := { and, iff, exists_ := ex, false_ := no, row, gives } }) ws
+  | ["G", _] => return { d with notns := d.notns.push {} }
+  | "P" :: ws => do
+    let p ← get Tok.prod ws
+    return d.notn fun n => { n with prods := n.prods.push p }
+  | "R" :: ws => do
+    let (name, m) ← get d.meaning ws
+    return d.notn fun n => { n with meanings := n.meanings.insert name ((n.meanings[name]?).getD [] ++ [m]) }
+  | "Y" :: ws => do
+    let y ← get (do return (← Tok.text, ← Tok.many Tok.text, ← Tok.tree 500)) ws
+    return d.notn fun n => { n with synonyms := n.synonyms ++ [y] }
+  | ["O", t, s, e] => return { d with lex := d.lex.add (unword t) (unword s) (← get d.term [e]) }
+  | ["A", c, s] => return { d with lex := { d.lex with shown := d.lex.shown.insert (← c.toNat?) ((unword s).toList.map (· == 'e')) } }
+  | ["E", c, c'] => return { d with lex := { d.lex with pattern := d.lex.pattern.insert (← c.toNat?) (← c'.toNat?) } }
+  | "L" :: ws => do
+    let (c, c', order) ← get (do return (← Tok.num, ← Tok.num, ← Tok.many Tok.num)) ws
+    return { d with lex := { d.lex with last := d.lex.last.insert c (c', order) } }
+  | ["X", source, kind] => return { d with texts := d.texts.push (unword source, kind, said.replace "␤" "\n") }
+  | "F" :: _ | "B" :: _ => return { d with items := d.items.push (ws, said) }
+  | [] => return d
   | _ => none
 
 /-- Read a file; or the number of the first line that cannot be read. -/
@@ -186,34 +272,89 @@ def BlockVerdict.said : BlockVerdict → Said
   | .readings n => ⟨false, if n > most then "it may be read in too many ways" else "it may be read in several ways", []⟩
   | .not v => v.said
 
-/-- A formula: its type, the term, its readings, and the variables in scope. -/
-def File.formula (d : File) (T : Table) : Tok (Said × Term) := do
+/-- What a formula's TeX may say, as terms; `Γ` are the types of its variables, as far as
+they are known, and `τ` is its own. A text that says nothing as it is read says what it
+stands for by the notation's synonyms. `none` where the parser gave up. -/
+def File.reads (d : File) (T : Table) (N : Notn) (ls : Letters) (Γ : Scope) (τ : Option Term) (tex : String) : Option (List Term) := do
+  let n := d.next + 1
+  let ts ← trees N d.lex ls tex
+  let says (e : Term) : Bool := match completions T Γ (Reading.of e [] (n + 100000)).1 τ with | some [] => false | _ => true
+  return (ts.flatMap fun t =>
+    let es := termsOf N d.lex ls n t
+    if es.any says then es else es ++ termsOf N d.lex ls n (synonyms N.synonyms tall t)).eraseDups
+
+/-- A formula: its notation, its type, the term, the variables in scope, and its
+letters. -/
+def File.formula (d : File) (T : Table) (tex : String) : Tok (Said × Term) := do
+  let some N := d.notns[← Tok.num]? | failure
   let τ ← d.term
   let s ← d.term
-  let es ← Tok.many d.term
-  let ws ← get
-  let Γ ← (List.range (ws.length / 2)).mapM fun _ => return (← Tok.num, ← d.term)
+  let Γ ← Tok.many do return (← Tok.num, ← d.term)
+  let ls ← d.letters
   let plain := τ.top == 0 && Γ.all fun (_, t) => t.top == 0 && t.closed
   if !plain then return (⟨false, "its types are not plain", []⟩, s)
-  let rs := (es.map fun e => (Reading.of e [] (d.next + 1)).1).eraseDups
-  match rs.filter fun r => match completions T Γ r (some τ) with | some [] => false | _ => true with
-  | [r] => return (if passes T Γ r s (some τ) then Verdict.one.said else match check T Γ r s (some τ), decode T Γ r (some τ) with
+  let some es := d.reads T N ls Γ (some τ) tex | return (⟨false, "its parser gave up", []⟩, s)
+  let rs := (es.map fun e => (Reading.of e [] (d.next + 100000)).1).eraseDups
+  match alone T Γ (some τ) rs with
+  | some r => return (if passes T Γ r s (some τ) then Verdict.one.said else match check T Γ r s (some τ), decode T Γ r (some τ) with
       | .one, .ok w => (Verdict.untyped w).said
       | v, _ => v.said, s)
-  | [] => return (Verdict.none.said, s)
-  | _ => return (⟨false, "it may be read in several ways", []⟩, s)
+  | none =>
+    let dead := rs.all fun r => completions T Γ r (some τ) matches some []
+    return (if dead then Verdict.none.said else ⟨false, "it may be read in several ways", []⟩, s)
 
-/-- A conclusion, over the numbers of its readings' terms. -/
-def claim : (fuel : Nat) → Tok (Claim (List Nat))
-  | 0 => failure
-  | fuel + 1 => do
-    let piece := Tok.many Tok.num
-    match ← Tok.word with
-    | "F" => return .formula (← piece)
-    | "J" => return .all (← Tok.many piece)
-    | "I" => return .iff (← piece) (← piece)
-    | "E" => return .exists_ (← piece) (← claim fuel)
-    | _ => failure
+/-! ## The text of a block -/
+
+open Imprimatur.Layout in
+/-- A conclusion, over its formulas' TeX. -/
+def claimOf : Concl (List Char) → Claim String
+  | .formula f => .formula (String.ofList f)
+  | .conjuncts fs _ => .all (fs.map String.ofList)
+  | .iff l r => .iff (String.ofList l) (String.ofList r)
+  | .exists_ w c => .exists_ (String.ofList w) (claimOf c)
+
+open Imprimatur.Layout in
+/-- What a sentence says, over its formulas' TeX; none of a definition. -/
+def proseOf (text : String) : Option (Sentence String) := do
+  let .statement s ← proseSentence text.toList | none
+  return { vars := s.vars.flatMap fun g => g.names.map fun x =>
+             (String.ofList x, match g.kind with | .ofType t => some (String.ofList t) | _ => none)
+           hyps := s.hyps.map (String.ofList ·.formula), concl := claimOf s.concl }
+
+open Imprimatur.Layout in
+/-- What the rules of a figure say. -/
+def rulesOf (text : String) : Option (List (Sentence String)) := do
+  return (← figure text.toList).map fun r => { hyps := r.premises.map String.ofList, concl := .formula (String.ofList r.concl) }
+
+/-- What is between the braces that open a text, and what comes after. -/
+def braced (cs : List Char) : Option (List Char × List Char) := do
+  let '{' :: cs := cs | none
+  let n := Imprimatur.Validate.toClose cs 1
+  guard (cs[n - 1]? = some '}')
+  return (cs.take (n - 1), cs.drop n)
+
+/-- What the rows of definitions say: of each, its two sides. A row without `\deq` says
+what the definition takes and gives, or is a formula, and is left out. Before the first
+row of a type there is the letter that ranges over it. -/
+def rowsOf (text : String) : Option (List (Sentence String)) := do
+  let body ← (text.dropPrefix? "\\begin{LeanDisplay}\n").bind fun t => t.dropSuffix? "\n\\end{LeanDisplay}"
+  let rows ← (body.toString.splitOn "\\\\\n").mapM fun row => do
+    let row ← row.dropPrefix? "\\LeanClause"
+    let (row, _) ← braced row.toString.toList
+    return String.ofList row
+  return rows.filterMap fun row => match row.splitOn " \\;\\deq\\; " with
+    | l :: r :: rest =>
+      let l := match l.splitOn " \\in " with | [_, l'] => if "\\LeanVar".isPrefixOf l' || row.startsWith "\\LeanVar" then l else l' | _ => l
+      some { concl := .row l ((" \\;\\deq\\; ".intercalate (r :: rest)).replace " \\\\ &\\qquad " " ") }
+    | _ => none
+
+/-- The blocks of a text of this kind. -/
+def blocksOf (kind text : String) : Option (List (Sentence String)) :=
+  match kind with
+  | "prose" => (proseOf text).map ([·])
+  | "rule" => rulesOf text
+  | "clause" => rowsOf text
+  | _ => none
 
 /-- The formulas of a conclusion. -/
 def Claim.parts {α : Type} : Claim α → List α
@@ -223,47 +364,90 @@ def Claim.parts {α : Type} : Claim α → List α
   | .exists_ x c => x :: c.parts
 
 /-- A sentence with its formulas numbered, and the formulas. -/
-def Sentence.numbered (s : Sentence (List Nat)) : Sentence Nat × List (List Nat) :=
+def Sentence.numbered {α : Type} [BEq α] (s : Sentence α) : Sentence Nat × List α :=
   let fs := (s.vars.flatMap (fun (x, t) => x :: t.toList) ++ s.hyps ++ s.concl.parts).eraseDups
-  let at_ (f : List Nat) := fs.findIdx (· == f)
+  let at_ (f : α) := fs.findIdx (· == f)
   ({ vars := s.vars.map fun (x, t) => (at_ x, t.map at_), given := s.given, order := s.order, hyps := s.hyps.map at_, concl := s.concl.map at_ }, fs)
 
-/-- A block: its kind, the statement with the numbers of its variables, and the sentence.
-Each formula's variables and holes are numbered apart. -/
-def File.block (d : File) (T : Table) : Tok (Said × Term) := do
+/-- A block, and what its text says: its kind, the statement, its notation, the numbers
+of the statement's variables, what the letters of conventions say, the order of what it
+assumes, and its letters. Each formula's variables and holes are numbered apart. -/
+def File.block (d : File) (T : Table) (said? : Option (Sentence String)) : Tok (Said × Term) := do
   let kind ← Tok.word
   let s ← d.term
+  let some N := d.notns[← Tok.num]? | failure
   let ids ← Tok.many Tok.num
-  let piece := Tok.many Tok.num
-  let groups ← Tok.many do
-    let ns ← Tok.many piece
-    let t ← match ← Tok.word with
-      | "S" => pure none
-      | "T" => some <$> piece
-      | _ => failure
-    return (ns, t)
-  let hyps ← Tok.many piece
-  let c ← claim 64
-  let c := match c with | .iff l r => if kind = "clause" then .row l r else .iff l r | c => c
-  -- what the letters say comes first
-  let said ← Tok.many Tok.num
+  let said ← Tok.many d.term
   let order ← Tok.many Tok.num
-  let (shape, fs) := Sentence.numbered { vars := groups.flatMap fun (ns, t) => ns.map (·, t), hyps := said.map ([·]) ++ hyps, order, concl := c }
-  let base := d.next + 1
-  let rs ← fs.zipIdx.mapM fun (f, i) => do
-    let ts ← f.mapM fun t => (d.terms[t]? : Option Term)
-    return (ts.map fun t => (Reading.of t [] (base + 10000 * i)).1.shift (base + 2000000 + 100000 * i)).eraseDups
+  let ls ← d.letters
+  let some text := said? | return (⟨false, "its text does not come apart", []⟩, s)
   let o := Term.opened ids s { concl := .sort }
+  let base := d.next + 100000
+  let (shape, fs) := Sentence.numbered text
+  let some es := fs.mapM (d.reads T N ls (o.vars ++ o.hyps) none ·) | return (⟨false, "its parser gave up", []⟩, s)
+  -- what the letters say comes first
+  let k := fs.length
+  let shape := { shape with hyps := (List.range said.length).map (k + ·) ++ shape.hyps, order }
+  let rs := (es ++ said.map ([·])).zipIdx.map fun (ts, i) =>
+    (ts.map fun t => (Reading.of t [] (base + 10000 * i)).1.shift (base + 2000000 + 200000 * i)).eraseDups
   let shape := if kind = "prose" then shape else { shape with given := some o.vars }
   return ((checkBlock T { d.words with classes := d.classes } shape rs o (base + 1000000)).said, s)
 
 /-- What the check says of a line: `none` where the line cannot be read. -/
-def File.item (d : File) (T : Table) (ws : List String) : Option (Said × Term) := do
+def File.item (d : File) (T : Table) (ws : List String) (said : String) (text : Option (Sentence String)) : Option (Said × Term) := do
   let (r, []) ← (match ws with
-    | "F" :: ws => (d.formula T).run ws
-    | "B" :: ws => (d.block T).run ws
+    | "F" :: ws => (d.formula T ((said.splitOn " | ").getD 1 "")).run ws
+    | "B" :: ws => (d.block T text).run ws
     | _ => none) | none
   return r
+
+/-- A line that is to be checked. -/
+structure Line where
+  /-- whether it is a block -/
+  block : Bool
+  /-- its words -/
+  words : List String
+  /-- its name; for a formula its TeX too -/
+  said : String
+  /-- for a block, what its text says, if it comes apart -/
+  text : Option (Sentence String) := none
+
+/-- The lines of the document that are to be checked. The blocks of a view are those of its
+text, in order, and as many; and where they are not, none of them is taken to come apart. -/
+def File.lines (d : File) : List Line :=
+  let source (said : String) := (said.splitOn " | ").headD ""
+  let blocks := d.items.toList.filter (·.1.head? == some "B")
+  (d.items.toList.filter (·.1.head? == some "F")).map (fun (ws, said) => { block := false, words := ws, said }) ++
+  (d.texts.toList.flatMap fun (src, kind, text) =>
+    let mine := blocks.filter fun (_, said) => source said == src
+    let has := (blocksOf kind text).filter (·.length == mine.length)
+    mine.zipIdx.map fun ((ws, said), i) => { block := true, words := ws, said, text := has.bind (·[i]?) }) ++
+  (blocks.filter fun (_, said) => !d.texts.any (·.1 == source said)).map fun (ws, said) => { block := true, words := ws, said }
+
+/-- What the check says of a line. -/
+def File.says (d : File) (T : Table) (l : Line) : Option (Said × Term) := d.item T l.words l.said l.text
+
+/-- Whether `xs` is somewhere in `ys`, in one piece. -/
+def piece (xs : List String) : List String → Bool
+  | [] => xs.isEmpty
+  | y :: ys => xs.isPrefixOf (y :: ys) || piece xs ys
+
+/-- The views whose text here is not that of the bundle, `views`: of a view with blocks
+all of it must be, and each formula must be a part of its view's. -/
+def File.strays (d : File) (views : HashMap String String) : List String :=
+  let signs (s : String) := (Imprimatur.Validate.tokenize s).toList
+  let blocks := d.texts.toList.filterMap fun (src, _, text) => if views[src]? == some text then none else some src
+  let read := views.map fun _ text => signs text
+  let formulas := d.items.toList.filterMap fun (ws, said) => match ws, said.splitOn " | " with
+    | "F" :: _, src :: tex => if piece (signs (" | ".intercalate tex)) ((read[src]?).getD []) then none else some src
+    | _, _ => none
+  (blocks ++ formulas).eraseDups
+
+/-- The views of the bundle that the file says nothing of, by name, but for those that are
+Lean's own text or data about it (`lean`, `meta`). -/
+def File.unread (d : File) (views : HashMap String String) : List String :=
+  let has := d.texts.toList.map (·.1) ++ d.items.toList.map fun (_, said) => (said.splitOn " | ").headD ""
+  ((views.toList.map (·.1)).filter fun v => !has.contains v && !v.endsWith "/lean" && !v.endsWith "/meta").mergeSort
 
 /-- A term, to be read: `at_` is 1 for what is applied, 2 for an argument, and else 0. -/
 def File.show (d : File) : Term → (at_ : Nat := 0) → String

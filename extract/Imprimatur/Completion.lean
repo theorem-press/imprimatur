@@ -32,8 +32,8 @@ structure Formula where
   stmt : Expr
   /-- its type -/
   sort : Expr
-  /-- the skeletons of its readings -/
-  readings : List Expr
+  /-- what its leaves are: variables, constants, literals -/
+  atoms : Array Atom := #[]
   deriving Inhabited
 
 /-- What a block shows of one statement. -/
@@ -57,21 +57,6 @@ structure Block where
   the block shows; empty where they are in order -/
   order : List Nat := []
   deriving Inhabited
-
-/-- The occurrences of the variables `xs` in `e`, from left to right: the first is the
-first of them, and so on. -/
-partial def apart (xs : List Expr) (e : Expr) : Expr := (go e xs).1
-where
-  go (e : Expr) (left : List Expr) : Expr × List Expr :=
-    if xs.contains e then match left with
-      | x :: left => (x, left)
-      | [] => (e, [])
-    else match e with
-      | .app f a => let (f, l) := go f left; let (a, l) := go a l; (.app f a, l)
-      | .lam n d b i => let (d, l) := go d left; let (b, l) := go b l; (.lam n d b i, l)
-      | .forallE n d b i => let (d, l) := go d left; let (b, l) := go b l; (.forallE n d b i, l)
-      | .mdata _ e => go e left
-      | _ => (e, left)
 
 /-- What is written so far, and the numbers given to what it speaks of. -/
 structure St where
@@ -438,22 +423,10 @@ partial def reorder (m : Std.HashMap Name (Array Nat × Expr)) (e : Expr) : Expr
 
 /-- A part printed and read back, every reading with its skeletons. -/
 def formula (p : Part) : RenderIn MetaM Formula := Host.isolated <| withPart p fun e => do
-  let ctx ← read
   let (doc, some rd) ← renderTop e | Host.fail "a formula is not read back: validation is off"
   let stmt ← Host.instantiate (← normalise e)
-  let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
-  let inputs : Skeleton.Inputs := { env := ← ctxEnv, rules, atoms := rd.atoms, forms := true }
   let sort ← Host.inferType stmt
-  -- a text that is ill typed as it reads means what the notation's synonyms say it means
-  -- (`v ∈ Val` for `IsValue v`); so then it is given both ways (`Render.readFormula`)
-  let mut readings := []
-  for r in rd.rs do
-    let typed ← match ← Host.denote rules rd.atoms r (some sort) with
-      | .ok d => Host.wellTyped d.term d.insts (some sort)
-      | .error _ => pure false
-    let rs := if typed then [r] else [r, Synonyms.rewriteSynonyms ctx.synonymTemplates r].eraseDups
-    readings := readings ++ rs.flatMap (Skeleton.candidates inputs)
-  return { tex := doc.render 100000, scope := ctx.scope, stmt, sort, readings }
+  return { tex := doc.render 100000, scope := (← read).scope, stmt, sort, atoms := rd.atoms }
 
 /-- A statement as its notation reads it, unless that would leave out a variable or an
 assumption. -/
@@ -552,6 +525,109 @@ def viewBlocks (env : Environment) (c : Option ConstantInfo) (g : Option RuleGro
     return some ([], (← fs.get).reverse)
   | _, _, _, _ => return none
 
+/-- The text of a view that has blocks, as the bundle has it. -/
+def viewText (env : Environment) (c : Option ConstantInfo) (g : Option RuleGroup) (ds : Option (Array Name))
+    (spec : ViewSpec) : RenderIn MetaM String := do
+  let incl := spec.opt "include"
+  let excl := spec.opt "exclude"
+  let rules (ctors : Array Name) := rulesView ((selectCtors ctors incl excl).filter env.contains)
+  match c, ds, g, spec.base with
+  | some c, _, _, "prose" => proseView c 100000 spec.opts
+  | some c, _, _, "rules" => rules (match c with | .inductInfo i => i.ctors.toArray | .ctorInfo _ => #[c.name] | _ => #[])
+  | none, _, some g, "rules" => rules g.ctors
+  | some c, _, _, "clauses" => clausesView #[c.name] spec.types incl excl
+  | none, some ds, _, "clauses" => clausesView ds spec.types incl excl
+  | _, _, _, _ => return ""
+
+/-! ## The notation
+
+What a reader is told: the productions of the notation, and for each what it stands for,
+as a term with holes for what it does not show. The checker reads the page's TeX by these
+(`Completion/Page.lean`), and not by what is found here. -/
+
+/-- The notation that a view is printed in. -/
+structure Notation where
+  /-- what tells it from another: the variant and the forms it writes -/
+  key : String := ""
+  /-- its rules -/
+  rules : Array NotationRule := #[]
+  /-- its productions -/
+  prods : Array Validate.Prod := #[]
+  /-- the texts that stand for something else by definition -/
+  synonyms : Array (NotationRule × Validate.Reading) := #[]
+  deriving Inhabited
+
+/-- The notation of a context. -/
+def notationOf (ctx : Render.Ctx MetaM) : Notation :=
+  let rules := ctx.rules.filter fun r => r.variant.isNone || r.variant == ctx.variant
+  { key := s!"{ctx.variant.getD "-"} {ctx.callVars} {ctx.subscriptVars} {ctx.casesMatch} {ctx.listLiterals}", rules
+    prods := rules.filterMap Validate.ofRule ++ Validate.builtins ctx.callVars ctx.subscriptVars ctx.casesMatch ctx.listLiterals
+    synonyms := ctx.synonymTemplates }
+
+/-- A text as one word of a line. -/
+def word (s : String) : String :=
+  if s.isEmpty then "␀" else ((s.replace " " "␣").replace "\n" "⏎").replace "|" "¦"
+
+/-- A symbol of a production, in words. -/
+partial def symWords : Validate.Sym → String
+  | .tok t => s!"t {word t}"
+  | .hole s p => s!"h {word s} {p}"
+  | .var => "v"
+  | .list es ss m => s!"l {es.length} {" ".intercalate (es.map symWords)} {ss.length} {" ".intercalate (ss.map word)} {m}"
+
+/-- A production, in words. -/
+def prodWords (p : Validate.Prod) : String :=
+  let order := match p.order with | some o => s!"{o.size} {" ".intercalate (o.toList.map toString)}" | none => "-"
+  s!"{if p.coercion then 1 else 0} {if p.chain then 1 else 0} {p.prec} {word p.name} {word p.sort} {order} {p.syms.length} {" ".intercalate (p.syms.map symWords)}"
+
+/-- A reading, in words. -/
+partial def readingWords : Validate.Reading → String
+  | .node n ks => s!"{word n} {ks.length} {" ".intercalate (ks.map readingWords)}"
+
+/-- The variables that a pattern binds around each of its variables. -/
+partial def around (p : Pat) (bs : List Name := []) : List (Name × List Name) :=
+  match p with
+  | .var n => [(n, bs)]
+  | .app _ args => args.toList.flatMap (around · bs)
+  | .constrained p _ => around p bs
+  | .lam x b => around b (bs ++ [x])
+  | .pi x d b => around d bs ++ around b (bs ++ [x])
+  | .arrow d c => around d bs ++ around c bs
+  | _ => []
+
+/-- What a rule stands for: a line, or none where the pattern gives no one term. A
+variable under a binder of the pattern is applied to what is bound. -/
+def ruleWords (env : Environment) (r : NotationRule) (i : Nat) : D (Option String) := do
+  let vars := Denote.shownVars r
+  let binders := r.pat.binderVars
+  let under := around r.pat
+  let local_ (v : Name) : Expr := .fvar ⟨.num (.num `_kid i) (vars.size + (binders.idxOf v))⟩
+  let scopeOf (v : Name) : List Name := ((under.lookup v).getD []).filter vars.contains
+  let bs : Array (Name × Expr) := vars.mapIdx fun k v =>
+    (v, if binders.contains v then local_ v else mkAppN (.fvar ⟨.num (.num `_kid i) k⟩) ((scopeOf v).map local_).toArray)
+  let inputs : Skeleton.Inputs := { env := { find? := fun n => env.find? n }, rules := #[], atoms := #[] }
+  let build : Skeleton.M Expr := do
+    Skeleton.ofPat r.pat ((← Skeleton.hiddenBindingsF Skeleton.maxFuel r) ++ bs)
+  let [(e, _)] := build inputs {} | return none
+  let kind := if r.flatten then (if r.pat.binder?.isSome then "fold" else "chain") else "plain"
+  let mut out := s!"{word r.pat.shape} {kind} {if r.synonym then 1 else 0} {vars.size}"
+  for v in vars, k in [0:vars.size] do
+    if binders.contains v then out := out ++ " b" else
+      let _ ← term env #[] (.fvar ⟨.num (.num `_kid i) k⟩)
+      let id := ((← get).free[(⟨.num (.num `_kid i) k⟩ : FVarId)]?).getD 0
+      let ys := scopeOf v
+      out := out ++ s!" e {id} {ys.length} {" ".intercalate (ys.map fun y => toString (vars.idxOf y))}"
+  return some s!"{out} {← term env #[] e}"
+
+/-- For each constant, which of its arguments a page writes: `e`, or `i` for one that is
+implicit, an instance, or a proof. -/
+def shownArgs (c : ConstantInfo) : MetaM String :=
+  Meta.withReducible <| Meta.forallTelescopeReducing c.type fun xs _ => do
+    let ks ← xs.toList.mapM fun x => do
+      let d ← x.fvarId!.getDecl
+      return if d.binderInfo.isExplicit && !(← Meta.isProp d.type) then "e" else "i"
+    return String.join ks
+
 /-! ## Writing it -/
 
 /-- What was read of a document: for each view of each key, its blocks and formulas. -/
@@ -562,6 +638,10 @@ structure Shown where
   blocks : List Block
   /-- the formulas of the blocks, and those besides -/
   formulas : List Formula
+  /-- the notation that it is in -/
+  notn : Notation := {}
+  /-- the view's text, where it has blocks -/
+  text : String := ""
   deriving Inhabited
 
 /-- The formulas of a conclusion. -/
@@ -581,20 +661,62 @@ def write (env : Environment) (coe : NameMap (Nat × Nat)) (shown : Array Shown)
     let (r, _) ← (x.run' {}).toIO { fileName := "", fileMap := default, maxHeartbeats := 0 } { env }
     return r
   let formulas := shown.toList.flatMap fun s => s.formulas.map (s.source, ·)
+  let keys := (shown.map (·.notn.key)).toList.eraseDups
+  let notnOf (source : String) : Nat := (shown.find? (·.source == source)).elim 0 fun s => keys.idxOf s.notn.key
+  -- what the leaves of a formula stand for, its variables `xs` taken for `vars`
+  let letters (atoms : Array Atom) (xs : Array FVarId) (vars : Array Expr) : D (Array String) := do
+    let to (e : Expr) : Expr := (e.abstract (xs.map .fvar)).instantiateRev vars
+    let mut out : Array String := #[]
+    for (x, v) in xs.zip vars do
+      for a in atoms do
+        if a.fvar == some x then
+          let _ ← term env #[] v
+          let l := s!"n {word a.tex} {word a.sort} {((← get).free[v.fvarId!]?).getD 0}"
+          unless out.contains l do out := out.push l
+    for a in atoms do
+      let l ← match a.fvar, a.expr with
+        | some x, _ => pure (if xs.contains x then none else some s!"b {word a.tex}")
+        | none, some e => if e.hasFVar then some <$> (return s!"o {word a.tex} {word a.sort} {← term env #[] (to e)}") else pure none
+        | none, none => pure (if a.isVar then some s!"b {word a.tex}" else none)
+      if let some l := l then unless out.contains l do out := out.push l
+    return out
   let blocks := shown.toList.flatMap fun s => s.blocks.map (s.source, ·)
   let fstmts ← formulas.mapM fun (_, f) => meta' (cases f.stmt)
   let bstmts ← blocks.mapM fun (_, b) => meta' (cases b.stmt)
   let last ← meta' (lates (fstmts ++ bstmts).toArray)
   let last := coe.toList.foldl (fun m (c, _) => m.erase c) last
-  -- variables that nothing uses all print as `_`: each `_` is one of its own
-  let skeletons (f : Formula) (vars : Array Expr) : List Expr :=
-    let xs := f.scope.map fun (x, _) => Expr.fvar x
-    let blanks := (List.range f.scope.size).filter fun j => (f.scope[j]?.map (·.2.1)) == some `_
-    let to (e : Expr) : Expr :=
-      let e := (e.abstract xs).instantiateRev vars
-      if blanks.length < 2 then e else apart (blanks.filterMap (vars[·]?)) e
-    (f.readings.map to).eraseDups
   let act : D Unit := do
+    -- the notation, but for what no formula has the signs of
+    let mut told := #[]
+    let used := shown.flatMap fun s => s.formulas.toArray.map fun f => Validate.tokenize f.tex
+    for key in keys do
+      let some s := shown.find? (·.notn.key == key) | continue
+      let prods := s.notn.prods.filter fun p => used.any (Validate.present · p)
+      let synonyms := s.notn.synonyms
+      let names := prods.map (·.name) ++ synonyms.map (·.1.pat.shape)
+      told := told.push s!"G {word key}"
+      for p in prods do told := told.push s!"P {prodWords p}"
+      for r in s.notn.rules, i in [0:s.notn.rules.size] do
+        unless names.contains r.pat.shape do continue
+        match ← ruleWords env r (100000 * told.size + i) with
+        | some l => told := told.push s!"R {l}"
+        | none => told := told.push s!"R {word r.pat.shape} none 0 0 0"
+      for (r, t) in synonyms do
+        let vs := Denote.shownVars r
+        told := told.push s!"Y {word r.pat.shape} {vs.size} {" ".intercalate (vs.toList.map fun v => word s!"?{v}")} {readingWords t}"
+    -- a constructor in a pattern has a name of its own
+    if shown.any fun s => s.notn.prods.any (·.name == "case") then
+      for (n, _) in (← get).names.toList do
+        if env.find? n matches some (.ctorInfo _) then discard <| name (n ++ `_pat)
+    let mut closed : Std.HashSet String := {}
+    for (_, f) in formulas do
+      for a in f.atoms do
+        if let some e := a.expr then
+          unless a.isVar || e.hasFVar || e.hasMVar || e.hasLooseBVars do
+            let l := s!"O {word a.tex} {word a.sort} {← term env #[] e}"
+            unless closed.contains l do
+              closed := closed.insert l
+              told := told.push l
     let mut fs := #[]
     let mut ds : Std.HashSet (Expr × Expr) := {}
     for ((source, f), stmt) in formulas.zip fstmts do
@@ -605,32 +727,29 @@ def write (env : Environment) (coe : NameMap (Nat × Nat)) (shown : Array Shown)
       for (x, _, t) in f.scope do
         let _ ← term env #[] (.fvar x)
         scope := scope ++ s!" {(← get).free[x]!} {← term env #[] t}"
-      let es ← (skeletons f (f.scope.map fun (x, _) => .fvar x)).mapM fun e => term env #[] (reorder last e)
-      fs := fs.push s!"F {τ} {s} {es.length} {" ".intercalate (es.map toString)}{scope} | {source}: {f.tex.replace "\n" " "}"
+      let ls ← letters f.atoms (f.scope.map (·.1)) (f.scope.map fun (x, _) => .fvar x)
+      fs := fs.push s!"F {notnOf source} {τ} {s} {f.scope.size}{scope} {ls.size} {" ".intercalate ls.toList} | {source} | {f.tex.replace "\n" " "}"
     let mut bs := #[]
+    let mut texts : Std.HashMap String String := shown.foldl (fun m s => m.insert s.source s.text) {}
     for (((source, b), stmt), k) in (blocks.zip bstmts).zipIdx do
       -- the variables of the block, by position
       let var (j : Nat) : Expr := .fvar ⟨.num (.num `_block k) j⟩
-      let piece (f : Formula) : D String := do
-        let ts ← (skeletons f ((Array.range f.scope.size).map var)).mapM fun e => term env #[] (reorder last e)
-        return s!"{ts.length} {" ".intercalate (ts.map toString)}"
-      let rec concl : Layout.Concl Formula → D String
-        | .formula p => do return s!"F {← piece p}"
-        | .conjuncts ps _ => do return s!"J {ps.length} {" ".intercalate (← ps.mapM piece)}"
-        | .iff p q => do return s!"I {← piece p} {← piece q}"
-        | .exists_ w c => do return s!"E {← piece w} {← concl c}"
       let ids ← (List.range b.stmt.getForallBinderNames.length).mapM fun j => do
         let _ ← term env #[] (var j)
         return toString ((← get).free[(var j).fvarId!]!)
       let s ← term env #[] ((if b.kind == "clause" then asRow else id) (reorder last stmt))
-      let mut out := s!"B {b.kind} {s} {ids.length} {" ".intercalate ids} {b.vars.length}"
-      for (ns, t) in b.vars do
-        out := out ++ s!" {ns.length} {" ".intercalate (← ns.mapM piece)} {← match t with | some t => (s!"T {·}") <$> piece t | none => pure "S"}"
-      out := out ++ s!" {b.hyps.length} {" ".intercalate (← b.hyps.mapM piece)} {← concl b.concl} {b.said.length}"
+      let mut ls : Array String := #[]
+      for f in b.formulas do
+        for l in ← letters f.atoms (f.scope.map (·.1)) ((Array.range f.scope.size).map var) do
+          unless ls.contains l do ls := ls.push l
+      let mut out := s!"B {b.kind} {s} {notnOf source} {ids.length} {" ".intercalate ids} {b.said.length}"
       for (j, p) in b.said do out := out ++ s!" {← term env #[] (reorder last (p.instantiate1 (var j)))}"
-      out := out ++ s!" {b.order.length} {" ".intercalate (b.order.filterMap (ids[·]?))} | {source}: {b.name}"
+      out := out ++ s!" {b.order.length} {" ".intercalate (b.order.filterMap (ids[·]?))} {ls.size} {" ".intercalate ls.toList} | {source} | {b.name}"
+      if texts.contains source then bs := bs.push s!"X {word source} {b.kind} | {(texts[source]?.getD "").replace "\n" "␤"}"
+      texts := texts.erase source
       bs := bs.push out
       ds ← chosen env coe stmt ds
+    for n in [``Membership.mem, ``List.nil, ``List.cons, ``Prod.mk] ++ caseTypes.map (·.1) do discard <| name n
     let words ← [``Nat, ``String, ``CoeFun, ``OfNat.ofNat, ``instOfNatNat, ``OfNat, ``And, ``Iff, ``Exists, ``False,
       `_case.row, `_case.gives].mapM name
     let mut vs := #[]
@@ -639,6 +758,15 @@ def write (env : Environment) (coe : NameMap (Nat × Nat)) (shown : Array Shown)
       if (env.find? n).isSome then vs := vs.push s!"V {← name n} {num} {k}"
     constants env last
     for v in vs do emit v
+    -- what a page writes of each constant's arguments, and patterns' constructors
+    let names := (← get).names.toList
+    for (n, i) in names do
+      if let some ci := env.find? n then emit s!"A {i} {word (← meta' (shownArgs ci))}"
+      if let .str c "_pat" := n then if let some j := (← get).names[c]? then emit s!"E {j} {i}"
+    for (c, (order, _)) in last.toList do
+      if let (some i, some j) := ((← get).names[c]?, (← get).names[c ++ `_last]?) then
+        emit s!"L {i} {j} {order.size} {" ".intercalate (order.toList.map toString)}"
+    for l in told do emit l
     emit s!"S {(← get).next} {" ".intercalate (words.map toString)}"
     for f in fs do emit f
     for b in bs do emit b
@@ -655,6 +783,8 @@ def run (env : Environment) (root : System.FilePath) (s : Settings) (reqs : Arra
   let mut shown := #[]
   let mut failed := #[]
   let coe ← IO.mkRef ({} : NameMap (Nat × Nat))
+  let notn ← IO.mkRef ({} : Notation)
+  let text ← IO.mkRef ""
   for r in reqs do
     let entry := (projectEntries env).find? (·.1 == r.key)
     let extra := (entry.map (·.2.2)).getD #[]
@@ -673,10 +803,13 @@ def run (env : Environment) (root : System.FilePath) (s : Settings) (reqs : Arra
         let ctx ← renderCtx s spec.variant (← IO.mkRef #[]) r.key root
         coe.set (Skeleton.coercionTable env ctx.rules)
         let ctx ← validatingCtx { ctx with view := v, problems := some (Render.Cell.ofRef (← IO.mkRef #[])) }
-        (viewBlocks env c g ds spec).run ctx
+        notn.set (notationOf ctx)
+        let shown ← (viewBlocks env c g ds spec).run ctx
+        if shown.any (!·.1.isEmpty) then text.set (← (viewText env c g ds spec).run ctx)
+        return shown
       let source := s!"{r.key}/{v}"
       match ← ((act.run' {} {}).toIO coreCtx { env }).toBaseIO with
-      | .ok (some (bs, fs), _) => shown := shown.push { source, blocks := bs, formulas := bs.flatMap (·.formulas) ++ fs }
+      | .ok (some (bs, fs), _) => shown := shown.push { source, blocks := bs, formulas := bs.flatMap (·.formulas) ++ fs, notn := ← notn.get, text := ← text.get }
       | .ok (none, _) => pure ()
       | .error e => failed := failed.push s!"{source}: {e}"
   IO.FS.writeFile file ("\n".intercalate (← write env (← coe.get) shown).toList ++ "\n")

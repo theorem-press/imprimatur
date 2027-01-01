@@ -1,9 +1,15 @@
 # The completion check (docs/completion.md): what a page says, found from the page and
 # the published tables alone, and proved to be the statement's least completion. Lean core
-# only: it loads no development and calls no elaborator. Not shipped yet; CI builds it.
+# only: it loads no development and calls no elaborator. Not shipped; CI builds it.
 name = "imprimatur-completion"
 version = "0.5.1"
 defaultTargets = ["Completion", "imprimatur-complete"]
+
+# The parser that reads formulas back, and the one that reads a block's words
+# (bundle/): both proved, in splice/SpliceModel.
+[[require]]
+name = "imprimatur-bundle"
+path = "../bundle"
 
 [leanOptions]
 autoImplicit = false
