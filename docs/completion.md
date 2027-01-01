@@ -143,24 +143,23 @@ Without them, `a - b = c` would pass in a document that never subtracts in ℤ.
 
 ## The examples
 
-On 31 December 2026, for the two examples with the most notation:
+On 1 January 2027, for the two examples with the most notation:
 
 | | formulas that pass | blocks that pass |
 |---|---|---|
-| `examples/semantics` | 86 of 87 | 27 of 29 |
+| `examples/semantics` | 87 of 87 | 27 of 29 |
 | `examples/uktax` | 189 of 190 | 26 of 27 |
 
-In `semantics` the refusals are a definition's left side that may be read in several ways,
-which the paper does not show, and two rules with a premise that a convention hides without
-a letter. In `uktax`, a theorem hides an argument that nothing on the page settles. So
+In `semantics` the refusals are two rules with a premise that a convention hides without a
+letter. In `uktax`, a theorem hides an argument that nothing on the page settles. So
 `imprimatur complete` answers false of both. Of `examples/minimal` it answers true.
 
 `test/fixtures/Completion` has a theorem for each verdict, and
 `completion/test/golden/verdicts.txt` is what the check says of them. The tests also
 replace each constant of each statement that passes by another, and leave the page as it
-is; `completion/test/golden/altered.txt` lists the altered statements that still pass. All
-are rows of definitions where the change is in the assumption that no row above applies. And
-they leave each sign out of each formula that passes, and leave the statement: none passes.
+is: none passes. `imprimatur-complete --alter` does the same on any file of tables, and of
+`uktax` it finds 5 of 1,633 that pass, each with another instance of `Decidable`. The tests also
+leave each sign out of each formula that passes, and leave the statement: none passes.
 
 ## The file
 

@@ -17,3 +17,4 @@ import Completion.Question
 import Completion.Block
 import Completion.Page
 import Completion.File
+import Completion.Alter
