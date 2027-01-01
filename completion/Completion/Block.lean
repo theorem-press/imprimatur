@@ -72,6 +72,17 @@ structure Words where
   /-- the classes: an assumption of one is an instance, on which the rest may rest -/
   classes : List Nat := []
 
+/-- A reading with the variable `y` for `x`, where `x` is not bound. -/
+def Reading.rename (x y : Nat) : Reading → Reading
+  | .free z => .free (if z = x then y else z)
+  | .hid f i => .hid (f.rename x y) i
+  | .app f a => .app (f.rename x y) (a.rename x y)
+  | .lam z d b => .lam z (d.rename x y) (if z = x then b else b.rename x y)
+  | .pi k z d b => .pi k z (d.rename x y) (if z = x then b else b.rename x y)
+  | .imp k d b => .imp k (d.rename x y) (b.rename x y)
+  | .asc t e => .asc (t.rename x y) (e.rename x y)
+  | r => r
+
 /-- What a claim denotes. Holes for what the words do not say are numbered from `m`. -/
 def Claim.reading (W : Words) : Claim Reading → (m : Nat) → Option Reading
   | .formula f, _ => some f
@@ -79,7 +90,10 @@ def Claim.reading (W : Words) : Claim Reading → (m : Nat) → Option Reading
   | .iff l r, _ => some (.app (.app (.const W.iff) l) r)
   | .row l r, m => some (.app (.app (.hid (.const W.row) m) l) (.app (.hid (.const W.gives) (m + 1)) r))
   -- `Exists` takes its level and its type before what it says
-  | .exists_ (.free x) c, m => do some (.app (.hid (.hid (.const W.exists_) m) (m + 1)) (.lam x (.gap (m + 2)) (← c.reading W (m + 3))))
+  -- the words do not say of what type it is, so it is numbered as a variable that a λ
+  -- binds without a type, and is taken for no instance
+  | .exists_ (.free x) c, m => do
+    some (.app (.hid (.hid (.const W.exists_) m) (m + 1)) (.lam (quiet + x) (.gap (m + 2)) ((← c.reading W (m + 3)).rename x (quiet + x))))
   | .exists_ _ _, _ => none
 where
   conj : List Reading → Option Reading

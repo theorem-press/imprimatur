@@ -57,6 +57,10 @@ theorem compared (X : Type) [DecidableEq X] (x : X) (n : Nat) : (if x = x then n
 /-- of what numbers, the page does not say -/
 theorem numerals : (0 : Nat) = 0 := rfl
 
+/-- a block that says that there is something: `Exists` takes a level and a type, and the
+page shows neither -/
+theorem twice (a : Nat) (h : a = 0) : ∃ b : Nat, b + b = a := ⟨0, by subst h; rfl⟩
+
 /-! ## A calculus -/
 
 /-- Terms. -/

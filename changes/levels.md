@@ -8,3 +8,5 @@
   equal sorts. Conversion does not tell the levels of sorts apart (`Par.level`). The
   theorems are proved again. Levels are not compared with the statement's: a text fixes
   its statement up to the levels that it does not show. See docs/completion.md.
+- In a block, the variable of "there is", whose type the words do not give, is taken for
+  no instance, as the variable of a `fun` without a type is. The fixture has such a block.

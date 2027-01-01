@@ -66,6 +66,11 @@ formula Pages.then_sub/prose | {c}: it is the statement
 formula Pages.then_sub/prose | \mathbb{Z}: it is the statement
 formula Pages.then_sub/prose | ({a} : \mathbb{Z}) - ({b} : \mathbb{Z}) = {c}: it is the statement
 formula Pages.then_sub/prose | ({a} : \mathbb{Z}) - ({b} : \mathbb{Z}) = {c}: it is the statement
+formula Pages.twice/prose | {a}: it is the statement
+formula Pages.twice/prose | \mathbb{N}: it is the statement
+formula Pages.twice/prose | {a} = 0: it is the statement
+formula Pages.twice/prose | {b}: it is the statement
+formula Pages.twice/prose | {b} + {b} = {a}: it is the statement
 block Pages.Step/rules | Pages.Step.left: it is the statement
 block Pages.Step/rules | Pages.Step.right: it is the statement
 block Pages.Step/rules | Pages.Step.done: it says something else
@@ -87,3 +92,4 @@ block Pages.sealed/prose | Pages.sealed: it is the statement
 block Pages.stuck/prose | Pages.stuck: it is the statement
 block Pages.sub_then/prose | Pages.sub_then: it says nothing
 block Pages.then_sub/prose | Pages.then_sub: it is the statement
+block Pages.twice/prose | Pages.twice: it is the statement
