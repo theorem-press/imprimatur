@@ -210,7 +210,7 @@ length, and then its items.
 | `N c NAME` | a constant's name |
 | `K c t v r` | a constant's type, which first takes its universe levels, as proofs are taken; its value, or `-`, a `fun` of its levels; and 1 if it is never unfolded |
 | `U c n` | how many universe levels a constant takes |
-| `C c n` | a structure's constructor, and how many parameters it takes, its levels among them |
+| `C c c n` | a structure's constructor, the structure, and how many parameters it takes, its levels among them |
 | `V c n n` | a conversion: the function, how many arguments it takes, and which is converted, its levels counted |
 | `D t t` | an instance: what it is of, and the instance |
 | `M c`, `Q c` | a class; a constant whose arguments are never converted |

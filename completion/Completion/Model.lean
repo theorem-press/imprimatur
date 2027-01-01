@@ -293,7 +293,7 @@ theorem Par.unput (hT : T.Sane) {x : Nat} {s m : Term} (h : Par T s m) : ∀ {t 
       cases e
       obtain ⟨d', hd, rfl⟩ := ih1 rfl
       have hc := put_free_const hc
-      have h2 := (hd.headConst hc fun x hx => hT.ctor c n x hn hx).1
+      have h2 := (hd.headConst hc fun x hx => hT.ctor c _ x hn hx).1
       have h3 := spine_map (g := fun t => Term.put t (.free x) k) (fun _ _ => rfl) (fun _ => rfl) h2
       rw [h3.2, List.getElem?_map] at hv
       cases hw : d'.args[n + i]? with
@@ -398,7 +398,7 @@ def conversion (hT : T.Sane) : Equality T where
   tsymm := fun ⟨h, e⟩ => by obtain ⟨n, _, h2, h3⟩ := e.conv hT h; exact ⟨h.symm, n, h2, h3⟩
   terms h := h.1
   resp := fun h ⟨h', e⟩ => by obtain ⟨n, _, h2, h3⟩ := e.conv hT h; exact ⟨h.symm.trans hT h', n, h2, h3⟩
-  clash h ha hb := h.1.clash hT ha hb
+  clash h ha hb := by cases h.1.clash hT ha hb; exact Head.apart_self _
   targs h ha hb _ hs i x y hx hy := by
     have := h.1.args hT ha hb hs hs hx hy
     split

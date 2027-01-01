@@ -36,7 +36,7 @@ def still (T : Table) : Term → Bool
   | .const n => ((T.const n).bind (·.value)).isNone
   | .app f a => !(f matches .lam ..) && !(f matches .sort) && still T f && still T a
   | .lam d b | .pi _ d b => still T d && still T b
-  | .proj _ i e => still T e && (fieldOf T i e e).isNone
+  | .proj s i e => still T e && (fieldOf T s i e e).isNone
   | .asc t e => still T t && still T e
   | _ => true
 

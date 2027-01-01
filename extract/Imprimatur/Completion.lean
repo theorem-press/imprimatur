@@ -330,7 +330,7 @@ def constants (env : Environment) (last : Std.HashMap Name (Array Nat × Expr)) 
         | _ => "0"
       | _ => "0"
     if let .ctorInfo c := ci then
-      if isStructure env c.induct then emit s!"C {(← get).names[n]!} {k + c.numParams}"
+      if isStructure env c.induct then emit s!"C {(← get).names[n]!} {← name c.induct} {k + c.numParams}"
     emit s!"K {(← get).names[n]!} {t} {v} {r}"
 
 /-- The table's neighbours: each goal with one of its types replaced by another type

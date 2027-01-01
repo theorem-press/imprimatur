@@ -249,7 +249,7 @@ inductive Par (T : Table) : Term → Term → Prop where
   /-- a sort at a level is a sort: conversion does not tell the levels apart -/
   | level {l} : Par T (.app .sort l) .sort
   /-- a field of a structure that is written out -/
-  | field {s i e e' c n v} : Par T e e' → e.head = .const c → T.ctor c = some n → e'.args[n + i]? = some v → Par T (.proj s i e) v
+  | field {s i e e' c n v} : Par T e e' → e.head = .const c → T.ctor c = some (s, n) → e'.args[n + i]? = some v → Par T (.proj s i e) v
 
 theorem Par.refl : ∀ t : Term, Par T t t
   | .hole i => .hole i | .var i => .var i | .free i => .free i | .sort => .sort | .const n => .const n | .num n => .num n | .str s => .str s
@@ -328,7 +328,7 @@ theorem Par.lift (hT : T.Sane) {t t' : Term} (h : Par T t t') : ∀ k, Par T (t.
   | delta hk hv => intro k; rw [lift_closed _ k (Term.closed_mono (hT.value _ _ _ hk hv).1 (Nat.zero_le _))]; exact .delta hk hv
   | @field s i e e' c n v he hc hn hv ih =>
     intro k
-    have hv' := fun x hx => hT.ctor c n x hn hx
+    have hv' := fun x hx => hT.ctor c _ x hn hx
     have h1 := spine_map (g := fun t => Term.lift t k) (fun _ _ => rfl) (fun _ => rfl) hc
     have h2 := spine_map (g := fun t => Term.lift t k) (fun _ _ => rfl) (fun _ => rfl) (he.headConst hc hv').1
     exact .field (ih k) h1.1 hn (by rw [h2.2, List.getElem?_map, hv]; rfl)
@@ -351,7 +351,7 @@ theorem Par.put (hT : T.Sane) {t t' : Term} (h : Par T t t') : ∀ {v v'} k, Par
   | delta hk hv => intro v v' k _; rw [put_closed (hT.value _ _ _ hk hv).1]; exact .delta hk hv
   | @field s i e e' c n x he hc hn hx ih =>
     intro v v' k hv
-    have hv' := fun x hx => hT.ctor c n x hn hx
+    have hv' := fun x hx => hT.ctor c _ x hn hx
     have h1 := spine_map (g := fun t => Term.put t v k) (fun _ _ => rfl) (fun _ => rfl) hc
     have h2 := spine_map (g := fun t => Term.put t v' k) (fun _ _ => rfl) (fun _ => rfl) (he.headConst hc hv').1
     exact .field (ih k hv) h1.1 hn (by rw [h2.2, List.getElem?_map, hx]; rfl)
@@ -374,7 +374,7 @@ theorem Par.close (hT : T.Sane) (x : Nat) {t t' : Term} (h : Par T t t') : ∀ k
     rw [close_pure x _ k (Term.closed_mono this.1 (Nat.zero_le _)) this.2]; exact .delta hk hv
   | @field s i e e' c n v he hc hn hv ih =>
     intro k
-    have hv' := fun x hx => hT.ctor c n x hn hx
+    have hv' := fun x hx => hT.ctor c _ x hn hx
     have h1 := spine_map (g := fun t => Term.close x t k) (fun _ _ => rfl) (fun _ => rfl) hc
     have h2 := spine_map (g := fun t => Term.close x t k) (fun _ _ => rfl) (fun _ => rfl) (he.headConst hc hv').1
     exact .field (ih k) h1.1 hn (by rw [h2.2, List.getElem?_map, hv]; rfl)
@@ -383,11 +383,11 @@ theorem Par.close (hT : T.Sane) (x : Nat) {t t' : Term} (h : Par T t t') : ∀ k
 
 /-! ## Confluence -/
 
-/-- The field `i` of a structure that is written out, as `e` is; `d` is what `e`
+/-- The field `i` of a structure `s` that is written out, as `e` is; `d` is what `e`
 unfolds to. -/
-def fieldOf (T : Table) (i : Nat) (e d : Term) : Option Term :=
+def fieldOf (T : Table) (s i : Nat) (e d : Term) : Option Term :=
   match e.head with
-  | .const c => (T.ctor c).bind fun n => d.args[n + i]?
+  | .const c => (T.ctor c).bind fun (s', n) => if s' = s then d.args[n + i]? else none
   | _ => none
 
 /-- Every unfolding at once. -/
@@ -400,7 +400,7 @@ def dev (T : Table) : Term → Term
   | .app f a => .app (dev T f) (dev T a)
   | .lam d b => .lam (dev T d) (dev T b)
   | .pi k d b => .pi k (dev T d) (dev T b)
-  | .proj s i e => match fieldOf T i e (dev T e) with
+  | .proj s i e => match fieldOf T s i e (dev T e) with
     | some v => v
     | none => .proj s i (dev T e)
   | .asc t e => .asc (dev T t) (dev T e)
@@ -438,9 +438,14 @@ theorem Par.dev (hT : T.Sane) {t t' : Term} (h : Par T t t') : Par T t' (dev T t
       · next c hc =>
         cases hn : T.ctor c with
         | none => rw [hn] at hv; cases hv
-        | some n =>
+        | some sn =>
+          obtain ⟨s', n⟩ := sn
           rw [hn] at hv
-          exact .field ih (he.headConst hc fun x hx => hT.ctor c n x hn hx).1 hn hv
+          have hv : (if s' = s then _ else none) = some v := hv
+          split at hv
+          case isFalse => cases hv
+          rename_i hs; subst hs
+          exact .field ih (he.headConst hc fun x hx => hT.ctor c _ x hn hx).1 hn (by assumption)
       · cases hv
     · exact .proj ih
   | @beta d b b' a a' _ _ hb ha => unfold Completion.dev; exact hb.put hT 0 ha
@@ -450,12 +455,12 @@ theorem Par.dev (hT : T.Sane) {t t' : Term} (h : Par T t t') : Par T t' (dev T t
     show Par T _ (match _ with | some v => v | none => _)
     simp only [Option.bind_some, hv]; exact .refl _
   | @field s i e e' c n v he hc hn hv ih =>
-    have hv' := fun x hx => hT.ctor c n x hn hx
+    have hv' := fun x hx => hT.ctor c _ x hn hx
     obtain ⟨h1, h2⟩ := he.headConst hc hv'
     obtain ⟨h3, h4⟩ := ih.headConst h1 hv'
     obtain ⟨w, hw, hvw⟩ := h4.get' hv
     unfold Completion.dev
-    have : fieldOf T i e (Completion.dev T e) = some w := by unfold fieldOf; rw [hc]; show (T.ctor c).bind _ = _; rw [hn]; exact hw
+    have : fieldOf T s i e (Completion.dev T e) = some w := by unfold fieldOf; rw [hc]; show (T.ctor c).bind _ = _; rw [hn]; show (if s = s then _ else none) = _; rw [ite_eq_left rfl]; exact hw
     rw [this]; exact hvw
   | _ => exact .refl _
 

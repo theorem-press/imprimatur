@@ -260,12 +260,16 @@ theorem whnf_eqv (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (h : Sat J Γ σ a
         · next c hc =>
           cases hk : T.ctor c with
           | none => rw [hk] at hv; cases hv
-          | some m =>
+          | some sm =>
+            obtain ⟨s', m⟩ := sm
             rw [hk] at hv
-            have hv : (whnf T asg n e).args[m + i]? = some v := hv
+            have hv : (if s' = s then (whnf T asg n e).args[m + i]? else none) = some v := hv
+            split at hv
+            case isFalse => cases hv
+            rename_i hs; subst hs
             have hh := Term.head_sub (t := whnf T asg n e) (by intro j; rw [hc]; intro hj; cases hj) σ
             refine J.field (c := c) (n := m) (e := (whnf T asg n e).sub σ) (by rw [hh.1, hc]; rfl) hk ?_ (J.head _ (J.right key))
-            rw [hh.2, List.getElem?_map, hv]; rfl
+            rw [hh.2, List.getElem?_map, ‹(whnf T asg n e).args[m + i]? = some v›]; rfl
         · cases hv
       · rw [Term.sub_apps]; exact key
     · exact w
@@ -288,7 +292,7 @@ theorem headOf_sub {t : Term} {h : Head} (ht : headOf T t = some h) (σ : Nat �
     · next x hx =>
       have : (e.sub σ).head = .free x := by
         rw [(Term.head_sub (t := e) (by intro j; rw [hx]; intro c; cases c) σ).1, hx]; rfl
-      show (match (e.sub σ).head with | .free x => some (Head.field i x) | _ => none) = _
+      show (match (e.sub σ).head with | .free x => some (Head.field s i x) | _ => none) = _
       rw [this]; exact ht
     · cases ht
   · cases ht
@@ -349,10 +353,12 @@ theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
             have hb' := headOf_sub hb σ
             split
             · next hty =>
-              have heq : hh = hh' := by
+              have hap : hh.apart hh' = false := by
                 cases type with
                 | true => exact J.clash hab ha' hb'
-                | false => exact J.former hab.eqv ha' hb' (by simpa using hty)
+                | false => rw [J.former hab.eqv ha' hb' (by simpa using hty)]; exact Head.apart_self _
+              by_cases heq : hh = hh'
+              case neg => rw [ite_eq_right heq, hap]; exact ⟨asg, rfl, h⟩
               subst heq
               rw [ite_eq_left rfl]
               split

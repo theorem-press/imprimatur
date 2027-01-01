@@ -195,7 +195,7 @@ theorem apart_no {Θ : Scope} {a b : Term} (h : apart T a b = true) (hab : J.TEq
   split at h
   · next ha hb =>
     have := J.clash hab (headOf_sub ha σ) (headOf_sub hb σ)
-    subst this; simp at h
+    rw [h] at this; cases this
   · cases h
 
 theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ Θ : Scope} (hΓ : Scoped J σ Θ Γ Δ) {n : Nat} {w : Way} (hw : Sat J Θ σ w.asg)
@@ -249,7 +249,7 @@ theorem solve_ok (hT : T.Clean) (hσ : Closed σ) {Γ Δ Θ : Scope} (hΓ : Scop
       split at ha
       · next h1 h2 =>
         have := J.clash hgρ (headOf_sub h1 _) (headOf_sub h2 ρ)
-        subst this; simp at ha
+        rw [ha] at this; cases this
       · cases ha
     · simp only [show above n w.asg (i :: d.holes [] ++ w.holes) = m from rfl, e₁, e₂, Option.bind_some, Option.map_some]
 

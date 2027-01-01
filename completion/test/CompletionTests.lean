@@ -46,6 +46,15 @@ def main : IO UInt32 := runSuite do
     match File.parse #["N 0 a", "T v 0", "K 0 0 - 0"] with
     | .error n => fail "completion/file/faults" s!"line {n}"
     | .ok d => checkEq "completion/file/faults" (d.faults []) ["a"]
+  group "fields" do
+    -- the constructor 1 makes the structure 0, and takes one parameter
+    let T : Table := { const := fun _ => none, ctor := fun c => if c = 1 then some (0, 1) else none, convs := [], nat := 90, string := 91 }
+    let e : Term := .app (.app (.app (.const 1) (.const 2)) (.const 3)) (.const 4)
+    checkEq "completion/fields/unfolds" (whnf T {} 10 (.proj 0 1 e) == .const 4) true
+    checkEq "completion/fields/other-structure" (whnf T {} 10 (.proj 5 1 e) == .proj 5 1 e) true
+    checkEq "completion/fields/apart" (apart T (.proj 0 0 (.free 7)) (.proj 0 1 (.free 7))) true
+    checkEq "completion/fields/apart-variable" (apart T (.proj 0 0 (.free 7)) (.proj 5 0 (.free 8))) true
+    checkEq "completion/fields/not-apart" (apart T (.proj 0 0 (.free 7)) (.proj 5 1 (.free 7))) false
   group "document" do
     match ← exported with
     | .error e => fail "completion/document/exported" e

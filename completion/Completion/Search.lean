@@ -308,7 +308,7 @@ theorem takes_ok (hT : T.Clean) (hσ : Closed σ) {n : Nat} {w : Way} (hs : Sat 
     · exact .inl rfl
     · exact .inl rfl
     · next x hno hk =>
-      have := J.clash (J.resp hw h) (headOf_sub hk σ) (show headOf T (.pi k d r) = some .pi from rfl)
+      have := Head.eq_of_former (J.clash (J.resp hw h) (headOf_sub hk σ) (show headOf T (.pi k d r) = some .pi from rfl)) (by simp [Head.former])
       exact absurd this hno
 
 /-! ## The search -/
@@ -350,7 +350,7 @@ theorem sorted_ok (hT : T.Clean) (hσ : Closed σ) {asg : Asg} (hs : Sat J Θ σ
   unfold sorted
   split
   · next hd hh =>
-    have := J.clash h' (headOf_sub hh σ) (show headOf T (.app .sort l) = some .sort from rfl)
+    have := Head.eq_of_former (J.clash h' (headOf_sub hh σ) (show headOf T (.app .sort l) = some .sort from rfl)) (by simp [Head.former])
     simp [this]
   · rfl
 
@@ -829,7 +829,7 @@ theorem functions_ok (hT : T.Clean) {w : Way} {ds : List Term} {d t R : Term} {�
     cases e : headOf T (whnf T w.asg depth (fill w.asg depth d)) with
     | none => exact hno e
     | some x =>
-      have := J.clash h1 (show headOf T (.pi .plain t R) = some .pi from rfl) (headOf_sub e σ₁)
+      have := Head.eq_of_former (J.clash h1 (show headOf T (.pi .plain t R) = some .pi from rfl) (headOf_sub e σ₁)) (by simp [Head.former])
       subst this; exact hne e
 
 theorem inner_ok (hT : T.Clean) {want : Want} {w : Way} {t B : Term} {x : Nat} {σ₁ : Nat → Term} (c₁ : Closed σ₁) (hs : Sat J Θ σ₁ w.asg)

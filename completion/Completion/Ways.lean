@@ -84,8 +84,8 @@ deriving Inhabited
 structure Table where
   /-- the constants -/
   const : Nat → Option Const
-  /-- for a structure's constructor, how many parameters come before the fields -/
-  ctor : Nat → Option Nat := fun _ => none
+  /-- for a structure's constructor, the structure, and how many parameters come before the fields -/
+  ctor : Nat → Option (Nat × Nat) := fun _ => none
   /-- the conversions -/
   convs : List Conv
   /-- the instances: what each is an instance of, and the instance, over variables
@@ -249,7 +249,7 @@ def whnf (T : Table) (asg : Asg) : (fuel : Nat) → Term → Term
       -- a field of a structure that is written out
       let e := whnf T asg fuel e
       let field := match e.head with
-        | .const c => (T.ctor c).bind fun n => e.args[n + i]?
+        | .const c => (T.ctor c).bind fun (s', n) => if s' = s then e.args[n + i]? else none
         | _ => none
       match field with
       | some v => whnf T asg fuel (v.apps t.args)
@@ -266,10 +266,16 @@ inductive Head where
   | rigid (n : Nat)
   /-- a variable -/
   | free (i : Nat)
-  /-- a field of a variable: which field, and the variable. The structure is not kept: the
-  variable's type gives it -/
-  | field (i x : Nat)
+  /-- a field of a variable: the structure, which of its fields, and the variable -/
+  | field (s i x : Nat)
 deriving DecidableEq, Repr
+
+/-- Whether types with these heads are never equal. A variable's type has one structure, so
+two fields of a variable that name two structures are not both typed as Lean types them, and
+nothing is said of them. -/
+def Head.apart : Head → Head → Bool
+  | .field s i x, .field s' i' x' => x != x' || (s == s' && i != i')
+  | h, h' => h != h'
 
 /-- The head of a type in head normal form; `none` where it might be anything. -/
 def headOf (T : Table) (t : Term) : Option Head :=
@@ -278,8 +284,8 @@ def headOf (T : Table) (t : Term) : Option Head :=
   | .pi .. => some .pi
   | .const n => if ((T.const n).map (·.rigid)).getD false then some (.rigid n) else none
   | .free i => some (.free i)
-  | .proj _ i e => match e.head with
-    | .free x => some (.field i x)
+  | .proj s i e => match e.head with
+    | .free x => some (.field s i x)
     | _ => none
   | _ => none
 
@@ -298,6 +304,13 @@ that do not look it: any two of a type with one value are. -/
 def Head.former : Head → Bool
   | .sort | .pi | .rigid _ => true
   | _ => false
+
+/-- A type former is apart from every other head. -/
+theorem Head.eq_of_former {h h' : Head} (ha : h.apart h' = false) (hf : (h.former || h'.former) = true) : h = h' := by
+  cases h <;> cases h' <;> simp_all [Head.apart, Head.former]
+
+theorem Head.apart_self (h : Head) : h.apart h = false := by
+  cases h <;> simp [Head.apart]
 
 /-- The variable that a function type is opened with, to compare it. -/
 def probe (fuel : Nat) : Nat := 1000000000 + fuel
@@ -331,7 +344,7 @@ def unify (T : Table) : (fuel : Nat) → (type : Bool) → Asg → Term → Term
               -- nothing is learnt from the levels of two sorts
               if h = .pi || h = .sort then some asg else
               unifyAll T fuel (if type then kindsOf T h else []) asg a.args b.args
-          else none
+          else if h.apart h' then none else some asg
         else some asg
       | _, _ => some asg
 /-- The same for the arguments of one type former. -/
@@ -433,7 +446,7 @@ def width : Nat := 1024
 /-- Whether two types have different heads, so that nothing makes them equal. -/
 def apart (T : Table) (a b : Term) : Bool :=
   match headOf T a, headOf T b with
-  | some h, some h' => h != h'
+  | some h, some h' => h.apart h'
   | _, _ => false
 
 /-- Where the numbers begin of the variables that a λ binds without a type. The page

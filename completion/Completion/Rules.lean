@@ -68,8 +68,9 @@ structure Equality (T : Table) where
   delta : ∀ {Γ n c v}, T.const n = some c → c.value = some v → Eqv Γ (.const n) (.const n) → Eqv Γ (.const n) v
   /-- of a closed argument: `inst` puts it under binders as it is -/
   beta : ∀ {Γ} d b a, a.closed = true → Eqv Γ (.app (.lam d b) a) (.app (.lam d b) a) → Eqv Γ (.app (.lam d b) a) (b.inst a)
-  /-- a field of a structure that is written out is what is written there -/
-  field : ∀ {Γ s i n e v c}, e.head = .const c → T.ctor c = some n → e.args[n + i]? = some v →
+  /-- a field of a structure that is written out is what is written there, where the field is
+  of the structure that the constructor makes -/
+  field : ∀ {Γ s i n e v c}, e.head = .const c → T.ctor c = some (s, n) → e.args[n + i]? = some v →
     Eqv Γ (.proj s i e) (.proj s i e) → Eqv Γ (.proj s i e) v
   -- type formers are apart from all else, and determine their arguments
   /-- a type former is equal to nothing with another head -/
@@ -95,7 +96,7 @@ structure Equality (T : Table) where
   /-- a type may be replaced by an equal term -/
   resp : ∀ {Γ a a' b}, Eqv Γ a a' → TEq Γ a b → TEq Γ a' b
   /-- types with different heads are apart -/
-  clash : ∀ {Γ a b h h'}, TEq Γ a b → headOf T a = some h → headOf T b = some h' → h = h'
+  clash : ∀ {Γ a b h h'}, TEq Γ a b → headOf T a = some h → headOf T b = some h' → h.apart h' = false
   /-- equal types with one head have equal arguments, a type's as a type -/
   targs : ∀ {Γ a b h}, TEq Γ a b → headOf T a = some h → headOf T b = some h → h ≠ .pi → h ≠ .sort →
     ∀ (i : Nat) (x y : Term), a.args[i]? = some x → b.args[i]? = some y →

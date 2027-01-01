@@ -5,6 +5,10 @@
   type of a `fun` that names the variable, which says that the body is typed with the
   variable at the domain. Both were used only so; the theorems are proved again, and no
   verdict changes.
-- The head of a type that is a field of a variable no longer keeps the structure's name
-  (`Head.field i x`): the variable's type gives the structure, and two terms that name it
-  differently may be one term of Lean. No verdict changes.
+- Two fields of one variable are apart only where they are two fields of one structure
+  (`Head.apart`): a term may name a structure that is not the variable's, and nothing is
+  said of it. And a field of a structure that is written out is unfolded only where the
+  constructor makes the structure that the field names: a line `C` of `tables.txt` has the
+  structure too, and `imprimatur-complete` refuses a file of tables written before. So the
+  laws hold whatever order an account of Lean keeps a structure's fields in. No verdict
+  changes.

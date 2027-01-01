@@ -24,8 +24,8 @@ structure File where
   names : HashMap Nat String := {}
   /-- the constants -/
   consts : HashMap Nat Const := {}
-  /-- the constructors of structures, each with how many parameters it takes -/
-  ctors : HashMap Nat Nat := {}
+  /-- the constructors of structures, each with its structure and how many parameters it takes -/
+  ctors : HashMap Nat (Nat × Nat) := {}
   /-- the conversions -/
   convs : List Conv := []
   /-- the instances that the document uses, and their neighbours -/
@@ -167,7 +167,7 @@ def File.line (d : File) (l : String) : Option File := do
   | ["K", n, t, v, r] =>
     let value ← if v = "-" then pure none else some <$> get d.term [v]
     return { d with consts := d.consts.insert (← n.toNat?) { type := ← get d.term [t], value, rigid := r = "1" } }
-  | ["C", c, n] => return { d with ctors := d.ctors.insert (← c.toNat?) (← n.toNat?) }
+  | ["C", c, s, n] => return { d with ctors := d.ctors.insert (← c.toNat?) (← s.toNat?, ← n.toNat?) }
   | ["V", f, a, i] => return { d with convs := d.convs ++ [⟨← f.toNat?, ← a.toNat?, ← i.toNat?⟩] }
   | ["U", c, k] => return { d with lex := { d.lex with levels := d.lex.levels.insert (← c.toNat?) (← k.toNat?) } }
   | ["Q", c] => return { d with strict := (← c.toNat?) :: d.strict }
