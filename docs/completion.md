@@ -95,9 +95,18 @@ types equal.
 The search drops a way only for another with the same term, type, and assignment, so
 every way that it goes on with is backed by a completion.
 
+**Universe levels are in the terms.** A sort is `Sort l`, and a constant takes its levels
+as its first arguments, which no page shows. So a term says at which levels it uses each
+constant, as a term of Lean does. The rules ask that a type be a sort at some level, and
+give a function type a sort at a level that the rule names. No law asks anything of the
+levels of two equal sorts, so the search learns nothing from them, and it leaves open a
+level that nothing else settles. The check does not compare levels with the statement's:
+a text fixes its statement up to the levels that it does not show.
+
 Theorem `fixesAt_sound` is at one such equality, conversion: two terms are equal when they
 convert, by β for closed arguments, the unfolding of definitions, and the fields of a
-structure that is written out. It relates all terms, typed or not, so it meets each law
+structure that is written out. Conversion does not tell the levels of sorts apart: a sort
+at a level unfolds to the sort. It relates all terms, typed or not, so it meets each law
 (`Reduce.lean`, `Model.lean`). It is less than Lean's equality, so the rules at conversion
 allow less than Lean does. That the laws hold of Lean's equality is not proved here.
 
@@ -153,7 +162,8 @@ Without them, `a - b = c` would pass in a document that never subtracts in ℤ.
   is no answer, which is a refusal.
 - A type that is computed by recursion is not computed, so a formula that needs it to be
   is refused.
-- Universe levels are not compared, so `Prop` and `Type` are one.
+- The levels of sorts are not compared, so `Prop` and `Type` are one, and the levels at
+  which the page's term uses a constant are not compared with the statement's.
 - The types of a formula's variables are given, not read from the page. In a block of
   prose they are read; in a rule or a definition they are those of the tooltips.
 - Where a row of a definition holds only if no row above it applies, Lean's statement
@@ -169,11 +179,13 @@ On 1 January 2027, for the two examples with the most notation:
 
 | | formulas that pass | blocks that pass |
 |---|---|---|
-| `examples/semantics` | 87 of 87 | 27 of 29 |
+| `examples/semantics` | 67 of 87 | 15 of 29 |
 | `examples/uktax` | 189 of 190 | 26 of 27 |
 
-In `semantics` the refusals are two rules with a premise that a convention hides without a
-letter. In `uktax`, a theorem hides an argument that nothing on the page settles. So
+`semantics` was written before the check refused a conversion that the page hides: then 87
+of its 87 formulas passed, and 27 of its 29 blocks. Those two blocks are rules with a
+premise that a convention hides without a letter. `uktax` shows its conversions, and is as
+it was: a theorem hides an argument that nothing on the page settles. So
 `imprimatur complete` answers false of both. Of `examples/minimal` it answers true.
 
 `test/fixtures/Completion` has a theorem for each verdict, and
@@ -192,18 +204,19 @@ length, and then its items.
 | Line | What it says |
 |---|---|
 | `T h n`, `T v n`, `T x n` | a term: a hole, a bound variable (de Bruijn), a free variable |
-| `T s`, `T c n`, `T n n`, `T u TEXT` | a sort, a constant, a numeral, a string |
+| `T s`, `T c n`, `T n n`, `T u TEXT` | the sort, which is applied to its level; a constant; a numeral; a string |
 | `T a t t`, `T l t t`, `T p k t t` | an application, a `fun` with its type and body, a `∀` or `→`, where `k` is `i` for an instance, `q` for a proof, and `e` for any other |
 | `T j c n t`, `T y t t` | a field of a structure; a type that the page shows, and its term |
 | `N c NAME` | a constant's name |
-| `K c t v r` | a constant's type; its value, or `-`; and 1 if it is never unfolded |
-| `C c n` | a structure's constructor, and how many parameters it takes |
-| `V c n n` | a conversion: the function, how many arguments it takes, and which is converted |
+| `K c t v r` | a constant's type, which first takes its universe levels, as proofs are taken; its value, or `-`, a `fun` of its levels; and 1 if it is never unfolded |
+| `U c n` | how many universe levels a constant takes |
+| `C c n` | a structure's constructor, and how many parameters it takes, its levels among them |
+| `V c n n` | a conversion: the function, how many arguments it takes, and which is converted, its levels counted |
 | `D t t` | an instance: what it is of, and the instance |
 | `M c`, `Q c` | a class; a constant whose arguments are never converted |
-| `S …` | the first number free for the checker, and the constants by which literals and the words of a block are written |
+| `S …` | the first number free for the checker, and the constants by which literals, the words of a block, and levels are written |
 | `L c c LIST` | a constant that takes its arguments in another order: its name there, and the order |
-| `A c WORD`, `E c c` | which of a constant's arguments the page writes, `e` or `i` for each; a constructor's name in a pattern |
+| `A c WORD`, `E c c` | which of a constant's arguments the page writes, `e` or `i` for each, its levels first; a constructor's name in a pattern |
 | `G NAME` | a notation: what follows belongs to it |
 | `P n n n NAME SORT ORDER SIGNS` | a production: whether it is a conversion, whether a chain, its precedence; its signs are `t WORD`, `h SORT n` for a formula at a precedence, `v` for a name, and `l …` for a list |
 | `R NAME SHAPE n PARTS t` | what a production stands for: how its parts are put together, whether it is a synonym, and the term, with a variable for each part |
@@ -212,6 +225,10 @@ length, and then its items.
 | `F n t t SCOPE LETTERS \| SOURCE \| TEX` | a formula: its notation, its type, the statement's term, the variables in scope with their types, and what its letters stand for |
 | `X SOURCE KIND \| TEX` | the text of a view that has blocks of kind `prose`, `rule`, or `clause` |
 | `B KIND t n … \| SOURCE \| NAME` | the next block of that text: its statement, its notation, the numbers of the statement's variables, what the letters of conventions say, the order of what is assumed, and what its letters stand for |
+
+A level is a term: the constants `_level.zero`, `_level.succ`, `_level.max`, and `_level.imax`,
+one constant for each level parameter of a statement, and a hole for a level that Lean left
+open. Their type is the constant `_level`.
 
 In a word, `␣` is a space. `File.parse` refuses any line that is none of these. The blocks of
 a text are as many as its lines `B`, or none of them passes.
