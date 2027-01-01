@@ -22,7 +22,7 @@ variable {T : Table} {J : Equality T} {σ : Nat → Term} {Θ : Scope}
 one is given. Equalities hold in the scope `Θ`. -/
 def Reads (J : Equality T) (Θ : Scope) (σ : Nat → Term) (Γ : Scope) (e : Reading) (τ : Option Term) (t : Term) (C : List Site) : Prop :=
   ∃ s S C₁, Completes J Θ σ Γ e [] s S C₁ ∧ match τ with
-    | some τ => Converted J Θ Γ [] τ convs s S C₁ t C
+    | some τ => Converted J Θ Γ [] τ hidden s S C₁ t C
     | none => t = s ∧ C = C₁
 
 /-- What is asked of a formula's scope and type: that they are closed, with no hole. -/

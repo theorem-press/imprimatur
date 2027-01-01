@@ -552,8 +552,11 @@ abbrev Want := Option (Nat × List Term)
 /-- What is wanted of a function, whose application this is wanted of. -/
 def Want.under : Want → Want := Option.map fun (k, ds) => (k + 1, ds)
 
-/-- How many conversions there may be at one place. -/
-def convs : Nat := 2
+/-- How many conversions there may be at one place where the page shows the type. -/
+def convs : Nat := 1
+
+/-- How many there may be where it does not: none. The page hides no conversion. -/
+def hidden : Nat := 0
 
 /-- The constant that a reading applies; 0 for none. -/
 def Reading.lead : Reading → Nat
@@ -562,7 +565,7 @@ def Reading.lead : Reading → Nat
   | _ => 0
 
 /-- How many conversions there may be of an argument of `f`. -/
-def allow (T : Table) (f : Reading) : Nat := if T.strict f.lead then 0 else convs
+def allow (T : Table) (f : Reading) : Nat := if T.strict f.lead then 0 else hidden
 
 /-- What a value may be if the conversion `c` is to make a `d` of it. -/
 def source (T : Table) (Γ : Scope) (m : Nat) (asg : Asg) (d : Term) (c : Conv) : Option Term := do
@@ -584,7 +587,7 @@ def sources (T : Table) (Γ : Scope) (n : Nat) (asg : Asg) (d : Term) : (k : Nat
     ds ++ ds.flatMap fun d => T.convs.filterMap (source T Γ m asg d)
 
 /-- What is wanted of a value where a `d` is, if the head of `d` is known. -/
-def wants (T : Table) (Γ : Scope) (n : Nat) (asg : Asg) (d : Term) (c : Nat := convs) : Want :=
+def wants (T : Table) (Γ : Scope) (n : Nat) (asg : Asg) (d : Term) (c : Nat := hidden) : Want :=
   if (headOf T (whnf T asg depth (fill asg depth d))).isSome then some (0, sources T Γ n asg d c)
   else none
 

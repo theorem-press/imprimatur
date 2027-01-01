@@ -76,7 +76,7 @@ def completions (T : Table) (Γ : Scope) (e : Reading) (τ : Option Term) : Opti
   let n := above n {} hs
   let ws ← ways T e true Γ (fun _ => true) n {} [] want
   let ws := match τ with
-    | some τ => ws.flatMap (fit T Γ [] τ n convs)
+    | some τ => ws.flatMap (fit T Γ [] τ n hidden)
     | none => ws
   cap (prune true (fun _ => true) ws)
 

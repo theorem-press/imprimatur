@@ -212,7 +212,7 @@ def Way.valid (T : Table) (Γ : Scope) (e : Reading) (τ : Option Term) (w : Way
   let σ := fun i => fill w.asg depth (.hole i)
   let t := fill w.asg depth w.term
   match τ with
-  | some τ => match through T Γ [] (typed T σ e Γ []) convs t with
+  | some τ => match through T Γ [] (typed T σ e Γ []) hidden t with
     | some (A, C) => within C w.sites && within w.sites C && convType T A τ
     | none => false
   | none => match typed T σ e Γ [] t with
