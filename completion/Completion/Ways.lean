@@ -266,8 +266,9 @@ inductive Head where
   | rigid (n : Nat)
   /-- a variable -/
   | free (i : Nat)
-  /-- a field of a variable -/
-  | field (s i x : Nat)
+  /-- a field of a variable: which field, and the variable. The structure is not kept: the
+  variable's type gives it -/
+  | field (i x : Nat)
 deriving DecidableEq, Repr
 
 /-- The head of a type in head normal form; `none` where it might be anything. -/
@@ -277,8 +278,8 @@ def headOf (T : Table) (t : Term) : Option Head :=
   | .pi .. => some .pi
   | .const n => if ((T.const n).map (·.rigid)).getD false then some (.rigid n) else none
   | .free i => some (.free i)
-  | .proj s i e => match e.head with
-    | .free x => some (.field s i x)
+  | .proj _ i e => match e.head with
+    | .free x => some (.field i x)
     | _ => none
   | _ => none
 

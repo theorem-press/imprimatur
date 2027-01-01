@@ -288,7 +288,7 @@ theorem headOf_sub {t : Term} {h : Head} (ht : headOf T t = some h) (σ : Nat �
     · next x hx =>
       have : (e.sub σ).head = .free x := by
         rw [(Term.head_sub (t := e) (by intro j; rw [hx]; intro c; cases c) σ).1, hx]; rfl
-      show (match (e.sub σ).head with | .free x => some (Head.field s i x) | _ => none) = _
+      show (match (e.sub σ).head with | .free x => some (Head.field i x) | _ => none) = _
       rw [this]; exact ht
     · cases ht
   · cases ht

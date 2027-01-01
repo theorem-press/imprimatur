@@ -5,3 +5,6 @@
   type of a `fun` that names the variable, which says that the body is typed with the
   variable at the domain. Both were used only so; the theorems are proved again, and no
   verdict changes.
+- The head of a type that is a field of a variable no longer keeps the structure's name
+  (`Head.field i x`): the variable's type gives the structure, and two terms that name it
+  differently may be one term of Lean. No verdict changes.
