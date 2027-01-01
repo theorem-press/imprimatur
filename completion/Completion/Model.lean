@@ -49,20 +49,23 @@ theorem Conv'.map₂ {g : Term → Term → Term} (hg : ∀ {a b c d}, Par T a b
 
 /-! ## Heads -/
 
-/-- A head that nothing unfolds stays, and so does each argument, unfolded. -/
-theorem Par.headOf (hT : T.Sane) {a a' : Term} (h : Par T a a') : ∀ {k}, headOf T a = some k → headOf T a' = some k ∧ All₂ (Par T) a.args a'.args := by
+/-- A head that nothing unfolds stays, and so does each argument, unfolded; but a sort
+loses its level. -/
+theorem Par.headOf (hT : T.Sane) {a a' : Term} (h : Par T a a') : ∀ {k}, headOf T a = some k →
+    headOf T a' = some k ∧ (k ≠ .sort → All₂ (Par T) a.args a'.args) := by
   induction h with
-  | free i => intro k hk; exact ⟨hk, .nil⟩
-  | sort => intro k hk; exact ⟨hk, .nil⟩
-  | const n => intro k hk; exact ⟨hk, .nil⟩
-  | app _ ha ih _ => intro k hk; rw [Term.args_app, Term.args_app]; exact ⟨(ih hk).1, (ih hk).2.snoc ha⟩
-  | pi _ _ => intro k hk; exact ⟨hk, .nil⟩
+  | free i => intro k hk; exact ⟨hk, fun _ => .nil⟩
+  | sort => intro k hk; exact ⟨hk, fun _ => .nil⟩
+  | const n => intro k hk; exact ⟨hk, fun _ => .nil⟩
+  | app _ ha ih _ => intro k hk; rw [Term.args_app, Term.args_app]; exact ⟨(ih hk).1, fun hne => ((ih hk).2 hne).snoc ha⟩
+  | pi _ _ => intro k hk; exact ⟨hk, fun _ => .nil⟩
+  | level => intro k hk; cases hk; exact ⟨rfl, fun h => absurd rfl h⟩
   | @proj s i e e' he _ =>
     intro k hk
     unfold Completion.headOf at *
     simp only [Term.head] at *
     split at hk
-    · next x hx => rw [he.headFree hx]; exact ⟨hk, .nil⟩
+    · next x hx => rw [he.headFree hx]; exact ⟨hk, fun _ => .nil⟩
     · cases hk
   | beta => intro k hk; cases hk
   | @delta n c v hn hv =>
@@ -90,14 +93,15 @@ theorem All₂.comp {α : Type} {R S Q : α → α → Prop} (h : ∀ {a b c}, R
   | nil => intro cs h2; cases h2; exact .nil
   | cons r _ ih => intro cs h2; cases h2 with | cons s h2 => exact .cons (h r s) (ih h2)
 
-theorem Steps.headOf (hT : T.Sane) {a a' : Term} (h : Steps T a a') : ∀ {k}, headOf T a = some k → headOf T a' = some k ∧ All₂ (Steps T) a.args a'.args := by
+theorem Steps.headOf (hT : T.Sane) {a a' : Term} (h : Steps T a a') : ∀ {k}, headOf T a = some k →
+    headOf T a' = some k ∧ (k ≠ .sort → All₂ (Steps T) a.args a'.args) := by
   induction h with
-  | refl => intro k hk; exact ⟨hk, .refl (fun _ => .refl) _⟩
+  | refl => intro k hk; exact ⟨hk, fun _ => .refl (fun _ => .refl) _⟩
   | step h _ ih =>
     intro k hk
     obtain ⟨h1, h2⟩ := h.headOf hT hk
     obtain ⟨h3, h4⟩ := ih h1
-    exact ⟨h3, h2.comp (fun r s => .step r s) h4⟩
+    exact ⟨h3, fun hne => (h2 hne).comp (fun r s => .step r s) (h4 hne)⟩
 
 theorem Conv'.clash (hT : T.Sane) {a b : Term} {h h' : Head} (hab : Conv' T a b) (ha : Completion.headOf T a = some h) (hb : Completion.headOf T b = some h') : h = h' := by
   obtain ⟨c, h1, h2⟩ := hab
@@ -106,10 +110,10 @@ theorem Conv'.clash (hT : T.Sane) {a b : Term} {h h' : Head} (hab : Conv' T a b)
   exact (Option.some.inj this).symm
 
 theorem Conv'.args (hT : T.Sane) {a b : Term} {h h' : Head} (hab : Conv' T a b) (ha : Completion.headOf T a = some h) (hb : Completion.headOf T b = some h')
-    {i : Nat} {x y : Term} (hx : a.args[i]? = some x) (hy : b.args[i]? = some y) : Conv' T x y := by
+    (hs : h ≠ .sort) (hs' : h' ≠ .sort) {i : Nat} {x y : Term} (hx : a.args[i]? = some x) (hy : b.args[i]? = some y) : Conv' T x y := by
   obtain ⟨c, h1, h2⟩ := hab
-  obtain ⟨z, hz, r⟩ := (h1.headOf hT ha).2.get' hx
-  obtain ⟨z', hz', r'⟩ := (h2.headOf hT hb).2.get' hy
+  obtain ⟨z, hz, r⟩ := ((h1.headOf hT ha).2 hs).get' hx
+  obtain ⟨z', hz', r'⟩ := ((h2.headOf hT hb).2 hs').get' hy
   rw [hz] at hz'; cases hz'
   exact ⟨z, r, r'⟩
 
@@ -170,7 +174,7 @@ theorem Ends.conv (hT : T.Sane) {a b : Term} (h : Conv' T a b) : Ends T a → �
 theorem Still.app {f a : Term} (h : Still T (.app f a)) : Still T f ∧ Still T a :=
   ⟨fun m hm => by have := h _ (.app hm (.refl a)); injection this, fun m hm => by have := h _ (.app (.refl f) hm); injection this⟩
 
-theorem Steps.app (hT : T.Sane) {f a c : Term} {k : Head} (hf : Completion.headOf T f = some k) (h : Steps T (.app f a) c) :
+theorem Steps.app (hT : T.Sane) {f a c : Term} {k : Head} (hf : Completion.headOf T f = some k) (hs : k ≠ .sort) (h : Steps T (.app f a) c) :
     ∃ f' a', c = .app f' a' ∧ Steps T f f' ∧ Steps T a a' := by
   generalize e : Term.app f a = b at h
   induction h generalizing f a with
@@ -182,26 +186,27 @@ theorem Steps.app (hT : T.Sane) {f a c : Term} {k : Head} (hf : Completion.headO
       obtain ⟨f', a', e, h3, h4⟩ := ih (h1.headOf hT hf).1 rfl
       exact ⟨f', a', e, .step h1 h3, .step h2 h4⟩
     | beta => cases hf
+    | level => cases hf; exact absurd rfl hs
 
-theorem Ends.app (hT : T.Sane) {f a : Term} {k : Head} (hf : Completion.headOf T f = some k) : Ends T (.app f a) → Ends T f ∧ Ends T a := by
+theorem Ends.app (hT : T.Sane) {f a : Term} {k : Head} (hf : Completion.headOf T f = some k) (hs : k ≠ .sort) : Ends T (.app f a) → Ends T f ∧ Ends T a := by
   rintro ⟨n, h, hn⟩
-  obtain ⟨f', a', rfl, h1, h2⟩ := h.app hT hf
+  obtain ⟨f', a', rfl, h1, h2⟩ := h.app hT hf hs
   exact ⟨⟨f', h1, hn.app.1⟩, ⟨a', h2, hn.app.2⟩⟩
 
-theorem Ends.args (hT : T.Sane) {a : Term} : ∀ {k}, Completion.headOf T a = some k → Ends T a → ∀ {i : Nat} {x : Term}, a.args[i]? = some x → Ends T x := by
+theorem Ends.args (hT : T.Sane) {a : Term} : ∀ {k}, Completion.headOf T a = some k → k ≠ .sort → Ends T a → ∀ {i : Nat} {x : Term}, a.args[i]? = some x → Ends T x := by
   induction a with
   | app f a hf _ =>
-    intro k hk h i x hx
+    intro k hk hs h i x hx
     have hk : Completion.headOf T f = some k := hk
-    obtain ⟨h1, h2⟩ := h.app hT hk
+    obtain ⟨h1, h2⟩ := h.app hT hk hs
     rw [Term.args_app] at hx
     by_cases hi : i < f.args.length
-    · rw [List.getElem?_append_left hi] at hx; exact hf hk h1 hx
+    · rw [List.getElem?_append_left hi] at hx; exact hf hk hs h1 hx
     · rw [List.getElem?_append_right (by omega)] at hx
       cases hj : i - f.args.length with
       | zero => rw [hj] at hx; cases hx; exact h2
       | succ j => rw [hj] at hx; simp at hx
-  | _ => intro k _ _ i x hx; simp [Term.args, Term.args.go] at hx
+  | _ => intro k _ _ _ i x hx; simp [Term.args, Term.args.go] at hx
 
 theorem put_free_app {t f a : Term} {x k : Nat} (h : t.put (.free x) k = .app f a) : ∃ f₀ a₀, t = .app f₀ a₀ ∧ f = f₀.put (.free x) k ∧ a = a₀.put (.free x) k := by
   cases t with
@@ -304,6 +309,14 @@ theorem Par.unput (hT : T.Sane) {x : Nat} {s m : Term} (h : Par T s m) : ∀ {t 
     | var i => simp only [Term.put] at e; split at e; · cases e
                split at e <;> cases e
     | _ => cases e
+  | level =>
+    intro t k e
+    obtain ⟨f₀, a₀, rfl, e1, rfl⟩ := put_free_app e.symm
+    cases f₀ with
+    | sort => exact ⟨.sort, .level, rfl⟩
+    | var i => simp only [Term.put] at e1; split at e1; · cases e1
+               split at e1 <;> cases e1
+    | _ => cases e1
   | _ => intro t k e; exact ⟨t, .refl t, e⟩
 
 theorem Ends.open (hT : T.Sane) {r : Term} (x : Nat) : Ends T r → Ends T (r.inst (.free x)) := by
@@ -376,7 +389,7 @@ def conversion (hT : T.Sane) : Equality T where
   beta d b a ha _ := by rw [← put_eq_inst ha b 0]; exact .par (.beta (.refl b) (.refl a))
   field hc hn hv _ := .par (.field (.refl _) hc hn hv)
   former h ha hb _ := h.clash hT ha hb
-  args h ha hb _ _ i x y hx hy := h.args hT ha hb hx hy
+  args h ha hb _ _ hs i x y hx hy := h.args hT ha hb hs hs hx hy
   dom h := h.pi.1
   cod {_ _ _ _ _ r r'} h h1 h2 u := by
     rw [Term.inst_unused r u .sort 0 h1, Term.inst_unused r' u .sort 0 h2]; exact h.pi.2.inst hT rfl
@@ -386,10 +399,10 @@ def conversion (hT : T.Sane) : Equality T where
   terms h := h.1
   resp := fun h ⟨h', e⟩ => by obtain ⟨n, _, h2, h3⟩ := e.conv hT h; exact ⟨h.symm.trans hT h', n, h2, h3⟩
   clash h ha hb := h.1.clash hT ha hb
-  targs h ha hb _ i x y hx hy := by
-    have := h.1.args hT ha hb hx hy
+  targs h ha hb _ hs i x y hx hy := by
+    have := h.1.args hT ha hb hs hs hx hy
     split
-    · exact ⟨this, h.2.args hT ha hx⟩
+    · exact ⟨this, h.2.args hT ha hs hx⟩
     · exact this
   tdom h := ⟨h.1.pi.1, h.2.pi.1⟩
   tcod {_ _ _ _ _ r r'} h h1 h2 u := by

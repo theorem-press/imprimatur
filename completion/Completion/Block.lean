@@ -78,7 +78,8 @@ def Claim.reading (W : Words) : Claim Reading → (m : Nat) → Option Reading
   | .all fs, _ => conj fs
   | .iff l r, _ => some (.app (.app (.const W.iff) l) r)
   | .row l r, m => some (.app (.app (.hid (.const W.row) m) l) (.app (.hid (.const W.gives) (m + 1)) r))
-  | .exists_ (.free x) c, m => do some (.app (.hid (.const W.exists_) m) (.lam x (.gap (m + 1)) (← c.reading W (m + 2))))
+  -- `Exists` takes its level and its type before what it says
+  | .exists_ (.free x) c, m => do some (.app (.hid (.hid (.const W.exists_) m) (m + 1)) (.lam x (.gap (m + 2)) (← c.reading W (m + 3))))
   | .exists_ _ _, _ => none
 where
   conj : List Reading → Option Reading

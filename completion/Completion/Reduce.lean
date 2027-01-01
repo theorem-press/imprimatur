@@ -246,6 +246,8 @@ inductive Par (T : Table) : Term → Term → Prop where
   | beta {d b b' a a'} : Par T b b' → Par T a a' → Par T (.app (.lam d b) a) (b'.put a' 0)
   /-- a definition unfolded -/
   | delta {n c v} : T.const n = some c → c.value = some v → Par T (.const n) v
+  /-- a sort at a level is a sort: conversion does not tell the levels apart -/
+  | level {l} : Par T (.app .sort l) .sort
   /-- a field of a structure that is written out -/
   | field {s i e e' c n v} : Par T e e' → e.head = .const c → T.ctor c = some n → e'.args[n + i]? = some v → Par T (.proj s i e) v
 
@@ -330,6 +332,7 @@ theorem Par.lift (hT : T.Sane) {t t' : Term} (h : Par T t t') : ∀ k, Par T (t.
     have h1 := spine_map (g := fun t => Term.lift t k) (fun _ _ => rfl) (fun _ => rfl) hc
     have h2 := spine_map (g := fun t => Term.lift t k) (fun _ _ => rfl) (fun _ => rfl) (he.headConst hc hv').1
     exact .field (ih k) h1.1 hn (by rw [h2.2, List.getElem?_map, hv]; rfl)
+  | level => intro k; exact .level
   | _ => intro k; exact .refl _
 
 theorem Par.put (hT : T.Sane) {t t' : Term} (h : Par T t t') : ∀ {v v'} k, Par T v v' → Par T (t.put v k) (t'.put v' k) := by
@@ -352,6 +355,7 @@ theorem Par.put (hT : T.Sane) {t t' : Term} (h : Par T t t') : ∀ {v v'} k, Par
     have h1 := spine_map (g := fun t => Term.put t v k) (fun _ _ => rfl) (fun _ => rfl) hc
     have h2 := spine_map (g := fun t => Term.put t v' k) (fun _ _ => rfl) (fun _ => rfl) (he.headConst hc hv').1
     exact .field (ih k hv) h1.1 hn (by rw [h2.2, List.getElem?_map, hx]; rfl)
+  | level => intro v v' k _; exact .level
   | _ => intro v v' k _; exact .refl _
 
 theorem Par.close (hT : T.Sane) (x : Nat) {t t' : Term} (h : Par T t t') : ∀ k, Par T (t.close x k) (t'.close x k) := by
@@ -374,6 +378,7 @@ theorem Par.close (hT : T.Sane) (x : Nat) {t t' : Term} (h : Par T t t') : ∀ k
     have h1 := spine_map (g := fun t => Term.close x t k) (fun _ _ => rfl) (fun _ => rfl) hc
     have h2 := spine_map (g := fun t => Term.close x t k) (fun _ _ => rfl) (fun _ => rfl) (he.headConst hc hv').1
     exact .field (ih k) h1.1 hn (by rw [h2.2, List.getElem?_map, hv]; rfl)
+  | level => intro k; exact .level
   | _ => intro k; exact .refl _
 
 /-! ## Confluence -/
@@ -391,6 +396,7 @@ def dev (T : Table) : Term → Term
     | some v => v
     | none => .const n
   | .app (.lam _ b) a => (dev T b).put (dev T a) 0
+  | .app .sort _ => .sort
   | .app f a => .app (dev T f) (dev T a)
   | .lam d b => .lam (dev T d) (dev T b)
   | .pi k d b => .pi k (dev T d) (dev T b)
@@ -418,6 +424,7 @@ theorem Par.dev (hT : T.Sane) {t t' : Term} (h : Par T t t') : Par T t' (dev T t
       cases ihf with
       | lam _ hb' => exact .beta hb' iha
     | beta hb hc => unfold Completion.dev; exact .app ihf iha
+    | sort => unfold Completion.dev; exact .level
     | _ => unfold Completion.dev; exact .app ihf iha
   | lam _ _ hd hb => exact .lam hd hb
   | pi _ _ hd hb => exact .pi hd hb

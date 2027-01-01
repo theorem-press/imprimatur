@@ -378,17 +378,18 @@ theorem unify_ok (hT : T.Clean) (hσ : Closed σ) : ∀ fuel,
               · split
                 · exact ⟨asg, rfl, h⟩
                 · next hpi =>
+                  simp only [Bool.or_eq_true, decide_eq_true_eq, not_or] at hpi
                   refine ihs _ asg _ _ h fun i x y hx hy => ?_
                   have hx' : (a.sub σ).args[i]? = some (x.sub σ) := by rw [args_sub ha σ, List.getElem?_map, hx]; rfl
                   have hy' : (b.sub σ).args[i]? = some (y.sub σ) := by rw [args_sub hb σ, List.getElem?_map, hy]; rfl
                   cases type with
                   | true =>
-                    have := J.targs hab ha' hb' hpi i _ _ hx' hy'
+                    have := J.targs hab ha' hb' hpi.1 hpi.2 i _ _ hx' hy'
                     simp only [ite_true]
                     cases hk : (kindsOf T _).getD i false with
                     | true => rw [hk] at this; exact this
                     | false => rw [hk] at this; exact this
-                  | false => exact J.args hab ha' hb' (by simpa using hty) hpi i _ _ hx' hy'
+                  | false => exact J.args hab ha' hb' (by simpa using hty) hpi.1 hpi.2 i _ _ hx' hy'
             · exact ⟨asg, rfl, h⟩
           · exact ⟨asg, rfl, h⟩
     · intro ks asg xs ys h hall

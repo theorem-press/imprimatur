@@ -71,8 +71,9 @@ structure Equality (T : Table) where
   -- type formers are apart from all else, and determine their arguments
   /-- a type former is equal to nothing with another head -/
   former : ∀ {Γ a b h h'}, Eqv Γ a b → headOf T a = some h → headOf T b = some h' → (h.former || h'.former) = true → h = h'
-  /-- equal types with one former have equal arguments -/
-  args : ∀ {Γ a b h}, Eqv Γ a b → headOf T a = some h → headOf T b = some h → h.former = true → h ≠ .pi →
+  /-- equal types with one former have equal arguments; nothing is asked of the levels of
+  equal sorts -/
+  args : ∀ {Γ a b h}, Eqv Γ a b → headOf T a = some h → headOf T b = some h → h.former = true → h ≠ .pi → h ≠ .sort →
     ∀ (i : Nat) (x y : Term), a.args[i]? = some x → b.args[i]? = some y → Eqv Γ x y
   /-- equal function types take the same -/
   dom : ∀ {Γ k k' d d' r r'}, Eqv Γ (.pi k d r) (.pi k' d' r') → Eqv Γ d d'
@@ -93,7 +94,7 @@ structure Equality (T : Table) where
   /-- types with different heads are apart -/
   clash : ∀ {Γ a b h h'}, TEq Γ a b → headOf T a = some h → headOf T b = some h' → h = h'
   /-- equal types with one head have equal arguments, a type's as a type -/
-  targs : ∀ {Γ a b h}, TEq Γ a b → headOf T a = some h → headOf T b = some h → h ≠ .pi →
+  targs : ∀ {Γ a b h}, TEq Γ a b → headOf T a = some h → headOf T b = some h → h ≠ .pi → h ≠ .sort →
     ∀ (i : Nat) (x y : Term), a.args[i]? = some x → b.args[i]? = some y →
       if (kindsOf T h).getD i false then TEq Γ x y else Eqv Γ x y
   /-- equal function types take equal types -/
@@ -113,6 +114,9 @@ structure Equality (T : Table) where
   tinst : ∀ {Γ k k' d d' r r' u}, TEq Γ (.pi k d r) (.pi k' d' r') → Ty Γ u d' → Eqv Γ (r.inst u) (r'.inst u)
 
 variable {T : Table} (J : Equality T)
+
+/-- A type is a sort, at some level. -/
+def Equality.Sorted (Θ : Scope) (B : Term) : Prop := ∃ l, J.TEq Θ B (.app .sort l)
 
 /-- **Instances.** Equalities hold in the scope `Θ`, which has every variable that the
 completion binds; `Γ` has those in scope here. `u` is the instance of `X`: it is a variable in scope, or the table's. -/
@@ -151,7 +155,7 @@ inductive Completes (Θ : Scope) (σ : Nat → Term) : Scope → Reading → Lis
   /-- a constant, of its type -/
   | const {Γ n π B} : B.closed = true → (∀ c, T.const n = some c → c.type = B) → J.Ty Θ (.const n) B → Completes Θ σ Γ (.const n) π (.const n) B []
   /-- a sort -/
-  | sort {Γ π} : J.Ty Θ .sort .sort → Completes Θ σ Γ .sort π .sort .sort []
+  | sort {Γ π} : J.Ty Θ .sort T.sortType → Completes Θ σ Γ .sort π .sort T.sortType []
   /-- a numeral -/
   | num {Γ n π} : J.Ty Θ (.num n) (.const T.nat) → Completes Θ σ Γ (.num n) π (.num n) (.const T.nat) []
   /-- a string -/
@@ -171,22 +175,22 @@ inductive Completes (Θ : Scope) (σ : Nat → Term) : Scope → Reading → Lis
       Completes Θ σ Γ (.app q₁ q₂) π (.app t u) (Y.inst u) (C ++ C₂)
   /-- a λ, its body under one variable more -/
   | lam {Γ x q₁ q₂ π t B C u B' C₁} :
-      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ →
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.Sorted Θ B → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ →
       J.Ty Θ (.free x) t → J.Ty Θ (.lamOf x t u) (.pi .plain t (B'.close x)) →
       Completes Θ σ Γ (.lam x q₁ q₂) π (.lamOf x t u) (.pi .plain t (B'.close x)) (C ++ C₁)
-  /-- a function type that names its variable -/
-  | pi {Γ κ x q₁ q₂ π t B C u B' C₁} :
-      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ → J.TEq Θ B' .sort →
-      J.Ty Θ (.free x) t → J.Ty Θ (.piOf κ x t u) .sort →
-      Completes Θ σ Γ (.pi κ x q₁ q₂) π (.piOf κ x t u) .sort (C ++ C₁)
+  /-- a function type that names its variable: a type of some sort -/
+  | pi {Γ κ x q₁ q₂ π t B C u B' C₁} (l : Term) :
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.Sorted Θ B → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ → J.Sorted Θ B' →
+      J.Ty Θ (.free x) t → l.closed = true → J.Ty Θ (.piOf κ x t u) (.app .sort l) →
+      Completes Θ σ Γ (.pi κ x q₁ q₂) π (.piOf κ x t u) (.app .sort l) (C ++ C₁)
   /-- a function type that does not, or an implication -/
-  | imp {Γ κ q₁ q₂ π t B C u B' C₁} :
-      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ Γ q₂ (1 :: π) u B' C₁ → J.TEq Θ B' .sort →
-      J.Ty Θ (.pi κ t u) .sort →
-      Completes Θ σ Γ (.imp κ q₁ q₂) π (.pi κ t u) .sort (C ++ C₁)
+  | imp {Γ κ q₁ q₂ π t B C u B' C₁} (l : Term) :
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.Sorted Θ B → Completes Θ σ Γ q₂ (1 :: π) u B' C₁ → J.Sorted Θ B' →
+      l.closed = true → J.Ty Θ (.pi κ t u) (.app .sort l) →
+      Completes Θ σ Γ (.imp κ q₁ q₂) π (.pi κ t u) (.app .sort l) (C ++ C₁)
   /-- a type that the page shows -/
   | asc {Γ q₁ q₂ π t B C s B' C₁ u C₂} :
-      Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ Γ q₂ (1 :: π) s B' C₁ →
+      Completes Θ σ Γ q₁ (0 :: π) t B C → J.Sorted Θ B → Completes Θ σ Γ q₂ (1 :: π) s B' C₁ →
       Converted J Θ Γ (1 :: π) t convs s B' C₁ u C₂ → J.Ty Θ u t →
       Completes Θ σ Γ (.asc q₁ q₂) π u t (C ++ C₂)
 
