@@ -107,8 +107,8 @@ structure Equality (T : Table) where
   tyr : ∀ {Γ u d}, Ty Γ u d → Eqv Γ d d
   /-- a term of a type is of any equal type -/
   tyc : ∀ {Γ u d d'}, Ty Γ u d → TEq Γ d d' → Ty Γ u d'
-  /-- equal function types return equal types of an argument -/
-  ttinst : ∀ {Γ k k' d d' r r' u}, TEq Γ (.pi k d r) (.pi k' d' r') → Ty Γ u d' → TEq Γ (r.inst u) (r'.inst u)
+  /-- equal function types return equal types of a variable -/
+  ttinst : ∀ {Γ k k' d d' r r' x}, TEq Γ (.pi k d r) (.pi k' d' r') → Ty Γ (.free x) d' → TEq Γ (r.inst (.free x)) (r'.inst (.free x))
   /-- equal function types return the same of an argument -/
   tinst : ∀ {Γ k k' d d' r r' u}, TEq Γ (.pi k d r) (.pi k' d' r') → Ty Γ u d' → Eqv Γ (r.inst u) (r'.inst u)
 

@@ -96,7 +96,7 @@ def convType (T : Table) (a b : Term) : Bool :=
   let n := unfolded T deep a
   n == unfolded T deep b && still T n
 
-theorem convType_ok (hT : T.Sane) {a b : Term} (h : convType T a b = true) : (conversion hT).TEq a b := by
+theorem convType_ok (hT : T.Sane) {a b : Term} (h : convType T a b = true) : (conversion hT).TEq [] a b := by
   unfold convType at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨⟨_, unfolded_steps hT deep a, by rw [h.1]; exact unfolded_steps hT deep b⟩, _, unfolded_steps hT deep a, still_ok _ h.2⟩
@@ -114,7 +114,7 @@ def given (T : Table) (Γ : Scope) (d u : Term) : Bool :=
       let ρ := fun j => let v := fill asg depth (.hole (m + j)); if v.closed then v else .sort
       convType T d (g.sub ρ) && conv T u (t.sub ρ)
 
-theorem given_ok (hT : T.Sane) {Γ : Scope} {d u : Term} (h : given T Γ d u = true) : Inst (conversion hT) Γ d u := by
+theorem given_ok (hT : T.Sane) {Γ : Scope} {d u : Term} (h : given T Γ d u = true) : Inst (conversion hT) [] Γ d u := by
   unfold given at h
   simp only [Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true, Prod.exists] at h
   rcases h with ⟨x, t, hx, ⟨hq, h1⟩, h2⟩ | ⟨g, t, hg, h⟩
@@ -228,7 +228,7 @@ theorem Conv'.kinds {k k' : Kind} {d d' r r' : Term} (h : Conv' T (.pi k d r) (.
   rw [e1] at e2; cases e2; rfl
 
 theorem asPi_ok (hT : T.Sane) {F : Term} {k : Kind} {d r : Term} (h : asPi T F = some (k, d, r)) :
-    (conversion hT).TEq F (.pi k d r) ∧ Conv' T F (.pi k d r) := by
+    (conversion hT).TEq [] F (.pi k d r) ∧ Conv' T F (.pi k d r) := by
   unfold asPi at h
   split at h
   · next k' d' r' he =>
@@ -241,7 +241,7 @@ theorem asPi_ok (hT : T.Sane) {F : Term} {k : Kind} {d r : Term} (h : asPi T F =
     · cases h
   · cases h
 
-theorem Inst.conv {J : Equality T} {Γ : Scope} {d d' u : Term} (e : J.Eqv d d') (h : Inst J Γ d u) : Inst J Γ d' u := by
+theorem Inst.conv {J : Equality T} {Θ Γ : Scope} {d d' u : Term} (e : J.Eqv Θ d d') (h : Inst J Θ Γ d u) : Inst J Θ Γ d' u := by
   cases h with
   | scope x t hx hq h1 h2 => exact .scope x t hx hq (J.tsymm (J.resp e (J.tsymm h1))) h2
   | table g t ρ hg hρ h1 h2 => exact .table g t ρ hg hρ (J.resp e h1) h2
@@ -249,10 +249,10 @@ theorem Inst.conv {J : Equality T} {Γ : Scope} {d d' u : Term} (e : J.Eqv d d')
 /-- What `through` finds: a completion, and the conversions that lead from it. -/
 theorem through_ok (hT : T.Sane) {Γ : Scope} {path : List Nat} {self : Term → Typed} {P : Term → Term → List Site → Prop}
     (hs : ∀ u A C, self u = some (A, C) → P u A C) : ∀ (k : Nat) (u R : Term) (D : List Site), through T Γ path self k u = some (R, D) →
-    ∃ s S C, P s S C ∧ ∀ d, (conversion hT).TEq R d → Converted (conversion hT) Γ path d k s S C u D := by
+    ∃ s S C, P s S C ∧ ∀ d, (conversion hT).TEq [] R d → Converted (conversion hT) [] Γ path d k s S C u D := by
   -- with the conversions that are still to come, so that one more may be put at the end
   suffices ∀ (k : Nat) (u R : Term) (D : List Site), through T Γ path self k u = some (R, D) →
-      ∃ s S C j, P s S C ∧ j ≤ k ∧ ∀ d m u' D', Converted (conversion hT) Γ path d m u R D u' D' → Converted (conversion hT) Γ path d (m + j) s S C u' D' by
+      ∃ s S C j, P s S C ∧ j ≤ k ∧ ∀ d m u' D', Converted (conversion hT) [] Γ path d m u R D u' D' → Converted (conversion hT) [] Γ path d (m + j) s S C u' D' by
     intro k u R D h
     obtain ⟨s, S, C, j, hp, hj, hc⟩ := this k u R D h
     refine ⟨s, S, C, hp, fun d hd => ?_⟩
@@ -285,7 +285,7 @@ theorem through_ok (hT : T.Sane) {Γ : Scope} {path : List Nat} {self : Term →
           have hu : (Term.const c.fn).apps u.args = u := by
             conv => rhs; rw [← Term.head_apps u]
             rw [hg.1.1]
-          have := hcont d (m + 1) u' D' (.step c K u.args ds R q S' hc hK hg.1.2 (fun v hv => List.all_eq_true.mp hg.2 v hv) hds ht hS (convType_ok hT hv.1)
+          have := hcont d (m + 1) u' D' (.step c K u.args ds R q S' hc hK hg.1.2 (fun v hv => List.all_eq_true.mp hg.2 v hv) hds (apps_closed u.args _ rfl fun v hv => List.all_eq_true.mp hg.2 v hv) ht hS (convType_ok hT hv.1)
             (fun i g v hg' hv' => by
               have hz : (ds.zip u.args)[i]? = some ((Kind.inst, g), v) := by rw [List.getElem?_zip_eq_some]; exact ⟨hg', hv'⟩
               have := List.all_eq_true.mp hv.2 _ (List.mem_of_getElem? hz)
@@ -295,7 +295,7 @@ theorem through_ok (hT : T.Sane) {Γ : Scope} {path : List Nat} {self : Term →
       · cases h
 
 theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Reading) : ∀ (Γ : Scope) (path : List Nat) (t A : Term) (C : List Site),
-    typed T σ e Γ path t = some (A, C) → Completes (conversion hT) σ Γ e path t A C := by
+    typed T σ e Γ path t = some (A, C) → Completes (conversion hT) [] σ Γ e path t A C := by
   induction e with
   | free x =>
     intro Γ path t A C h
@@ -305,7 +305,7 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
       subst ht
       obtain ⟨B, hB, h⟩ := Option.bind_eq_some_iff.mp h
       split at h
-      · next hc => cases h; exact .free hc fun B' h' => by rw [hB] at h'; cases h'; rfl
+      · next hc => cases h; exact .free hc (fun B' h' => by rw [hB] at h'; cases h'; rfl) rfl
       · cases h
     · cases h
   | const c =>
@@ -316,16 +316,16 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
       subst ht
       obtain ⟨B, hB, h⟩ := Option.bind_eq_some_iff.mp h
       split at h
-      · next hc => cases h; exact .const hc fun B' h' => by rw [hB] at h'; cases h'; rfl
+      · next hc => cases h; exact .const hc (fun B' h' => by rw [hB] at h'; cases h'; rfl) rfl
       · cases h
     · cases h
-  | sort => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .sort
+  | sort => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .sort rfl
             cases h
-  | num n => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .num
+  | num n => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .num rfl
              cases h
-  | str n => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .str
+  | str n => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .str rfl
              cases h
-  | gap i => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .gap rfl
+  | gap i => intro Γ path t A C h; unfold typed at h; split at h; · next ht => subst ht; cases h; exact .gap rfl (hσ i)
              cases h
   | hid f i hf =>
     intro Γ path t A C h
@@ -343,7 +343,8 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
           cases h
           simp only [Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq] at hc
           obtain ⟨h1, h2⟩ := asPi_ok hT hp
-          refine .hid k d r (hf _ _ _ _ _ hF) h1 (hσ i) hc.1 fun d' r' h' => ?_
+          refine .hid k d r (hf _ _ _ _ _ hF) h1 (hσ i) hc.1 (fun d' r' h' => ?_)
+            (show (Term.app _ _).closed = true by simp only [Term.closed, Bool.and_eq_true]; exact ⟨(Completes.closed hσ (hf _ _ _ _ _ hF)).1, hσ i⟩)
           have h3 : Conv' T (.pi k d r) (.pi .inst d' r') := h2.symm.trans hT h'.1
           have hk := h3.kinds
           rcases hc.2 with h4 | h4
@@ -365,8 +366,9 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
       · next hc =>
         cases h
         simp only [Bool.and_eq_true] at hc
-        obtain ⟨s, S', C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) σ Γ a (3 :: path) u A C) (ha Γ (3 :: path)) _ _ _ _ hS
+        obtain ⟨s, S', C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) [] σ Γ a (3 :: path) u A C) (ha Γ (3 :: path)) _ _ _ _ hS
         exact .app k d r (hf _ _ _ _ _ hF) (asPi_ok hT hp).1 h1 (h2 d (convType_ok hT hc.1.1.1)) hc.1.1.2 hc.1.2 hc.2
+          (show (Term.app _ _).closed = true by simp only [Term.closed, Bool.and_eq_true]; exact ⟨(Completes.closed hσ (hf _ _ _ _ _ hF)).1, hc.1.1.2⟩)
       · cases h
     | _ => cases h
   | lam x d b hd hb =>
@@ -382,7 +384,8 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
         cases h
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
         obtain ⟨rfl, hc⟩ := hc
-        exact .lam (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB)
+        exact .lam (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB) rfl
+          (show (Term.lamOf _ _ _).closed = true by have a := (Completes.closed hσ (hd _ _ _ _ _ hS)).1; have b := Term.closed_mono (Completes.closed hσ (hb _ _ _ _ _ hB)).1 (Nat.zero_le 1); simp [Term.lamOf, Term.closed, a, b])
       · cases h
   | pi k x d b hd hb =>
     intro Γ path t A C h
@@ -397,7 +400,8 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
         cases h
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
         obtain ⟨⟨⟨rfl, rfl⟩, hc⟩, hc'⟩ := hc
-        exact .pi (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB) (convType_ok hT hc')
+        exact .pi (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB) (convType_ok hT hc') rfl
+          (show (Term.piOf _ _ _ _).closed = true by have a := (Completes.closed hσ (hd _ _ _ _ _ hS)).1; have b := Term.closed_mono (Completes.closed hσ (hb _ _ _ _ _ hB)).1 (Nat.zero_le 1); simp [Term.piOf, Term.closed, a, b])
       · cases h
   | imp k d b hd hb =>
     intro Γ path t A C h
@@ -413,6 +417,7 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
         simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
         obtain ⟨⟨rfl, hc⟩, hc'⟩ := hc
         exact .imp (hd _ _ _ _ _ hS) (convType_ok hT hc) (hb _ _ _ _ _ hB) (convType_ok hT hc')
+          (show (Term.pi _ _ _).closed = true by have a := (Completes.closed hσ (hd _ _ _ _ _ hS)).1; have b := Term.closed_mono (Completes.closed hσ (hb _ _ _ _ _ hB)).1 (Nat.zero_le 1); simp [Term.closed, Term.closed, a, b])
       · cases h
   | asc d e hd he =>
     intro Γ path t A C h
@@ -424,12 +429,13 @@ theorem typed_ok (hT : T.Sane) {σ : Nat → Term} (hσ : Closed σ) (e : Readin
     · next hc =>
       cases h
       simp only [Bool.and_eq_true] at hc
-      obtain ⟨s, S', C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) σ Γ e (1 :: path) u A C) (he Γ (1 :: path)) _ _ _ _ hB
+      obtain ⟨s, S', C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) [] σ Γ e (1 :: path) u A C) (he Γ (1 :: path)) _ _ _ _ hB
       exact .asc (hd _ _ _ _ _ hS) (convType_ok hT hc.1) h1 (h2 _ (convType_ok hT hc.2))
+        (Converted.closed (h2 _ (convType_ok hT hc.2)) (Completes.closed hσ h1).1)
     · cases h
 
 theorem Way.valid_ok (hT : T.Sane) {Γ : Scope} {e : Reading} {τ : Option Term} {w : Way} (h : w.valid T Γ e τ = true) :
-    ∃ σ C, Closed σ ∧ Reads (conversion hT) σ Γ e τ (fill w.asg depth w.term) C ∧ Among C w.sites ∧ Among w.sites C := by
+    ∃ σ C, Closed σ ∧ Reads (conversion hT) [] σ Γ e τ (fill w.asg depth w.term) C ∧ Among C w.sites ∧ Among w.sites C := by
   unfold Way.valid at h
   dsimp only at h
   have hσ : Closed fun i => fill w.asg depth (.hole i) := fun i => fill_closed depth _ rfl
@@ -438,7 +444,7 @@ theorem Way.valid_ok (hT : T.Sane) {Γ : Scope} {e : Reading} {τ : Option Term}
     split at h
     · next A C hA =>
       simp only [Bool.and_eq_true] at h
-      obtain ⟨s, S, C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) _ Γ e [] u A C) (typed_ok hT hσ e Γ []) _ _ _ _ hA
+      obtain ⟨s, S, C₁, h1, h2⟩ := through_ok hT (P := fun u A C => Completes (conversion hT) [] _ Γ e [] u A C) (typed_ok hT hσ e Γ []) _ _ _ _ hA
       exact ⟨_, C, hσ, ⟨s, S, C₁, h1, h2 τ (convType_ok hT h.2)⟩, within_iff.mp h.1.1, within_iff.mp h.1.2⟩
     · cases h
   · split at h
@@ -456,20 +462,20 @@ def passes (T : Table) (Γ : Scope) (e : Reading) (s : Term) (τ : Option Term) 
 
 /-- **The page determines the statement.** Nothing is assumed of Lean. Where `passes`
 holds, there is a term `t` that is the statement; it completes the formula's reading, by
-the rules, with conversion for equality; and it is the least that does: any other has
-all of its conversions, and one that has no more is `t`, but for proofs. -/
+the rules, with conversion for equality; and it is the only one that does, but for proofs:
+any other is `t`, and has its conversions. -/
 theorem page_determines (hS : T.Sane) (hT : T.Clean) {Γ : Scope} {e : Reading} {s : Term} {τ : Option Term} (hp : Plain Γ τ)
     (h : passes T Γ e s τ = true) :
     ∃ w, decode T Γ e τ = .ok w ∧ same T w.asg 10000 false w.term s = true ∧
-      (∃ σ C, Closed σ ∧ Reads (conversion hS) σ Γ e τ (fill w.asg depth w.term) C ∧ Among C w.sites ∧ Among w.sites C) ∧
+      (∃ σ C, Closed σ ∧ Reads (conversion hS) [] σ Γ e τ (fill w.asg depth w.term) C ∧ Among C w.sites ∧ Among w.sites C) ∧
       (fill w.asg depth w.term).open_ T = [] ∧
-      ∀ σ t C, Closed σ → Reads (conversion hS) σ Γ e τ t C →
-        Among w.sites C ∧ (Among C w.sites → ∃ σ', Closed σ' ∧ Conv' T t ((fill w.asg depth w.term).sub σ')) := by
+      ∀ σ t C, Closed σ → Reads (conversion hS) [] σ Γ e τ t C →
+        Among w.sites C ∧ ∃ σ', Closed σ' ∧ Conv' T t ((fill w.asg depth w.term).sub σ') := by
   unfold passes at h
   split at h
   · next w hw =>
     simp only [Bool.and_eq_true] at h
-    exact ⟨w, hw, h.1, Way.valid_ok hS h.2, least (J := conversion hS) hT hp hw⟩
+    exact ⟨w, hw, h.1, Way.valid_ok hS h.2, least (J := conversion hS) (Θ := []) hT hp (fun _ _ _ => .refl _) hw⟩
   · cases h
 
 end Completion
