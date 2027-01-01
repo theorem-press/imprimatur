@@ -33,6 +33,9 @@ formula Pages.head/clauses | {\mathsf{head}(}{e}): it is the statement
 formula Pages.head/clauses | {\mathsf{some}(}{(}{e}, 0{)}): it is the statement
 formula Pages.hidden/prose | {X}: it is the statement
 formula Pages.hidden/prose | {\bullet} {\parallel} {\bullet}: it leaves something open
+formula Pages.named/prose | {n}: it is the statement
+formula Pages.named/prose | \LeanMathConst{Count}: it is the statement
+formula Pages.named/prose | {\mathsf{full}(}{n}): it may be read in several ways
 formula Pages.numerals/prose | 0 = 0: it says several things
 formula Pages.one_cast/prose | {a}: it is the statement
 formula Pages.one_cast/prose | \mathbb{N}: it is the statement
@@ -40,6 +43,9 @@ formula Pages.one_cast/prose | {c}: it is the statement
 formula Pages.one_cast/prose | \mathbb{Z}: it is the statement
 formula Pages.one_cast/prose | {a} = {c}: it is the statement
 formula Pages.one_cast/prose | {a} = {c}: it is the statement
+formula Pages.sealed/prose | {s}: it is the statement
+formula Pages.sealed/prose | \LeanMathConst{Sealed}: it is the statement
+formula Pages.sealed/prose | {\mathsf{kept}(}{s}): it is the statement
 formula Pages.stuck/prose | {V}: it is the statement
 formula Pages.stuck/prose | {\mathit{Val}}: it is the statement
 formula Pages.stuck/prose | {e}: it is the statement
@@ -74,8 +80,10 @@ block Pages.head/clauses | Pages.head: it is the statement
 block Pages.head/clauses | Pages.head: it is the statement
 block Pages.head/clauses | Pages.head: it is the statement, where no row above applies
 block Pages.hidden/prose | Pages.hidden: it leaves something open
+block Pages.named/prose | Pages.named: it may be read in several ways
 block Pages.numerals/prose | Pages.numerals: it says several things
 block Pages.one_cast/prose | Pages.one_cast: it is the statement
+block Pages.sealed/prose | Pages.sealed: it is the statement
 block Pages.stuck/prose | Pages.stuck: it is the statement
 block Pages.sub_then/prose | Pages.sub_then: it says several things
 block Pages.then_sub/prose | Pages.then_sub: it is the statement

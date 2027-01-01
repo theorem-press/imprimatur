@@ -118,10 +118,12 @@ def typeOf (env : Env) (ctx : Array Expr) (e : Expr) (fuel : Nat := Gather.maxFu
     let f ← (env.fields s)[i]?
     appType env (s ++ f) us (xt.getAppArgs.push x)
 
-/-- Whether a type is a function type by definition (`Set α`, `Matrix R C
-α`): what every definition unfolded makes of it, when that is decided
-(a `∀`, or a term that unfolds no further and is no `∀`). -/
-def functionTypeOf? (env : Env) (t : Expr) : Option (Option Expr) :=
+/-- Whether a type, whose head is a constant, is another type by definition: a
+function type (`Set α`, `Matrix R C α`), or one with another head (`def
+Amount := Int`). It is what every definition unfolded makes of it, when that
+is decided: a `∀` or a term with another head, or the type itself if it
+unfolds no further. -/
+def unfoldedType? (env : Env) (t : Expr) : Option (Option Expr) :=
   match whnfD env t with
   | none => none
   | some f =>
@@ -133,14 +135,15 @@ def functionTypeOf? (env : Env) (t : Expr) : Option (Option Expr) :=
       match f.getAppFn with
       | .const c _ =>
         match env.find? c with
-        | some (.inductInfo _) | some (.ctorInfo _) | some (.axiomInfo _) | some (.opaqueInfo _) => some none
+        | some (.inductInfo _) | some (.ctorInfo _) | some (.axiomInfo _) | some (.opaqueInfo _) =>
+          if t.getAppFn.constName? == some c then some none else some (some f)
         | _ => none
-      | .sort _ | .fvar _ | .mvar _ | .lit _ | .forallE .. => some none
+      | .sort _ | .fvar _ | .mvar _ | .lit _ => some (some f)
       | _ => none
 
 /-- The sort of an expression of type `t`, as `Notation.sortKey` computes it
 with the elaborator (DESIGN §18.3), read off the type: `Prop` and `Sort`;
-the head constant of the type, reducible definitions unfolded, with its type
+the head constant of the type, every definition unfolded, with its type
 arguments; `(A → B)` for a function type, a type that is one by definition
 included; `?m` for a metavariable, `'x` for a free variable; `*` when
 unknown. `none` where the reading cannot decide what the elaborator would,
@@ -161,7 +164,7 @@ def sortKey (env : Env) (ctx : Array Expr) (t : Expr) (fuel : Nat := Gather.maxF
     return if d == "*" && b == "*" then "*" else s!"({d} → {b})"
   | _ =>
     if t.getAppFn.isConst then
-      match functionTypeOf? env t with
+      match unfoldedType? env t with
       | none => none
       | some (some f) => return ← sortKey env ctx f fuel
       | some none => pure ()

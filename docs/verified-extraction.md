@@ -333,9 +333,9 @@ readings, built here, and the monad, to come.
   `whnfD` for every definition), which also reads `let`s through, reduces
   a λ applied and a projection of a constructor; `sortKey`, the
   elaborator's `Notation.sortKey` line for line with the readings in
-  place of `whnfR`, `whnf` and `inferType`; `functionTypeOf?`, a type that
-  is a function type by definition, decided only when nothing more could
-  unfold. Each returns `none` where it cannot decide what the elaborator
+  place of `whnfR`, `whnf` and `inferType`; `unfoldedType?`, a type that
+  is another by definition (a function type, or one with another head),
+  decided only when nothing more could unfold. Each returns `none` where it cannot decide what the elaborator
   would, and the renderer then asks Lean (`Render.typeOracle`,
   `sortOracle`, `chainHomogeneous`; `propOracle` from phase C).
 - **Where they are used.** `sortOf` (every atom's sort for the grammar,

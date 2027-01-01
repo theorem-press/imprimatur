@@ -103,6 +103,18 @@
     "env": "leanlemma",
     "view": "prose",
     "order": 14
+   },
+   {
+    "key": "Pages.named",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 15
+   },
+   {
+    "key": "Pages.sealed",
+    "env": "leanlemma",
+    "view": "prose",
+    "order": 16
    }
   ],
   "labels": []
@@ -174,6 +186,16 @@
    ]
   },
   "Pages.numerals": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.named": {
+   "views": [
+    "prose"
+   ]
+  },
+  "Pages.sealed": {
    "views": [
     "prose"
    ]

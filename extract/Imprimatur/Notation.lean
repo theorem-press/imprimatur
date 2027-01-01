@@ -277,8 +277,10 @@ def NotationRule.refKey (r : NotationRule) (shown : String) : String :=
 (DESIGN §18.3):
 
 - `Prop`, and `Sort` for types;
-- the head constant of a type, after unfolding reducible definitions, with
-  its type arguments: `Option(Label)`;
+- the head constant of a type, after unfolding every definition, with its
+  type arguments: `Option(Label)`. A type that a definition names is the
+  type that it unfolds to (`def Amount := Int` is `Int`), whatever its
+  reducibility: Lean's kernel takes one for the other, so a reader may;
 - `(A → B)` for a function type;
 - `?m`, a type variable, for a type a notation pattern leaves open
   (`a ⊔ b` for any `a b : α`): the holes of that sort must agree;
@@ -297,12 +299,13 @@ partial def sortKey (t : Expr) : MetaM String := do
     let b ← sortKey b
     return if d == "*" && b == "*" then "*" else s!"({d} → {b})"
   | _ =>
-    -- A type that is a function type by definition (`Matrix R C α`, `Set α`)
-    -- is written as one: the reader's algebra does not let a named type
-    -- stand for a function (`STerm.compat`).
-    if let .const .. := t.getAppFn then
-      if let some f ← (try some <$> whnf t catch _ => pure none) then
-        if f.isForall then return ← sortKey f
+    -- A type that is another by definition is written as that one: a function
+    -- type (`Matrix R C α`, `Set α`), or a type with another head
+    -- (`def Amount := Int`). The reader's algebra does not let a named type
+    -- stand for what it unfolds to (`STerm.compat`), and Lean does.
+    if let .const n _ := t.getAppFn then
+      if let some f ← (try some <$> withTransparency .all (whnf t) catch _ => pure none) then
+        if f.isForall || f.getAppFn.constName? != some n then return ← sortKey f
     match t.getAppFn with
     | .const n _ =>
       -- With its type arguments (`Option(Label)`); other arguments, such as
