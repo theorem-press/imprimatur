@@ -87,6 +87,8 @@ It is less than Lean's equality, so the rules allow less than Lean does.
 - that the extractor's tables are right, the statements among them, and that they hold every instance that matters;
 - that the published productions stand for what they are said to, and that their sorts, and
   those of constants and variables, are right: the parser drops a tree whose sorts clash;
+  a sort is a type with every definition unfolded, so that a type which a definition names
+  does not clash with the type that it is;
 - that `Page.lean` puts a tree's parts together as a reader would: it is the definition of
   what a tree means;
 - that a term which follows the rules is well typed in Lean;

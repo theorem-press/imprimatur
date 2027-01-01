@@ -16,6 +16,28 @@ theorem half_int (a : Int) (h : a = 0) : a / 2 = 0 := by subst h; rfl
 /-- one conversion, at one place -/
 theorem one_cast (a : Nat) (c : Int) (h : (a : Int) = c) : (a : Int) = c := h
 
+/-! ## A type that a definition names -/
+
+/-- A name for the naturals, by a plain definition. -/
+def Count : Type := Nat
+/-- of a count -/
+def full (_ : Count) : Prop := True
+/-- of a natural, printed as `full` is -/
+def whole (_ : Nat) : Prop := True
+/-- `whole n` has a type too, since a `Count` is a natural: the text says two things -/
+theorem named (n : Count) : full n := trivial
+
+/-- A structure is a type of its own. -/
+structure Sealed where
+  /-- what is inside -/
+  val : Nat
+/-- of a sealed number -/
+def kept (_ : Sealed) : Prop := True
+/-- of a natural, printed as `kept` is -/
+def bare (_ : Nat) : Prop := True
+/-- `bare s` has no type: the text says one thing -/
+theorem sealed (s : Sealed) : kept s := trivial
+
 /-! ## Arguments that the notation hides -/
 
 /-- A list whose elements the notation does not say. -/
