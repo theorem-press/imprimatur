@@ -45,9 +45,17 @@ structure Equality (T : Table) where
   app : ∀ {Γ f f' a a'}, Eqv Γ f f' → Eqv Γ a a' → Eqv Γ (.app f a) (.app f a) → Eqv Γ (.app f a) (.app f' a')
   /-- it is kept by fields -/
   proj : ∀ {Γ s i e e'}, Eqv Γ e e' → Eqv Γ (.proj s i e) (.proj s i e) → Eqv Γ (.proj s i e) (.proj s i e')
+  /-- what fills a hole of a typed term is typed -/
+  filler : ∀ {Γ} {σ : Nat → Term} (t : Term), Eqv Γ (t.mapHoles σ) (t.mapHoles σ) → ∀ i ∈ t.holes [], Eqv Γ (σ i) (σ i)
   /-- it is kept where equal terms fill the holes of one term -/
-  fills : ∀ {Γ} {σ τ : Nat → Term} (t : Term), (∀ i, σ i = τ i ∨ Eqv Γ (σ i) (τ i)) →
+  fills : ∀ {Γ} {σ τ : Nat → Term} (t : Term), (∀ i ∈ t.holes [], Eqv Γ (σ i) (τ i)) →
     Eqv Γ (t.mapHoles σ) (t.mapHoles σ) → Eqv Γ (t.mapHoles σ) (t.mapHoles τ)
+  /-- it is kept where equal terms are put for the bound variable of one term -/
+  inst : ∀ {Γ u u'} (r : Term), Eqv Γ u u' → Eqv Γ (r.inst u) (r.inst u) → Eqv Γ (r.inst u) (r.inst u')
+  /-- it is kept by a λ that names its variable -/
+  lamOf : ∀ {Γ x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.lamOf x d b) (.lamOf x d b) → Eqv Γ (.lamOf x d b) (.lamOf x d' b')
+  /-- and by a function type that does -/
+  piOf : ∀ {Γ k x d d' b b'}, Eqv Γ d d' → Eqv Γ b b' → Eqv Γ (.piOf k x d b) (.piOf k x d b) → Eqv Γ (.piOf k x d b) (.piOf k x d' b')
   /-- a definition is equal to its value -/
   delta : ∀ {Γ n c v}, T.const n = some c → c.value = some v → Eqv Γ (.const n) (.const n) → Eqv Γ (.const n) v
   /-- of a closed argument: `inst` puts it under binders as it is -/
@@ -130,44 +138,47 @@ completed to the term `t` of type `B`, where `σ` fills its holes, with the conv
 What has no entry in the tables may be of any type. -/
 inductive Completes (Θ : Scope) (σ : Nat → Term) : Scope → Reading → List Nat → Term → Term → List Site → Prop where
   /-- a variable, of the type in scope -/
-  | free {Γ x π B} : B.closed = true → (∀ B', Γ.find x = some B' → B' = B) → Completes Θ σ Γ (.free x) π (.free x) B []
+  | free {Γ x π B} : B.closed = true → (∀ B', Γ.find x = some B' → B' = B) → J.Ty Θ (.free x) B → Completes Θ σ Γ (.free x) π (.free x) B []
   /-- a constant, of its type -/
-  | const {Γ n π B} : B.closed = true → (∀ c, T.const n = some c → c.type = B) → Completes Θ σ Γ (.const n) π (.const n) B []
+  | const {Γ n π B} : B.closed = true → (∀ c, T.const n = some c → c.type = B) → J.Ty Θ (.const n) B → Completes Θ σ Γ (.const n) π (.const n) B []
   /-- a sort -/
-  | sort {Γ π} : Completes Θ σ Γ .sort π .sort .sort []
+  | sort {Γ π} : J.Ty Θ .sort .sort → Completes Θ σ Γ .sort π .sort .sort []
   /-- a numeral -/
-  | num {Γ n π} : Completes Θ σ Γ (.num n) π (.num n) (.const T.nat) []
+  | num {Γ n π} : J.Ty Θ (.num n) (.const T.nat) → Completes Θ σ Γ (.num n) π (.num n) (.const T.nat) []
   /-- a string -/
-  | str {Γ s π} : Completes Θ σ Γ (.str s) π (.str s) (.const T.string) []
+  | str {Γ s π} : J.Ty Θ (.str s) (.const T.string) → Completes Θ σ Γ (.str s) π (.str s) (.const T.string) []
   /-- what the page leaves out, of any type -/
-  | gap {Γ i π B} : B.closed = true → Completes Θ σ Γ (.gap i) π (σ i) B []
+  | gap {Γ i π B} : B.closed = true → J.Ty Θ (σ i) B → Completes Θ σ Γ (.gap i) π (σ i) B []
   /-- an argument that the page hides; an instance is one that the document gives -/
   | hid {Γ q i π t B C} (κ : Kind) (X Y : Term) :
       Completes Θ σ Γ q (2 :: π) t B C → J.TEq Θ B (.pi κ X Y) → J.Ty Θ (σ i) X → (Y.inst (σ i)).closed = true →
-      (∀ X' Y', J.TEq Θ B (.pi .inst X' Y') → Inst J Θ Γ X' (σ i)) →
+      (∀ X' Y', J.TEq Θ B (.pi .inst X' Y') → Inst J Θ Γ X' (σ i)) → J.Ty Θ (.app t (σ i)) (Y.inst (σ i)) →
       Completes Θ σ Γ (.hid q i) π (.app t (σ i)) (Y.inst (σ i)) C
   /-- an application, its argument converted where that is allowed -/
   | app {Γ q₁ q₂ π t B C s B' C₁ u C₂} (κ : Kind) (X Y : Term) :
       Completes Θ σ Γ q₁ (2 :: π) t B C → J.TEq Θ B (.pi κ X Y) →
       Completes Θ σ Γ q₂ (3 :: π) s B' C₁ → Converted J Θ Γ (3 :: π) X (allow T q₁) s B' C₁ u C₂ → J.Ty Θ u X →
-      X.closed = true → (Y.inst u).closed = true →
+      X.closed = true → (Y.inst u).closed = true → J.Ty Θ (.app t u) (Y.inst u) →
       Completes Θ σ Γ (.app q₁ q₂) π (.app t u) (Y.inst u) (C ++ C₂)
   /-- a λ, its body under one variable more -/
   | lam {Γ x q₁ q₂ π t B C u B' C₁} :
       Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ →
+      J.Ty Θ (.lamOf x t u) (.pi .plain t (B'.close x)) →
       Completes Θ σ Γ (.lam x q₁ q₂) π (.lamOf x t u) (.pi .plain t (B'.close x)) (C ++ C₁)
   /-- a function type that names its variable -/
   | pi {Γ κ x q₁ q₂ π t B C u B' C₁} :
       Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ ((x, t) :: Γ) q₂ (1 :: π) u B' C₁ → J.TEq Θ B' .sort →
+      J.Ty Θ (.piOf κ x t u) .sort →
       Completes Θ σ Γ (.pi κ x q₁ q₂) π (.piOf κ x t u) .sort (C ++ C₁)
   /-- a function type that does not, or an implication -/
   | imp {Γ κ q₁ q₂ π t B C u B' C₁} :
       Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ Γ q₂ (1 :: π) u B' C₁ → J.TEq Θ B' .sort →
+      J.Ty Θ (.pi κ t u) .sort →
       Completes Θ σ Γ (.imp κ q₁ q₂) π (.pi κ t u) .sort (C ++ C₁)
   /-- a type that the page shows -/
   | asc {Γ q₁ q₂ π t B C s B' C₁ u C₂} :
       Completes Θ σ Γ q₁ (0 :: π) t B C → J.TEq Θ B .sort → Completes Θ σ Γ q₂ (1 :: π) s B' C₁ →
-      Converted J Θ Γ (1 :: π) t convs s B' C₁ u C₂ →
+      Converted J Θ Γ (1 :: π) t convs s B' C₁ u C₂ → J.Ty Θ u t →
       Completes Θ σ Γ (.asc q₁ q₂) π u t (C ++ C₂)
 
 /-- What is asked of the tables: that their terms are closed, and have no hole but for
@@ -181,5 +192,10 @@ structure Table.Clean (T : Table) : Prop where
   insts : ∀ g t, (g, t) ∈ T.insts → g.closed = true ∧ t.closed = true
   /-- a conversion's function takes as many arguments as it is given -/
   convs : ∀ c K, c ∈ T.convs → T.const c.fn = some K → c.args ≤ K.type.arity
+
+/-- What a completion builds has its type. -/
+theorem Completes.typed {T : Table} {J : Equality T} {Θ : Scope} {σ : Nat → Term} {Γ : Scope} {q : Reading} {π : List Nat} {t B : Term} {C : List Site}
+    (h : Completes J Θ σ Γ q π t B C) : J.Ty Θ t B := by
+  cases h <;> assumption
 
 end Completion
