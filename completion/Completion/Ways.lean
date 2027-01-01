@@ -276,12 +276,6 @@ def headOf (T : Table) (t : Term) : Option Head :=
     | _ => none
   | _ => none
 
-/-- Whether `a` stands strictly inside the term, under type formers alone, as in
-`Option a`. No type is one that contains it. -/
-def Term.inside (T : Table) (a : Term) : Term → Bool
-  | .app f x => (headOf T f).isSome && ((x == a) || Term.inside T a f || Term.inside T a x)
-  | _ => false
-
 /-- Which of a function's arguments are types, by its type. -/
 def Term.typeArgs : Term → List Bool
   | .pi _ d b => (d == .sort) :: b.typeArgs
@@ -310,7 +304,6 @@ def unify (T : Table) : (fuel : Nat) → (type : Bool) → Asg → Term → Term
     let a := whnf T asg depth (fill asg depth a)
     let b := whnf T asg depth (fill asg depth b)
     if a = b then some asg else
-    if type && (Term.inside T a b || Term.inside T b a) then none else
     match a, b with
     | .hole i, b => some (asg.set i b)
     | a, .hole i => some (asg.set i a)

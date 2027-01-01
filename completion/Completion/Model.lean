@@ -203,38 +203,6 @@ theorem Ends.args (hT : T.Sane) {a : Term} : ∀ {k}, Completion.headOf T a = so
       | succ j => rw [hj] at hx; simp at hx
   | _ => intro k _ _ i x hx; simp [Term.args, Term.args.go] at hx
 
-/-- How large a term is. -/
-def Term.size : Term → Nat
-  | .app f a => f.size + a.size + 1
-  | .lam d b | .pi _ d b => d.size + b.size + 1
-  | .proj _ _ e => e.size + 1
-  | .asc t e => t.size + e.size + 1
-  | _ => 1
-
-theorem inside_size (hT : T.Sane) {a n : Term} (ha : Steps T a n) (hn : Still T n) (b : Term) :
-    ∀ {m}, Term.inside T a b = true → Steps T b m → Still T m → n.size < m.size := by
-  induction b with
-  | app f x hf hx =>
-    intro m h hm hs
-    simp only [Term.inside, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq] at h
-    obtain ⟨hk, h⟩ := h
-    cases hk' : Completion.headOf T f with
-    | none => rw [hk'] at hk; cases hk
-    | some k =>
-      obtain ⟨f', x', rfl, h1, h2⟩ := hm.app hT hk'
-      simp only [Term.size]
-      rcases h with (h | h) | h
-      · subst h
-        obtain ⟨d, h3, h4⟩ := confluent hT ha h2
-        have e1 := hn.steps h3
-        have e2 := hs.app.2.steps h4
-        rw [← e1, e2]; omega
-      · have := hf h h1 hs.app.1; omega
-      · have := hx h h2 hs.app.2; omega
-  | _ => intro m h; cases h
-
-/-! ## Opening with a variable -/
-
 theorem put_free_app {t f a : Term} {x k : Nat} (h : t.put (.free x) k = .app f a) : ∃ f₀ a₀, t = .app f₀ a₀ ∧ f = f₀.put (.free x) k ∧ a = a₀.put (.free x) k := by
   cases t with
   | app f₀ a₀ => cases h; exact ⟨f₀, a₀, rfl, rfl, rfl⟩
@@ -389,13 +357,6 @@ def conversion (hT : T.Sane) : Equality T where
   tdom h := ⟨h.1.pi.1, h.2.pi.1⟩
   tcod h n := ⟨h.1.pi.2.inst hT rfl, h.2.pi.2.open hT _⟩
   tinst h hu := h.1.pi.2.inst hT hu
-  apart := by
-    intro a b ⟨h, e⟩
-    cases hi : Term.inside T a b with
-    | false => rfl
-    | true =>
-      obtain ⟨n, h1, h2, h3⟩ := e.conv hT h
-      exact absurd (inside_size hT h1 h3 b hi h2 h3) (Nat.lt_irrefl _)
 
 /-- **The page determines the statement**, with nothing assumed: where types are compared
 by conversion, what passes is the least completion of the formula's reading. -/
