@@ -72,10 +72,29 @@ def main : IO UInt32 := runSuite do
         checkEq "completion/document/bundle-other" (blocks.strays (views.insert "Pages.stuck/prose" "other")) ["Pages.stuck/prose"]
         -- the check of a view's text, of which the theorem is
         let text (src : String) := (views[src]?).getD ""
-        check "completion/document/accepts" (d.accepts "Pages.stuck/prose" (text "Pages.stuck/prose"))
-        check "completion/document/accepts-not" (!d.accepts "Pages.sub_then/prose" (text "Pages.sub_then/prose"))
-        check "completion/document/accepts-other-text" (!d.accepts "Pages.stuck/prose" (text "Pages.half_int/prose"))
-        check "completion/document/accepts-unknown" (!d.accepts "Pages.nothing/prose" "")
+        check "completion/document/accepts" (d.accepts "Pages.stuck/prose" "prose" (text "Pages.stuck/prose"))
+        check "completion/document/accepts-not" (!d.accepts "Pages.sub_then/prose" "prose" (text "Pages.sub_then/prose"))
+        check "completion/document/accepts-other-text" (!d.accepts "Pages.stuck/prose" "prose" (text "Pages.half_int/prose"))
+        check "completion/document/accepts-unknown" (!d.accepts "Pages.nothing/prose" "prose" "")
+        -- nothing is missing from what the extractor writes, whatever its verdict
+        let base (src : String) := (((src.splitOn "/").getLastD "").splitOn "|").headD ""
+        let uncovered (d : File) := (d.texts.toList.map fun (src, _, text) => (src, text)).filter fun (src, text) => !coversBy d.lines src (base src) text
+        checkEq "completion/document/covers" ((uncovered d).map (·.1)) []
+        -- a file that leaves out a statement, or a formula of one, is refused, though all that it has passes
+        let less (keep : List String × String → Bool) := { d with items := d.items.filter keep }
+        let blockOf (src : String) := fun ((ws, said) : List String × String) => ws.head? == some "B" && (said.splitOn " | ").headD "" == src
+        let noBlock := less fun l => !blockOf "Pages.stuck/prose" l
+        check "completion/document/no-block" (!noBlock.accepts "Pages.stuck/prose" "prose" (text "Pages.stuck/prose"))
+        check "completion/document/no-block-rest-passes" <| noBlock.lines.all fun l => l.source != "Pages.stuck/prose" || noBlock.passes noBlock.tables l
+        let noText := { noBlock with texts := noBlock.texts.filter (·.1 != "Pages.stuck/prose") }
+        check "completion/document/no-text" (!noText.accepts "Pages.stuck/prose" "prose" (text "Pages.stuck/prose"))
+        check "completion/document/no-rules" <| (uncovered (less fun l => !blockOf "Pages.Value/rules" l)).any (·.1 == "Pages.Value/rules")
+        let formulas := (d.lines.filter fun l => !l.block && l.source == "Pages.stuck/prose").map (·.said)
+        check "completion/document/no-formula-many" (formulas.length > 1)
+        check "completion/document/no-formula" <| formulas.all fun f =>
+          !(less fun (ws, said) => ws.head? != some "F" || said != f).accepts "Pages.stuck/prose" "prose" (text "Pages.stuck/prose")
+        -- a text that does not come apart is not taken to show nothing
+        check "completion/document/apart" ((shownBy "prose" "Let it be.").isNone && (shownBy "rules" "x").isNone && (shownBy "clauses" "x").isNone)
         -- a figure that says more than the file has: none of it is taken
         let more := { d with texts := d.texts.map fun ((src, kind, text) : String × String × String) =>
           (src, kind, if src == "Pages.Value/rules" then text.replace "\\end{mathpar}" "\\and\n  \\inferrule[More]\n    { }\n    {x}\n\\end{mathpar}" else text) }

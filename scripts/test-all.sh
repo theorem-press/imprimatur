@@ -100,6 +100,12 @@ if want model; then
     echo "FAIL: the verifier accepted a paper that was changed" >&2; exit 1
   fi
   mv "$work/paper.kept" "$work/paper.tex"
+  # Tables that leave out the statements of the blocks do not pass, though nothing in them is false.
+  grep -v "^B " "$work/.imprimatur/tables.txt" > "$work/tables-less.txt"
+  if cmp -s "$work/.imprimatur/tables.txt" "$work/tables-less.txt"; then echo "FAIL: the tables have no blocks" >&2; exit 1; fi
+  if (cd "$work" && "$ROOT/model/.lake/build/bin/imprimatur-verify" --tables tables-less.txt); then
+    echo "FAIL: the verifier accepted tables that leave statements out" >&2; exit 1
+  fi
   (cd "$work" && python3 -c 'import json
 b = json.load(open(".imprimatur/bundle.json"))
 assert "judgements" in b and "environment" in b, "the build wrote no transcript"

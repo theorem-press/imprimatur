@@ -38,6 +38,9 @@ def textOf (doc : Splice.Doc) (b : FileBundle) (it : Item) : Option TeX :=
 /-- The tables' name for what an item shows. -/
 def sourceOf (doc : Splice.Doc) (it : Item) : String := s!"{it.key}/{itemView doc.cfg it}"
 
+/-- The kind of view that an item shows, such as `prose`. -/
+def baseOf (doc : Splice.Doc) (it : Item) : String := (parseViewSpec (itemView doc.cfg it)).base
+
 /-- Whether an item is typeset mathematics of a view that the completion check reads. -/
 def shown (doc : Splice.Doc) (it : Item) : Bool :=
   (it.kind == .block || it.kind == .inline) && it.live && readable (itemView doc.cfg it)
@@ -50,7 +53,7 @@ def fixes (opts : ApplyOpts) (extra : Array String) (doc : Splice.Doc) (b : File
   let ls := D.lines
   (D.faults D.instances).isEmpty && (checkDoc doc b opts extra false).isEmpty &&
     doc.files.all fun f => f.scan.items.all fun it => !shown doc it ||
-      (textOf doc b it).any (D.acceptsBy T ls (sourceOf doc it))
+      (textOf doc b it).any (D.acceptsBy T ls (sourceOf doc it) (baseOf doc it))
 
 /-- The file at a path holds tables: there is a file there, and its text parses to them. -/
 def HoldsTables (Φ : FileSystem) (path : String) (D : Completion.File) : Prop :=
@@ -84,10 +87,12 @@ def Copies (doc : Splice.Doc) (b : FileBundle) (opts : ApplyOpts) : Prop :=
           (f.src.slice it.regionStart it.regionEnd)).content
 
 /-- **Each text fixes its statement.** The text of each item that is typeset in a view that
-the completion check reads fixes the statements that the tables have of it. -/
+the completion check reads fixes its statements: the tables have one for each sentence, rule,
+and equation of the text and for each formula of those, and the text fixes each, and whatever
+else the tables have of it. -/
 def Determined (doc : Splice.Doc) (b : FileBundle) (D : Completion.File) : Prop :=
   ∀ f ∈ doc.files, ∀ it ∈ f.scan.items, shown doc it = true →
-    ∃ t, textOf doc b it = some t ∧ D.Fixes (sourceOf doc it) t
+    ∃ t, textOf doc b it = some t ∧ D.Fixes (sourceOf doc it) (baseOf doc it) t
 
 /-- A document that checks clean against a bundle holds the bundle's text, whatever the
 bundle says. -/
@@ -112,8 +117,8 @@ private theorem ok_of_toOption {ε α : Type} {x : Except ε α} {a : α} (h : x
 /-- **The page fixes its statements.** If the verifier answers `true` of a file system at
 four paths, the files there hold a configuration, a bundle, a document, and tables; each
 block of the document holds the bundle's text; and that text, where it is typeset in a view
-that the completion check reads, fixes the statements that the tables have of it. Nothing is
-assumed of Lean, of the extractor, or of the splicer. -/
+that the completion check reads, fixes its statements, of which the tables leave out none
+(`Determined`). Nothing is assumed of Lean, of the extractor, or of the splicer. -/
 theorem fixesAt_sound (opts : ApplyOpts) (extra : Array String) (Φ : FileSystem) (root config bundle tables : String)
     (h : fixesAt opts extra Φ root config bundle tables = true) :
     ∃ cfg b doc D, HoldsConfig (Φ.under root) config cfg ∧ HoldsBundle Φ bundle b ∧ HoldsDoc (Φ.under root) cfg doc ∧

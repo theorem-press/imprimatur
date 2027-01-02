@@ -407,9 +407,26 @@ def Claim.parts {α : Type} : Claim α → List α
   | .iff l r | .row l r => [l, r]
   | .exists_ x c => x :: c.parts
 
+/-- The formulas of a sentence. -/
+def Sentence.parts {α : Type} (s : Sentence α) : List α :=
+  s.vars.flatMap (fun (x, t) => x :: t.toList) ++ s.hyps ++ s.concl.parts
+
+/-- What a text shows, by its view and its words alone: its blocks. The view `prose` shows
+one sentence, and of a definition none; `rules` shows a block for each rule, and `clauses`
+for each row that is an equation. Of any other view nothing is said: it has no blocks.
+`none` where the text does not come apart as its view's do. -/
+def shownBy (base text : String) : Option (List (Sentence String)) :=
+  match base with
+  | "prose" => match Imprimatur.Layout.proseSentence text.toList with
+    | some (.define _) => some []
+    | _ => (proseOf text).map ([·])
+  | "rules" => rulesOf text
+  | "clauses" => rowsOf text
+  | _ => some []
+
 /-- A sentence with its formulas numbered, and the formulas. -/
 def Sentence.numbered {α : Type} [BEq α] (s : Sentence α) : Sentence Nat × List α :=
-  let fs := (s.vars.flatMap (fun (x, t) => x :: t.toList) ++ s.hyps ++ s.concl.parts).eraseDups
+  let fs := s.parts.eraseDups
   let at_ (f : α) := fs.findIdx (· == f)
   ({ vars := s.vars.map fun (x, t) => (at_ x, t.map at_), given := s.given, order := s.order, hyps := s.hyps.map at_, concl := s.concl.map at_ }, fs)
 
@@ -522,11 +539,32 @@ def File.unread (d : File) (views : HashMap String String) : List String :=
 /-- The name of a line's view: its key and its view. -/
 def Line.source (l : Line) : String := (l.said.splitOn " | ").headD ""
 
+/-- The signs of a text. -/
+def signs (s : String) : List String := (Imprimatur.Validate.tokenize s).toList
+
+/-- The TeX of a formula's line. -/
+def Line.tex (l : Line) : String := " | ".intercalate ((l.said.splitOn " | ").drop 1)
+
+/-- The line is a block of this view, and its text says this. -/
+def Line.IsBlock (l : Line) (src : String) (s : Sentence String) : Prop := l.block = true ∧ l.source = src ∧ l.text = some s
+
+/-- The line is a formula of this view, with the signs of this one. -/
+def Line.IsFormula (l : Line) (src tex : String) : Prop := l.block = false ∧ l.source = src ∧ signs l.tex = signs tex
+
+instance (l : Line) (src : String) (s : Sentence String) : Decidable (l.IsBlock src s) := by unfold Line.IsBlock; infer_instance
+instance (l : Line) (src tex : String) : Decidable (l.IsFormula src tex) := by unfold Line.IsFormula; infer_instance
+
+/-- Whether the lines leave out nothing that a text shows: there is a line for each of its
+blocks (`shownBy`), and for each formula of those. -/
+def coversBy (ls : List Line) (src base text : String) : Bool :=
+  let mine := ls.filter fun l => l.source == src
+  (shownBy base text).any fun ss => ss.all fun s =>
+    (mine.any fun l => l.IsBlock src s) && s.parts.all fun f => mine.any fun l => l.IsFormula src f
+
 /-- Whether the file is about this text of this view: it has something to check of it; the
 text that it has for the view's blocks is this one; and each formula that it has of the
 view is in it. -/
 def File.holdsBy (d : File) (ls : List Line) (src text : String) : Bool :=
-  let signs (s : String) := (Imprimatur.Validate.tokenize s).toList
   (ls.any fun l => l.source == src) &&
   (d.texts.all fun (src', _, text') => src' != src || text' == text) &&
   d.items.all fun (ws, said) => match ws, said.splitOn " | " with
@@ -538,33 +576,66 @@ def File.holds (d : File) (src text : String) : Bool := d.holdsBy d.lines src te
 
 /-- The check of a view's text, given the tables and the lines, which are then made once for
 all the views. -/
-def File.acceptsBy (d : File) (T : Table) (ls : List Line) (src text : String) : Bool :=
-  d.holdsBy ls src text && ls.all fun l => l.source != src || d.passes T l
+def File.acceptsBy (d : File) (T : Table) (ls : List Line) (src base text : String) : Bool :=
+  d.holdsBy ls src text && coversBy ls src base text && ls.all fun l => l.source != src || d.passes T l
 
-/-- **The check of a view's text:** the file is about it, and every line of it passes. -/
-def File.accepts (d : File) (src text : String) : Bool := d.acceptsBy d.tables d.lines src text
+/-- **The check of a view's text:** the file is about it and leaves out nothing that it
+shows, and every line of it passes. `src` is the view's name, and `base` its kind, such as
+`prose`. -/
+def File.accepts (d : File) (src base text : String) : Bool := d.acceptsBy d.tables d.lines src base text
 
 /-- A line of the file asks a question. -/
 def File.Asks (d : File) (l : Line) (q : Question) : Prop := ∃ s, d.ask d.tables l = some (.ok q, s)
 
-/-- **A view's text fixes what it shows.** The file is about it, and for each of its blocks,
-and for each of its formulas, the text fixes the statement that the file has. -/
-def File.Fixes (d : File) (src text : String) : Prop :=
-  d.holds src text = true ∧ ∀ l ∈ d.lines, l.source = src → ∃ q, d.Asks l q ∧ q.Fixes d.tables
+/-- The text of a line fixes the statement that the file has of it. -/
+def File.FixesLine (d : File) (l : Line) : Prop := ∃ q, d.Asks l q ∧ q.Fixes d.tables
+
+/-- **A view's text fixes what it shows.** The file is about it. The text comes apart into
+blocks, and for each of these, and for each formula in one, the file has a statement, which
+the text fixes. And the text fixes every other statement that the file has of it. -/
+structure File.Fixes (d : File) (src base text : String) : Prop where
+  /-- the file is about this text -/
+  holds : d.holds src text = true
+  /-- nothing that the text shows is left out, and each is fixed -/
+  shown : ∃ ss, shownBy base text = some ss ∧ ∀ s ∈ ss,
+    (∃ l ∈ d.lines, l.IsBlock src s ∧ d.FixesLine l) ∧
+    ∀ f ∈ s.parts, ∃ l ∈ d.lines, l.IsFormula src f ∧ d.FixesLine l
+  /-- what the file has of the text is fixed -/
+  lines : ∀ l ∈ d.lines, l.source = src → d.FixesLine l
+
+/-- What `coversBy` says. -/
+theorem coversBy_lines {ls : List Line} {src base text : String} (h : coversBy ls src base text = true) :
+    ∃ ss, shownBy base text = some ss ∧ ∀ s ∈ ss,
+      (∃ l ∈ ls, l.IsBlock src s) ∧ ∀ f ∈ s.parts, ∃ l ∈ ls, l.IsFormula src f := by
+  unfold coversBy at h
+  simp only [Option.any_eq_true, List.all_eq_true, Bool.and_eq_true, List.any_eq_true, List.mem_filter, decide_eq_true_eq] at h
+  obtain ⟨ss, he, h⟩ := h
+  refine ⟨ss, he, fun s hs => ?_⟩
+  obtain ⟨⟨l, hl, hb⟩, hf⟩ := h s hs
+  refine ⟨⟨l, hl.1, hb⟩, fun f hm => ?_⟩
+  obtain ⟨l, hl, hb⟩ := hf f hm
+  exact ⟨l, hl.1, hb⟩
 
 /-- **What the check of a view's text shows.** -/
-theorem File.accepts_fixes {d : File} {src text : String} (hf : d.faults d.instances = []) (h : d.accepts src text = true) :
-    d.Fixes src text := by
+theorem File.accepts_fixes {d : File} {src base text : String} (hf : d.faults d.instances = [])
+    (h : d.accepts src base text = true) : d.Fixes src base text := by
   obtain ⟨hS, hT⟩ := File.faults_ok hf
   unfold File.accepts File.acceptsBy at h
-  rw [Bool.and_eq_true, List.all_eq_true] at h
-  refine ⟨h.1, fun l hl hs => ?_⟩
-  have hp := h.2 l hl
-  simp only [hs, bne_self_eq_false, Bool.false_or] at hp
-  unfold File.passes at hp
-  split at hp
-  · next q s hq => exact ⟨q, ⟨s, hq⟩, Question.passes_fixes hS hT hp⟩
-  · cases hp
+  rw [Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true] at h
+  have hl : ∀ l ∈ d.lines, l.source = src → d.FixesLine l := by
+    intro l hl hs
+    have hp := h.2 l hl
+    simp only [hs, bne_self_eq_false, Bool.false_or] at hp
+    unfold File.passes at hp
+    split at hp
+    · next q s hq => exact ⟨q, ⟨s, hq⟩, Question.passes_fixes hS hT hp⟩
+    · cases hp
+  obtain ⟨ss, he, hc⟩ := coversBy_lines h.1.2
+  refine ⟨h.1.1, ⟨ss, he, fun s hs => ?_⟩, hl⟩
+  obtain ⟨⟨l, hm, hb⟩, hp⟩ := hc s hs
+  refine ⟨⟨l, hm, hb, hl l hm hb.2.1⟩, fun f hf' => ?_⟩
+  obtain ⟨l, hm, hb⟩ := hp f hf'
+  exact ⟨l, hm, hb, hl l hm hb.2.1⟩
 
 /-- A term, to be read: `at_` is 1 for what is applied, 2 for an argument, and else 0. -/
 def File.show (d : File) : Term → (at_ : Nat := 0) → String

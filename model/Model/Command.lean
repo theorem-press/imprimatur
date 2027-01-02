@@ -160,6 +160,8 @@ def reportFixes (opts : Splice.ApplyOpts) (extra : Array String) (Φ : FileSyste
       texts := texts + 1
       let some t := textOf doc b it | IO.println s!"{src}: not in the bundle"; continue
       unless D.holdsBy ls src t do IO.println s!"{src}: the tables are not about the bundle's text"
+      unless _root_.Completion.coversBy ls src (baseOf doc it) t do
+        IO.println s!"{src}: the tables lack a statement or a formula that the text shows"
       for l in ls do
         if l.source != src then continue
         if l.block then blocks := blocks + 1 else formulas := formulas + 1

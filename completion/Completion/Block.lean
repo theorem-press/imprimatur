@@ -29,7 +29,7 @@ inductive Claim (α : Type) where
   | row (l r : α)
   /-- there is `x` such that … -/
   | exists_ (x : α) (c : Claim α)
-deriving Repr, Inhabited
+deriving Repr, Inhabited, DecidableEq
 
 /-- What a block says of one statement, over its formulas. A variable that has no type
 is one that a rule or a definition uses without a word. -/
@@ -45,7 +45,7 @@ structure Sentence (α : Type) where
   order : List Nat := []
   /-- what is concluded -/
   concl : Claim α
-deriving Repr, Inhabited
+deriving Repr, Inhabited, DecidableEq
 
 /-- A claim, over what is made of its formulas. -/
 def Claim.map {α β : Type} (f : α → β) : Claim α → Claim β

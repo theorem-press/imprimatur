@@ -39,6 +39,9 @@ transcript; anyone can run it again on the files. It answers true when
 
 - the tables are as the theorems ask;
 - the document checks clean against the bundle, as `imprimatur check` has it;
+- the tables leave out no statement that the paper shows: they have a line for each sentence,
+  rule, and equation of a definition, and for each formula of those. The text says which
+  these are, and not the tables;
 - every line that the tables have of a text that the paper shows passes, and is about that
   text.
 
@@ -62,11 +65,13 @@ The theorems are in `completion/Completion/`, about the code that runs. They res
 Lean's three standard axioms (`lint/axioms`), and assume nothing of Lean's elaborator.
 
 - **`fixesAt_sound`** (`model/Model/Determined.lean`), for the files. If the verifier
-  answers true, the files hold a configuration, a bundle, a document, and tables; each block
-  of the document holds the bundle's text for a key whose proof the bundle trusts; and each
-  text that is typeset in a view that is read *fixes* the statements that the tables have of
-  it. The theorem supposes nothing: what the others ask of the tables, the verifier checks
-  (`File.faults_ok`).
+  answers true, the files hold a configuration, a bundle, a document, and tables; each
+  block of the document holds the bundle's text for a key whose proof the bundle trusts;
+  and each text that is typeset in a view that is read *fixes* its statements
+  (`File.Fixes`): for each sentence, rule, and equation of the text, and for each
+  formula of those, the tables have a statement, and the text fixes it, and whatever
+  else the tables have of the text. The theorem supposes nothing: what the others ask of
+  the tables, the verifier checks (`File.faults_ok`).
 - **`passes_fixes`** (`Question.lean`) says what that is, for a formula or a whole block. One
   reading of the text says something. It has a completion, found without the statement,
   and any other completion that the rules of `Rules.lean` allow is the same term, up to
@@ -172,6 +177,9 @@ Without them, `a - b = c` would pass in a document that never subtracts in ℤ.
 - A grammar, and what the `math` view prints, are checked by the formula, not as blocks: each
   formula fixes its part, and is in the text. Nothing is said of the rest of the text, such
   as a grammar's descriptions, nor of the row that `types=` adds to a definition.
+- So where the tables lack a formula of a grammar, of the `math` view, of the prose of a
+  definition, or of a row that is no equation, the check does not notice, unless they
+  have nothing of that text.
 
 ## The examples
 
