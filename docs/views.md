@@ -241,7 +241,9 @@ as rows `e ::=` followed by the alternatives. Two views write that form:
   cases, and the description goes with the first case shown.
 - **`grammar|display`** sets each inductive type as `\LeanCategory{e \in
   \mathit{Term}}{…}`, followed by its constructors as `\LeanEntry{…}{…}`
-  rows; a structure's fields are one record entry, or, when they are
+  rows, `e ∈ Term ::=` and the alternatives. A structure is a record, all of its
+  fields and not one of them, so it is set `Term ≜ { … }`: `\LeanRecord{\mathit{Term}}{…}`,
+  followed by its fields as `\LeanEntry` rows, three to a row, or, when they are
   documented, one row each with its description. A field's type names the
   earlier fields plainly: `plan : Fin self.n → Row` is set as `plan :
   ℕ_{<n} → Row`, not through the notation of `n` applied to `self`.

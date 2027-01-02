@@ -449,7 +449,7 @@ theorem passes_ProdRow_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α �
     (row : Layout.ProdRow α) (h : ∀ a ∈ row.parts, Passes env (Prog.run ((f a).run c)) fun _ => P a) :
     Passes env (Prog.run ((row.mapM f).run c)) fun _ => ∀ a ∈ row.parts, P a := by
   cases row with
-  | formula pre a slot =>
+  | formula pre a post slot =>
     simp only [Layout.ProdRow.mapM, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
     refine passes_bind env (h a (by simp [Layout.ProdRow.parts])) fun _ => ?_
     exact passes_pure env fun hP a' ha' => by

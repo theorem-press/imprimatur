@@ -431,6 +431,9 @@
     {\parfillskip0pt\par}\else\par\fi}
 \newcommand\LeanClause[2]{\imprimatur@line{0pt}{#1}{#2}}
 \newcommand\LeanCategory[2]{\imprimatur@line{0pt}{#1\;\defeqq}{#2}}
+% A structure is its fields together, and not one of them: a record, and no
+% alternatives. The last of its rows closes the brace.
+\newcommand\LeanRecord[2]{\imprimatur@line{0pt}{#1\;\deq\;\{}{#2}}
 \newcommand\LeanEntry[2]{\imprimatur@line{1.5em}{#1}{#2}}
 % A titled box around a display or a block of rules: the wrapping
 % environment of an alias (wrap = "LeanDisplayBox"), which passes the block's

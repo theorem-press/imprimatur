@@ -191,6 +191,7 @@ DefMacroI('\begin{LeanDisplay}', undef, '\par\begin{tabular}{@{}l@{\quad}l@{}}')
 DefMacroI('\end{LeanDisplay}', undef, '\end{tabular}\par');
 DefMacro('\LeanClause{}{}', '$#1$ & #2');
 DefMacro('\LeanCategory{}{}', '$#1\;\defeqq$ & #2');
+DefMacro('\LeanRecord{}{}', '$#1\;\deq\;\{$ & #2');
 DefMacro('\LeanEntry{}{}', '\quad $#1$ & #2');
 DefMacroI('\begin{LeanDisplayBox}', 'OptionalUndigested', '\par\textbf{#1}\par');
 DefMacroI('\end{LeanDisplayBox}', undef, '\par');

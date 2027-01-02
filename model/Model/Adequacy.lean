@@ -301,7 +301,7 @@ theorem returns_ProdRow_mapM {α β : Type} (env : Env) (c : Ctx Prog) (f : α �
     (row : Layout.ProdRow α) (h : ∀ a ∈ row.parts, Returns env (Prog.run ((f a).run c)) (g a)) :
     Returns env (Prog.run ((row.mapM f).run c)) (row.map g) := by
   cases row with
-  | formula pre a slot =>
+  | formula pre a post slot =>
     simp only [Layout.ProdRow.mapM, Layout.ProdRow.map, ReaderT.run_bind, Prog.run_bind, ReaderT.run_pure, Prog.run_pure]
     exact returns_bind env (h a (by simp [Layout.ProdRow.parts])) (returns_pure env _)
   | text s =>

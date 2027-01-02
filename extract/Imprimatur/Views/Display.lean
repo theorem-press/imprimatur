@@ -16,9 +16,10 @@ of rows, each a formula with its description flush right.
   `\LeanClause{…}{description}` rows. The definition of a type shows its
   category's metavariable (`m ∈ T ≜ …`).
 - **`grammar|display`**: each inductive type as a `\LeanCategory{m ∈ T}{…}`
-  row, followed by its constructors as `\LeanEntry{…}{…}` rows; a structure's
-  fields are one entry, a record, three fields to a row, or, when they are
-  documented, one row each with its description.
+  row, `m ∈ T ::=`, followed by its constructors as `\LeanEntry{…}{…}` rows; a
+  structure as a `\LeanRecord{T}{…}` row, `T ≜ {`, followed by its fields, three to
+  a row, or, when they are documented, one to a row with its description. Commas part
+  the fields, and the last row closes the brace.
 
 A block shows one declaration (its key), or the declarations of a display
 (`latex_display "Title" := […]`, whose title is the key). Descriptions are
@@ -139,7 +140,8 @@ constructors that `incl` and `excl` select, each an alternative
 to a row: a field whose type does not mention the structure's instance is
 that type, as a part; one whose type is stated over the fields before it is
 text, with `self` written as the category's letter and its fields by name.
-A structure with no documented field is text, in braces. -/
+A structure with no documented field is text. A structure's fields stand in braces,
+which the head opens and the last row closes. -/
 def displayGrammarParts (tys : Array Name) (incl excl : Array String := #[]) :
     RenderIn m (List (Layout.Production Part)) :=
   Host.isolated do
@@ -149,19 +151,24 @@ def displayGrammarParts (tys : Array Name) (incl excl : Array String := #[]) :
   for ty in tys do
     let some (.inductInfo i) := env.find? ty | Host.fail s!"{ty} is not an inductive type"
     noteShown ty
-    -- The head is the type, with its category's letter when it has one.
+    -- The head is the type. An inductive type's has its category's letter, when it has
+    -- one: `m ∈ T ::=`. A structure's is the type alone, `T ≜ {`.
     let hasCat := cats.any (·.1 == ty)
     let letter := ((cats.find? (·.1 == ty)).map (·.2)).getD (constTeX (← read).strip ty)
     let tyTeX ← typeTeX ty
     -- The letter stands for the type: the type is its tooltip (docs/variable-types.md).
     let letter ← if hasCat then wrapVar letter (mkConst ty (i.levelParams.map Level.param)) else pure letter
-    let head := s!"\\LeanCategory\{{if hasCat then s!"{letter} \\in {tyTeX}" else tyTeX}}\{\\leanslot\{{ty}}\{{← docSentence ty}}}"
-    let fieldNames := selectNames (if env.isStructure ty then env.fields ty else #[]) incl excl
+    let isRecord := env.isStructure ty
+    let (rowMacro, name) := if isRecord then ("LeanRecord", tyTeX)
+      else ("LeanCategory", if hasCat then s!"{letter} \\in {tyTeX}" else tyTeX)
+    let head := s!"\\{rowMacro}\{{name}}\{\\leanslot\{{ty}}\{{← docSentence ty}}}"
+    let fieldNames := selectNames (if isRecord then env.fields ty else #[]) incl excl
     let documented ← fieldNames.anyM fun f => return (← Host.docString? (ty ++ f)).isSome
     let rows : Array (Layout.ProdRow Part) ← if documented then
         -- A structure whose fields are documented is set one field to a row,
         -- each with its description; the field's type keeps its own binders.
-        fieldNames.mapM fun f => do
+        fieldNames.mapIdxM fun i' f => do
+          let post := if i' + 1 == fieldNames.size then "\\;\\}" else ","
           let proj := ty ++ f
           let pci ← constInfo proj
           let pre := s!"\\mathit\{{TeX.escape f.toString}} : "
@@ -170,15 +177,15 @@ def displayGrammarParts (tys : Array Name) (incl excl : Array String := #[]) :
             let self := xs.back!
             if !body.containsFVar self.fvarId! then
               -- The type says nothing of the instance: it is the part.
-              return .formula pre (← partOf body) slot
+              return .formula pre (← partOf body) post slot
             else
               -- Stated over the fields before it: `self` is written as the
               -- category's letter, and its fields by name.
               let fty ← withRenames #[(self.fvarId!, if hasCat then Name.mkSimple letter else `self)] do
                 withFieldsNamed ty xs.pop self body fun body =>
                   return (← render body).render 100000
-              return .text s!"\\LeanEntry\{{pre}{fty}}\{{slot}}"
-      else if env.isStructure ty then
+              return .text s!"\\LeanEntry\{{pre}{fty}{post}}\{{slot}}"
+      else if isRecord then
         (selectNames i.ctors.toArray incl excl).mapM fun c => do
           let ci ← constInfo c
           withTelescope ci.type none fun xs _ => do
@@ -189,9 +196,9 @@ def displayGrammarParts (tys : Array Name) (incl excl : Array String := #[]) :
             -- A record of many fields is set three fields to a row.
             let rows := (List.range ((parts.size + 2) / 3)).map fun k =>
               ",\\ ".intercalate (parts.extract (3 * k) (3 * k + 3)).toList
-            return .text s!"\\LeanEntry\{\\\{{",}{}\\\\\n\\LeanEntry{\\quad ".intercalate rows}\\}}\{}"
+            return .text s!"\\LeanEntry\{{",}{}\\\\\n\\LeanEntry{".intercalate rows}\\;\\}}\{}"
       else (selectNames i.ctors.toArray incl excl).mapM fun c => do
-        return .formula "" (← alternativePart (← constInfo c)) s!"\\leanslot\{{c}}\{{← docSentence c}}"
+        return .formula "" (← alternativePart (← constInfo c)) "" s!"\\leanslot\{{c}}\{{← docSentence c}}"
     blocks := blocks.push { head, rows := rows.toList }
   return blocks.toList
 

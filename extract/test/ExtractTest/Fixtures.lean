@@ -597,6 +597,19 @@ unsafe def goldenTest (f : Fixture) : TestM Unit := do
        (d.splitOn "self").length == 1 && (d.splitOn "\\LeanEntry{\\mathit{step} : ").length == 2 &&
          (d.splitOn "\\,\\LeanVar{Nat}{len} \\to").length == 2)
       (view "Run" "grammar|display")
+    -- A structure is a record, `T ≜ { f : A, g : B }`, and no list of alternatives:
+    -- commas between its fields, and one brace, after the last that is shown.
+    check "extract/display/structure-record"
+      (let d := view "Run" "grammar|display"
+       (d.splitOn "\\LeanRecord{").length == 2 && (d.splitOn "\\LeanCategory{").length == 1 &&
+         (d.splitOn "\\;\\}}{").length == 2 && (d.splitOn ",}{").length == (d.splitOn "\\LeanEntry{").length - 1)
+      (view "Run" "grammar|display")
+    check "extract/display/structure-record-excluded"
+      (let d := view "Run" "grammar|display|exclude=len"
+       (d.splitOn "\\;\\}}{").length == 2 && (d.splitOn "\\LeanEntry{").length == 2 && (d.splitOn ",}{").length == 1)
+      (view "Run" "grammar|display|exclude=len")
+    check "extract/display/inductive-not-record"
+      ((grammar.splitOn "\\LeanRecord{").length == 1) grammar
     -- Each display was read back and found clean: a verdict, the empty list.
     checkEq "extract/display/validated"
       (#["Lookup and size", "Types and terms"].filter fun k =>

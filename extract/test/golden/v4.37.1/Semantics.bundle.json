@@ -1189,7 +1189,7 @@
         ]
       },
       "kind": "group",
-      "macros": ["\\LeanCategory", "\\LeanEntry", "\\LeanMathConst", "\\LeanVar", "\\begin", "\\end", "\\leanslot", "\\mathbb", "\\mathit", "\\textsf", "\\to"],
+      "macros": ["\\LeanEntry", "\\LeanMathConst", "\\LeanRecord", "\\LeanVar", "\\begin", "\\end", "\\leanslot", "\\mathbb", "\\mathit", "\\textsf", "\\to"],
       "sorry": false,
       "stmtHash": "8c8677fef3083534b235af5489a539d5fd3bce37841671923929ae7a95d9382e",
       "validation": {
@@ -1206,10 +1206,10 @@
       },
       "views": {
         "fixture.rulelist": "\\textsf{Run}",
-        "grammar": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
-        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
-        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
-        "grammar|exclude=unit": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}"
+        "grammar": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N},}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}\\;\\}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|display": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N},}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}\\;\\}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}\\;\\}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|exclude=unit": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N},}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}\\;\\}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}"
       }
     },
     "Stlc.Claim": {
@@ -1460,7 +1460,7 @@
         "rules|include=beta,app_right": []
       },
       "kind": "structure",
-      "macros": ["\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanField", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanStructure", "\\begin", "\\end", "\\inferrule", "\\leanmetasource", "\\leanslot", "\\mathit", "\\mathrm", "\\textsf"],
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanField", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRecord", "\\LeanRef", "\\LeanSorryFree", "\\LeanSort", "\\LeanStructure", "\\begin", "\\end", "\\inferrule", "\\leanmetasource", "\\leanslot", "\\mathit", "\\mathrm", "\\textsf"],
       "sigHash": "211bb3ca0fd6c651af228f898051bcf20640eabae6d44079f4371334d7300f97",
       "sorry": false,
       "source": {
@@ -1491,8 +1491,8 @@
       "views": {
         "fixture.rulelist": "\\textsf{Stlc.Claim}: mk",
         "grammar": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanRef{Claim}{\\mathit{Claim}}}{A typing claim.}\n\\LeanField{tm}{\\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\n\\LeanField{ty}{\\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanGrammar}",
-        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanRef{Claim}{\\mathit{Claim}}}{\\leanslot{Stlc.Claim}{A typing claim}}\\\\\n\\LeanEntry{\\mathit{tm} : \\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\\\\\n\\LeanEntry{\\mathit{ty} : \\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanDisplay}",
-        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanRef{Claim}{\\mathit{Claim}}}{\\leanslot{Stlc.Claim}{A typing claim}}\\\\\n\\LeanEntry{\\mathit{tm} : \\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\\\\\n\\LeanEntry{\\mathit{ty} : \\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanDisplay}",
+        "grammar|display": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanRef{Claim}{\\mathit{Claim}}}{\\leanslot{Stlc.Claim}{A typing claim}}\\\\\n\\LeanEntry{\\mathit{tm} : \\LeanMathConst{Tm},}{\\leanslot{Stlc.Claim.tm}{the term}}\\\\\n\\LeanEntry{\\mathit{ty} : \\LeanMathConst{Ty}\\;\\}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanRef{Claim}{\\mathit{Claim}}}{\\leanslot{Stlc.Claim}{A typing claim}}\\\\\n\\LeanEntry{\\mathit{tm} : \\LeanMathConst{Tm},}{\\leanslot{Stlc.Claim.tm}{the term}}\\\\\n\\LeanEntry{\\mathit{ty} : \\LeanMathConst{Ty}\\;\\}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanDisplay}",
         "grammar|exclude=unit": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanRef{Claim}{\\mathit{Claim}}}{A typing claim.}\n\\LeanField{tm}{\\LeanMathConst{Tm}}{\\leanslot{Stlc.Claim.tm}{the term}}\n\\LeanField{ty}{\\LeanMathConst{Ty}}{\\leanslot{Stlc.Claim.ty}{its type}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{structure} \\LeanConst{Claim} : \\LeanSort{Type}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Claim} : \\mathrm{Type}}",
@@ -2320,7 +2320,7 @@
         "rules|include=beta,app_right": []
       },
       "kind": "structure",
-      "macros": ["\\LeanCategory", "\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanField", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanSorryFree", "\\LeanSort", "\\LeanStructure", "\\LeanVar", "\\begin", "\\end", "\\inferrule", "\\leanmetasource", "\\leanslot", "\\mathbb", "\\mathit", "\\mathrm", "\\textsf", "\\to"],
+      "macros": ["\\LeanCode", "\\LeanConst", "\\LeanEntry", "\\LeanField", "\\LeanKeyword", "\\LeanMath", "\\LeanMathConst", "\\LeanMeta", "\\LeanRecord", "\\LeanSorryFree", "\\LeanSort", "\\LeanStructure", "\\LeanVar", "\\begin", "\\end", "\\inferrule", "\\leanmetasource", "\\leanslot", "\\mathbb", "\\mathit", "\\mathrm", "\\textsf", "\\to"],
       "sigHash": "b4c648ba51c4e8e9c70137050eb57c75519ce151242aa823a299d18e396eb3f5",
       "sorry": false,
       "source": {
@@ -2351,8 +2351,8 @@
       "views": {
         "fixture.rulelist": "\\textsf{Stlc.Run}: mk",
         "grammar": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanMathConst{Run}}{A run: some steps, and the term at each.}\n\\LeanField{len}{\\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\n\\LeanField{step}{\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanGrammar}",
-        "grammar|display": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
-        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanCategory{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|display": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{len} : \\mathbb{N},}{\\leanslot{Stlc.Run.len}{the number of steps}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}\\;\\}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
+        "grammar|display|exclude=len": "\\begin{LeanDisplay}\n\\LeanRecord{\\LeanMathConst{Run}}{\\leanslot{Stlc.Run}{A run: some steps, and the term at each}}\\\\\n\\LeanEntry{\\mathit{step} : \\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}\\;\\}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanDisplay}",
         "grammar|exclude=unit": "\\begin{LeanGrammar}\n\\LeanStructure{\\LeanMathConst{Run}}{A run: some steps, and the term at each.}\n\\LeanField{len}{\\mathbb{N}}{\\leanslot{Stlc.Run.len}{the number of steps}}\n\\LeanField{step}{\\LeanMathConst{Fin}\\,\\LeanVar{Nat}{len} \\to \\LeanMathConst{Tm}}{\\leanslot{Stlc.Run.step}{the term at each step}}\n\\end{LeanGrammar}",
         "lean": "\\LeanCode{%\n\\LeanKeyword{structure} \\LeanConst{Run} : \\LeanSort{Type}}",
         "math|def=": "\\LeanMath{\\LeanMathConst{Run} : \\mathrm{Type}}",

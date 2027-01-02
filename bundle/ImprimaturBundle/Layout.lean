@@ -503,12 +503,13 @@ def clausesLayout (cs : List (Clause Doc)) : String :=
 /-- A row of the `grammar|display` view. A row with a formula: an
 alternative of an inductive type, which is its constructor applied to its
 arguments, or a field of a structure, which is the field's type after its
-name (`pre`); beside it its description, a slot, as text. Any other row is
+name (`pre`) and before the comma or the brace that ends it (`post`); beside it
+its description, a slot, as text. Any other row is
 text the view sets as it is: a field whose type is stated over the fields
-before it, and a structure with no documented field, set in braces. -/
+before it, and the fields of a structure that documents none. -/
 inductive ProdRow (α : Type) where
-  /-- `\LeanEntry{pre formula}{slot}` -/
-  | formula (pre : String) (a : α) (slot : String)
+  /-- `\LeanEntry{pre formula post}{slot}` -/
+  | formula (pre : String) (a : α) (post slot : String)
   /-- a row as it is set -/
   | text (s : String)
   deriving Repr, BEq, Inhabited
@@ -517,7 +518,7 @@ inductive ProdRow (α : Type) where
 head, as text (the type, with its metavariable when it has one, and its
 description), and its rows. -/
 structure Production (α : Type) where
-  /-- the head, `\LeanCategory{…}{…}`, as it is set -/
+  /-- the head, as it is set: `\LeanCategory{…}{…}`, or a structure's `\LeanRecord{…}{…}` -/
   head : String
   /-- the alternatives or the fields shown -/
   rows : List (ProdRow α)
@@ -525,17 +526,17 @@ structure Production (α : Type) where
 
 /-- Apply `f` to a row's formula. -/
 def ProdRow.map {α β : Type} (f : α → β) : ProdRow α → ProdRow β
-  | .formula pre a slot => .formula pre (f a) slot
+  | .formula pre a post slot => .formula pre (f a) post slot
   | .text s => .text s
 
 /-- The formula a row shows, if it shows one. -/
 def ProdRow.parts {α : Type} : ProdRow α → List α
-  | .formula _ a _ => [a]
+  | .formula _ a _ _ => [a]
   | .text _ => []
 
 /-- `ProdRow.map`, in a monad. -/
 def ProdRow.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m β) : ProdRow α → m (ProdRow β)
-  | .formula pre a slot => do return .formula pre (← f a) slot
+  | .formula pre a post slot => do return .formula pre (← f a) post slot
   | .text s => pure (.text s)
 
 /-- Apply `f` to the formulas of a type's rows. -/
@@ -553,7 +554,7 @@ def Production.mapM {m : Type → Type} [Monad m] {α β : Type} (f : α → m �
 /-- A row of the `grammar|display` view, as it is set: a formula on one
 line, after what precedes it, with its description beside it. -/
 def prodRow : ProdRow Doc → String
-  | .formula pre d slot => s!"\\LeanEntry\{{pre}{d.render 100000}}\{{slot}}"
+  | .formula pre d post slot => s!"\\LeanEntry\{{pre}{d.render 100000}{post}}\{{slot}}"
   | .text s => s
 
 /-- One type's rows, under its head. -/
