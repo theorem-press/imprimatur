@@ -593,15 +593,12 @@ def File.FixesLine (d : File) (l : Line) : Prop := ∃ q, d.Asks l q ∧ q.Fixes
 /-- **A view's text fixes what it shows.** The file is about it. The text comes apart into
 blocks, and for each of these, and for each formula in one, the file has a statement, which
 the text fixes. And the text fixes every other statement that the file has of it. -/
-structure File.Fixes (d : File) (src base text : String) : Prop where
-  /-- the file is about this text -/
-  holds : d.holds src text = true
-  /-- nothing that the text shows is left out, and each is fixed -/
-  shown : ∃ ss, shownBy base text = some ss ∧ ∀ s ∈ ss,
+def File.Fixes (d : File) (src base text : String) : Prop :=
+  d.holds src text = true ∧
+  (∃ ss, shownBy base text = some ss ∧ ∀ s ∈ ss,
     (∃ l ∈ d.lines, l.IsBlock src s ∧ d.FixesLine l) ∧
-    ∀ f ∈ s.parts, ∃ l ∈ d.lines, l.IsFormula src f ∧ d.FixesLine l
-  /-- what the file has of the text is fixed -/
-  lines : ∀ l ∈ d.lines, l.source = src → d.FixesLine l
+    ∀ f ∈ s.parts, ∃ l ∈ d.lines, l.IsFormula src f ∧ d.FixesLine l) ∧
+  ∀ l ∈ d.lines, l.source = src → d.FixesLine l
 
 /-- What `coversBy` says. -/
 theorem coversBy_lines {ls : List Line} {src base text : String} (h : coversBy ls src base text = true) :
